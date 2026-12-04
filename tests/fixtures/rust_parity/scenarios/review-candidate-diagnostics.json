@@ -1,0 +1,292 @@
+{
+  "matches": [
+    {
+      "away_team": "alias Away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "candidate-0-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/candidate-0-0"
+    },
+    {
+      "away_team": "alias Away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "candidate-0-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha FC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/candidate-0-1"
+    },
+    {
+      "away_team": "provider Away",
+      "betradar_id": "br:candidate:left",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "candidate-1-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Provider Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:05:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/candidate-1-0"
+    },
+    {
+      "away_team": "provider Away",
+      "betradar_id": "br:candidate:right",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "candidate-1-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Provider Away",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:05:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/candidate-1-1"
+    },
+    {
+      "away_team": "kickoff Away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "candidate-2-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Clock Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:10:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/candidate-2-0"
+    },
+    {
+      "away_team": "kickoff Away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "candidate-2-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Clock Away",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:25:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/candidate-2-1"
+    },
+    {
+      "away_team": "league Away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "candidate-3-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "League Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:15:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/candidate-3-0"
+    },
+    {
+      "away_team": "league Away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "candidate-3-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "League Away",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:15:00",
+      "league": "Bundesliga",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/candidate-3-1"
+    }
+  ],
+  "mode": "prematch",
+  "name": "review-candidate-diagnostics",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

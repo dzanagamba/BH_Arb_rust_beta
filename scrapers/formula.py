@@ -1,0 +1,388 @@
+"""
+Formula.ba Scraper — formula.ba (NSoft sports-sm distribution API, plain HTTP)
+
+Formula.ba embeds NSoft's newer sportsbook (``sports-sm-web.7platform.net``),
+not the ``bihoffer`` API MDShop and Admiralbet use, so ``parse_nsoft_bets``
+does not apply. Two unauthenticated GETs per scan, both the ones the book's own
+football page makes (captured 2026-11-28,
+``docs/evidence/2026-11-28-formula-evlbet-capture/``):
+
+* ``/api/v1/meta`` — the catalogue: category (country) and tournament names.
+  The event list carries only their ids, and the catalogue covers only the
+  events on offer when it is read, so it is fetched next to the list on every
+  scan, never cached.
+* ``/api/v1/events?filter[sportId]=18&offerTemplate=WEB_OVERVIEW&shortProps=1``
+  — every football prematch event with its overview markets, one response.
+
+``shortProps=1`` shortens every key to one letter; the response's own
+``data._mapping`` names them, so the parser decodes through that map instead of
+hard-coding letters. A response without the map, or one missing a field the
+parser needs, is schema drift and drops the book.
+
+Markets (catalogue ids, outcome ids identical on every captured event):
+  6   1X2 "regularnog dijela utakmice"      outcome 6 = 1, 9 = X, 12 = 2
+  368 DVOZNAK (double chance)               1004 = 1X, 1007 = 12, 1013 = X2
+  443 ZBROJ GOLOVA (all goal totals in one block, empty specialValues)
+                                            1364 = 2.5 Manje, 1415 = 2.5 Više
+Market 443 holds every goal-total outcome ("2-3", "1 gol", ...), so a line is
+taken from the outcome id, never from text or a line field. The overview list
+carries only the over side of 1.5 and 3.5 and only the "DA" side of BTTS, so
+those are not priced from it.
+
+Home and away come from each competitor's ``type`` (1 = home, 2 = away): in
+315 of 612 captured events the away competitor is listed first.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from collections import Counter
+from datetime import UTC, datetime, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from engine import sports
+from engine.deeplinks import build_event_url
+from engine.market_registry import has_source_id, record_unmapped
+from engine.structural_drift import observe
+from engine.timeutil import utcnow
+from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers.common import (
+    betradar_id,
+    not_json_error,
+    parse_dt,
+    qualify_league,
+    spec_resolver,
+)
+from scrapers.errors import ScrapeError, ScrapeKind
+from scrapers.retry import fetch_with_retry
+from scrapers.transport import transport_client
+from scrapers.wire_schemas import validate_formula_events, validate_formula_meta
+
+logger = logging.getLogger(__name__)
+
+BOOKMAKER_ID = "formula"
+BASE_URL = "https://www.formula.ba"
+API_BASE = "https://sports-sm-distribution-api.de-2.nsoftcdn.com/api/v1"
+META_API = f"{API_BASE}/meta"
+EVENTS_API = f"{API_BASE}/events"
+COMPANY_UUID = "95408b8e-1a6c-43ae-b32b-157848cc670a"
+FOOTBALL_SPORT_ID = 18
+# The feed's ``filter[from]`` is a Sarajevo wall-clock time. The adapter asks
+# from one hour before the scan, so a clock difference never hides an upcoming
+# game, and drops every event whose kickoff has already passed itself.
+_TIMEZONE = "Europe/Sarajevo"
+
+API_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Origin": BASE_URL,
+    "Referer": f"{BASE_URL}/",
+}
+
+_LANG = {
+    "default": "hr", "events": "hr", "sport": "hr", "category": "hr",
+    "tournament": "hr", "team": "hr", "market": "hr",
+}
+_META_LANG = {"default": "hr", "marketGroup": "hr", **{k: "hr" for k in _LANG if k != "default"}}
+
+# outcomeId -> (market type, canonical label, the catalogue's own outcome name).
+# The name is only a cross-check: an outcome whose text disagrees with its id
+# is not trusted.
+OUTCOMES: dict[int, tuple[MarketType, str, str]] = {
+    6: (MarketType.MATCH_RESULT, "1", "1"),
+    9: (MarketType.MATCH_RESULT, "X", "X"),
+    12: (MarketType.MATCH_RESULT, "2", "2"),
+    1004: (MarketType.DOUBLE_CHANCE, "1X", "1X"),
+    1007: (MarketType.DOUBLE_CHANCE, "12", "12"),
+    1013: (MarketType.DOUBLE_CHANCE, "X2", "X2"),
+    1364: (MarketType.OVER_UNDER_2_5, "Under 2.5", "2.5 Manje"),
+    1415: (MarketType.OVER_UNDER_2_5, "Over 2.5", "2.5 Više"),
+}
+_LINES: dict[MarketType, float] = {MarketType.OVER_UNDER_2_5: 2.5}
+
+_registered_spec = spec_resolver(BOOKMAKER_ID)
+
+# Fields the parser reads, per decoded level. The response's `_mapping` must
+# name every one of them.
+_REQUIRED_KEYS = {
+    "event": ("id", "sportId", "categoryId", "tournamentId", "name", "active",
+              "startsAt", "markets", "competitors", "rootEventId"),
+    "market": ("id", "marketId", "active", "outcomes"),
+    "outcome": ("id", "outcomeId", "active", "name", "odd"),
+    "competitor": ("type", "name"),
+}
+
+
+def _compact(value: Any) -> str:
+    """JSON without spaces, as the page sends its query parameters."""
+    return json.dumps(value, separators=(",", ":"))
+
+
+def _rows(value: Any) -> list[Any]:
+    """A collection the feed serves either as a list or as an id-keyed object."""
+    if isinstance(value, dict):
+        return list(value.values())
+    if isinstance(value, list):
+        return value
+    return []
+
+
+def _decode(row: Any, mapping: dict[str, str]) -> dict[str, Any]:
+    if not isinstance(row, dict):
+        return {}
+    return {name: row[short] for name, short in mapping.items() if short in row}
+
+
+def decode_events(data: Any) -> list[dict[str, Any]]:
+    """Expand the shortProps payload to full field names through ``_mapping``."""
+    if not isinstance(data, dict):
+        raise ScrapeError(ScrapeKind.SCHEMA_DRIFT, "formula events data is not an object")
+    mapping = data.get("_mapping")
+    if not isinstance(mapping, dict):
+        raise ScrapeError(ScrapeKind.SCHEMA_DRIFT, "formula events response has no _mapping")
+    for level, keys in _REQUIRED_KEYS.items():
+        names = mapping.get(level)
+        missing = [key for key in keys if not isinstance(names, dict) or key not in names]
+        if missing:
+            raise ScrapeError(
+                ScrapeKind.SCHEMA_DRIFT,
+                f"formula _mapping.{level} lacks {', '.join(missing)}",
+            )
+    ev_map, mk_map, oc_map, cp_map = (
+        mapping["event"], mapping["market"], mapping["outcome"], mapping["competitor"]
+    )
+    raw_events = data.get("events")
+    if not isinstance(raw_events, list):
+        raise ScrapeError(ScrapeKind.SCHEMA_DRIFT, "formula events list is not an array")
+    decoded: list[dict[str, Any]] = []
+    for raw in raw_events:
+        if not isinstance(raw, dict):
+            raise ScrapeError(ScrapeKind.SCHEMA_DRIFT, "formula events list holds a non-object")
+        event = _decode(raw, ev_map)
+        markets = []
+        for raw_market in _rows(event.get("markets")):
+            market = _decode(raw_market, mk_map)
+            market["outcomes"] = [_decode(o, oc_map) for o in _rows(market.get("outcomes"))]
+            markets.append(market)
+        event["markets"] = markets
+        event["competitors"] = [_decode(c, cp_map) for c in _rows(event.get("competitors"))]
+        decoded.append(event)
+    return decoded
+
+
+def parse_formula_markets(markets: list[dict[str, Any]], mode: str = "prematch") -> list[Market]:
+    """Registry-validated markets out of one decoded event's ``markets``."""
+    grouped: dict[tuple[str, MarketType], dict[str, tuple[float, str]]] = {}
+    for market in markets:
+        if market.get("active") not in (1, True):
+            continue
+        source_id = str(market.get("marketId") or "")
+        if not source_id:
+            continue
+        if not has_source_id(BOOKMAKER_ID, mode, source_id):
+            # A family the registry does not price is counted, never guessed.
+            record_unmapped(BOOKMAKER_ID, source_id, mode=mode)
+            continue
+        for outcome in market.get("outcomes") or []:
+            if outcome.get("active") not in (1, True):
+                continue
+            known = OUTCOMES.get(outcome.get("outcomeId"))  # type: ignore[arg-type]
+            if known is None:
+                continue
+            market_type, label, name = known
+            if str(outcome.get("name") or "").strip() != name:
+                continue
+            odd = outcome.get("odd")
+            if isinstance(odd, bool) or not isinstance(odd, int | float) or odd < 1.01:
+                continue
+            legs = grouped.setdefault((source_id, market_type), {})
+            if label in legs:
+                # The same outcome twice in one block is not a price we can trust.
+                legs[label] = (-1.0, "")
+                continue
+            legs[label] = (float(odd), str(outcome.get("id") or ""))
+
+    out: list[Market] = []
+    for (source_id, market_type), legs in grouped.items():
+        spec = _registered_spec(mode, source_id, market_type, line=_LINES.get(market_type))
+        if spec is None:
+            continue
+        values = {label: leg for label, leg in legs.items() if leg[0] >= 1.01}
+        if len(values) != len(legs) or len(values) < spec.min_legs or not set(values) <= spec.labels:
+            continue
+        out.append(Market(
+            market_type=market_type,
+            odds=[OddsValue(label=label, value=value) for label, (value, _) in values.items()],
+            source_id=source_id,
+            outcome_ids={label: oid for label, (_, oid) in values.items() if oid},
+            settlement=spec.settlement,
+        ))
+    return out
+
+
+def _teams(competitors: list[dict[str, Any]]) -> tuple[str, str]:
+    """Home and away by competitor ``type``; anything but one of each is refused."""
+    by_type: dict[Any, list[str]] = {}
+    for competitor in competitors:
+        by_type.setdefault(competitor.get("type"), []).append(
+            str(competitor.get("name") or "").strip()
+        )
+    home, away = by_type.get(1, []), by_type.get(2, [])
+    if len(competitors) != 2 or len(home) != 1 or len(away) != 1:
+        return "", ""
+    return home[0], away[0]
+
+
+class FormulaScraper:
+    """Formula.ba football prematch from the NSoft sports-sm distribution API."""
+
+    def __init__(self) -> None:
+        self.headers = dict(API_HEADERS)
+        self.last_scrape_note: str | None = None
+
+    def _params(self, scan_time: datetime | None) -> tuple[dict[str, Any], dict[str, Any]]:
+        now = scan_time or utcnow()
+        # Naive UTC -> Sarajevo wall clock, one hour back (see _TIMEZONE).
+
+        local = (now.replace(tzinfo=UTC) - timedelta(hours=1)).astimezone(ZoneInfo(_TIMEZONE))
+        since = local.strftime("%Y-%m-%dT%H:%M:%S")
+        meta = {
+            "deliveryPlatformId": 3,
+            "dataFormat": _compact({"default": "object", "events": "object", "markets": "object",
+                 "marketGroups": "array"}),
+            "language": _compact(_META_LANG),
+            "timezone": _TIMEZONE, "company": "{}", "companyUuid": COMPANY_UUID,
+            "filter[from]": since, "filter[to]": "", "dataStructure": "flat",
+            "offerTemplate": "WEB_OVERVIEW",
+        }
+        events = {
+            "deliveryPlatformId": 3,
+            "dataFormat": _compact({"default": "object", "events": "array", "outcomes": "array"}),
+            "language": _compact(_LANG),
+            "timezone": _TIMEZONE, "company": "{}", "companyUuid": COMPANY_UUID,
+            "filter[sportId]": FOOTBALL_SPORT_ID, "filter[from]": since,
+            "sort": "categoryPosition,categoryName,tournamentPosition,tournamentName,startsAt",
+            "offerTemplate": "WEB_OVERVIEW", "shortProps": 1,
+        }
+        return meta, events
+
+    async def fetch_and_parse(
+        self,
+        live: bool = False,
+        scan_time: datetime | None = None,
+        sports_wanted: tuple[str, ...] | list[str] | None = None,
+    ) -> list[Match]:
+        self.last_scrape_note = None
+        if live:
+            # Prematch only (operator scope 2026-11-28); the declaration says
+            # live_coverage=False, so run_scan never asks.
+            return []
+        if sports_wanted is not None and sports.FOOTBALL not in {
+            sports.normalize_sport(value) or value for value in sports_wanted
+        }:
+            return []
+
+        meta_params, event_params = self._params(scan_time)
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
+            meta_resp = await fetch_with_retry(
+                client, META_API, params=meta_params, headers=self.headers
+            )
+            events_resp = await fetch_with_retry(
+                client, EVENTS_API, params=event_params, headers=self.headers
+            )
+        try:
+            meta_body = meta_resp.json()
+        except ValueError as exc:
+            raise not_json_error(BOOKMAKER_ID, "meta response", exc) from exc
+        try:
+            events_body = events_resp.json()
+        except ValueError as exc:
+            raise not_json_error(BOOKMAKER_ID, "events response", exc) from exc
+        observe(BOOKMAKER_ID, "meta", meta_body)
+        observe(BOOKMAKER_ID, "events", events_body)
+        catalogue = validate_formula_meta(meta_body, book=BOOKMAKER_ID)
+        events = validate_formula_events(decode_events(events_body.get("data")
+                                                       if isinstance(events_body, dict) else None),
+                                         book=BOOKMAKER_ID)
+        matches = self.parse_events(events, catalogue, scan_time=scan_time)
+        logger.info("[Formula] prematch: %d matches", len(matches))
+        return matches
+
+    def parse_events(
+        self,
+        events: list[dict[str, Any]],
+        catalogue: dict[str, dict[str, dict[str, Any]]],
+        scan_time: datetime | None = None,
+    ) -> list[Match]:
+        categories = catalogue.get("categories") or {}
+        tournaments = catalogue.get("tournaments") or {}
+        now = scan_time or utcnow()
+        fetched_at = utcnow()
+        skipped: Counter[str] = Counter()
+        seen: set[str] = set()
+        matches: list[Match] = []
+        for event in events:
+            if event.get("sportId") != FOOTBALL_SPORT_ID or event.get("active") not in (1, True):
+                continue
+            event_id = str(event.get("id") or "")
+            if not event_id or event_id in seen:
+                continue
+            home, away = _teams(event.get("competitors") or [])
+            if not home or not away:
+                skipped["teams"] += 1
+                continue
+            tournament = tournaments.get(str(event.get("tournamentId")))
+            category = categories.get(str(event.get("categoryId")))
+            if tournament is None or category is None:
+                # Fail closed: a listing without its league cannot be placed.
+                skipped["catalogue"] += 1
+                continue
+            kickoff = parse_dt(event.get("startsAt"))
+            if kickoff is not None and kickoff <= now:
+                continue
+            markets = parse_formula_markets(event.get("markets") or [])
+            if not markets:
+                continue
+            seen.add(event_id)
+            matches.append(Match(
+                bookmaker=BOOKMAKER_ID,
+                sport=sports.FOOTBALL,
+                home_team=home,
+                away_team=away,
+                league=qualify_league(str(tournament.get("name") or ""),
+                                      str(category.get("name") or "")),
+                kickoff=kickoff,
+                markets=markets,
+                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
+                match_code=str(event.get("displayId") or ""),
+                event_id=event_id,
+                betradar_id=betradar_id(event.get("rootEventId")),
+                deep_link_verified=False,
+                is_live=False,
+                fetched_at=fetched_at,
+            ))
+        if skipped:
+            parts = []
+            if skipped["catalogue"]:
+                parts.append(f"{skipped['catalogue']} events missing from the meta catalogue")
+            if skipped["teams"]:
+                parts.append(f"{skipped['teams']} events without one home and one away competitor")
+            self.last_scrape_note = "Formula: " + "; ".join(parts) + " (not priced)"
+            logger.warning("[Formula] %s", self.last_scrape_note)
+        return matches
+
+    async def scrape(
+        self,
+        live: bool = False,
+        scan_time: datetime | None = None,
+        sports_wanted: tuple[str, ...] | list[str] | None = None,
+    ) -> list[Match]:
+        return await self.fetch_and_parse(
+            live=live, scan_time=scan_time, sports_wanted=sports_wanted
+        )

@@ -1,0 +1,26 @@
+# Development tooling (tests, linters, type checker) — install after requirements.txt
+pytest==9.0.3
+pytest-cov==7.1.0
+# Parallel runs of the full suite (`pytest -n auto`); dev-only.
+pytest-xdist==3.8.0
+coverage==7.17.1
+ruff==0.17.4
+mypy==2.4.1
+# Property-based tests for pricing/identity invariants (N3-1); dev-only.
+hypothesis==6.150.0
+# Transport-level adapter tests over a fake HTTP transport (SR4-1); dev-only.
+respx==0.22.0
+# Snapshot tests of normalised parser output (SR4-6); dev-only.
+syrupy==5.0.0
+# Starlette's TestClient prefers httpx2; httpx stays the runtime client for the
+# adapters and respx. Dev-only, never in requirements.lock (M4-5).
+httpx2==2.16.0
+# Minifies the ticket-filler bookmarklet (scripts/build_bookmarklet.py) so it
+# fits Firefox's ~64 KB bookmark URL limit; dev-only, never served at runtime.
+rjsmin==1.3.0
+
+# CI security checks (see docs/CI.md).
+pip-audit==2.10.1
+bandit==1.9.4
+# Release SBOM (CycloneDX JSON) of the runtime set in requirements.lock (ci.yml sbom job).
+cyclonedx-bom==8.0.1

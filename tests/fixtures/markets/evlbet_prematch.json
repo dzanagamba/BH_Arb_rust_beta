@@ -1,0 +1,153 @@
+{
+  "bookmaker": "evlbet",
+  "mode": "prematch",
+  "captured_at": "2026-11-28",
+  "endpoint": "https://sportapis.evlbet.com/SportsOfferApi/api/sport/offer/v3/sports/offer?SportIds=388&Limit=100&BetTypeKey=<12008|12151|12016>",
+  "source": "live_api_response",
+  "payload_kind": "evlbet_event_offers",
+  "provenance": "offers of one football event (BetxId 108045966, 'Slovan Bratislava' - 'Shakhtar Donetsk', TrackerId None) from the first page of the live EVLBet SportsOfferApi v3 offer passes 12008, 12151 and 12016: the 1X2 BasicOffer plus each pass's own market, trimmed.",
+  "dropped_bet_fields": [
+    "OriginDescription",
+    "ProducerOrigin",
+    "IsBasic",
+    "Ordering",
+    "OddsCount",
+    "AllowedBetTypeCombinations",
+    "SbvDescription",
+    "HasSbv",
+    "BetTypeInfo"
+  ],
+  "dropped_odd_fields": [
+    "ExtendedName",
+    "OrigName",
+    "IsWin",
+    "IsTopOdd",
+    "Type",
+    "PickCode",
+    "Probability"
+  ],
+  "excluded_ids_present": [],
+  "bets": [
+    {
+      "Id": 95836725,
+      "BetTypeKey": "12005",
+      "Description": "Ishod meča",
+      "Active": true,
+      "Sbv": null,
+      "Odds": [
+        {
+          "Id": 376471303,
+          "Name": "1",
+          "Odd": 4.55,
+          "Active": true,
+          "UofKey": "1/1X2/1"
+        },
+        {
+          "Id": 376471309,
+          "Name": "X",
+          "Odd": 4.05,
+          "Active": true,
+          "UofKey": "1/1X2/X"
+        },
+        {
+          "Id": 376471316,
+          "Name": "2",
+          "Odd": 1.71,
+          "Active": true,
+          "UofKey": "1/1X2/2"
+        }
+      ]
+    },
+    {
+      "Id": 95836729,
+      "BetTypeKey": "12008",
+      "Description": "Dupla šansa",
+      "Active": true,
+      "Sbv": null,
+      "Odds": [
+        {
+          "Id": 376471300,
+          "Name": "1X",
+          "Odd": 2.15,
+          "Active": true,
+          "UofKey": "1/DOUBLE_CHANCE/1X"
+        },
+        {
+          "Id": 376471310,
+          "Name": "12",
+          "Odd": 1.25,
+          "Active": true,
+          "UofKey": "1/DOUBLE_CHANCE/12"
+        },
+        {
+          "Id": 376471317,
+          "Name": "X2",
+          "Odd": 1.2,
+          "Active": true,
+          "UofKey": "1/DOUBLE_CHANCE/X2"
+        }
+      ]
+    },
+    {
+      "Id": 95836894,
+      "BetTypeKey": "12151",
+      "Description": "Ukupno golova [2.5]",
+      "Active": true,
+      "Sbv": "2.5",
+      "Odds": [
+        {
+          "Id": 376472219,
+          "Name": "manje",
+          "Odd": 2.35,
+          "Active": true,
+          "UofKey": "1/TOTAL_GOALS/Under?sbv=2.5"
+        },
+        {
+          "Id": 376472222,
+          "Name": "više",
+          "Odd": 1.6,
+          "Active": true,
+          "UofKey": "1/TOTAL_GOALS/Over?sbv=2.5"
+        }
+      ]
+    },
+    {
+      "Id": 95836734,
+      "BetTypeKey": "12016",
+      "Description": "Oba tima daju gol",
+      "Active": true,
+      "Sbv": null,
+      "Odds": [
+        {
+          "Id": 376471323,
+          "Name": "GG",
+          "Odd": 1.63,
+          "Active": true,
+          "UofKey": "1/BOTH_TEAMS_TO_SCORE/Y"
+        },
+        {
+          "Id": 376471327,
+          "Name": "NG",
+          "Odd": 2.3,
+          "Active": true,
+          "UofKey": "1/BOTH_TEAMS_TO_SCORE/N"
+        }
+      ]
+    }
+  ],
+  "recorded_at": "2026-11-28T09:42:44+00:00",
+  "recorded_at_source": "capture",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "2",
+  "expected_markets": [
+    "1x2",
+    "btts",
+    "double_chance",
+    "over_under_2_5"
+  ],
+  "uncovered_registry_rows": [
+    "over_under_1_5",
+    "over_under_3_5"
+  ]
+}

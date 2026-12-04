@@ -1,0 +1,40 @@
+[package]
+name = "bh-arb-rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Rust port of BH_Arb's post-scrape pipeline"
+
+[lib]
+name = "bh_arb_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bh-arb-rust"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = true }
+fancy-regex = "0.20"
+hex = "0.4"
+indexmap = { version = "2", features = ["serde"] }
+mimalloc = "0.1"
+rapidfuzz = "0.5"
+rustc-hash = "2.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha1 = "0.10"
+sha2 = "0.10"
+unicode-casefold = "0.2"
+unicode-normalization = "0.1"
+
+[profile.release]
+# The core is one long, allocation-heavy pass over a multi-megabyte envelope.
+# Thin LTO plus one codegen unit is a measured win on the release binary; it
+# stays off target-cpu=native so the build is portable.
+lto = "thin"
+codegen-units = 1
+
+[dev-dependencies]
+proptest = "1"
+tempfile = "3"

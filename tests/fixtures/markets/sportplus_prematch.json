@@ -1,0 +1,217 @@
+{
+  "bookmaker": "sportplus",
+  "mode": "prematch",
+  "captured_at": "2026-10-20",
+  "endpoint": "https://www.sportplus.ba/api/v1/prematch/offer",
+  "source": "live_api_response",
+  "payload_kind": "sportplus_match_markets",
+  "provenance": "markets[] of one football match (id 3308085) from the live SportPlus prematch offer response, filtered to the blocks the registry maps plus one block the parser must ignore.",
+  "dropped_market_fields": [
+    "competitors",
+    "description",
+    "forbiddenToCombine",
+    "code",
+    "isMain",
+    "order",
+    "maxPayin",
+    "minCombinations",
+    "validations",
+    "sbv",
+    "type",
+    "subtype",
+    "short",
+    "special",
+    "balanced",
+    "tags"
+  ],
+  "dropped_odd_fields": [
+    "marketId",
+    "field",
+    "order",
+    "description",
+    "values",
+    "changed",
+    "type",
+    "id"
+  ],
+  "excluded_ids_present": [
+    {
+      "id": 178,
+      "context": "POLUVRIJEME ILI KRAJ"
+    }
+  ],
+  "bets": [
+    {
+      "id": 1,
+      "name": "NOGOMET",
+      "odds": [
+        {
+          "alias": "1",
+          "value": 1.6
+        },
+        {
+          "alias": "X",
+          "value": 4.1
+        },
+        {
+          "alias": "2",
+          "value": 5.0
+        },
+        {
+          "alias": "1X",
+          "value": 1.15
+        },
+        {
+          "alias": "X2",
+          "value": 2.05
+        },
+        {
+          "alias": "12",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "OBA TIMA DAJU GOL",
+      "odds": [
+        {
+          "alias": "Da",
+          "value": 1.8
+        },
+        {
+          "alias": "Ne",
+          "value": 1.9
+        }
+      ]
+    },
+    {
+      "id": 768,
+      "name": "ZBROJ GOLOVA 2,5",
+      "odds": [
+        {
+          "alias": "Manje",
+          "value": 1.95
+        },
+        {
+          "alias": "Više",
+          "value": 1.75
+        }
+      ]
+    },
+    {
+      "id": 800,
+      "name": "RASPON GOLOVA",
+      "odds": [
+        {
+          "alias": "01",
+          "value": 3.5
+        },
+        {
+          "alias": "02",
+          "value": 1.95
+        },
+        {
+          "alias": "23",
+          "value": 2.0
+        },
+        {
+          "alias": "3+",
+          "value": 1.75
+        },
+        {
+          "alias": "4+",
+          "value": 3.15
+        },
+        {
+          "alias": "46",
+          "value": 3.35
+        },
+        {
+          "alias": "5+",
+          "value": 6.0
+        },
+        {
+          "alias": "7+",
+          "value": 33.0
+        }
+      ]
+    },
+    {
+      "id": 802,
+      "name": "RASPON GOLOVA",
+      "odds": [
+        {
+          "alias": "2+",
+          "value": 1.2
+        },
+        {
+          "alias": "03",
+          "value": 1.3
+        },
+        {
+          "alias": "24",
+          "value": 1.5
+        },
+        {
+          "alias": "34",
+          "value": 2.45
+        },
+        {
+          "alias": "13",
+          "value": 1.3
+        },
+        {
+          "alias": "25",
+          "value": 1.3
+        },
+        {
+          "alias": "35",
+          "value": 2.0
+        },
+        {
+          "alias": "12",
+          "value": 2.15
+        },
+        {
+          "alias": "45",
+          "value": 4.3
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "name": "POLUVRIJEME ILI KRAJ",
+      "odds": [
+        {
+          "alias": "1",
+          "value": 1.33
+        },
+        {
+          "alias": "X",
+          "value": 1.7
+        },
+        {
+          "alias": "2",
+          "value": 3.0
+        }
+      ]
+    }
+  ],
+  "expected_markets": [
+    "1x2",
+    "btts",
+    "double_chance",
+    "over_under_1_5",
+    "over_under_2_5",
+    "over_under_3_5"
+  ],
+  "uncovered_registry_rows": [],
+  "recorded_at": "2026-10-20T11:32:00+02:00",
+  "recorded_at_source": "git_commit",
+  "recorded_at_commit": "bbd21bc",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "pre-metadata",
+  "metadata_backfilled": true
+}

@@ -1,0 +1,156 @@
+{
+  "bookmaker": "formula",
+  "mode": "prematch",
+  "captured_at": "2026-11-28",
+  "endpoint": "https://sports-sm-distribution-api.de-2.nsoftcdn.com/api/v1/events?filter[sportId]=18&offerTemplate=WEB_OVERVIEW&shortProps=1",
+  "source": "live_api_response",
+  "payload_kind": "formula_event_markets",
+  "provenance": "markets of one football event (id 3721848, 'Bali United - Bhayangkara Presisi Lampung FC', rootEventId '73576748') from the live Formula.ba sports-sm /api/v1/events overview response, decoded through its own _mapping and trimmed to 1X2, double chance and the goal-total block (the 2.5 pair plus two controls), with the one-sided BTTS block as an unmapped control.",
+  "dropped_bet_fields": [
+    "favourite",
+    "marketGroups",
+    "specialValues",
+    "competitors"
+  ],
+  "dropped_odd_fields": [
+    "shortcut",
+    "description"
+  ],
+  "excluded_ids_present": [],
+  "bets": [
+    {
+      "id": 79496076,
+      "marketId": 6,
+      "name": null,
+      "active": 1,
+      "outcomes": [
+        {
+          "id": 596019369,
+          "outcomeId": 6,
+          "active": 1,
+          "name": "1",
+          "odd": 1.72
+        },
+        {
+          "id": 596019372,
+          "outcomeId": 9,
+          "active": 1,
+          "name": "X",
+          "odd": 3.75
+        },
+        {
+          "id": 596019375,
+          "outcomeId": 12,
+          "active": 1,
+          "name": "2",
+          "odd": 3.8
+        }
+      ]
+    },
+    {
+      "id": 79496079,
+      "marketId": 368,
+      "name": null,
+      "active": 1,
+      "outcomes": [
+        {
+          "id": 596019378,
+          "outcomeId": 1004,
+          "active": 1,
+          "name": "1X",
+          "odd": 1.18
+        },
+        {
+          "id": 596019381,
+          "outcomeId": 1007,
+          "active": 1,
+          "name": "12",
+          "odd": 1.19
+        },
+        {
+          "id": 596019384,
+          "outcomeId": 1013,
+          "active": 1,
+          "name": "X2",
+          "odd": 1.89
+        }
+      ]
+    },
+    {
+      "id": 79496130,
+      "marketId": 443,
+      "name": null,
+      "active": 1,
+      "outcomes": [
+        {
+          "id": 596020164,
+          "outcomeId": 1364,
+          "active": 1,
+          "name": "2.5 Manje",
+          "odd": 2.25
+        },
+        {
+          "id": 596020215,
+          "outcomeId": 1415,
+          "active": 1,
+          "name": "2.5 Više",
+          "odd": 1.5
+        },
+        {
+          "id": 596020173,
+          "outcomeId": 1373,
+          "active": 1,
+          "name": "1.5 Više",
+          "odd": 1.15
+        }
+      ]
+    },
+    {
+      "id": 79496094,
+      "marketId": 425,
+      "name": null,
+      "active": 1,
+      "outcomes": [
+        {
+          "id": 596019456,
+          "outcomeId": 1199,
+          "active": 1,
+          "name": "I GG",
+          "odd": 3.5
+        },
+        {
+          "id": 596019462,
+          "outcomeId": 1205,
+          "active": 1,
+          "name": "DA",
+          "odd": 1.5
+        },
+        {
+          "id": 596019495,
+          "outcomeId": 1238,
+          "active": 1,
+          "name": "GG&3+",
+          "odd": 1.79
+        },
+        {
+          "id": 596019498,
+          "outcomeId": 1241,
+          "active": 1,
+          "name": "GG&4+",
+          "odd": 2.5
+        }
+      ]
+    }
+  ],
+  "recorded_at": "2026-11-28T07:56:19+00:00",
+  "recorded_at_source": "capture",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "2",
+  "expected_markets": [
+    "1x2",
+    "double_chance",
+    "over_under_2_5"
+  ],
+  "uncovered_registry_rows": []
+}

@@ -1,0 +1,169 @@
+{
+  "matches": [
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:recovery",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "recovery-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/recovery-mbet"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:recovery",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "recovery-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/recovery-wwin"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:recovery",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "recovery-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/recovery-maxbet"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:recovery",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "recovery-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/recovery-sportplus"
+    }
+  ],
+  "mode": "prematch",
+  "name": "feed-integrity-recovery",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": false
+  },
+  "state": {
+    "feed_integrity": {
+      "live": {},
+      "prematch": {
+        "maxbet": {
+          "consecutive_healthy_scans": 3,
+          "consecutive_unhealthy_scans": 0,
+          "state": "quarantined"
+        },
+        "wwin": {
+          "consecutive_healthy_scans": 0,
+          "consecutive_unhealthy_scans": 2,
+          "state": "quarantined"
+        }
+      }
+    }
+  }
+}

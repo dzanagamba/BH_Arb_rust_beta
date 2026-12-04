@@ -1,0 +1,193 @@
+{
+  "bookmaker": "maxbet",
+  "mode": "prematch",
+  "captured_at": "2026-11-11",
+  "endpoint": "https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches?sportId=1&ot=1&ot=10&ot=27&ot=17&ln=cnr",
+  "source": "live_api_response",
+  "payload_kind": "maxbet_match_odds",
+  "provenance": "odds[] of one football match (id 1027619, 'CD Universitario v Herrera FC') from the live MaxBet sportsbook /rest/v2/matches response, trimmed to the open markets the registry maps plus an unpriced total as a control.",
+  "dropped_bet_fields": [
+    "isPlayerMarket",
+    "description"
+  ],
+  "dropped_odd_fields": [
+    "description",
+    "updateDate",
+    "providerTimestamp",
+    "externalIds"
+  ],
+  "excluded_ids_present": [],
+  "bets": [
+    {
+      "id": 17,
+      "name": "Ukupno golova",
+      "specifiers": {
+        "total": "1.5"
+      },
+      "outcomes": [
+        {
+          "id": 147294013,
+          "outcome": "Manje {total}",
+          "outcomeId": "17002",
+          "status": 0,
+          "oddValue": 4.4,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294014,
+          "outcome": "Više {total}",
+          "outcomeId": "17001",
+          "status": 0,
+          "oddValue": 1.14,
+          "marketAvailableForBetting": true
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Ukupno golova",
+      "specifiers": {
+        "total": "2.5"
+      },
+      "outcomes": [
+        {
+          "id": 147294142,
+          "outcome": "Manje {total}",
+          "outcomeId": "17002",
+          "status": 0,
+          "oddValue": 2.1,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294143,
+          "outcome": "Više {total}",
+          "outcomeId": "17001",
+          "status": 0,
+          "oddValue": 1.58,
+          "marketAvailableForBetting": true
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Ukupno golova",
+      "specifiers": {
+        "total": "3.5"
+      },
+      "outcomes": [
+        {
+          "id": 147294100,
+          "outcome": "Manje {total}",
+          "outcomeId": "17002",
+          "status": 0,
+          "oddValue": 1.42,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294101,
+          "outcome": "Više {total}",
+          "outcomeId": "17001",
+          "status": 0,
+          "oddValue": 2.5,
+          "marketAvailableForBetting": true
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Konačan ishod",
+      "outcomes": [
+        {
+          "id": 147294305,
+          "outcome": "1",
+          "outcomeId": "1001",
+          "status": 0,
+          "oddValue": 1.55,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294304,
+          "outcome": "X",
+          "outcomeId": "1002",
+          "status": 0,
+          "oddValue": 3.9,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294303,
+          "outcome": "2",
+          "outcomeId": "1003",
+          "status": 0,
+          "oddValue": 4.8,
+          "marketAvailableForBetting": true
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Dupla šansa",
+      "outcomes": [
+        {
+          "id": 147293989,
+          "outcome": "1X",
+          "outcomeId": "10001",
+          "status": 0,
+          "oddValue": 1.13,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147293982,
+          "outcome": "12",
+          "outcomeId": "10002",
+          "status": 0,
+          "oddValue": 1.19,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147293985,
+          "outcome": "X2",
+          "outcomeId": "10003",
+          "status": 0,
+          "oddValue": 2.25,
+          "marketAvailableForBetting": true
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "GG - NG",
+      "outcomes": [
+        {
+          "id": 147294052,
+          "outcome": "GG",
+          "outcomeId": "27001",
+          "status": 0,
+          "oddValue": 1.6,
+          "marketAvailableForBetting": true
+        },
+        {
+          "id": 147294054,
+          "outcome": "NG",
+          "outcomeId": "27002",
+          "status": 0,
+          "oddValue": 2.1,
+          "marketAvailableForBetting": true
+        }
+      ]
+    }
+  ],
+  "recorded_at": "2026-11-11T15:49:31+00:00",
+  "recorded_at_source": "capture",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "2",
+  "expected_markets": [
+    "1x2",
+    "btts",
+    "double_chance",
+    "over_under_1_5",
+    "over_under_2_5",
+    "over_under_3_5"
+  ],
+  "uncovered_registry_rows": []
+}

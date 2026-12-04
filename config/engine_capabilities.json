@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "thresholds": {
+    "kickoff_window_minutes": 120,
+    "verified_kickoff_minutes": 15,
+    "team_match_min_percent": 70,
+    "group_min_confidence_percent": 80,
+    "alias_window_minutes": 5,
+    "similarity_floor": 90,
+    "min_profit_percent": 0.5,
+    "dust_profit_percent": 0.2,
+    "max_surebet_profit_percent": 20.0,
+    "max_two_source_profit_percent": 10.0,
+    "expiry_buffer_minutes": 15,
+    "prematch_expiry_buffer_minutes": 2,
+    "odds_ttl_seconds": 600,
+    "live_odds_ttl_seconds": 60,
+    "stale_unchanged_scans": 3,
+    "auto_learn_mappings": true,
+    "min_learn_matches": 50,
+    "default_investment": 100.0,
+    "price_guard_threshold": 0.1,
+    "deep_link_verification_ttl_seconds": 86400,
+    "candidate_kickoff_window_minutes": 30.0,
+    "candidate_queue_max": 2000
+  },
+  "books": {
+    "mozzartbet": {
+      "rank": 0,
+      "price_source": "mozzartbet",
+      "name": "Mozzartbet",
+      "live_coverage": false
+    },
+    "mdshop": {
+      "rank": 1,
+      "price_source": "nsoft",
+      "name": "MDShop",
+      "live_coverage": true
+    },
+    "admiralbet": {
+      "rank": 2,
+      "price_source": "nsoft",
+      "name": "Admiralbet",
+      "live_coverage": true
+    },
+    "betole": {
+      "rank": 3,
+      "price_source": "betole",
+      "name": "Betole",
+      "live_coverage": true
+    },
+    "mbet": {
+      "rank": 4,
+      "price_source": "mbet",
+      "name": "MBet",
+      "live_coverage": true
+    },
+    "sportplus": {
+      "rank": 5,
+      "price_source": "sportplus",
+      "name": "SportPlus",
+      "live_coverage": true
+    },
+    "premier_kladionica": {
+      "rank": 6,
+      "price_source": "premier_kladionica",
+      "name": "Premier Kladionica",
+      "live_coverage": true
+    },
+    "wwin": {
+      "rank": 7,
+      "price_source": "wwin",
+      "name": "WWIN",
+      "live_coverage": true
+    },
+    "maxbet": {
+      "rank": 8,
+      "price_source": "maxbet",
+      "name": "MaxBet",
+      "live_coverage": true
+    },
+    "formula": {
+      "rank": 9,
+      "price_source": "formula",
+      "name": "Formula",
+      "live_coverage": false
+    },
+    "evlbet": {
+      "rank": 10,
+      "price_source": "evlbet",
+      "name": "EVLBet",
+      "live_coverage": false
+    }
+  },
+  "sports": {
+    "football": {
+      "label": "Football",
+      "aliases": [
+        "football",
+        "soccer",
+        "fudbal",
+        "nogomet"
+      ],
+      "families": [
+        "1x2",
+        "over_under_0_5",
+        "over_under_1_5",
+        "over_under_2_5",
+        "over_under_3_5",
+        "over_under_4_5",
+        "over_under_5_5",
+        "btts",
+        "double_chance",
+        "first_half_1x2",
+        "first_half_ou",
+        "second_half_ou",
+        "asian_handicap"
+      ],
+      "settlement": "full_time"
+    },
+    "basketball": {
+      "label": "Basketball",
+      "aliases": [
+        "basketball",
+        "kosarka",
+        "košarka"
+      ],
+      "families": [
+        "moneyline",
+        "handicap",
+        "total"
+      ],
+      "settlement": "full_time",
+      "market_settlement": {
+        "moneyline": "full_time_incl_ot",
+        "handicap": "regulation",
+        "total": "regulation"
+      },
+      "winner_labels": [
+        "1",
+        "2"
+      ]
+    },
+    "tennis": {
+      "label": "Tennis",
+      "aliases": [
+        "tennis",
+        "tenis"
+      ],
+      "families": [
+        "moneyline",
+        "handicap",
+        "total"
+      ],
+      "settlement": "full_match",
+      "market_settlement": {
+        "moneyline": "full_match",
+        "handicap": "full_match",
+        "total": "full_match"
+      },
+      "winner_labels": [
+        "1",
+        "2"
+      ]
+    },
+    "ice_hockey": {
+      "label": "Ice hockey",
+      "aliases": [
+        "ice_hockey",
+        "ice hockey",
+        "hockey",
+        "hokej"
+      ],
+      "families": [
+        "moneyline_3way",
+        "handicap",
+        "total"
+      ],
+      "settlement": "regulation",
+      "market_settlement": {
+        "moneyline_3way": "regulation",
+        "handicap": "regulation",
+        "total": "regulation"
+      },
+      "winner_labels": [
+        "1",
+        "X",
+        "2"
+      ]
+    }
+  },
+  "markets": {
+    "1x2": {
+      "family": "fixed",
+      "labels": [
+        "1",
+        "X",
+        "2"
+      ],
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_0_5": {
+      "family": "total",
+      "labels": [
+        "Over 0.5",
+        "Under 0.5"
+      ],
+      "line": "0.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_1_5": {
+      "family": "total",
+      "labels": [
+        "Over 1.5",
+        "Under 1.5"
+      ],
+      "line": "1.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_2_5": {
+      "family": "total",
+      "labels": [
+        "Over 2.5",
+        "Under 2.5"
+      ],
+      "line": "2.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_3_5": {
+      "family": "total",
+      "labels": [
+        "Over 3.5",
+        "Under 3.5"
+      ],
+      "line": "3.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_4_5": {
+      "family": "total",
+      "labels": [
+        "Over 4.5",
+        "Under 4.5"
+      ],
+      "line": "4.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "over_under_5_5": {
+      "family": "total",
+      "labels": [
+        "Over 5.5",
+        "Under 5.5"
+      ],
+      "line": "5.5",
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "btts": {
+      "family": "fixed",
+      "labels": [
+        "GG",
+        "NG"
+      ],
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "double_chance": {
+      "family": "cross_partition",
+      "labels": [],
+      "settlement": "full_time",
+      "period": "full_time"
+    },
+    "first_half_1x2": {
+      "family": "fixed",
+      "labels": [
+        "1",
+        "X",
+        "2"
+      ],
+      "settlement": "full_time",
+      "period": "first_half"
+    },
+    "first_half_ou": {
+      "family": "total",
+      "labels": [],
+      "lines": [
+        "0.5",
+        "1.5",
+        "2.5"
+      ],
+      "settlement": "full_time",
+      "period": "first_half"
+    },
+    "second_half_ou": {
+      "family": "total",
+      "labels": [],
+      "lines": [
+        "0.5",
+        "1.5",
+        "2.5"
+      ],
+      "settlement": "full_time",
+      "period": "second_half"
+    },
+    "asian_handicap": {
+      "family": "handicap",
+      "labels": [],
+      "settlement": "full_time",
+      "period": "full_time",
+      "push": true
+    },
+    "moneyline": {
+      "family": "fixed",
+      "labels": [
+        "1",
+        "2"
+      ],
+      "settlement": "full_time_incl_ot",
+      "period": "full_time"
+    },
+    "moneyline_3way": {
+      "family": "fixed",
+      "labels": [
+        "1",
+        "X",
+        "2"
+      ],
+      "settlement": "regulation",
+      "period": "full_time"
+    },
+    "handicap": {
+      "family": "handicap",
+      "labels": [],
+      "settlement": "regulation",
+      "period": "full_time",
+      "push": true
+    },
+    "total": {
+      "family": "total",
+      "labels": [],
+      "settlement": "regulation",
+      "period": "full_time",
+      "push": true
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "clocks": {
+    "integrity_now": "2030-01-01T17:02:00",
+    "pricing_now": "2030-01-01T17:03:00"
+  },
+  "matches": [
+    {
+      "away_team": "Late Clock Away",
+      "betradar_id": "br:late-clock",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "late-clock-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Late Clock Home",
+      "is_live": true,
+      "kickoff": "2030-01-01T16:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 3.2
+            },
+            {
+              "label": "X",
+              "value": 1.2
+            },
+            {
+              "label": "2",
+              "value": 1.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/late-clock-mbet"
+    },
+    {
+      "away_team": "Late Clock Away",
+      "betradar_id": "br:late-clock",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "late-clock-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Late Clock Home",
+      "is_live": true,
+      "kickoff": "2030-01-01T16:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.2
+            },
+            {
+              "label": "X",
+              "value": 3.2
+            },
+            {
+              "label": "2",
+              "value": 1.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/late-clock-wwin"
+    },
+    {
+      "away_team": "Late Clock Away",
+      "betradar_id": "br:late-clock",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "late-clock-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Late Clock Home",
+      "is_live": true,
+      "kickoff": "2030-01-01T16:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.2
+            },
+            {
+              "label": "X",
+              "value": 1.2
+            },
+            {
+              "label": "2",
+              "value": 3.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/late-clock-sportplus"
+    }
+  ],
+  "mode": "live",
+  "name": "late-phase-clocks-stale",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "live_odds_ttl_seconds": 60,
+    "odds_ttl_seconds": 60,
+    "price_guard": false
+  }
+}

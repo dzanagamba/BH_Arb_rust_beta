@@ -1,0 +1,173 @@
+{
+  "bookmaker": "mbet",
+  "mode": "prematch",
+  "captured_at": "2026-11-12",
+  "endpoint": "https://api.mbet.ba/events_cached?live=false&offer_plan=true&fields=all&lang=ba&limit=100&offset=0&start=2026-11-12T13:12:00.881247Z&end=2026-11-26T13:12:00.881247Z&orderBy=startTimeAsc",
+  "source": "live_api_response",
+  "payload_kind": "mbet_event_odds",
+  "provenance": "odds{} of one football event (id 'e:fb:wol-uni:0008') from the live MBet events_cached response, filtered to the oddtype keys the registry maps plus one excluded market family. One complete `ofb:hc` line group is kept as well: it is a three-way handicap (H1/HX/H2), not an Asian line, and the scanner prices neither (SR10-5).",
+  "unpriced_families": {
+    "ofb:hc": "three-way handicap keyed by the home line; not priced — the operator declined new market types (SR10-8)"
+  },
+  "dropped_fields": [
+    "extras",
+    "manual_status",
+    "special_value",
+    "special_value_order",
+    "keyboard_code_oddtype",
+    "special_value_history",
+    "result",
+    "settlement"
+  ],
+  "excluded_ids_present": [
+    {
+      "id": "ofb:dnb",
+      "context": "ofb:dnb:1"
+    }
+  ],
+  "context": {
+    "id_sport": "fb"
+  },
+  "bets": {
+    "ofb:fs:1": {
+      "value": 2.4,
+      "market_key": "ofb:fs",
+      "oddtype_key": "ofb:fs:1",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:fs:X": {
+      "value": 3.5,
+      "market_key": "ofb:fs",
+      "oddtype_key": "ofb:fs:X",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:fs:2": {
+      "value": 2.4,
+      "market_key": "ofb:fs",
+      "oddtype_key": "ofb:fs:2",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:dc:1X": {
+      "value": 1.48,
+      "market_key": "ofb:dc",
+      "oddtype_key": "ofb:dc:1X",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:dc:12": {
+      "value": 1.22,
+      "market_key": "ofb:dc",
+      "oddtype_key": "ofb:dc:12",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:dc:X2": {
+      "value": 1.47,
+      "market_key": "ofb:dc",
+      "oddtype_key": "ofb:dc:X2",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:gg:GG": {
+      "value": 1.38,
+      "market_key": "ofb:gg",
+      "oddtype_key": "ofb:gg:GG",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:gg:NG": {
+      "value": 2.73,
+      "market_key": "ofb:gg",
+      "oddtype_key": "ofb:gg:NG",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:2+": {
+      "value": 1.13,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:2+",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:0-1": {
+      "value": 5,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:0-1",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:3+": {
+      "value": 1.43,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:3+",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:0-2": {
+      "value": 2.5,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:0-2",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:4+": {
+      "value": 2.09,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:4+",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:tg:0-3": {
+      "value": 1.61,
+      "market_key": "ofb:tg",
+      "oddtype_key": "ofb:tg:0-3",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:hc:H1|1.0": {
+      "value": 1.51,
+      "market_key": "ofb:hc",
+      "oddtype_key": "ofb:hc:H1|1.0",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:hc:HX|1.0": {
+      "value": 4.33,
+      "market_key": "ofb:hc",
+      "oddtype_key": "ofb:hc:HX|1.0",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:hc:H2|1.0": {
+      "value": 4.33,
+      "market_key": "ofb:hc",
+      "oddtype_key": "ofb:hc:H2|1.0",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    },
+    "ofb:dnb:1": {
+      "value": 1.87,
+      "market_key": "ofb:dnb",
+      "oddtype_key": "ofb:dnb:1",
+      "market_status": "ACTIVE",
+      "oddtype_status": 1
+    }
+  },
+  "recorded_at": "2026-11-12T13:12:02+00:00",
+  "recorded_at_source": "capture",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "2",
+  "expected_markets": [
+    "1x2",
+    "btts",
+    "double_chance",
+    "over_under_1_5",
+    "over_under_2_5",
+    "over_under_3_5"
+  ],
+  "uncovered_registry_rows": []
+}

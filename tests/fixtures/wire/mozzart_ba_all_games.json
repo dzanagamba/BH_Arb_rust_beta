@@ -1,0 +1,6763 @@
+{
+ "bookmaker": "mozzartbet",
+ "mode": "prematch",
+ "captured_at": "2026-11-21T03:00:00+00:00",
+ "source": "live_api_response",
+ "payload_kind": "mozzart_ba_wire",
+ "status": 200,
+ "endpoint": "GET https://www.mozzart.ba/getAllGames",
+ "provenance": "SR12-6, operator extension 2026-11-21. The market catalog, captured 03:00 UTC with plain httpx. Sport 1 is kept with the union group ('Kompletna ponuda', every priced subgame of the sport, verbatim) and two of the display groups; the other sports are dropped.",
+ "payload": {
+  "1": [
+   {
+    "id": "5ada3fc8df923343c250512b",
+    "name": "Kompletna ponuda",
+    "subgameIds": [
+     1001001001,
+     1001001002,
+     1001001003,
+     1001002001,
+     1001002002,
+     1001002003,
+     1001089001,
+     1001089003,
+     1001002001,
+     1001002002,
+     1001002003,
+     1001130001,
+     1001130002,
+     1001130003,
+     1001130008,
+     1001130009,
+     1001130007,
+     1001130004,
+     1001130010,
+     1001130005,
+     1001130011,
+     1001130006,
+     1001141032,
+     1001141033,
+     1001141034,
+     1001130013,
+     1001130020,
+     1001130014,
+     1001130015,
+     1001130016,
+     1001130017,
+     1001130018,
+     1001130019,
+     1001003001,
+     1001003012,
+     1001003002,
+     1001003004,
+     1001003013,
+     1001003005,
+     1001003026,
+     1001003007,
+     1001003017,
+     1001003008,
+     1001003024,
+     1001003020,
+     1001003027,
+     1001003034,
+     1001003003,
+     1001003018,
+     1001003021,
+     1001003014,
+     1001003019,
+     1001003022,
+     1001003028,
+     1001003025,
+     1001003006,
+     1001003029,
+     1001003030,
+     1001003031,
+     1001003035,
+     1001003015,
+     1001003036,
+     1001003016,
+     1001003037,
+     1001003032,
+     1001003038,
+     1001003033,
+     1001003029,
+     1001003030,
+     1001003031,
+     1001003035,
+     1001003015,
+     1001003036,
+     1001003016,
+     1001003037,
+     1001003032,
+     1001003038,
+     1001003033,
+     1001026001,
+     1001026002,
+     1001180001,
+     1001180002,
+     1001153001,
+     1001153002,
+     1001179001,
+     1001179002,
+     1001131003,
+     1001131001,
+     1001131009,
+     1001131002,
+     1001131010,
+     1001131008,
+     1001131015,
+     1001131016,
+     1001131017,
+     1001131011,
+     1001131013,
+     1001131012,
+     1001131014,
+     1001131005,
+     1001131006,
+     1001131007,
+     1001131018,
+     1001131019,
+     1001131020,
+     1001131021,
+     1001131022,
+     1001131023,
+     1001131024,
+     1001131025,
+     1001132003,
+     1001132001,
+     1001132009,
+     1001132002,
+     1001132010,
+     1001132008,
+     1001132015,
+     1001132016,
+     1001132017,
+     1001132011,
+     1001132013,
+     1001132012,
+     1001132014,
+     1001132005,
+     1001132006,
+     1001132007,
+     1001132018,
+     1001132025,
+     1001132024,
+     1001132023,
+     1001132022,
+     1001132021,
+     1001132020,
+     1001132019,
+     1001004001,
+     1001004002,
+     1001004003,
+     1001297001,
+     1001297002,
+     1001297003,
+     1001139001,
+     1001139002,
+     1001008008,
+     1001008001,
+     1001008005,
+     1001008002,
+     1001008009,
+     1001008003,
+     1001008010,
+     1001008006,
+     1001008004,
+     1001008011,
+     1001008013,
+     1001008012,
+     1001008014,
+     1001008008,
+     1001128003,
+     1001128001,
+     1001128004,
+     1001128002,
+     1001128005,
+     1001128007,
+     1001128006,
+     1001129003,
+     1001129001,
+     1001129004,
+     1001129002,
+     1001129005,
+     1001129007,
+     1001129006,
+     1001297001,
+     1001297002,
+     1001297003,
+     1001139001,
+     1001139002,
+     1001008008,
+     1001008001,
+     1001008005,
+     1001008002,
+     1001008009,
+     1001008003,
+     1001008010,
+     1001008006,
+     1001008004,
+     1001008011,
+     1001008013,
+     1001008012,
+     1001008014,
+     1001008008,
+     1001128003,
+     1001128001,
+     1001128004,
+     1001128002,
+     1001128005,
+     1001128007,
+     1001128006,
+     1001129003,
+     1001129001,
+     1001129004,
+     1001129002,
+     1001129005,
+     1001129007,
+     1001129006,
+     1001019001,
+     1001019002,
+     1001019003,
+     1001205001,
+     1001205002,
+     1001205003,
+     1001009008,
+     1001009001,
+     1001009005,
+     1001009002,
+     1001009009,
+     1001009003,
+     1001009010,
+     1001009006,
+     1001009004,
+     1001009011,
+     1001009013,
+     1001009012,
+     1001009014,
+     1001009008,
+     1001142003,
+     1001142001,
+     1001142004,
+     1001142002,
+     1001142005,
+     1001142007,
+     1001142006,
+     1001143003,
+     1001143001,
+     1001143004,
+     1001143002,
+     1001143005,
+     1001143007,
+     1001143006,
+     1001009008,
+     1001009001,
+     1001009005,
+     1001009002,
+     1001009009,
+     1001009003,
+     1001009010,
+     1001009006,
+     1001009004,
+     1001009011,
+     1001009013,
+     1001009012,
+     1001009014,
+     1001009008,
+     1001142003,
+     1001142001,
+     1001142004,
+     1001142002,
+     1001142005,
+     1001142007,
+     1001142006,
+     1001143003,
+     1001143001,
+     1001143004,
+     1001143002,
+     1001143005,
+     1001143007,
+     1001143006,
+     1001141017,
+     1001141015,
+     1001141014,
+     1001141109,
+     1001141031,
+     1001141030,
+     1001141112,
+     1001141113,
+     1001141114,
+     1001141115,
+     1001141116,
+     1001141117,
+     1001141118,
+     1001141119,
+     1001141165,
+     1001141166,
+     1001141167,
+     1001141172,
+     1001141174,
+     1001141175,
+     1001141169,
+     1001141170,
+     1001141171,
+     1001141168,
+     1001141173,
+     1001141017,
+     1001141015,
+     1001141014,
+     1001141109,
+     1001141031,
+     1001141030,
+     1001141112,
+     1001141113,
+     1001141114,
+     1001141115,
+     1001141116,
+     1001141117,
+     1001141118,
+     1001141119,
+     1001141165,
+     1001141166,
+     1001141167,
+     1001141172,
+     1001141174,
+     1001141175,
+     1001141169,
+     1001141170,
+     1001141171,
+     1001141168,
+     1001141173,
+     1001016001,
+     1001016003,
+     1001016002,
+     1001016001,
+     1001016003,
+     1001016002,
+     1001007001,
+     1001007000,
+     1001007002,
+     1001140001,
+     1001140002,
+     1001140003,
+     1001140004,
+     1001140005,
+     1001140006,
+     1001140001,
+     1001140002,
+     1001140003,
+     1001140004,
+     1001140005,
+     1001140006,
+     1001005001,
+     1001005010,
+     1001005002,
+     1001005003,
+     1001005004,
+     1001005011,
+     1001005005,
+     1001005012,
+     1001005006,
+     1001005013,
+     1001005007,
+     1001005008,
+     1001005009,
+     1001005014,
+     1001005015,
+     1001005017,
+     1001005016,
+     1001005021,
+     1001005023,
+     1001005022,
+     1001005018,
+     1001005020,
+     1001005019,
+     1001005015,
+     1001005017,
+     1001005016,
+     1001005021,
+     1001005023,
+     1001005022,
+     1001005018,
+     1001005020,
+     1001005019,
+     1001141010,
+     1001141035,
+     1001141001,
+     1001141036,
+     1001141012,
+     1001141038,
+     1001141140,
+     1001141007,
+     1001141039,
+     1001141141,
+     1001141142,
+     1001141040,
+     1001141143,
+     1001141144,
+     1001141107,
+     1001141107,
+     1001141106,
+     1001141106,
+     1001141108,
+     1001141108,
+     1001141011,
+     1001141011,
+     1001141072,
+     1001141072,
+     1001141002,
+     1001141002,
+     1001141073,
+     1001141073,
+     1001141013,
+     1001141013,
+     1001141075,
+     1001141075,
+     1001141145,
+     1001141008,
+     1001141008,
+     1001141076,
+     1001141076,
+     1001141164,
+     1001141146,
+     1001141077,
+     1001141077,
+     1001141148,
+     1001141149,
+     1001141178,
+     1001141180,
+     1001141182,
+     1001141184,
+     1001141186,
+     1001141188,
+     1001141179,
+     1001141181,
+     1001141183,
+     1001141185,
+     1001141187,
+     1001141189,
+     1001141054,
+     1001141055,
+     1001141056,
+     1001141091,
+     1001141092,
+     1001141093,
+     1001141018,
+     1001141037,
+     1001141003,
+     1001141019,
+     1001141074,
+     1001141004,
+     1001141054,
+     1001141055,
+     1001141056,
+     1001141091,
+     1001141092,
+     1001141093,
+     1001141051,
+     1001141047,
+     1001141052,
+     1001141048,
+     1001141049,
+     1001141120,
+     1001141121,
+     1001141122,
+     1001141123,
+     1001141124,
+     1001141125,
+     1001141126,
+     1001141128,
+     1001141127,
+     1001141132,
+     1001141129,
+     1001141130,
+     1001141131,
+     1001141088,
+     1001141088,
+     1001141084,
+     1001141084,
+     1001141089,
+     1001141089,
+     1001141085,
+     1001141085,
+     1001141086,
+     1001141086,
+     1001141133,
+     1001141134,
+     1001141135,
+     1001141136,
+     1001141137,
+     1001141138,
+     1001141139,
+     1001141057,
+     1001141058,
+     1001141059,
+     1001141094,
+     1001141095,
+     1001141096,
+     1001141053,
+     1001141050,
+     1001141090,
+     1001141087,
+     1001141057,
+     1001141058,
+     1001141059,
+     1001141094,
+     1001141095,
+     1001141096,
+     1001141053,
+     1001141050,
+     1001141090,
+     1001141087,
+     1001141156,
+     1001141041,
+     1001141041,
+     1001141150,
+     1001141005,
+     1001141005,
+     1001141110,
+     1001141110,
+     1001141155,
+     1001141042,
+     1001141042,
+     1001141043,
+     1001141043,
+     1001141151,
+     1001141152,
+     1001141044,
+     1001141044,
+     1001141153,
+     1001141154,
+     1001141060,
+     1001141060,
+     1001141063,
+     1001141063,
+     1001141061,
+     1001141061,
+     1001141062,
+     1001141062,
+     1001141064,
+     1001141064,
+     1001141065,
+     1001141065,
+     1001141066,
+     1001141066,
+     1001141070,
+     1001141070,
+     1001141069,
+     1001141069,
+     1001141097,
+     1001141097,
+     1001141100,
+     1001141100,
+     1001141098,
+     1001141098,
+     1001141099,
+     1001141099,
+     1001141101,
+     1001141101,
+     1001141102,
+     1001141102,
+     1001141103,
+     1001141103,
+     1001141163,
+     1001141078,
+     1001141078,
+     1001141157,
+     1001141016,
+     1001141016,
+     1001141111,
+     1001141111,
+     1001141162,
+     1001141079,
+     1001141079,
+     1001141080,
+     1001141080,
+     1001141158,
+     1001141159,
+     1001141081,
+     1001141081,
+     1001141160,
+     1001141161,
+     1001141176,
+     1001141177,
+     1001141045,
+     1001141046,
+     1001141006,
+     1001141067,
+     1001141068,
+     1001141071,
+     1001141104,
+     1001141105,
+     1001141082,
+     1001141083,
+     1001141021,
+     1001141045,
+     1001141046,
+     1001141006,
+     1001141067,
+     1001141068,
+     1001141071,
+     1001141104,
+     1001141105,
+     1001141082,
+     1001141083,
+     1001141021,
+     1001154001,
+     1001154004,
+     1001154002,
+     1001154003,
+     1001154005,
+     1001154006,
+     1001154007,
+     1001020010,
+     1001020020,
+     1001020030,
+     1001020040,
+     1001020021,
+     1001020031,
+     1001020041,
+     1001020032,
+     1001020042,
+     1001020043,
+     1001020000,
+     1001020011,
+     1001020022,
+     1001020033,
+     1001020001,
+     1001020002,
+     1001020003,
+     1001020004,
+     1001020012,
+     1001020013,
+     1001020014,
+     1001020023,
+     1001020024,
+     1001383001,
+     1001702001,
+     1001772001,
+     1001772002,
+     1001384001,
+     1001385001,
+     1001493001,
+     1001493002,
+     1001390001,
+     1001393001,
+     1001394001,
+     1001715001,
+     1001395001,
+     1001395002,
+     1001773001,
+     1001773002,
+     1001774001,
+     1001774002,
+     1001775001,
+     1001775002,
+     1001776001,
+     1001776002,
+     1001041001,
+     1001041002,
+     1001059001,
+     1001059003,
+     1001060001,
+     1001060003,
+     1001061001,
+     1001061003,
+     1001051001,
+     1001051003,
+     1001045001,
+     1001045003,
+     1001046001,
+     1001046003,
+     1001047001,
+     1001047003,
+     1001048001,
+     1001048003,
+     1001049001,
+     1001049003,
+     1001050001,
+     1001050003,
+     1001072001,
+     1001072003,
+     1001080001,
+     1001080003,
+     1001058001,
+     1001058003,
+     1001062001,
+     1001062003,
+     1001063001,
+     1001063003,
+     1001060001,
+     1001060003,
+     1001061001,
+     1001061003,
+     1001068001,
+     1001068003,
+     1001069001,
+     1001069003,
+     1001070001,
+     1001070003,
+     1001071001,
+     1001071003,
+     1001064001,
+     1001064003,
+     1001065001,
+     1001065003,
+     1001066001,
+     1001066003,
+     1001067001,
+     1001067003,
+     1001073001,
+     1001073003,
+     1001074001,
+     1001074003,
+     1001075001,
+     1001075003,
+     1001051001,
+     1001051003,
+     1001081001,
+     1001081003,
+     1001082001,
+     1001082003,
+     1001083001,
+     1001083003,
+     1001079001,
+     1001079003,
+     1001039001,
+     1001039003,
+     1001034001,
+     1001034002,
+     1001036001,
+     1001036003,
+     1001033001,
+     1001033002,
+     1001032001,
+     1001032002,
+     1001038001,
+     1001038003,
+     1001089001,
+     1001089003,
+     1001016001,
+     1001016003,
+     1001016002,
+     1001016001,
+     1001016003,
+     1001016002
+    ],
+    "prioritySubgameIds": [
+     1001001001,
+     1001001002,
+     1001001003,
+     1001002001,
+     1001002002,
+     1001002003,
+     1001003002,
+     1001003012,
+     1001003004,
+     1001130001,
+     1001130002,
+     1001130003,
+     1001141017,
+     1001141015
+    ],
+    "priorityHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776604,
+        "languageCode": "bs",
+        "name": "Konačan ishod",
+        "shortName": "ki",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001001001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču "
+       },
+       {
+        "id": 1001001002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Meč će se završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001001003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776910,
+        "languageCode": "bs",
+        "name": "Dupla šansa",
+        "shortName": "ds",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001002001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču ili će se meč završiti nerjiešenim rezultatom"
+       },
+       {
+        "id": 1001002002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti na meču"
+       },
+       {
+        "id": 1001002003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču ili će se meč završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003002,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001003012,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2"
+       },
+       {
+        "id": 1001003004,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3233,
+        "languageCode": "bs",
+        "name": "Oba tima daju gol",
+        "shortName": "tgg",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001130001,
+        "languageCode": "bs",
+        "name": "GG",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol na meču"
+       },
+       {
+        "id": 1001130002,
+        "languageCode": "bs",
+        "name": "ng",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol na meču"
+       },
+       {
+        "id": 1001130003,
+        "languageCode": "bs",
+        "name": "gg3+",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol na meču i zbir golova će biti najmanje 3"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Broj golova u prvom i drugom poluvremenu",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141017,
+        "languageCode": "bs",
+        "name": "1+I&1+II",
+        "shortName": null,
+        "description": "U oba poluvremena će biti postignut najmanje po 1 gol"
+       },
+       {
+        "id": 1001141015,
+        "languageCode": "bs",
+        "name": "1+I&2+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignut najmanje 1 gol i u drugom najmanje 2 gola"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ],
+    "regularHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776604,
+        "languageCode": "bs",
+        "name": "Konačan ishod",
+        "shortName": "ki",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001001001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču "
+       },
+       {
+        "id": 1001001002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Meč će se završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001001003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776910,
+        "languageCode": "bs",
+        "name": "Dupla šansa",
+        "shortName": "ds",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001002001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču ili će se meč završiti nerjiešenim rezultatom"
+       },
+       {
+        "id": 1001002002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti na meču"
+       },
+       {
+        "id": 1001002003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču ili će se meč završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776222,
+        "languageCode": "bs",
+        "name": "Prolaz",
+        "shortName": "pr",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001089001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će proći u sljedeću fazu"
+       },
+       {
+        "id": 1001089003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će proći u sljedeću fazu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3233,
+        "languageCode": "bs",
+        "name": "Oba tima daju gol",
+        "shortName": "tgg",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001130001,
+        "languageCode": "bs",
+        "name": "GG",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol na meču"
+       },
+       {
+        "id": 1001130002,
+        "languageCode": "bs",
+        "name": "ng",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol na meču"
+       },
+       {
+        "id": 1001130003,
+        "languageCode": "bs",
+        "name": "gg3+",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol na meču i zbir golova će biti najmanje 3"
+       },
+       {
+        "id": 1001130008,
+        "languageCode": "bs",
+        "name": "negg3+",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol ili će zbir golova na meču biti najviše 2"
+       },
+       {
+        "id": 1001130009,
+        "languageCode": "bs",
+        "name": "gg4+",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol na meču i zbir golova će biti najmanje 4"
+       },
+       {
+        "id": 1001130007,
+        "languageCode": "bs",
+        "name": "t1&t2 2+",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po 2 gola na meču"
+       },
+       {
+        "id": 1001130004,
+        "languageCode": "bs",
+        "name": "1gg",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001130010,
+        "languageCode": "bs",
+        "name": "1ng",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001130005,
+        "languageCode": "bs",
+        "name": "2gg",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001130011,
+        "languageCode": "bs",
+        "name": "2ng",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001130006,
+        "languageCode": "bs",
+        "name": "ggI&ggII",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol u oba poluvremena"
+       },
+       {
+        "id": 1001141032,
+        "languageCode": "bs",
+        "name": "gg&ng",
+        "shortName": null,
+        "description": "Oba tima će postići najmanje po gol u prvom poluvremenu i bar jedan tim neće postići gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001141033,
+        "languageCode": "bs",
+        "name": "ng&gg",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol u prvom poluvremenu i oba tima će postici najmanje po gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001141034,
+        "languageCode": "bs",
+        "name": "ng&ng",
+        "shortName": null,
+        "description": "Bar jedan tim neće postići gol u prvom poluvremenu i bar jedan tim neće postići gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001130013,
+        "languageCode": "bs",
+        "name": "gg&I1+",
+        "shortName": null,
+        "description": "Oba tima postižu minimum po gol i ukupno golova biće najmanje 1 u prvom poluvremenu"
+       },
+       {
+        "id": 1001130020,
+        "languageCode": "bs",
+        "name": "GG&2+I",
+        "shortName": null,
+        "description": "Oba tima ce postići gol na meču i zbir golova u prvom poluvremenu će biti najmanje 2"
+       },
+       {
+        "id": 1001130014,
+        "languageCode": "bs",
+        "name": "GG&2+II",
+        "shortName": null,
+        "description": "Oba tima će postići gol na meču i zbir golova u drugom poluvremenu će biti najmanje 2"
+       },
+       {
+        "id": 1001130015,
+        "languageCode": "bs",
+        "name": "IGG&3+",
+        "shortName": null,
+        "description": "Oba tima će postići gol u prvom poluvremenu i zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001130016,
+        "languageCode": "bs",
+        "name": "IIGG&3+",
+        "shortName": null,
+        "description": "Oba tima će postići gol u drugom poluvremenu i zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001130017,
+        "languageCode": "bs",
+        "name": "IGG&4+",
+        "shortName": null,
+        "description": "Oba tima će postići gol u prvom poluvremenu i zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001130018,
+        "languageCode": "bs",
+        "name": "IIGG&4+",
+        "shortName": null,
+        "description": "Oba tima će postići gol u drugom poluvremenu i zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001130019,
+        "languageCode": "bs",
+        "name": "GG& I1+ II1+",
+        "shortName": null,
+        "description": "Oba tima će postići gol na meču i biće postignut po najmanje 1 gol u oba poluvremena"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova na meču",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003001,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 1"
+       },
+       {
+        "id": 1001003012,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2"
+       },
+       {
+        "id": 1001003002,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001003004,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001003013,
+        "languageCode": "bs",
+        "name": "0-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 3"
+       },
+       {
+        "id": 1001003005,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001003026,
+        "languageCode": "bs",
+        "name": "0-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 4"
+       },
+       {
+        "id": 1001003007,
+        "languageCode": "bs",
+        "name": "5+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 5"
+       },
+       {
+        "id": 1001003017,
+        "languageCode": "bs",
+        "name": "6+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 6"
+       },
+       {
+        "id": 1001003008,
+        "languageCode": "bs",
+        "name": "7+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 7"
+       },
+       {
+        "id": 1001003024,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 1 ili 2"
+       },
+       {
+        "id": 1001003020,
+        "languageCode": "bs",
+        "name": "1-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 3"
+       },
+       {
+        "id": 1001003027,
+        "languageCode": "bs",
+        "name": "1-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 4"
+       },
+       {
+        "id": 1001003034,
+        "languageCode": "bs",
+        "name": "1-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 5"
+       },
+       {
+        "id": 1001003003,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 2 ili 3"
+       },
+       {
+        "id": 1001003018,
+        "languageCode": "bs",
+        "name": "2-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 4"
+       },
+       {
+        "id": 1001003021,
+        "languageCode": "bs",
+        "name": "2-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 5"
+       },
+       {
+        "id": 1001003014,
+        "languageCode": "bs",
+        "name": "2-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 6"
+       },
+       {
+        "id": 1001003019,
+        "languageCode": "bs",
+        "name": "3-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 3 ili 4"
+       },
+       {
+        "id": 1001003022,
+        "languageCode": "bs",
+        "name": "3-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3 a najviše 5"
+       },
+       {
+        "id": 1001003028,
+        "languageCode": "bs",
+        "name": "3-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3 a najviše 6"
+       },
+       {
+        "id": 1001003025,
+        "languageCode": "bs",
+        "name": "4-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 4 ili 5"
+       },
+       {
+        "id": 1001003006,
+        "languageCode": "bs",
+        "name": "4-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 4 a najviše 6"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova - Par/Nepar",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003029,
+        "languageCode": "bs",
+        "name": "par",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti paran broj"
+       },
+       {
+        "id": 1001003030,
+        "languageCode": "bs",
+        "name": "nepar",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti neparan broj"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Tačan broj golova na meču",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003031,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 1"
+       },
+       {
+        "id": 1001003035,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 1"
+       },
+       {
+        "id": 1001003015,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 2"
+       },
+       {
+        "id": 1001003036,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 2"
+       },
+       {
+        "id": 1001003016,
+        "languageCode": "bs",
+        "name": "3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 3"
+       },
+       {
+        "id": 1001003037,
+        "languageCode": "bs",
+        "name": "ne 3",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 3"
+       },
+       {
+        "id": 1001003032,
+        "languageCode": "bs",
+        "name": "4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 4"
+       },
+       {
+        "id": 1001003038,
+        "languageCode": "bs",
+        "name": "ne 4",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 4"
+       },
+       {
+        "id": 1001003033,
+        "languageCode": "bs",
+        "name": "5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 5"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776886,
+        "languageCode": "bs",
+        "name": "Winner",
+        "shortName": "w",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001026001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti u regularnom vremenu a u slučaju neriješenog rezultata obračunava se kvota 1"
+       },
+       {
+        "id": 1001026002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u regularnom vremenu a u slučaju neriješenog rezultata obračunava se kvota 1"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 20006,
+        "languageCode": "bs",
+        "name": "Hendikep pobjeda",
+        "shortName": "h",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001180001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču sa najmanje 2 gola razlike"
+       },
+       {
+        "id": 1001180002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču sa najmanje 2 gola razlike"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 66066,
+        "languageCode": "bs",
+        "name": "Dupla pobjeda",
+        "shortName": "dp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001153001,
+        "languageCode": "bs",
+        "name": "1-1",
+        "shortName": null,
+        "description": "#team1 će pobijediti i u prvom i u drugom poluvremenu"
+       },
+       {
+        "id": 1001153002,
+        "languageCode": "bs",
+        "name": "2-2",
+        "shortName": null,
+        "description": "#team2 će pobijediti i u prvom i u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 20005,
+        "languageCode": "bs",
+        "name": "Sigurna pobjeda",
+        "shortName": "sp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001179001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti, pri čemu #team2 neće postići gol"
+       },
+       {
+        "id": 1001179002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti, pri čemu #team1 neće postići gol"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3234,
+        "languageCode": "bs",
+        "name": "Tim 1 daje gol",
+        "shortName": "tm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001131003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team1 neće postići gol na meču"
+       },
+       {
+        "id": 1001131001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol na meču"
+       },
+       {
+        "id": 1001131009,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team1 će postići najviše 1 gol na meču"
+       },
+       {
+        "id": 1001131002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001131010,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team1 će postići najviše 2 gola na meču"
+       },
+       {
+        "id": 1001131008,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 3 gola  na meču"
+       },
+       {
+        "id": 1001131015,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team1 će postići 1 ili 2 gola na meču"
+       },
+       {
+        "id": 1001131016,
+        "languageCode": "bs",
+        "name": "1-3",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 a najviše 3 gola na meču"
+       },
+       {
+        "id": 1001131017,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "#team1 će postići 2 ili 3 gola na meču"
+       },
+       {
+        "id": 1001131011,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će postići 1 gol na meču"
+       },
+       {
+        "id": 1001131013,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "#team1 neće postići 1 gol na meču"
+       },
+       {
+        "id": 1001131012,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team1 će postići 2 gola na meču"
+       },
+       {
+        "id": 1001131014,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "#team1 neće postići 2 gola na meču"
+       },
+       {
+        "id": 1001131005,
+        "languageCode": "bs",
+        "name": "12gg",
+        "shortName": null,
+        "description": "#team1 će postići najmanje po jedan gol u oba poluvremena"
+       },
+       {
+        "id": 1001131006,
+        "languageCode": "bs",
+        "name": "12ng",
+        "shortName": null,
+        "description": "#team1 neće postići gol bar u jednom poluvremenu"
+       },
+       {
+        "id": 1001131007,
+        "languageCode": "bs",
+        "name": "2+&gg",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola i #team2 će postići najmanje 1 gol na meču"
+       },
+       {
+        "id": 1001131018,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Tim 1 će postići najmanje 4 gola na meču"
+       },
+       {
+        "id": 1001131019,
+        "languageCode": "bs",
+        "name": "2+I&3+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola u prvom poluvremenu i najmanje 3 na meču"
+       },
+       {
+        "id": 1001131020,
+        "languageCode": "bs",
+        "name": "2+I&2+II",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola u prvom poluvremenu i najmanje 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001131021,
+        "languageCode": "bs",
+        "name": "2+I&1+II",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola u prvom poluvremenu i najmanje 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001131022,
+        "languageCode": "bs",
+        "name": "1+I&2+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol u prvom poluvremenu i najmanje 2 na meču"
+       },
+       {
+        "id": 1001131023,
+        "languageCode": "bs",
+        "name": "1+I&3+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol u prvom poluvremenu i najmanje 3 na meču"
+       },
+       {
+        "id": 1001131024,
+        "languageCode": "bs",
+        "name": "1+I&2+II",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol u prvom poluvremenu i najmanje 2 u drugom poluvremenu"
+       },
+       {
+        "id": 1001131025,
+        "languageCode": "bs",
+        "name": "0-1I&0-1II",
+        "shortName": null,
+        "description": "#team1 će postići najviše 1 gol u prvom poluvremenu i najviše 1 gol u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3235,
+        "languageCode": "bs",
+        "name": "Tim 2 daje gol",
+        "shortName": "tm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001132003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team2 neće postići gol na meču"
+       },
+       {
+        "id": 1001132001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol na meču"
+       },
+       {
+        "id": 1001132009,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team2 će postići najviše 1 gol na meču"
+       },
+       {
+        "id": 1001132002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001132010,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team2 će postići najviše 2 gola na meču"
+       },
+       {
+        "id": 1001132008,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001132015,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team2 će postići 1 ili 2 gola na meču"
+       },
+       {
+        "id": 1001132016,
+        "languageCode": "bs",
+        "name": "1-3",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 a najviše 3 gola na meču"
+       },
+       {
+        "id": 1001132017,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "#team2 će postići 2 ili 3 gola na meču"
+       },
+       {
+        "id": 1001132011,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team2 će postići 1 gol na meču"
+       },
+       {
+        "id": 1001132013,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "#team2 neće postići 1 gol na meču"
+       },
+       {
+        "id": 1001132012,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će postići 2 gola na meču"
+       },
+       {
+        "id": 1001132014,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "#team2 neće postići 2 gola na meču"
+       },
+       {
+        "id": 1001132005,
+        "languageCode": "bs",
+        "name": "12gg",
+        "shortName": null,
+        "description": "#team2 će postići najmanje po jedan gol u oba poluvremena"
+       },
+       {
+        "id": 1001132006,
+        "languageCode": "bs",
+        "name": "12ng",
+        "shortName": null,
+        "description": "#team2 neće postići gol bar u jednom poluvremenu"
+       },
+       {
+        "id": 1001132007,
+        "languageCode": "bs",
+        "name": "2+&gg",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola i #team1 će postići najmanje 1 gol na meču"
+       },
+       {
+        "id": 1001132018,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 4 gola na meču"
+       },
+       {
+        "id": 1001132025,
+        "languageCode": "bs",
+        "name": "2+I&3+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola u prvom poluvremenu i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001132024,
+        "languageCode": "bs",
+        "name": "2+I&2+II",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola u prvom poluvremenu i najmanje 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001132023,
+        "languageCode": "bs",
+        "name": "2+I&1+II",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola u prvom poluvremenu i najmanje 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001132022,
+        "languageCode": "bs",
+        "name": "1+I&2+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol u prvom poluvremenu i najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001132021,
+        "languageCode": "bs",
+        "name": "1+I&3+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol u prvom poluvremenu i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001132020,
+        "languageCode": "bs",
+        "name": "1+I&2+II",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol u prvom poluvremenu i najmanje 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001132019,
+        "languageCode": "bs",
+        "name": "0-1I&0-1II",
+        "shortName": null,
+        "description": "#team2 će postići najviše 1 gol u prvom poluvremenu i najviše 1 gol u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776690,
+        "languageCode": "bs",
+        "name": "Prvo poluvrijeme",
+        "shortName": "1pp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001004001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti u prvom poluvremenu"
+       },
+       {
+        "id": 1001004002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Prvo poluvrijeme će se završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001004003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u prvom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 20036,
+        "languageCode": "bs",
+        "name": "Dupla šansa prvo poluvrijeme",
+        "shortName": "ds1pp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001297001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti u prvom poluvremenu ili će se prvo poluvrijeme završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001297002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti u prvom poluvremenu"
+       },
+       {
+        "id": 1001297003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u prvom poluvremenu ili će se prvo poluvrijeme završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776882,
+        "languageCode": "bs",
+        "name": "Winner prvo poluvrijeme",
+        "shortName": "1pw",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001139001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti u prvom poluvremenu a u slučaju neriješenog rezultata obračunava se kvota 1"
+       },
+       {
+        "id": 1001139002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u prvom poluvremenu a u slučaju neriješenog rezultata obračunava se kvota 1"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776378,
+        "languageCode": "bs",
+        "name": "Ukupno golova prvo poluvrijeme",
+        "shortName": "1ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001008008,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "Prvo poluvrijeme će se završiti bez golova"
+       },
+       {
+        "id": 1001008001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najmanje 1"
+       },
+       {
+        "id": 1001008005,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najviše 1"
+       },
+       {
+        "id": 1001008002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najmanje 2"
+       },
+       {
+        "id": 1001008009,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najviše 2"
+       },
+       {
+        "id": 1001008003,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najmanje 3"
+       },
+       {
+        "id": 1001008010,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti 1 ili 2"
+       },
+       {
+        "id": 1001008006,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti 2 ili 3"
+       },
+       {
+        "id": 1001008004,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti najmanje 4"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776378,
+        "languageCode": "bs",
+        "name": "Tačan broj golova prvo poluvrijeme",
+        "shortName": "1ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001008011,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti 1"
+       },
+       {
+        "id": 1001008013,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu neće biti 1"
+       },
+       {
+        "id": 1001008012,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu će biti 2"
+       },
+       {
+        "id": 1001008014,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "Zbir golova u prvom poluvremenu neće biti 2"
+       },
+       {
+        "id": 1001008008,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "Prvo poluvrijeme će se završiti bez golova"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3231,
+        "languageCode": "bs",
+        "name": "Tim 1 golovi prvo poluvrijeme",
+        "shortName": "1tm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001128003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team1 neće postići gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001128001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001128004,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team1 će postići najviše 1 gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001128002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001128005,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team1 će postići najviše 2 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001128007,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 3 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001128006,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team1 će postići 1 ili 2 gola u prvom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3232,
+        "languageCode": "bs",
+        "name": "Tim 2 golovi prvo poluvrijeme",
+        "shortName": "1tm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001129003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team2 neće postići gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001129001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001129004,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team2 će postići najviše 1 gol u prvom poluvremenu"
+       },
+       {
+        "id": 1001129002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001129005,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team2 će postići najviše 2 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001129007,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 3 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001129006,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team2 će postici 1 ili 2 gola u prvom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776694,
+        "languageCode": "bs",
+        "name": "Drugo poluvrijeme",
+        "shortName": "2dp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001019001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti u drugom poluvremenu"
+       },
+       {
+        "id": 1001019002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "U drugom poluvremenu će biti nerješen rezultat"
+       },
+       {
+        "id": 1001019003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776232,
+        "languageCode": "bs",
+        "name": "Dupla šansa drugo poluvrijeme",
+        "shortName": "ds2p",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001205001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti u drugom poluvremenu ili će se drugo poluvrijeme završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001205002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti u drugom poluvremenu"
+       },
+       {
+        "id": 1001205003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti u drugom poluvremenu ili će se drugo poluvrijeme završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776692,
+        "languageCode": "bs",
+        "name": "Ukupno golova drugo poluvrijeme",
+        "shortName": "2ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001009008,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "Drugo poluvrijeme će se završiti bez golova"
+       },
+       {
+        "id": 1001009001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najmanje 1"
+       },
+       {
+        "id": 1001009005,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najviše 1"
+       },
+       {
+        "id": 1001009002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najmanje 2"
+       },
+       {
+        "id": 1001009009,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najviše 2"
+       },
+       {
+        "id": 1001009003,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najmanje 3"
+       },
+       {
+        "id": 1001009010,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti 1 ili 2"
+       },
+       {
+        "id": 1001009006,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti 2 ili 3"
+       },
+       {
+        "id": 1001009004,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti najmanje 4"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776692,
+        "languageCode": "bs",
+        "name": "Tačan broj golova drugo poluvrijeme",
+        "shortName": "2ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001009011,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti 1"
+       },
+       {
+        "id": 1001009013,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu neće biti 1"
+       },
+       {
+        "id": 1001009012,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu će biti 2"
+       },
+       {
+        "id": 1001009014,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "Zbir golova u drugom poluvremenu neće biti 2"
+       },
+       {
+        "id": 1001009008,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "Drugo poluvrijeme će se završiti bez golova"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1695,
+        "languageCode": "bs",
+        "name": "Tim 1 golovi drugo poluvrijeme",
+        "shortName": "2tm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001142003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team1 neće postići gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001142001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001142004,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team1 ce postići najviše 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001142002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001142005,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team1 će postići najviše 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001142007,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team1 će postići najmanje 3 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001142006,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team1 će postići 1 ili 2 gola u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1696,
+        "languageCode": "bs",
+        "name": "Tim 2 golovi drugo poluvrijeme",
+        "shortName": "2tm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001143003,
+        "languageCode": "bs",
+        "name": "0",
+        "shortName": null,
+        "description": "#team2 neće postići gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001143001,
+        "languageCode": "bs",
+        "name": "1+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001143004,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "#team2 će postići najviše 1 gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001143002,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001143005,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "#team2 će postići najviše 2 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001143007,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "#team2 će postići najmanje 3 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001143006,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team2 će postići 1 ili 2 gola u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Broj golova u prvom i drugom poluvremenu",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141017,
+        "languageCode": "bs",
+        "name": "1+I&1+II",
+        "shortName": null,
+        "description": "U oba poluvremena će biti postignut najmanje po 1 gol"
+       },
+       {
+        "id": 1001141015,
+        "languageCode": "bs",
+        "name": "1+I&2+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignut najmanje 1 gol i u drugom najmanje 2 gola"
+       },
+       {
+        "id": 1001141014,
+        "languageCode": "bs",
+        "name": "2+I&1+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuta najmanje 2 gola i u drugom najmanje 1"
+       },
+       {
+        "id": 1001141109,
+        "languageCode": "bs",
+        "name": "2+I&2+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuta najmanje 2 gola i u drugom najmanje 2"
+       },
+       {
+        "id": 1001141031,
+        "languageCode": "bs",
+        "name": "2+I&3+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuta najmanje 2 gola i u drugom najmanje 3"
+       },
+       {
+        "id": 1001141030,
+        "languageCode": "bs",
+        "name": "2+I&4+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuta najmanje 2 gola i zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001141112,
+        "languageCode": "bs",
+        "name": "I0-1&II0-1",
+        "shortName": null,
+        "description": "Ukupno golova biće najviše 1 u prvom i najviše 1 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141113,
+        "languageCode": "bs",
+        "name": "I0-1&II0-2",
+        "shortName": null,
+        "description": "Ukupno golova biće najviše 1 u prvom i najviše 2 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141114,
+        "languageCode": "bs",
+        "name": "I0-1&II0-3",
+        "shortName": null,
+        "description": "Ukupno golova biće najviše 1 u prvom i najviše 3 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141115,
+        "languageCode": "bs",
+        "name": "I0-2&II0-2",
+        "shortName": null,
+        "description": "Ukupno golova biće najviše 2 u prvom i najviše 2 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141116,
+        "languageCode": "bs",
+        "name": "I1-2&II1-2",
+        "shortName": null,
+        "description": "Ukupno golova biće 1 ili 2 u prvom poluvremenu i 1 ili 2 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141117,
+        "languageCode": "bs",
+        "name": "I1-3&II1-3",
+        "shortName": null,
+        "description": "Ukupno golova biće 1, 2 ili 3 u prvom poluvremenu i 1, 2 ili 3 u drugom poluvremenu"
+       },
+       {
+        "id": 1001141118,
+        "languageCode": "bs",
+        "name": "I1+&2+",
+        "shortName": null,
+        "description": "Ukupno golova biće najmanje 1 u prvom poluvremenu i najmanje 2 na meču"
+       },
+       {
+        "id": 1001141119,
+        "languageCode": "bs",
+        "name": "I1+&3+",
+        "shortName": null,
+        "description": "Ukupno golova biće najmanje 1 u prvom poluvremenu i najmanje 3 na meču"
+       },
+       {
+        "id": 1001141165,
+        "languageCode": "bs",
+        "name": "1-2I&3+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postugnuto tačno 1 ili 2 gola i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141166,
+        "languageCode": "bs",
+        "name": "1-2I&4+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto tačno 1 ili 2 gola i najmanje 4 na meču"
+       },
+       {
+        "id": 1001141167,
+        "languageCode": "bs",
+        "name": "2-3I&4+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto tačno 2 ili 3 gola i najmanje 4 na meču"
+       },
+       {
+        "id": 1001141172,
+        "languageCode": "bs",
+        "name": "2+I&3+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto najmanje 2 gola i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141174,
+        "languageCode": "bs",
+        "name": "0-1I&2+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignut najviše 1 gol , a u drugom poluvremenu najmanje 2 gola"
+       },
+       {
+        "id": 1001141175,
+        "languageCode": "bs",
+        "name": "0-2I&2+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu biće postignuto najviše 2 gola, a u drugom poluvremenu najmanje 2 gola"
+       },
+       {
+        "id": 1001141169,
+        "languageCode": "bs",
+        "name": "2-3I&2-3II",
+        "shortName": null,
+        "description": "U oba poluvremena će biti postignuto po 2 ili 3 gola"
+       },
+       {
+        "id": 1001141170,
+        "languageCode": "bs",
+        "name": "1-2I&1-3II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto 1 ili 2 gola a u drugom poluvremenu 1,2 ili 3 gola"
+       },
+       {
+        "id": 1001141171,
+        "languageCode": "bs",
+        "name": "1-3I&1-2II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto 1,2 ili 3 gola a u drugom poluvremenu 1 ili 2 gola"
+       },
+       {
+        "id": 1001141168,
+        "languageCode": "bs",
+        "name": "1-3I&3+",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignuto 1,2 ili 3 gola i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141173,
+        "languageCode": "bs",
+        "name": "0-1I&1+II",
+        "shortName": null,
+        "description": "U prvom poluvremenu će biti postignut najviše 1 gol , a u drugom poluvremenu će biti postignut najmanje 1 gol"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -777128,
+        "languageCode": "bs",
+        "name": "Poluvrijeme sa više golova",
+        "shortName": "vg",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001016001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Više golova će biti postignuto u prvom poluvremenu"
+       },
+       {
+        "id": 1001016003,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "U oba poluvremena će biti postignut jednak broj golova"
+       },
+       {
+        "id": 1001016002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Više golova će biti postignuto u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776490,
+        "languageCode": "bs",
+        "name": "Daje prvi gol",
+        "shortName": "pdg",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001007001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će postići prvi gol na meču"
+       },
+       {
+        "id": 1001007000,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Meč će se završiti bez golova"
+       },
+       {
+        "id": 1001007002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će postići prvi gol na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1693,
+        "languageCode": "bs",
+        "name": "Daje prvi gol - Kraj",
+        "shortName": "pdgk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001140001,
+        "languageCode": "bs",
+        "name": "1-1",
+        "shortName": null,
+        "description": "#team1 će postići prvi gol i pobijediti na kraju"
+       },
+       {
+        "id": 1001140002,
+        "languageCode": "bs",
+        "name": "1-X",
+        "shortName": null,
+        "description": "#team1 će postići prvi gol i meč će se završiti nerješenim rezultatom"
+       },
+       {
+        "id": 1001140003,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team1 će postići prvi gol i #team2 će pobijediti na kraju"
+       },
+       {
+        "id": 1001140004,
+        "languageCode": "bs",
+        "name": "2-1",
+        "shortName": null,
+        "description": "#team2 će postići prvi gol i #team1 će pobijediti na kraju"
+       },
+       {
+        "id": 1001140005,
+        "languageCode": "bs",
+        "name": "2-X",
+        "shortName": null,
+        "description": "#team2 će postići prvi gol i meč će se završiti nerješenim rezultatom"
+       },
+       {
+        "id": 1001140006,
+        "languageCode": "bs",
+        "name": "2-2",
+        "shortName": null,
+        "description": "#team2 će postići prvi gol i pobediti na kraju"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776484,
+        "languageCode": "bs",
+        "name": "Poluvrijeme - Kraj",
+        "shortName": "pk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001005001,
+        "languageCode": "bs",
+        "name": "1-1",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu i pobijediti na kraju meča"
+       },
+       {
+        "id": 1001005010,
+        "languageCode": "bs",
+        "name": "ne1-1",
+        "shortName": null,
+        "description": "#team1 neće voditi na poluvremenu ili neće pobijediti na kraju meča"
+       },
+       {
+        "id": 1001005002,
+        "languageCode": "bs",
+        "name": "1-X",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu i na kraju meča će biti nerješen rezultat"
+       },
+       {
+        "id": 1001005003,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu i na kraju meča će pobijediti #team2"
+       },
+       {
+        "id": 1001005004,
+        "languageCode": "bs",
+        "name": "X-1",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1"
+       },
+       {
+        "id": 1001005011,
+        "languageCode": "bs",
+        "name": "neX-1",
+        "shortName": null,
+        "description": "Na poluvremenu neće biti nerješeno ili na kraju meča neće pobijediti #team1"
+       },
+       {
+        "id": 1001005005,
+        "languageCode": "bs",
+        "name": "X-X",
+        "shortName": null,
+        "description": "Na poluvremenu i na kraju meča će biti nerješen rezultat"
+       },
+       {
+        "id": 1001005012,
+        "languageCode": "bs",
+        "name": "neX-X",
+        "shortName": null,
+        "description": "Na poluvremenu neće biti nerješeno ili na kraju meča neće biti nerješen rezultat"
+       },
+       {
+        "id": 1001005006,
+        "languageCode": "bs",
+        "name": "X-2",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2"
+       },
+       {
+        "id": 1001005013,
+        "languageCode": "bs",
+        "name": "neX-2",
+        "shortName": null,
+        "description": "Na poluvremenu neće biti nerješeno ili na kraju meča neće pobjediti #team2"
+       },
+       {
+        "id": 1001005007,
+        "languageCode": "bs",
+        "name": "2-1",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu i na kraju meča će pobijediti #team1"
+       },
+       {
+        "id": 1001005008,
+        "languageCode": "bs",
+        "name": "2-X",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu i na kraju meča će biti nerješen rezultat"
+       },
+       {
+        "id": 1001005009,
+        "languageCode": "bs",
+        "name": "2-2",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu i pobijediti na kraju meča"
+       },
+       {
+        "id": 1001005014,
+        "languageCode": "bs",
+        "name": "ne2-2",
+        "shortName": null,
+        "description": "#team2 neće voditi na poluvremenu ili neće pobijediti na kraju meča"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776484,
+        "languageCode": "bs",
+        "name": "Poluvrijeme - Kraj / Dupla šansa",
+        "shortName": "pk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001005015,
+        "languageCode": "bs",
+        "name": "1X-1X",
+        "shortName": null,
+        "description": "#team1 će voditi ili će biti nerješen rezultat na poluvremenu i na kraju meča"
+       },
+       {
+        "id": 1001005017,
+        "languageCode": "bs",
+        "name": "1X-X2",
+        "shortName": null,
+        "description": "#team1 će voditi ili će biti nerješen rezultat na poluvremenu i na kraju meča će pobijediti #team2 ili ce biti nerješen rezultat"
+       },
+       {
+        "id": 1001005016,
+        "languageCode": "bs",
+        "name": "1X-12",
+        "shortName": null,
+        "description": "#team1 će voditi ili će biti nerješen rezultat na poluvremenu i na kraju meča će pobijediti #team1 ili #team2"
+       },
+       {
+        "id": 1001005021,
+        "languageCode": "bs",
+        "name": "X2-1X",
+        "shortName": null,
+        "description": "#team2 će voditi ili ce biti nerješen rezultat na poluvremenu i na kraju meča će pobijediti #team1 ili će biti nerješen rezultat"
+       },
+       {
+        "id": 1001005023,
+        "languageCode": "bs",
+        "name": "X2-X2",
+        "shortName": null,
+        "description": "#team2 će voditi ili ce biti nerješen rezultat na poluvremenu i na kraju meča"
+       },
+       {
+        "id": 1001005022,
+        "languageCode": "bs",
+        "name": "X2-12",
+        "shortName": null,
+        "description": "#team2 će voditi ili ce biti nerješen rezultat na poluvremenu i na kraju meča će pobjediti #team1 ili #team2"
+       },
+       {
+        "id": 1001005018,
+        "languageCode": "bs",
+        "name": "12-1X",
+        "shortName": null,
+        "description": "#team1 ili #team2 će voditi na poluvremenu i #team1 ce pobijediti na kraju meca ili ce biti nerješen rezultat"
+       },
+       {
+        "id": 1001005020,
+        "languageCode": "bs",
+        "name": "12-X2",
+        "shortName": null,
+        "description": "#team1 ili #team2 će voditi na poluvremenu i #team2 će pobijediti na kraju meča ili će biti nerješen rezultat"
+       },
+       {
+        "id": 1001005019,
+        "languageCode": "bs",
+        "name": "12-12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će voditi na poluvremenu i pobijediti na kraju meča"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Konačan ishod + Golovi",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141010,
+        "languageCode": "bs",
+        "name": "1&2+",
+        "shortName": null,
+        "description": "#team1 će pobijediti i postići najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001141035,
+        "languageCode": "bs",
+        "name": "ne1& 2+",
+        "shortName": null,
+        "description": "#team1 neće pobijediti ili zbir golova na meču će biti najviše 1"
+       },
+       {
+        "id": 1001141001,
+        "languageCode": "bs",
+        "name": "1&3+",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001141036,
+        "languageCode": "bs",
+        "name": "ne1& 3+",
+        "shortName": null,
+        "description": "#team1 neće pobijediti ili zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001141012,
+        "languageCode": "bs",
+        "name": "1&4+",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001141038,
+        "languageCode": "bs",
+        "name": "1&0-2",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova će biti najviše 2"
+       },
+       {
+        "id": 1001141140,
+        "languageCode": "bs",
+        "name": "1&0-3",
+        "shortName": null,
+        "description": "#team1 pobjeđuje i ukupno golova biće najviše 3 na meču"
+       },
+       {
+        "id": 1001141007,
+        "languageCode": "bs",
+        "name": "1&2-3",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova na meču će biti 2 ili 3"
+       },
+       {
+        "id": 1001141039,
+        "languageCode": "bs",
+        "name": "1&2-4",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova će biti najmanje 2 i najviše 4"
+       },
+       {
+        "id": 1001141141,
+        "languageCode": "bs",
+        "name": "1&2-5",
+        "shortName": null,
+        "description": "#team1 pobjeđuje i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141142,
+        "languageCode": "bs",
+        "name": "1&2-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141040,
+        "languageCode": "bs",
+        "name": "1&3-5",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova će biti najmanje 3 i najviše 5"
+       },
+       {
+        "id": 1001141143,
+        "languageCode": "bs",
+        "name": "1&3-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141144,
+        "languageCode": "bs",
+        "name": "1&4-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje i ukupno golova biće 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141107,
+        "languageCode": "bs",
+        "name": "X&0-2",
+        "shortName": null,
+        "description": "Meč će se završiti nerješenim rezultatom i zbir golova će biti najviše 2"
+       },
+       {
+        "id": 1001141106,
+        "languageCode": "bs",
+        "name": "X&2+",
+        "shortName": null,
+        "description": "Meč će se završiti nerješenim rezultatom i zbir golova će biti najmanje 2"
+       },
+       {
+        "id": 1001141108,
+        "languageCode": "bs",
+        "name": "X&4+",
+        "shortName": null,
+        "description": "Meč će se završiti nerješenim rezultatom i zbir golova će biti najmanje 4"
+       },
+       {
+        "id": 1001141011,
+        "languageCode": "bs",
+        "name": "2& 2+",
+        "shortName": null,
+        "description": "#team2 će pobijediti i postići najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001141072,
+        "languageCode": "bs",
+        "name": "ne2&2+",
+        "shortName": null,
+        "description": "#team2 neće pobijediti ili zbir golova na meču će biti najviše 1"
+       },
+       {
+        "id": 1001141002,
+        "languageCode": "bs",
+        "name": "2&3+",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001141073,
+        "languageCode": "bs",
+        "name": "ne2&3+",
+        "shortName": null,
+        "description": "#team2 neće pobijediti ili zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001141013,
+        "languageCode": "bs",
+        "name": "2&4+",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001141075,
+        "languageCode": "bs",
+        "name": "2&0-2",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001141145,
+        "languageCode": "bs",
+        "name": "2&0-3",
+        "shortName": null,
+        "description": "#team2 pobjeđuje i ukupno golova biće najviše 3 na meču"
+       },
+       {
+        "id": 1001141008,
+        "languageCode": "bs",
+        "name": "2&2-3",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova na meču će biti 2 ili 3"
+       },
+       {
+        "id": 1001141076,
+        "languageCode": "bs",
+        "name": "2&2-4",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova će biti najmanje 2 i najviše 4"
+       },
+       {
+        "id": 1001141164,
+        "languageCode": "bs",
+        "name": "2&2-5",
+        "shortName": null,
+        "description": "#team2 pobeđuje i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141146,
+        "languageCode": "bs",
+        "name": "2&2-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141077,
+        "languageCode": "bs",
+        "name": "2&3-5",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova će biti najmanje 3 i najviše 5"
+       },
+       {
+        "id": 1001141148,
+        "languageCode": "bs",
+        "name": "2&3-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141149,
+        "languageCode": "bs",
+        "name": "2&4-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje i ukupno golova biće 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141178,
+        "languageCode": "bs",
+        "name": "1& I1+ II 1+",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i biće postignut po najmanje 1 gol u oba poluvremena"
+       },
+       {
+        "id": 1001141180,
+        "languageCode": "bs",
+        "name": "1&T1 3+",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i #team1 će postići najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141182,
+        "languageCode": "bs",
+        "name": "1&T1 2-3",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i #team1 će postići tačno 2 ili 3 gola na meču"
+       },
+       {
+        "id": 1001141184,
+        "languageCode": "bs",
+        "name": "1& I1+ 2+",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i biće postignut najmanje 1 gol u prvom poluvremenu i najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001141186,
+        "languageCode": "bs",
+        "name": "1&I1+ 3+",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i biće postignut najmanje 1 gol u prvom poluvremenu i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141188,
+        "languageCode": "bs",
+        "name": "1&I1-3 II 1-3",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču i biće postignuto 1,2 ili 3 gola u prvom poluvremenu i 1,2 ili 3 gola u drugom poluvremenu"
+       },
+       {
+        "id": 1001141179,
+        "languageCode": "bs",
+        "name": "2& I1+ II1+",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i biće postignut po najmanje 1 gol u oba poluvremena"
+       },
+       {
+        "id": 1001141181,
+        "languageCode": "bs",
+        "name": "2&T2 3+",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i #team2 će postići najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141183,
+        "languageCode": "bs",
+        "name": "2&T2 2-3",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i #team2 će postići tačno 2 ili 3 gola na meču"
+       },
+       {
+        "id": 1001141185,
+        "languageCode": "bs",
+        "name": "2&I1+ 2+",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i biće postignut najmanje 1 gol u prvom poluvremenu i najmanje 2 gola na meču"
+       },
+       {
+        "id": 1001141187,
+        "languageCode": "bs",
+        "name": "2&I1+ 3+",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i biće postignut najmanje 1 gol u prvom poluvremenu i najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141189,
+        "languageCode": "bs",
+        "name": "2&I1-3 II 1-3",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču i biće postignuto 1,2 ili 3 gola u prvom poluvremenu i 1,2 ili 3 gola u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Konačan ishod + Više golova prvo ili drugo poluvrijeme",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141054,
+        "languageCode": "bs",
+        "name": "1&vg1",
+        "shortName": null,
+        "description": "#team1 će pobijediti i više golova će biti postignuto u prvom poluvremenu meča"
+       },
+       {
+        "id": 1001141055,
+        "languageCode": "bs",
+        "name": "1&vgX",
+        "shortName": null,
+        "description": "#team1 će pobijediti i isti broj golova će biti postignut u oba poluvremena"
+       },
+       {
+        "id": 1001141056,
+        "languageCode": "bs",
+        "name": "1&vg2",
+        "shortName": null,
+        "description": "#team1 će pobijediti i više golova će biti postignuto u drugom poluvremenu meča"
+       },
+       {
+        "id": 1001141091,
+        "languageCode": "bs",
+        "name": "2&vg1",
+        "shortName": null,
+        "description": "#team2 će pobijediti i više golova će biti postignuto u prvom poluvremenu"
+       },
+       {
+        "id": 1001141092,
+        "languageCode": "bs",
+        "name": "2&vgX",
+        "shortName": null,
+        "description": "#team2 će pobijediti i isti broj golova će biti postignut u oba poluvremena"
+       },
+       {
+        "id": 1001141093,
+        "languageCode": "bs",
+        "name": "2&vg2",
+        "shortName": null,
+        "description": "#team2 će pobijediti i više golova će biti postignuto u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Konačan ishod + Specijal",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141018,
+        "languageCode": "bs",
+        "name": "1&gg",
+        "shortName": null,
+        "description": "#team1 će pobijediti i oba tima će postići najmanje po gol na meču"
+       },
+       {
+        "id": 1001141037,
+        "languageCode": "bs",
+        "name": "1&1+I",
+        "shortName": null,
+        "description": "#team1 će pobijediti i u prvom poluvremenu će biti najmanje 1 gol"
+       },
+       {
+        "id": 1001141003,
+        "languageCode": "bs",
+        "name": "1&2+I",
+        "shortName": null,
+        "description": "#team1 će pobijediti i zbir golova u prvom poluvremenu će biti najmanje 2"
+       },
+       {
+        "id": 1001141019,
+        "languageCode": "bs",
+        "name": "2&gg",
+        "shortName": null,
+        "description": "#team2 će pobijediti i oba tima će postići najmanje po gol na meču"
+       },
+       {
+        "id": 1001141074,
+        "languageCode": "bs",
+        "name": "2&1+I",
+        "shortName": null,
+        "description": "#team2 će pobijediti i u prvom polvremenu će biti najmanje 1 gol"
+       },
+       {
+        "id": 1001141004,
+        "languageCode": "bs",
+        "name": "2&2+I",
+        "shortName": null,
+        "description": "#team2 će pobijediti i zbir golova u prvom poluvremenu će biti najmanje 2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Dupla šansa + Golovi",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141051,
+        "languageCode": "bs",
+        "name": "1X&0-2",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno  i biće postignuto najviše 2 gola"
+       },
+       {
+        "id": 1001141047,
+        "languageCode": "bs",
+        "name": "1X&2+",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno i biće postignuto najmanje 2 gola"
+       },
+       {
+        "id": 1001141052,
+        "languageCode": "bs",
+        "name": "1X&0-3",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno i biće postignuto najviše 3 gola"
+       },
+       {
+        "id": 1001141048,
+        "languageCode": "bs",
+        "name": "1X&3+",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno i biće postignuto najmanje 3 gola"
+       },
+       {
+        "id": 1001141049,
+        "languageCode": "bs",
+        "name": "1X&4+",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno i biće postignuto najmanje 4 gola"
+       },
+       {
+        "id": 1001141120,
+        "languageCode": "bs",
+        "name": "1X&2-3",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 2 ili 3 na meču"
+       },
+       {
+        "id": 1001141121,
+        "languageCode": "bs",
+        "name": "1X&2-4",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3 ili 4 na meču"
+       },
+       {
+        "id": 1001141122,
+        "languageCode": "bs",
+        "name": "1X&2-5",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141123,
+        "languageCode": "bs",
+        "name": "1X&2-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141124,
+        "languageCode": "bs",
+        "name": "1X&3-5",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141125,
+        "languageCode": "bs",
+        "name": "1X&3-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141126,
+        "languageCode": "bs",
+        "name": "1X&4-6",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen ishod i ukupno golova biće 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141128,
+        "languageCode": "bs",
+        "name": "12&2+",
+        "shortName": null,
+        "description": "#team1 ili #team2 pobjeđuje i ukupno golova biće najmanje 2 na meču"
+       },
+       {
+        "id": 1001141127,
+        "languageCode": "bs",
+        "name": "12&0-3",
+        "shortName": null,
+        "description": "#team1 pobjeđuje ili nerješen i ukupno golova biće najviše 3 na meču"
+       },
+       {
+        "id": 1001141132,
+        "languageCode": "bs",
+        "name": "12&3+",
+        "shortName": null,
+        "description": "#team1 ili #team2 pobjeđuje i ukupno golova biće najmanje 3 na meču"
+       },
+       {
+        "id": 1001141129,
+        "languageCode": "bs",
+        "name": "12&2-4",
+        "shortName": null,
+        "description": "#team1 ili #team2 pobjeđuje i ukupno golova biće 2, 3 ili 4 na meču"
+       },
+       {
+        "id": 1001141130,
+        "languageCode": "bs",
+        "name": "12&2-5",
+        "shortName": null,
+        "description": "#team1 ili #team2 pobjeđuje i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141131,
+        "languageCode": "bs",
+        "name": "12&2-6",
+        "shortName": null,
+        "description": "#team1 ili #team2 pobjeđuje i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141088,
+        "languageCode": "bs",
+        "name": "X2&0-2",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najviše 2 gola"
+       },
+       {
+        "id": 1001141084,
+        "languageCode": "bs",
+        "name": "X2&2+",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najmanje 2 gola"
+       },
+       {
+        "id": 1001141089,
+        "languageCode": "bs",
+        "name": "X2&0-3",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najviše 3 gola"
+       },
+       {
+        "id": 1001141085,
+        "languageCode": "bs",
+        "name": "X2&3+",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najmanje 3 gola"
+       },
+       {
+        "id": 1001141086,
+        "languageCode": "bs",
+        "name": "X2&4+",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najmanje 4 gola"
+       },
+       {
+        "id": 1001141133,
+        "languageCode": "bs",
+        "name": "X2&2-3",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 2 ili 3 na meču"
+       },
+       {
+        "id": 1001141134,
+        "languageCode": "bs",
+        "name": "X2&2-4",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3 ili 4 na meču"
+       },
+       {
+        "id": 1001141135,
+        "languageCode": "bs",
+        "name": "X2&2-5",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141136,
+        "languageCode": "bs",
+        "name": "X2&2-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141137,
+        "languageCode": "bs",
+        "name": "X2&3-5",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141138,
+        "languageCode": "bs",
+        "name": "X2&3-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141139,
+        "languageCode": "bs",
+        "name": "X2&4-6",
+        "shortName": null,
+        "description": "#team2 pobjeđuje ili nerješen ishod i ukupno golova biće 4, 5 ili 6 na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Dupla šansa + Više golova prvo ili drugo poluvrijeme",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141057,
+        "languageCode": "bs",
+        "name": "1X&vg1",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti nerješen rezultat  i više golova će biti postignuto u prvom poluvremenu meča"
+       },
+       {
+        "id": 1001141058,
+        "languageCode": "bs",
+        "name": "1X&vgX",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili ce biti nerješen rezultat  i isti broj golova će biti postignut u oba poluvremena"
+       },
+       {
+        "id": 1001141059,
+        "languageCode": "bs",
+        "name": "1X&vg2",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili ce biti nerješen rezultat  i više golova će biti postignuto u drugom poluvremenu meča"
+       },
+       {
+        "id": 1001141094,
+        "languageCode": "bs",
+        "name": "X2&vg1",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili ce biti nerješen rezultat i više golova će biti postignuto u prvom poluvremenu"
+       },
+       {
+        "id": 1001141095,
+        "languageCode": "bs",
+        "name": "X2&vgX",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili ce biti nerješen rezultat i isti broj golova će biti postignut u oba poluvremena"
+       },
+       {
+        "id": 1001141096,
+        "languageCode": "bs",
+        "name": "X2&vg2",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili ce biti nerješen rezultat i više golova će biti postignuto u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Dupla šansa + Specijal",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141053,
+        "languageCode": "bs",
+        "name": "1X&gg",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno  i oba tima će postići najmanje po 1 gol"
+       },
+       {
+        "id": 1001141050,
+        "languageCode": "bs",
+        "name": "1X&2+I",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti neriješeno i biće postignuto najmanje 2 gola u prvom poluvremenu"
+       },
+       {
+        "id": 1001141090,
+        "languageCode": "bs",
+        "name": "X2&gg",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i oba tima će postići najmanje po gol"
+       },
+       {
+        "id": 1001141087,
+        "languageCode": "bs",
+        "name": "X2&2+I",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će biti nerješen rezultat i biće postignuto najmanje 2 gola u prvom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Poluvrijeme - Kraj + Golovi",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141156,
+        "languageCode": "bs",
+        "name": "1-1&HP1",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču sa minimum 2 gola razlike"
+       },
+       {
+        "id": 1001141041,
+        "languageCode": "bs",
+        "name": "1-1&2+",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 2"
+       },
+       {
+        "id": 1001141150,
+        "languageCode": "bs",
+        "name": "1-1&0-3",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće najviše 3 na meču"
+       },
+       {
+        "id": 1001141005,
+        "languageCode": "bs",
+        "name": "1-1&3+",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju meča i zbir postignutih golova će biti najmanje 3"
+       },
+       {
+        "id": 1001141110,
+        "languageCode": "bs",
+        "name": "1-1&4+",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 4"
+       },
+       {
+        "id": 1001141155,
+        "languageCode": "bs",
+        "name": "1-1&5+",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće najmanje 5 na meču"
+       },
+       {
+        "id": 1001141042,
+        "languageCode": "bs",
+        "name": "1-1&2-3",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti 2 ili 3"
+       },
+       {
+        "id": 1001141043,
+        "languageCode": "bs",
+        "name": "1-1&2-4",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 2 i najviše 4"
+       },
+       {
+        "id": 1001141151,
+        "languageCode": "bs",
+        "name": "1-1&2-5",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141152,
+        "languageCode": "bs",
+        "name": "1-1&2-6",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141044,
+        "languageCode": "bs",
+        "name": "1-1&3-5",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 3 i najviše 5"
+       },
+       {
+        "id": 1001141153,
+        "languageCode": "bs",
+        "name": "1-1&3-6",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141154,
+        "languageCode": "bs",
+        "name": "1-1&4-6",
+        "shortName": null,
+        "description": "#team1 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141060,
+        "languageCode": "bs",
+        "name": "X-1&2+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto najmanje 2 gola"
+       },
+       {
+        "id": 1001141063,
+        "languageCode": "bs",
+        "name": "X-1&0-2",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto najviše 2 gola"
+       },
+       {
+        "id": 1001141061,
+        "languageCode": "bs",
+        "name": "X-1&3+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto najmanje 3 gola"
+       },
+       {
+        "id": 1001141062,
+        "languageCode": "bs",
+        "name": "X-1&4+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto najmanje 4 gola"
+       },
+       {
+        "id": 1001141064,
+        "languageCode": "bs",
+        "name": "X-1&2-3",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto 2 ili 3 gola"
+       },
+       {
+        "id": 1001141065,
+        "languageCode": "bs",
+        "name": "X-1&2-4",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti#team1 i biće postignuto najmanje 2 i najviše 4 gola"
+       },
+       {
+        "id": 1001141066,
+        "languageCode": "bs",
+        "name": "X-1&3-5",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i biće postignuto najmanje 3 i najviše 5 golova"
+       },
+       {
+        "id": 1001141070,
+        "languageCode": "bs",
+        "name": "X-X&0-2",
+        "shortName": null,
+        "description": "Na poluvremenu i na kraju meča će biti nerješeno i zbir golova će biti najviše 2"
+       },
+       {
+        "id": 1001141069,
+        "languageCode": "bs",
+        "name": "X-X&3+",
+        "shortName": null,
+        "description": "Na poluvremenu i na kraju meča će biti nerješeno i zbir golova će biti najmanje 3"
+       },
+       {
+        "id": 1001141097,
+        "languageCode": "bs",
+        "name": "X-2&2+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najmanje 2 gola"
+       },
+       {
+        "id": 1001141100,
+        "languageCode": "bs",
+        "name": "X-2&0-2",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najviše 2 gola"
+       },
+       {
+        "id": 1001141098,
+        "languageCode": "bs",
+        "name": "X-2&3+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najmanje 3 gola"
+       },
+       {
+        "id": 1001141099,
+        "languageCode": "bs",
+        "name": "X-2&4+",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najmanje 4 gola"
+       },
+       {
+        "id": 1001141101,
+        "languageCode": "bs",
+        "name": "X-2&2-3",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto 2 ili 3 gola"
+       },
+       {
+        "id": 1001141102,
+        "languageCode": "bs",
+        "name": "X-2&2-4",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najmanje 2 i najviše 4 gola"
+       },
+       {
+        "id": 1001141103,
+        "languageCode": "bs",
+        "name": "X-2&3-5",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i biće postignuto najmanje 3 i najviše 5 golova"
+       },
+       {
+        "id": 1001141163,
+        "languageCode": "bs",
+        "name": "2-2&HP2",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i sa minimum 2 gola razlike"
+       },
+       {
+        "id": 1001141078,
+        "languageCode": "bs",
+        "name": "2-2&2+",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 2"
+       },
+       {
+        "id": 1001141157,
+        "languageCode": "bs",
+        "name": "2-2&0-3",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće najviše 3 na meču"
+       },
+       {
+        "id": 1001141016,
+        "languageCode": "bs",
+        "name": "2-2&3+",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju meča i zbir postignutih golova će biti najmanje 3"
+       },
+       {
+        "id": 1001141111,
+        "languageCode": "bs",
+        "name": "2-2&4+",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 4"
+       },
+       {
+        "id": 1001141162,
+        "languageCode": "bs",
+        "name": "2-2&5+",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće najmanje 5 na meču"
+       },
+       {
+        "id": 1001141079,
+        "languageCode": "bs",
+        "name": "2-2&2-3",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti 2 ili 3"
+       },
+       {
+        "id": 1001141080,
+        "languageCode": "bs",
+        "name": "2-2&2-4",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 2 ili najviše 4"
+       },
+       {
+        "id": 1001141158,
+        "languageCode": "bs",
+        "name": "2-2&2-5",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 2, 3, 4 ili 5 na meču"
+       },
+       {
+        "id": 1001141159,
+        "languageCode": "bs",
+        "name": "2-2&2-6",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 2, 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141081,
+        "languageCode": "bs",
+        "name": "2-2&3-5",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i zbir golova će biti najmanje 3 ili najviše 5"
+       },
+       {
+        "id": 1001141160,
+        "languageCode": "bs",
+        "name": "2-2&3-6",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 3, 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141161,
+        "languageCode": "bs",
+        "name": "2-2&4-6",
+        "shortName": null,
+        "description": "#team2 vodi na poluvremenu i pobjeđuje na meču i ukupno golova biće 4, 5 ili 6 na meču"
+       },
+       {
+        "id": 1001141176,
+        "languageCode": "bs",
+        "name": "1-1&T1 3+",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu , pobjediti na meču i #team1 će postići najmanje 3 gola na meču"
+       },
+       {
+        "id": 1001141177,
+        "languageCode": "bs",
+        "name": "2-2& T2 3+",
+        "shortName": null,
+        "description": "team2 će voditi na poluvremenu , pobjediti na meču i #team2 će postići najmanje 3 gola na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 1694,
+        "languageCode": "bs",
+        "name": "Poluvrijeme - Kraj + Specijal",
+        "shortName": "kmb",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001141045,
+        "languageCode": "bs",
+        "name": "1-1&gg",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i oba tima će postići bar po gol"
+       },
+       {
+        "id": 1001141046,
+        "languageCode": "bs",
+        "name": "1-1&ng",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju i tim 2 neće postići gol"
+       },
+       {
+        "id": 1001141006,
+        "languageCode": "bs",
+        "name": "1-1&2+I",
+        "shortName": null,
+        "description": "#team1 će voditi na poluvremenu, pobijediti na kraju meča i u prvom poluvremenu će biti postignuta najmanje 2 gola"
+       },
+       {
+        "id": 1001141067,
+        "languageCode": "bs",
+        "name": "X-1&gg",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i oba tima će postići najmanje po gol"
+       },
+       {
+        "id": 1001141068,
+        "languageCode": "bs",
+        "name": "X-1&ng",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team1 i  #team2 neće postići gol"
+       },
+       {
+        "id": 1001141071,
+        "languageCode": "bs",
+        "name": "X-X&gg",
+        "shortName": null,
+        "description": "Na poluvremenu i na kraju meča će biti nerješeno i oba tima će postići najmanje po gol"
+       },
+       {
+        "id": 1001141104,
+        "languageCode": "bs",
+        "name": "X-2&gg",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i oba tima će postići najmanje po gol"
+       },
+       {
+        "id": 1001141105,
+        "languageCode": "bs",
+        "name": "X-2&ng",
+        "shortName": null,
+        "description": "Na poluvremenu će biti nerješeno i na kraju meča će pobijediti #team2 i #team1 neće postici gol"
+       },
+       {
+        "id": 1001141082,
+        "languageCode": "bs",
+        "name": "2-2&gg",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i oba tima će postici najmanje po gol"
+       },
+       {
+        "id": 1001141083,
+        "languageCode": "bs",
+        "name": "2-2&ng",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju i #team1 neće postići gol"
+       },
+       {
+        "id": 1001141021,
+        "languageCode": "bs",
+        "name": "2-2&2+I",
+        "shortName": null,
+        "description": "#team2 će voditi na poluvremenu, pobijediti na kraju meča i zbir postignutih golova u prvom poluvremenu će biti namanje 2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 66067,
+        "languageCode": "bs",
+        "name": "Mozzart šansa",
+        "shortName": "šns",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001154001,
+        "languageCode": "bs",
+        "name": "ki1Vpp1",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će voditi na poluvremenu"
+       },
+       {
+        "id": 1001154004,
+        "languageCode": "bs",
+        "name": "ki1V3+",
+        "shortName": null,
+        "description": "#team1 će pobijediti ili će biti postignuto najmanje 3 gola"
+       },
+       {
+        "id": 1001154002,
+        "languageCode": "bs",
+        "name": "kiXVppX",
+        "shortName": null,
+        "description": "Biće nerješen rezultat ili na kraju meča ili na poluvremenu"
+       },
+       {
+        "id": 1001154003,
+        "languageCode": "bs",
+        "name": "ki2Vpp2",
+        "shortName": null,
+        "description": "#team2 će pobijediti ili će voditi na poluvremenu"
+       },
+       {
+        "id": 1001154005,
+        "languageCode": "bs",
+        "name": "ggIVggII",
+        "shortName": null,
+        "description": "Oba tima će postici najmanje po gol u prvom poluvremenu ili po gol u drugom poluvremenu"
+       },
+       {
+        "id": 1001154006,
+        "languageCode": "bs",
+        "name": "2+IV2+II",
+        "shortName": null,
+        "description": "Zbir golova na poluvremenu će biti najmanje 2 ili će zbir golova u drugom poluvremenu biti najmanje 2"
+       },
+       {
+        "id": 1001154007,
+        "languageCode": "bs",
+        "name": "3+IV3+II",
+        "shortName": null,
+        "description": "Zbir golova na poluvremenu će biti najmanje 3 ili će zbir golova u drugom poluvremenu biti najmanje 3"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776574,
+        "languageCode": "bs",
+        "name": "Tačan rezultat",
+        "shortName": "tr",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001020010,
+        "languageCode": "bs",
+        "name": "1:0",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 1:0"
+       },
+       {
+        "id": 1001020020,
+        "languageCode": "bs",
+        "name": "2:0",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 2:0"
+       },
+       {
+        "id": 1001020030,
+        "languageCode": "bs",
+        "name": "3:0",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 3:0"
+       },
+       {
+        "id": 1001020040,
+        "languageCode": "bs",
+        "name": "4:0",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 4:0"
+       },
+       {
+        "id": 1001020021,
+        "languageCode": "bs",
+        "name": "2:1",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 2:1"
+       },
+       {
+        "id": 1001020031,
+        "languageCode": "bs",
+        "name": "3:1",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 3:1"
+       },
+       {
+        "id": 1001020041,
+        "languageCode": "bs",
+        "name": "4:1",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 4:1"
+       },
+       {
+        "id": 1001020032,
+        "languageCode": "bs",
+        "name": "3:2",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 3:2"
+       },
+       {
+        "id": 1001020042,
+        "languageCode": "bs",
+        "name": "4:2",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 4:2"
+       },
+       {
+        "id": 1001020043,
+        "languageCode": "bs",
+        "name": "4:3",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 4:3"
+       },
+       {
+        "id": 1001020000,
+        "languageCode": "bs",
+        "name": "0:0",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 0:0"
+       },
+       {
+        "id": 1001020011,
+        "languageCode": "bs",
+        "name": "1:1",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 1:1"
+       },
+       {
+        "id": 1001020022,
+        "languageCode": "bs",
+        "name": "2:2",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 2:2"
+       },
+       {
+        "id": 1001020033,
+        "languageCode": "bs",
+        "name": "3:3",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 3:3"
+       },
+       {
+        "id": 1001020001,
+        "languageCode": "bs",
+        "name": "0:1",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 0:1"
+       },
+       {
+        "id": 1001020002,
+        "languageCode": "bs",
+        "name": "0:2",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 0:2"
+       },
+       {
+        "id": 1001020003,
+        "languageCode": "bs",
+        "name": "0:3",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 0:3"
+       },
+       {
+        "id": 1001020004,
+        "languageCode": "bs",
+        "name": "0:4",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 0:4"
+       },
+       {
+        "id": 1001020012,
+        "languageCode": "bs",
+        "name": "1:2",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 1:2"
+       },
+       {
+        "id": 1001020013,
+        "languageCode": "bs",
+        "name": "1:3",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 1:3"
+       },
+       {
+        "id": 1001020014,
+        "languageCode": "bs",
+        "name": "1:4",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 1:4"
+       },
+       {
+        "id": 1001020023,
+        "languageCode": "bs",
+        "name": "2:3",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 2:3"
+       },
+       {
+        "id": 1001020024,
+        "languageCode": "bs",
+        "name": "2:4",
+        "shortName": null,
+        "description": "Tačan rezultat meča će biti 2:4"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776644,
+        "languageCode": "bs",
+        "name": "",
+        "shortName": "psp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001383001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Navedeni tim će biti pobjednik takmičenja(fudbal)"
+       },
+       {
+        "id": 1001702001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "."
+       },
+       {
+        "id": 1001384001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Navedena tim će biti pobjednik grupe(fudbal)"
+       },
+       {
+        "id": 1001385001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Navedena reprezentacija će proći grupu"
+       },
+       {
+        "id": 1001493001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će biti bolji u duelu"
+       },
+       {
+        "id": 1001493002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će biti bolji u duelu"
+       },
+       {
+        "id": 1001390001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Navedeni timovi će igrati u finalu prvenstva"
+       },
+       {
+        "id": 1001393001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Grupa iz koje je pobjednik prvenstva"
+       },
+       {
+        "id": 1001394001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Grupa sa najviše postignutih golova"
+       },
+       {
+        "id": 1001715001,
+        "languageCode": "bs",
+        "name": "da",
+        "shortName": null,
+        "description": "Grupa sa majmanje postignutih golova"
+       },
+       {
+        "id": 1001395001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Broj postignutih golova u grupi će biti manji od ponuđenog broja"
+       },
+       {
+        "id": 1001395002,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Broj postignutih golova u grupi će biti veći od ponuđenog broja"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 7877914,
+        "languageCode": "bs",
+        "name": "Ukupno golova igrača na meču",
+        "shortName": null,
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001772001,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići manje golova u meču od navedene margine"
+       },
+       {
+        "id": 1001772002,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići više golova u meču od navedene margine"
+       }
+      ],
+      "offerType": "PLAYER",
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 7877922,
+        "languageCode": "bs",
+        "name": "Ukupno asistencija igrača na meču",
+        "shortName": null,
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001773001,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići manje asistencija po meču od navedene margine"
+       },
+       {
+        "id": 1001773002,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići više asistencija u meču od navedene margine"
+       }
+      ],
+      "offerType": "PLAYER",
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 7877924,
+        "languageCode": "bs",
+        "name": "Ukupno žutih kartona igrača na meču",
+        "shortName": null,
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001774001,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići manje žutih kartona u meču od navedene margine"
+       },
+       {
+        "id": 1001774002,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići više žutih kartona u meču od navedene margine"
+       }
+      ],
+      "offerType": "PLAYER",
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 7877926,
+        "languageCode": "bs",
+        "name": "Ukupno broj šuteva igrača u okvir gola",
+        "shortName": null,
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001775001,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići manje udaraca na gol u utakmici od navedene margine"
+       },
+       {
+        "id": 1001775002,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići više udaraca na gol u meču od navedene margine"
+       }
+      ],
+      "offerType": "PLAYER",
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 7877928,
+        "languageCode": "bs",
+        "name": "Ukupno broj pasova igrača na meču",
+        "shortName": null,
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001776001,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići manji broj dodavanja u meču od navedene margine"
+       },
+       {
+        "id": 1001776002,
+        "languageCode": "bs",
+        "name": null,
+        "shortName": null,
+        "description": "Igrač će postići veći broj dodavanja u meču od navedene margine"
+       }
+      ],
+      "offerType": "PLAYER",
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3041,
+        "languageCode": "bs",
+        "name": "Ukupno žutih kartona na meču",
+        "shortName": "žk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001041001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir žutih kartona na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001041002,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir žutih kartona na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3059,
+        "languageCode": "bs",
+        "name": "Ukupno kornera",
+        "shortName": "k",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001059001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir kornera na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001059003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir kornera na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3060,
+        "languageCode": "bs",
+        "name": "Broj kornera Tim 1",
+        "shortName": "ktm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001060001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će na meču imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001060003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3061,
+        "languageCode": "bs",
+        "name": "Broj kornera Tim 2",
+        "shortName": "ktm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001061001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će na meču imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001061003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3051,
+        "languageCode": "bs",
+        "name": "Broj kornera - Duel",
+        "shortName": "kdu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001051001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će imati više kornera od #team2 na meču"
+       },
+       {
+        "id": 1001051003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će imati više kornera od #team1 na meču"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3045,
+        "languageCode": "bs",
+        "name": "Ukupno kornera prvo poluvrijeme",
+        "shortName": "1pk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001045001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir kornera u prvom poluvremenu će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001045003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir kornera u prvom poluvremenu će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3046,
+        "languageCode": "bs",
+        "name": "Broj kornera prvo poluvrijeme Tim 1",
+        "shortName": "1pktm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001046001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će u prvom poluvremenu imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001046003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će u prvom poluvremenu imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3047,
+        "languageCode": "bs",
+        "name": "Broj kornera prvo poluvrijeme Tim 2",
+        "shortName": "1pktm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001047001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će u prvom poluvremenu imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001047003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će u prvom poluvremenu imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3048,
+        "languageCode": "bs",
+        "name": "Ukupno kornera drugo poluvrijeme",
+        "shortName": "2pk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001048001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir kornera timova u drugom poluvremenu će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001048003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir kornera oba tima u drugom poluvremenu će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3049,
+        "languageCode": "bs",
+        "name": "Broj kornera drugo poluvrijeme Tim 1",
+        "shortName": "2pktm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001049001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će u drugom poluvremenu imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001049003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će u drugom poluvremenu imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3050,
+        "languageCode": "bs",
+        "name": "Broj kornera drugo poluvrijeme Tim 2",
+        "shortName": "2pktm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001050001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će u drugom poluvremenu imati manji broj kornera od ponuđene margine"
+       },
+       {
+        "id": 1001050003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će u drugom poluvremenu imati veći broj kornera od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3072,
+        "languageCode": "bs",
+        "name": "Ukupno faulova na meču",
+        "shortName": "f",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001072001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir faulova na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001072003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir faulova na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3080,
+        "languageCode": "bs",
+        "name": "Ukupno ofsajda na meču",
+        "shortName": "o",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001080001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir ofsajda na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001080003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir ofsajda na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3058,
+        "languageCode": "bs",
+        "name": "Broj žutih kartona - Duel",
+        "shortName": "žkdu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001058001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će imati više žutih kartona od #team2 na meču"
+       },
+       {
+        "id": 1001058003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će imati više žutih kartona od tima 1 na meču"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3062,
+        "languageCode": "bs",
+        "name": "Broj žutih kartona Tim 1",
+        "shortName": "žktm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001062001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će na meču imati manji broj žutih kartona od ponuđene margine"
+       },
+       {
+        "id": 1001062003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj žutih kartona od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3063,
+        "languageCode": "bs",
+        "name": "Broj žutih kartona Tim 2",
+        "shortName": "žktm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001063001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će na meču imati manji broj žutih kartona od ponuđene margine"
+       },
+       {
+        "id": 1001063003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj žutih kartona od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3068,
+        "languageCode": "bs",
+        "name": "Ukupno šuteva na meču",
+        "shortName": "š",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001068001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir šuteva na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001068003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir šuteva na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3069,
+        "languageCode": "bs",
+        "name": "Broj šuteva Tim 1",
+        "shortName": "štm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001069001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će na meču imati manji broj šuteva od ponuđene margine"
+       },
+       {
+        "id": 1001069003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj šuteva od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3070,
+        "languageCode": "bs",
+        "name": "Broj šuteva Tim 2",
+        "shortName": "štm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001070001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će na meču imati manji broj šuteva od ponuđene margine"
+       },
+       {
+        "id": 1001070003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj šuteva od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3071,
+        "languageCode": "bs",
+        "name": "Broj šuteva - Duel",
+        "shortName": "šdu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001071001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će na meču imati više šuteva od #team2"
+       },
+       {
+        "id": 1001071003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će na meču imati više šuteva od #team1"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3064,
+        "languageCode": "bs",
+        "name": "Ukupno šuteva u okvir gola na meču",
+        "shortName": "šog",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001064001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Zbir šuteva u okvir gola na meču će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001064003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Zbir šuteva u okvir gola na meču će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3065,
+        "languageCode": "bs",
+        "name": "Broj šuteva u okvir gola Tim 1",
+        "shortName": "šogtm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001065001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će na meču imati manji broj šuteva u okvir gola od ponuđene margine"
+       },
+       {
+        "id": 1001065003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj šuteva u okvir gola od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3066,
+        "languageCode": "bs",
+        "name": "Broj šuteva u okvir gola Tim 2",
+        "shortName": "šogtm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001066001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će na meču imati manji broj šuteva u okvir gola od ponuđene margine"
+       },
+       {
+        "id": 1001066003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj šuteva u okvir gola od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3067,
+        "languageCode": "bs",
+        "name": "Broj šuteva u okvir gola - Duel",
+        "shortName": "šogdu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001067001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će na meču imati više šuteva u okvir gola od #team2"
+       },
+       {
+        "id": 1001067003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će na meču imati više šuteva u okvir gola od #team1"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3073,
+        "languageCode": "bs",
+        "name": "Broj faulova Tim 1",
+        "shortName": "ftm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001073001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team1 će na meču imati manji broj faulova od ponuđene margine"
+       },
+       {
+        "id": 1001073003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj faulova od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3074,
+        "languageCode": "bs",
+        "name": "Broj faulova Tim 2",
+        "shortName": "ftm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001074001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "#team2 će na meču imati manji broj faulova od ponuđene margine"
+       },
+       {
+        "id": 1001074003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj faulova od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3075,
+        "languageCode": "bs",
+        "name": "Broj faulova - Duel",
+        "shortName": "fdu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001075001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će na meču imati više faulova od #team2"
+       },
+       {
+        "id": 1001075003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će na meču imati više faulova od #team1"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3081,
+        "languageCode": "bs",
+        "name": "Broj ofsajda Tim 1",
+        "shortName": "otm1",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001081001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Broj ofsajda na meču za #team1 će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001081003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Broj ofsajda na meču za #team1 će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3082,
+        "languageCode": "bs",
+        "name": "Broj ofsajda Tim 2",
+        "shortName": "otm2",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001082001,
+        "languageCode": "bs",
+        "name": "manje",
+        "shortName": null,
+        "description": "Broj ofsajda na meču za #team2 će biti manji od ponuđene margine"
+       },
+       {
+        "id": 1001082003,
+        "languageCode": "bs",
+        "name": "više",
+        "shortName": null,
+        "description": "Broj ofsajda na meču za #team2 će biti veći od ponuđene margine"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3083,
+        "languageCode": "bs",
+        "name": "Broj ofsajda - Duel",
+        "shortName": "odu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001083001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći broj ofsajda od #team2"
+       },
+       {
+        "id": 1001083003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći broj ofsajda od #team1"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3079,
+        "languageCode": "bs",
+        "name": "Posjed lopte - Duel",
+        "shortName": "pldu",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001079001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će na meču imati veći posjed lopte od #team2 uz dodeljen hendikep"
+       },
+       {
+        "id": 1001079003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će na meču imati veći posjed lopte od #team1 uz dodijeljen hendikep"
+       }
+      ],
+      "specialOddValueType": "HANDICAP",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3039,
+        "languageCode": "bs",
+        "name": "Vrijeme postizanja prvog gola",
+        "shortName": "vpg",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001039001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi gol će biti postignut pre ponuđenog vremena"
+       },
+       {
+        "id": 1001039003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi gol će biti postignut poslije ponuđenog vremena"
+       }
+      ],
+      "specialOddValueType": "MARGIN",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3034,
+        "languageCode": "bs",
+        "name": "Prvi žuti karton na meču",
+        "shortName": "pžk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001034001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi žuti karton na meču će dobiti #team1"
+       },
+       {
+        "id": 1001034002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi žuti karton na meču će dobiti #team2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3036,
+        "languageCode": "bs",
+        "name": "Prvi crveni karton na meču",
+        "shortName": "pck",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001036001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi crveni karton na meču će dobiti #team1"
+       },
+       {
+        "id": 1001036003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi crveni karton na meču će dobiti #team2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3033,
+        "languageCode": "bs",
+        "name": "Prvi korner na meču",
+        "shortName": "pk",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001033001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi korner na meču će izvesti #team1"
+       },
+       {
+        "id": 1001033002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi korner na meču će izvesti #team2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3032,
+        "languageCode": "bs",
+        "name": "Prvi aut na meču",
+        "shortName": "aut",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001032001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi aut na meču će izvesti #team1"
+       },
+       {
+        "id": 1001032002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi aut na meču će izvesti #team2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 3038,
+        "languageCode": "bs",
+        "name": "Prvi penal na meču",
+        "shortName": "ppen",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001038001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Prvi penal na meču će biti dosuđen za #team1"
+       },
+       {
+        "id": 1001038003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Prvi penal na meču će biti dosuđen za #team2"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ]
+   },
+   {
+    "id": "5b99492ab8118876c583477f",
+    "name": "Konačan ishod",
+    "subgameIds": [
+     1001001001,
+     1001001002,
+     1001001003,
+     1001002001,
+     1001002002,
+     1001002003,
+     1001089001,
+     1001089003
+    ],
+    "prioritySubgameIds": [
+     1001001001,
+     1001001002,
+     1001001003,
+     1001002001,
+     1001002002,
+     1001002003,
+     1001180001,
+     1001180002,
+     1001153001,
+     1001153002,
+     1001179001,
+     1001179002
+    ],
+    "priorityHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776604,
+        "languageCode": "bs",
+        "name": "Konačan ishod",
+        "shortName": "ki",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001001001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču "
+       },
+       {
+        "id": 1001001002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Meč će se završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001001003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776910,
+        "languageCode": "bs",
+        "name": "Dupla šansa",
+        "shortName": "ds",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001002001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču ili će se meč završiti nerjiešenim rezultatom"
+       },
+       {
+        "id": 1001002002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti na meču"
+       },
+       {
+        "id": 1001002003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču ili će se meč završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 20006,
+        "languageCode": "bs",
+        "name": "Hendikep pobjeda",
+        "shortName": "h",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001180001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču sa najmanje 2 gola razlike"
+       },
+       {
+        "id": 1001180002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču sa najmanje 2 gola razlike"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 66066,
+        "languageCode": "bs",
+        "name": "Dupla pobjeda",
+        "shortName": "dp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001153001,
+        "languageCode": "bs",
+        "name": "1-1",
+        "shortName": null,
+        "description": "#team1 će pobijediti i u prvom i u drugom poluvremenu"
+       },
+       {
+        "id": 1001153002,
+        "languageCode": "bs",
+        "name": "2-2",
+        "shortName": null,
+        "description": "#team2 će pobijediti i u prvom i u drugom poluvremenu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": 20005,
+        "languageCode": "bs",
+        "name": "Sigurna pobjeda",
+        "shortName": "sp",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001179001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti, pri čemu #team2 neće postići gol"
+       },
+       {
+        "id": 1001179002,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti, pri čemu #team1 neće postići gol"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ],
+    "regularHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776604,
+        "languageCode": "bs",
+        "name": "Konačan ishod",
+        "shortName": "ki",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001001001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču "
+       },
+       {
+        "id": 1001001002,
+        "languageCode": "bs",
+        "name": "X",
+        "shortName": null,
+        "description": "Meč će se završiti neriješenim rezultatom"
+       },
+       {
+        "id": 1001001003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776910,
+        "languageCode": "bs",
+        "name": "Dupla šansa",
+        "shortName": "ds",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001002001,
+        "languageCode": "bs",
+        "name": "1X",
+        "shortName": null,
+        "description": "#team1 će pobijediti na meču ili će se meč završiti nerjiešenim rezultatom"
+       },
+       {
+        "id": 1001002002,
+        "languageCode": "bs",
+        "name": "12",
+        "shortName": null,
+        "description": "#team1 ili #team2 će pobijediti na meču"
+       },
+       {
+        "id": 1001002003,
+        "languageCode": "bs",
+        "name": "X2",
+        "shortName": null,
+        "description": "#team2 će pobijediti na meču ili će se meč završiti neriješenim rezultatom"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776222,
+        "languageCode": "bs",
+        "name": "Prolaz",
+        "shortName": "pr",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001089001,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "#team1 će proći u sljedeću fazu"
+       },
+       {
+        "id": 1001089003,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "#team2 će proći u sljedeću fazu"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ]
+   },
+   {
+    "id": "5ac7739adf92330546247efe",
+    "name": "Ukupno golova na meču",
+    "subgameIds": [
+     1001003001,
+     1001003012,
+     1001003002,
+     1001003004,
+     1001003013,
+     1001003005,
+     1001003026,
+     1001003007,
+     1001003017,
+     1001003008,
+     1001003024,
+     1001003020,
+     1001003027,
+     1001003034,
+     1001003003,
+     1001003018,
+     1001003021,
+     1001003014,
+     1001003019,
+     1001003022,
+     1001003028,
+     1001003025,
+     1001003006,
+     1001003029,
+     1001003030,
+     1001003031,
+     1001003035,
+     1001003015,
+     1001003036,
+     1001003016,
+     1001003037,
+     1001003032,
+     1001003038,
+     1001003033
+    ],
+    "prioritySubgameIds": [
+     1001003001,
+     1001003012,
+     1001003002,
+     1001003004,
+     1001003013,
+     1001003005,
+     1001003026,
+     1001003007,
+     1001003017,
+     1001003008,
+     1001003020,
+     1001003027,
+     1001003018,
+     1001003021,
+     1001003028
+    ],
+    "priorityHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova na meču",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003001,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 1"
+       },
+       {
+        "id": 1001003012,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2"
+       },
+       {
+        "id": 1001003002,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001003004,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001003013,
+        "languageCode": "bs",
+        "name": "0-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 3"
+       },
+       {
+        "id": 1001003005,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001003026,
+        "languageCode": "bs",
+        "name": "0-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 4"
+       },
+       {
+        "id": 1001003007,
+        "languageCode": "bs",
+        "name": "5+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 5"
+       },
+       {
+        "id": 1001003017,
+        "languageCode": "bs",
+        "name": "6+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 6"
+       },
+       {
+        "id": 1001003008,
+        "languageCode": "bs",
+        "name": "7+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 7"
+       },
+       {
+        "id": 1001003020,
+        "languageCode": "bs",
+        "name": "1-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 3"
+       },
+       {
+        "id": 1001003027,
+        "languageCode": "bs",
+        "name": "1-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 4"
+       },
+       {
+        "id": 1001003018,
+        "languageCode": "bs",
+        "name": "2-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 4"
+       },
+       {
+        "id": 1001003021,
+        "languageCode": "bs",
+        "name": "2-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 5"
+       },
+       {
+        "id": 1001003028,
+        "languageCode": "bs",
+        "name": "3-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3 a najviše 6"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ],
+    "regularHeaders": [
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova na meču",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003001,
+        "languageCode": "bs",
+        "name": "0-1",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 1"
+       },
+       {
+        "id": 1001003012,
+        "languageCode": "bs",
+        "name": "2+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2"
+       },
+       {
+        "id": 1001003002,
+        "languageCode": "bs",
+        "name": "0-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 2"
+       },
+       {
+        "id": 1001003004,
+        "languageCode": "bs",
+        "name": "3+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3"
+       },
+       {
+        "id": 1001003013,
+        "languageCode": "bs",
+        "name": "0-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 3"
+       },
+       {
+        "id": 1001003005,
+        "languageCode": "bs",
+        "name": "4+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 4"
+       },
+       {
+        "id": 1001003026,
+        "languageCode": "bs",
+        "name": "0-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najviše 4"
+       },
+       {
+        "id": 1001003007,
+        "languageCode": "bs",
+        "name": "5+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 5"
+       },
+       {
+        "id": 1001003017,
+        "languageCode": "bs",
+        "name": "6+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 6"
+       },
+       {
+        "id": 1001003008,
+        "languageCode": "bs",
+        "name": "7+",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 7"
+       },
+       {
+        "id": 1001003024,
+        "languageCode": "bs",
+        "name": "1-2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 1 ili 2"
+       },
+       {
+        "id": 1001003020,
+        "languageCode": "bs",
+        "name": "1-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 3"
+       },
+       {
+        "id": 1001003027,
+        "languageCode": "bs",
+        "name": "1-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 4"
+       },
+       {
+        "id": 1001003034,
+        "languageCode": "bs",
+        "name": "1-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 1 a najviše 5"
+       },
+       {
+        "id": 1001003003,
+        "languageCode": "bs",
+        "name": "2-3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 2 ili 3"
+       },
+       {
+        "id": 1001003018,
+        "languageCode": "bs",
+        "name": "2-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 4"
+       },
+       {
+        "id": 1001003021,
+        "languageCode": "bs",
+        "name": "2-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 5"
+       },
+       {
+        "id": 1001003014,
+        "languageCode": "bs",
+        "name": "2-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 2 a najviše 6"
+       },
+       {
+        "id": 1001003019,
+        "languageCode": "bs",
+        "name": "3-4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 3 ili 4"
+       },
+       {
+        "id": 1001003022,
+        "languageCode": "bs",
+        "name": "3-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3 a najviše 5"
+       },
+       {
+        "id": 1001003028,
+        "languageCode": "bs",
+        "name": "3-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 3 a najviše 6"
+       },
+       {
+        "id": 1001003025,
+        "languageCode": "bs",
+        "name": "4-5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 4 ili 5"
+       },
+       {
+        "id": 1001003006,
+        "languageCode": "bs",
+        "name": "4-6",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti najmanje 4 a najviše 6"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Ukupno golova - Par/Nepar",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003029,
+        "languageCode": "bs",
+        "name": "par",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti paran broj"
+       },
+       {
+        "id": 1001003030,
+        "languageCode": "bs",
+        "name": "nepar",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti neparan broj"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     {
+      "sportId": 1,
+      "gameName": [
+       {
+        "id": -776372,
+        "languageCode": "bs",
+        "name": "Tačan broj golova na meču",
+        "shortName": "ug",
+        "description": null
+       }
+      ],
+      "subGameName": [
+       {
+        "id": 1001003031,
+        "languageCode": "bs",
+        "name": "1",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 1"
+       },
+       {
+        "id": 1001003035,
+        "languageCode": "bs",
+        "name": "ne 1",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 1"
+       },
+       {
+        "id": 1001003015,
+        "languageCode": "bs",
+        "name": "2",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 2"
+       },
+       {
+        "id": 1001003036,
+        "languageCode": "bs",
+        "name": "ne 2",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 2"
+       },
+       {
+        "id": 1001003016,
+        "languageCode": "bs",
+        "name": "3",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 3"
+       },
+       {
+        "id": 1001003037,
+        "languageCode": "bs",
+        "name": "ne 3",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 3"
+       },
+       {
+        "id": 1001003032,
+        "languageCode": "bs",
+        "name": "4",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 4"
+       },
+       {
+        "id": 1001003038,
+        "languageCode": "bs",
+        "name": "ne 4",
+        "shortName": null,
+        "description": "Zbir golova na meču neće biti 4"
+       },
+       {
+        "id": 1001003033,
+        "languageCode": "bs",
+        "name": "5",
+        "shortName": null,
+        "description": "Zbir golova na meču će biti 5"
+       }
+      ],
+      "specialOddValueType": "NONE",
+      "priority": false
+     }
+    ]
+   }
+  ]
+ }
+}

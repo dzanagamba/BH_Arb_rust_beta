@@ -1,0 +1,592 @@
+"""The existing server consumes the Rust core's output without schema drift."""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import json
+import logging
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_metrics import isolated_scan as _isolated_scan  # noqa: F401 - pytest fixture
+from test_scan_identity import identity_scan  # noqa: F401 - shared isolated scan fixture
+
+from models.schemas import Match
+from server import api, rust_engine
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIO = ROOT / "tests" / "fixtures" / "rust_parity" / "scenarios" / "all-football-markets.json"
+NOW = datetime(2030, 1, 1, 17, 0, 0)
+
+
+@pytest.mark.usefixtures("identity_scan")
+def test_run_scan_can_publish_rust_output_through_the_existing_api(monkeypatch):
+    binary = ROOT / "target" / "debug" / "bh-arb-rust"
+    if not binary.exists():
+        pytest.skip("build target/debug/bh-arb-rust before the Rust integration test")
+    monkeypatch.setenv("BH_ARB_ENGINE", "rust")
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(binary))
+    monkeypatch.setenv("BH_ARB_RUST_FALLBACK", "false")
+    monkeypatch.setattr(api, "utcnow", lambda: NOW)
+
+    scenario = json.loads(SCENARIO.read_text(encoding="utf-8"))
+    matches = [Match.model_validate(row) for row in scenario["matches"]]
+    books = sorted({match.bookmaker for match in matches})
+
+    class FakeScraper:
+        def __init__(self, book):
+            self.book = book
+
+        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+            return [match.model_copy(deep=True) for match in matches if match.bookmaker == self.book]
+
+    for book in books:
+        monkeypatch.setitem(api.SCRAPERS, book, lambda book=book: FakeScraper(book))
+    for book in api.BOOKMAKERS:
+        api._bookmaker_enabled[book] = book in books
+
+    asyncio.run(api.run_scan("prematch"))
+
+    assert len(api.cached_matches) == len(matches)
+    assert len(api.cached_match_groups_report) == 1
+    assert len(api.cached_surebets) == 1
+    assert api.scan_status.total_matches == len(matches)
+    assert api.scan_status.surebets_found == 1
+    assert api.scan_status.stage_seconds["rust"] >= 0.0
+    assert not api.pending_candidates
+
+    results = asyncio.run(api.get_results("prematch"))
+    assert results["total_matches"] == len(matches)
+    assert results["match_groups"] == 1
+    assert results["surebets_count"] == 1
+    assert results["group_statuses"] == {"verified": 1}
+    assert results["surebets"][0]["market_type"] == "double_chance"
+    assert results["opportunity_metrics"]["actionable"] == 1
+
+
+def test_binary_selection_honours_the_environment(monkeypatch):
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", "/tmp/example-bh-arb-rust")
+    assert rust_engine.binary_path() == Path("/tmp/example-bh-arb-rust")
+
+
+# ---------------------------------------------------------------------------
+# Engine selection: Rust by default, Python pinned by name, quiet fallback
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def engine_scan(_isolated_scan):  # noqa: F811 - pytest requests the imported fixture by name
+    """The metrics suite's scan harness (real `run_scan`, persisted writes off)."""
+    return _isolated_scan
+
+
+def test_the_engine_defaults_to_rust_and_python_can_be_pinned(monkeypatch):
+    monkeypatch.delenv("BH_ARB_ENGINE", raising=False)
+    assert rust_engine.mode() == "rust"
+    assert not rust_engine.engine_selected()
+
+    monkeypatch.setenv("BH_ARB_ENGINE", "python")
+    assert rust_engine.mode() == "python"
+    assert rust_engine.engine_selected()
+
+    monkeypatch.setenv("BH_ARB_ENGINE", " RUST ")
+    assert rust_engine.mode() == "rust"
+    assert rust_engine.engine_selected()
+
+
+def test_the_suite_is_pinned_to_the_python_engine():
+    """conftest.py pins Python: the suite must not drift onto the new default.
+
+    The differential oracle and the shadow capture compare Python against Rust;
+    a Rust-default suite would silently compare Rust with Rust.
+    """
+    assert rust_engine.mode() == "python"
+
+
+def test_missing_binary_falls_back_quietly_when_the_engine_was_not_chosen(
+    engine_scan, monkeypatch, caplog, tmp_path
+):
+    """A fresh clone without cargo scans on Python without a note or a warning."""
+    monkeypatch.delenv("BH_ARB_ENGINE", raising=False)
+    monkeypatch.delenv("BH_ARB_RUST_FALLBACK", raising=False)
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(tmp_path / "no-such-binary"))
+
+    with caplog.at_level(logging.INFO):
+        asyncio.run(api.run_scan("prematch"))
+
+    assert not api.scan_status.errors
+    assert not [note for note in api.scan_status.notes if "Rust" in note]
+    assert "rust" not in (api.scan_status.stage_seconds or {})
+    fallback = [r for r in caplog.records if "core is unavailable at" in r.getMessage()]
+    assert len(fallback) == 1
+    assert fallback[0].levelno == logging.INFO
+    assert not [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.WARNING and "Rust" in r.getMessage()
+    ]
+
+
+def test_explicit_rust_without_a_binary_notes_the_fallback(
+    engine_scan, monkeypatch, caplog, tmp_path
+):
+    monkeypatch.setenv("BH_ARB_ENGINE", "rust")
+    monkeypatch.delenv("BH_ARB_RUST_FALLBACK", raising=False)
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(tmp_path / "no-such-binary"))
+
+    with caplog.at_level(logging.INFO):
+        asyncio.run(api.run_scan("prematch"))
+
+    assert not api.scan_status.errors
+    assert any(
+        "Rust engine selected but its binary is unavailable; using Python fallback"
+        in note
+        for note in api.scan_status.notes
+    )
+    warnings = [
+        r
+        for r in caplog.records
+        if r.levelno == logging.WARNING and "Rust engine selected" in r.getMessage()
+    ]
+    assert len(warnings) == 1
+
+
+def test_a_missing_binary_fails_closed_when_fallback_is_off(
+    engine_scan, monkeypatch, tmp_path
+):
+    """BH_ARB_RUST_FALLBACK=false means no silent Python, chosen or default."""
+    for engine in ("rust", None):
+        monkeypatch.setenv("BH_ARB_RUST_FALLBACK", "false")
+        monkeypatch.setenv("BH_ARB_RUST_BINARY", str(tmp_path / "no-such-binary"))
+        if engine is None:
+            monkeypatch.delenv("BH_ARB_ENGINE", raising=False)
+        else:
+            monkeypatch.setenv("BH_ARB_ENGINE", engine)
+        api.scan_status.errors.clear()
+        api.scan_status.notes.clear()
+
+        asyncio.run(api.run_scan("prematch"))
+
+        assert any(
+            "Rust engine" in error and "unavailable" in error
+            for error in api.scan_status.errors
+        ), engine
+
+
+def test_the_differential_oracle_is_pinned_to_the_python_engine(tmp_path):
+    """The oracle cannot follow the server default onto Rust.
+
+    The subprocess is told to run Rust with a missing binary and no fallback: a
+    scan that honoured it would fail, so a clean output proves the oracle pinned
+    Python itself.
+    """
+    scenario = tmp_path / "scenario.json"
+    scenario.write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "name": "oracle-pin",
+                "mode": "prematch",
+                "fixture": "tests/fixtures/replay/2026-11-04/prematch.json",
+                "now": "2026-11-05T17:00:00",
+                "settings": {"auto_learn": False, "stamp_fetched_at": True},
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "oracle.json"
+    env = dict(os.environ)
+    env.update(
+        {
+            "BH_ARB_ENGINE": "rust",
+            "BH_ARB_RUST_FALLBACK": "false",
+            "BH_ARB_RUST_BINARY": str(tmp_path / "no-such-binary"),
+        }
+    )
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "post_scrape_oracle.py"),
+            str(scenario),
+            str(output),
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert [error for error in result["status"]["errors"] if "Rust engine" in error] == []
+    assert result["matches"], "the oracle scan must publish the Python rows"
+
+
+# ---------------------------------------------------------------------------
+# Rust-mode scans with a non-empty review queue, state continuity, accounting
+# ---------------------------------------------------------------------------
+
+SCENARIOS = ROOT / "tests" / "fixtures" / "rust_parity" / "scenarios"
+
+
+def _binary() -> Path:
+    binary = ROOT / "target" / "debug" / "bh-arb-rust"
+    if not binary.exists():
+        pytest.skip("build target/debug/bh-arb-rust before the Rust integration test")
+    return binary
+
+
+def _rows(name: str) -> list[Match]:
+    scenario = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+    return [Match.model_validate(row) for row in scenario["matches"]]
+
+
+def _counter(name: str, **labels: str) -> float:
+    from server.observability import metrics
+
+    counters, _gauges = metrics.snapshot()
+    key = tuple(sorted(labels.items()))
+    return float((counters.get(name) or {}).get(key, 0.0))
+
+
+def _gauge(name: str, **labels: str) -> float | None:
+    from server.observability import metrics
+
+    _counters, gauges = metrics.snapshot()
+    key = tuple(sorted(labels.items()))
+    return (gauges.get(name) or {}).get(key)
+
+
+@pytest.fixture
+def rust_scan(monkeypatch):
+    """A Rust-mode server with fake adapters and private in-memory state.
+
+    `tests/conftest.py` redirects every runtime file; this fixture also gives
+    the scan-level module state (queues, history, feed caches, opportunity
+    metrics) private copies, so the scans here cannot leak into other tests.
+    Nothing is stubbed on the publish or history path: the point is to run the
+    real consumers of the Rust output.
+    """
+    monkeypatch.setenv("BH_ARB_ENGINE", "rust")
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    monkeypatch.setenv("BH_ARB_RUST_FALLBACK", "false")
+    monkeypatch.setattr(api, "AUTO_LEARN_MAPPINGS", False)
+    for name, value in {
+        "scan_history": [],
+        "pending_candidates": {},
+        "pending_live_candidates": {},
+        "_opportunity_by_mode": {},
+        "_opportunity_history": [],
+        "_near_misses_by_mode": {},
+        "_crossing_lifetimes": {"prematch": {}, "live": {}},
+        "_first_seen": {"prematch": {}, "live": {}},
+        "_feed_integrity": {"prematch": {}, "live": {}},
+        "_skin_detection": {"prematch": {}, "live": {}},
+        "_deep_link_verifications": {},
+        "last_learning_report": {},
+    }.items():
+        monkeypatch.setattr(api, name, value)
+    saved_enabled = dict(api._bookmaker_enabled)
+    saved: dict[str, Any] = {}
+    for mode in ("prematch", "live"):
+        state = api._state_for(mode)
+        saved[mode] = (
+            list(state.surebets),
+            list(state.matches),
+            list(state.report),
+            dict(state.per_bookie),
+            state.status.model_copy(deep=True),
+        )
+        state.surebets.clear()
+        state.matches.clear()
+        state.report.clear()
+        state.per_bookie.clear()
+
+    def install(feeds: dict[str, list[Match]]) -> None:
+        books = sorted({match.bookmaker for rows in feeds.values() for match in rows})
+
+        class FakeScraper:
+            def __init__(self, book: str):
+                self.book = book
+
+            async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+                rows = feeds.get("live" if live else "prematch") or []
+                return [match.model_copy(deep=True) for match in rows if match.bookmaker == self.book]
+
+        for book in books:
+            monkeypatch.setitem(api.SCRAPERS, book, lambda book=book: FakeScraper(book))
+        for book in api.BOOKMAKERS:
+            api._bookmaker_enabled[book] = book in books
+
+    yield install
+
+    api._bookmaker_enabled.clear()
+    api._bookmaker_enabled.update(saved_enabled)
+    for mode in ("prematch", "live"):
+        state = api._state_for(mode)
+        surebets, matches, report, per_bookie, status = saved[mode]
+        state.surebets[:] = surebets
+        state.matches[:] = matches
+        state.report[:] = report
+        state.per_bookie.clear()
+        state.per_bookie.update(per_bookie)
+        for name in type(status).model_fields:
+            setattr(state.status, name, getattr(status, name))
+
+
+def test_rust_scan_with_a_review_queue_serves_candidates_health_history_and_trend(
+    rust_scan, monkeypatch
+):
+    from fastapi.testclient import TestClient
+
+    from models.schemas import CandidateReview
+    from server.app import app
+
+    clock = {"now": NOW}
+    monkeypatch.setattr(api, "utcnow", lambda: clock["now"])
+    rust_scan({"prematch": _rows("review-candidate-diagnostics")})
+    completed_before = _counter("bh_scans_completed_total", mode="prematch")
+
+    asyncio.run(api.run_scan("prematch"))
+
+    assert not api.scan_status.errors
+    queue = api.pending_candidates
+    assert queue, "the scenario must queue review candidates"
+    assert all(isinstance(candidate, CandidateReview) for candidate in queue.values())
+
+    client = TestClient(app)
+    candidates = client.get("/api/candidates", params={"mode": "prematch"})
+    assert candidates.status_code == 200, candidates.text
+    body = candidates.json()
+    assert body["total"] == len(queue)
+    assert len(body["candidates"]) == len(queue)
+    health = client.get("/api/health")
+    assert health.status_code == 200, health.text
+
+    # The history row and the candidate trend point are written by the tail.
+    row = api.scan_history[0]
+    assert row["mode"] == "prematch"
+    assert row["candidate_retained"] == len(queue)
+    assert row["candidate_queue"] == int(api.candidate_totals["prematch"].get("found") or len(queue))
+    trend = api._candidate_blocker_trend["prematch"]
+    assert len(trend) == 1
+    assert trend[0]["retained"] == len(queue)
+
+    # Shared publish accounting: same counters and stage line as Python.
+    assert _counter("bh_scans_completed_total", mode="prematch") == completed_before + 1
+    assert _gauge("bh_scan_duration_seconds", mode="prematch") is not None
+    assert _gauge("bh_coverage_flags", mode="prematch") is not None
+    stages = api.scan_status.stage_seconds
+    for stage in ("scrape", "rust", "apply", "total", "candidates"):
+        assert stage in stages, stages
+
+    # A second scan appends to the in-memory trends instead of restarting them.
+    assert len(api._pairing_trend["prematch"]) == 1
+    clock["now"] = NOW.replace(minute=5)
+    asyncio.run(api.run_scan("prematch"))
+    assert len(api._pairing_trend["prematch"]) == 2
+    assert len(api._candidate_blocker_trend["prematch"]) == 2
+    assert len(api.scan_history) == 2
+    assert len(api._opportunity_history) == 2
+    assert len(api._coverage_trend["prematch"]) == 2
+    assert _counter("bh_scans_completed_total", mode="prematch") == completed_before + 2
+
+
+def test_concurrent_rust_scans_serialise_and_keep_both_feeds_state(rust_scan, monkeypatch):
+    from models.schemas import CandidateReview
+
+    monkeypatch.setattr(api, "utcnow", lambda: NOW)
+    rust_scan(
+        {
+            "prematch": _rows("review-candidate-diagnostics"),
+            "live": _rows("live-end-to-end"),
+        }
+    )
+    # State another scan wrote earlier must survive both applies.
+    sentinel = {"scan_time": "2030-01-01T16:00:00", "flag_count": 0}
+    api._coverage_trend["live"].append(dict(sentinel))
+    api._coverage_trend["prematch"].append(dict(sentinel))
+
+    running = {"now": 0, "max": 0}
+    original = rust_engine.run_pipeline
+
+    def tracked(payload, **kwargs):
+        running["now"] += 1
+        running["max"] = max(running["max"], running["now"])
+        try:
+            return original(payload, **kwargs)
+        finally:
+            running["now"] -= 1
+
+    monkeypatch.setattr(rust_engine, "run_pipeline", tracked)
+
+    async def both() -> None:
+        await asyncio.gather(api.run_scan("prematch"), api.run_scan("live"))
+
+    asyncio.run(both())
+
+    assert running["max"] == 1, "the Rust post-scrape section must be serialised"
+    # SportPlus has no prematch rows in these fixtures; that scrape-side error
+    # is expected. Nothing may fail in the core, the apply or the tail.
+    for status in (api.scan_status, api.live_status):
+        assert [e for e in status.errors if "returned no matches" not in e] == []
+        assert status.last_scan_time == NOW
+    assert api.pending_candidates
+    for mode in ("prematch", "live"):
+        assert all(
+            isinstance(candidate, CandidateReview)
+            for candidate in api._candidates_for(mode).values()
+        )
+        assert api._coverage_trend[mode][0] == sentinel
+        assert len(api._coverage_trend[mode]) == 2
+        assert len(api._pairing_trend[mode]) == 1
+        assert api._feed_integrity[mode], mode
+        assert api._opportunity_by_mode[mode]["mode"] == mode
+    assert sorted(row["mode"] for row in api.scan_history) == ["live", "prematch"]
+    assert sorted(summary["mode"] for summary in api._opportunity_history) == ["live", "prematch"]
+
+
+def test_late_phase_clocks_refuse_the_same_stale_rows(tmp_path):
+    """A row the scan start would price is refused by both engines later on."""
+    from scripts import differential_post_scrape as differential
+
+    binary = _binary()
+    scenario = json.loads((SCENARIOS / "late-phase-clocks-stale.json").read_text(encoding="utf-8"))
+    fresh = copy.deepcopy(scenario)
+    fresh.pop("clocks", None)
+
+    def oracle(name: str, data: dict[str, Any]) -> dict[str, Any]:
+        path = tmp_path / f"{name}-scenario.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        output = tmp_path / f"{name}-oracle.json"
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "post_scrape_oracle.py"), str(path), str(output)],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        return json.loads(output.read_text(encoding="utf-8"))
+
+    def rust(data: dict[str, Any]) -> dict[str, Any]:
+        completed = subprocess.run(
+            [str(binary), "--root", str(ROOT)],
+            input=json.dumps(differential._rust_input(data)),
+            text=True,
+            capture_output=True,
+            check=True,
+            cwd=ROOT,
+        )
+        return json.loads(completed.stdout)
+
+    # With every clock at the scan start the board is a valid surebet.
+    assert len(oracle("fresh", fresh)["surebets"]) == 1
+    assert len(rust(fresh)["surebets"]) == 1
+
+    def variant(integrity: str, pricing: str) -> dict[str, Any]:
+        data = copy.deepcopy(fresh)
+        data["clocks"] = {"integrity_now": integrity, "pricing_now": pricing}
+        return data
+
+    # Each phase clock on its own is enough to refuse the row.
+    for name, data in (
+        ("integrity", variant("2030-01-01T17:02:00", "2030-01-01T17:00:00")),
+        ("pricing", variant("2030-01-01T17:00:00", "2030-01-01T17:03:00")),
+    ):
+        assert oracle(name, data)["surebets"] == [], name
+        assert rust(data)["surebets"] == [], name
+
+    # Integrity at +2 min and pricing at +3 min exceed the 60 s live TTL: the
+    # group still verifies, but neither side prices it.
+    late_python = oracle("late", scenario)
+    late_rust = rust(scenario)
+    assert late_python["surebets"] == []
+    assert late_rust["surebets"] == []
+    assert late_python["groups"][0]["status"] == "verified"
+    assert late_rust["groups"][0]["status"] == "verified"
+
+
+def test_prepared_envelope_splices_the_pydantic_match_json():
+    matches = _rows("all-football-markets")[:2]
+    encoded = rust_engine._matches_json(matches)
+    assert json.loads(encoded) == [match.model_dump(mode="json") for match in matches]
+    prepared = rust_engine.Prepared(
+        payload={"schema": 1, "mode": "prematch", "now": NOW.isoformat()},
+        matches_json=encoded,
+    )
+    rendered = json.loads(prepared.render())
+    assert rendered["matches"] == json.loads(encoded)
+    assert rendered["now"] == NOW.isoformat()
+
+
+def test_learned_ledger_is_not_written_over_a_newer_version(monkeypatch):
+    from engine import matcher
+
+    _binary()
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+    snapshot = rust_engine.Snapshot(ledger_stamp=rust_engine.ledger_stamp())
+    status = api.ScanStatus()
+    # Another writer saves the ledger while the core runs.
+    ledger.write_text('{"schema": 1, "claims": {}, "newer": true}', encoding="utf-8")
+    rust_engine._apply_ledger({"schema": 1, "claims": {"x": {}}}, snapshot, status)
+    assert json.loads(ledger.read_text(encoding="utf-8"))["newer"] is True
+    assert any("learning was not saved" in note for note in status.notes)
+
+    snapshot = rust_engine.Snapshot(ledger_stamp=rust_engine.ledger_stamp())
+    rust_engine._apply_ledger({"schema": 1, "claims": {"x": {}}}, snapshot, status)
+    assert json.loads(ledger.read_text(encoding="utf-8")) == {"schema": 1, "claims": {"x": {}}}
+
+
+def test_closing_updates_never_overwrite_a_bet_edited_during_the_run():
+    store = api._bet_store_or_init()
+    from server.sqlite_store import connect
+
+    original = {"id": "b1", "status": "open", "created_at": "2030-01-01T16:00:00", "legs": [{"odds": 2.0}]}
+    edited = {**original, "legs": [{"odds": 2.1}]}
+    proposed = {**original, "legs": [{"odds": 2.0, "closing_odds": 1.9}]}
+    with connect(store.path) as connection:
+        with connection:
+            connection.execute(
+                "INSERT INTO bets(id, created_at, status, profit, payload) VALUES (?, ?, ?, ?, ?)",
+                ("b1", original["created_at"], "open", None, json.dumps(edited, sort_keys=True)),
+            )
+    # Rust read `original`; the operator saved `edited` meanwhile: edit wins.
+    rust_engine._apply_bets([proposed], rust_engine.Snapshot(None, {"b1": original}))
+    assert store.list_open_bets() == [edited]
+
+    # A proposal based on the stored version is written.
+    rust_engine._apply_bets(
+        [{**edited, "legs": [{"odds": 2.1, "closing_odds": 1.9}]}],
+        rust_engine.Snapshot(None, {"b1": edited}),
+    )
+    assert store.list_open_bets()[0]["legs"][0]["closing_odds"] == 1.9
+
+
+def test_shadow_capture_hook_lives_in_the_tooling_and_feeds_the_core(rust_scan, monkeypatch, tmp_path):
+    """The post-scrape capture is installed by the shadow script, not the scan path."""
+    from scripts import capture_rust_shadow
+
+    assert "BH_ARB_CAPTURE_POST_SCRAPE" not in Path(api.__file__).read_text(encoding="utf-8")
+    monkeypatch.setenv("BH_ARB_ENGINE", "python")
+    monkeypatch.setattr(api, "utcnow", lambda: NOW)
+    # The hook rebinds these two seams; monkeypatch restores them afterwards.
+    monkeypatch.setattr(api, "_unmapped_snapshot", api._unmapped_snapshot)
+    monkeypatch.setattr(api, "_scan_guard_notes", api._scan_guard_notes)
+    rust_scan({"prematch": _rows("review-candidate-diagnostics")})
+    target = tmp_path / "post-scrape-input.json"
+    capture_rust_shadow._install_capture_hook(target)
+
+    asyncio.run(api.run_scan("prematch"))
+
+    payload = json.loads(target.read_text(encoding="utf-8"))
+    assert payload["mode"] == "prematch"
+    assert len(payload["matches"]) == len(_rows("review-candidate-diagnostics"))
+    output = rust_engine.run_pipeline({**payload, "now": NOW.isoformat()})
+    assert len(output["candidates"]) == len(api.pending_candidates)

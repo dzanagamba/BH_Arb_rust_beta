@@ -1,0 +1,163 @@
+{
+  "matches": [
+    {
+      "away_team": "Peer Movement Away",
+      "betradar_id": "br:peer-movement",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "peer-movement-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Peer Movement Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/peer-movement-mbet"
+    },
+    {
+      "away_team": "Peer Movement Away",
+      "betradar_id": "br:peer-movement",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "peer-movement-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Peer Movement Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.9
+            },
+            {
+              "label": "NG",
+              "value": 2.1
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/peer-movement-wwin"
+    }
+  ],
+  "mode": "prematch",
+  "name": "stale-peer-movement",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  },
+  "state": {
+    "stale_price_state": {
+      "checked_at": {
+        "live": "",
+        "prematch": "2030-01-01T16:59:00"
+      },
+      "evidence": {
+        "live": [],
+        "prematch": []
+      },
+      "stores": {
+        "live": {},
+        "prematch": {
+          "mbet|betradar:br:peer-movement|btts|full_time|full_time|GG": {
+            "board": "betradar:br:peer-movement|btts|full_time|full_time|GG",
+            "bookmaker": "mbet",
+            "event": "betradar:br:peer-movement",
+            "fetched_at": "2030-01-01T16:59:00",
+            "label": "GG",
+            "last_changed_at": "2030-01-01T16:00:00",
+            "last_price": 2.0,
+            "last_seen_at": "2030-01-01T16:59:00",
+            "market": "btts",
+            "match": "peer movement home - peer movement away",
+            "period": "full_time",
+            "price_source": "mbet",
+            "settlement": "full_time",
+            "source_updated_at": "",
+            "unchanged_scans": 2,
+            "unchanged_since": "2030-01-01T16:00:00"
+          },
+          "mbet|betradar:br:peer-movement|btts|full_time|full_time|NG": {
+            "board": "betradar:br:peer-movement|btts|full_time|full_time|NG",
+            "bookmaker": "mbet",
+            "event": "betradar:br:peer-movement",
+            "fetched_at": "2030-01-01T16:59:00",
+            "label": "NG",
+            "last_changed_at": "2030-01-01T16:00:00",
+            "last_price": 2.0,
+            "last_seen_at": "2030-01-01T16:59:00",
+            "market": "btts",
+            "match": "peer movement home - peer movement away",
+            "period": "full_time",
+            "price_source": "mbet",
+            "settlement": "full_time",
+            "source_updated_at": "",
+            "unchanged_scans": 2,
+            "unchanged_since": "2030-01-01T16:00:00"
+          },
+          "wwin|betradar:br:peer-movement|btts|full_time|full_time|GG": {
+            "board": "betradar:br:peer-movement|btts|full_time|full_time|GG",
+            "bookmaker": "wwin",
+            "event": "betradar:br:peer-movement",
+            "fetched_at": "2030-01-01T16:59:00",
+            "label": "GG",
+            "last_changed_at": "2030-01-01T16:00:00",
+            "last_price": 1.8,
+            "last_seen_at": "2030-01-01T16:59:00",
+            "market": "btts",
+            "match": "peer movement home - peer movement away",
+            "period": "full_time",
+            "price_source": "wwin",
+            "settlement": "full_time",
+            "source_updated_at": "",
+            "unchanged_scans": 0,
+            "unchanged_since": "2030-01-01T16:00:00"
+          },
+          "wwin|betradar:br:peer-movement|btts|full_time|full_time|NG": {
+            "board": "betradar:br:peer-movement|btts|full_time|full_time|NG",
+            "bookmaker": "wwin",
+            "event": "betradar:br:peer-movement",
+            "fetched_at": "2030-01-01T16:59:00",
+            "label": "NG",
+            "last_changed_at": "2030-01-01T16:00:00",
+            "last_price": 2.2,
+            "last_seen_at": "2030-01-01T16:59:00",
+            "market": "btts",
+            "match": "peer movement home - peer movement away",
+            "period": "full_time",
+            "price_source": "wwin",
+            "settlement": "full_time",
+            "source_updated_at": "",
+            "unchanged_scans": 0,
+            "unchanged_since": "2030-01-01T16:00:00"
+          }
+        }
+      }
+    }
+  }
+}

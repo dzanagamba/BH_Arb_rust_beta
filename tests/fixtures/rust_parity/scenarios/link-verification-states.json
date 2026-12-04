@@ -1,0 +1,521 @@
+{
+  "deeplinks": {
+    "admiralbet": {
+      "supports_event_id": true,
+      "template": "https://example.invalid/admiralbet/{event_id}"
+    },
+    "maxbet": {
+      "supports_event_id": "false"
+    },
+    "mbet": {},
+    "mdshop": {
+      "supports_event_id": false
+    },
+    "mozzartbet": {
+      "route_pattern_verified": true,
+      "supports_event_id": true,
+      "template": "https://example.invalid/mozzartbet/{event_id}",
+      "verified_at": "2026-11-01T00:00:00Z"
+    }
+  },
+  "matches": [
+    {
+      "away_team": "route-pattern away",
+      "betradar_id": "",
+      "bookmaker": "mozzartbet",
+      "deep_link_verified": false,
+      "event_id": "link-0-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "route-pattern home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "route-pattern league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mozzartbet/link-0-0"
+    },
+    {
+      "away_team": "route-pattern away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "link-0-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "route-pattern home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "route-pattern league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-0-1"
+    },
+    {
+      "away_team": "explicit-no-route away",
+      "betradar_id": "",
+      "bookmaker": "mdshop",
+      "deep_link_verified": false,
+      "event_id": "link-1-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "explicit-no-route home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:01:00",
+      "league": "explicit-no-route league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mdshop/link-1-0"
+    },
+    {
+      "away_team": "explicit-no-route away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "link-1-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "explicit-no-route home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:01:00",
+      "league": "explicit-no-route league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-1-1"
+    },
+    {
+      "away_team": "exact-proof away",
+      "betradar_id": "",
+      "bookmaker": "admiralbet",
+      "deep_link_verified": true,
+      "event_id": "link-2-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "exact-proof home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:02:00",
+      "league": "exact-proof league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/admiralbet/link-2-0"
+    },
+    {
+      "away_team": "exact-proof away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "link-2-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "exact-proof home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:02:00",
+      "league": "exact-proof league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-2-1"
+    },
+    {
+      "away_team": "unproven-route away",
+      "betradar_id": "",
+      "bookmaker": "admiralbet",
+      "deep_link_verified": false,
+      "event_id": "link-3-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "unproven-route home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:03:00",
+      "league": "unproven-route league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/admiralbet/link-3-0"
+    },
+    {
+      "away_team": "unproven-route away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "link-3-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "unproven-route home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:03:00",
+      "league": "unproven-route league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-3-1"
+    },
+    {
+      "away_team": "missing-declaration away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "link-4-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "missing-declaration home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:04:00",
+      "league": "missing-declaration league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-4-0"
+    },
+    {
+      "away_team": "missing-declaration away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "link-4-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "missing-declaration home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:04:00",
+      "league": "missing-declaration league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/link-4-1"
+    },
+    {
+      "away_team": "missing-no-proof away",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": false,
+      "event_id": "link-5-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "missing-no-proof home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:05:00",
+      "league": "missing-no-proof league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/link-5-0"
+    },
+    {
+      "away_team": "missing-no-proof away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "link-5-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "missing-no-proof home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:05:00",
+      "league": "missing-no-proof league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/link-5-1"
+    },
+    {
+      "away_team": "malformed-declaration away",
+      "betradar_id": "",
+      "bookmaker": "maxbet",
+      "deep_link_verified": false,
+      "event_id": "link-6-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "malformed-declaration home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:06:00",
+      "league": "malformed-declaration league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/link-6-0"
+    },
+    {
+      "away_team": "malformed-declaration away",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "link-6-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "malformed-declaration home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:06:00",
+      "league": "malformed-declaration league",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/link-6-1"
+    }
+  ],
+  "mode": "prematch",
+  "name": "link-verification-states",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

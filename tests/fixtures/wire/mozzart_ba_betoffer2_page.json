@@ -1,0 +1,844 @@
+{
+ "bookmaker": "mozzartbet",
+ "mode": "prematch",
+ "captured_at": "2026-11-21T03:00:00+00:00",
+ "source": "live_api_response",
+ "payload_kind": "mozzart_ba_wire",
+ "status": 200,
+ "endpoint": "POST https://www.mozzart.ba/betOffer2 body={sportIds:[1],date:all,size:100,offset:0}",
+ "provenance": "SR12-6, operator extension 2026-11-21. Page 0 of the football fixture list at size=100 (the walk reads 100-row pages), captured 03:00 UTC with plain httpx and the SPA's own filter body. The page carried 100 rows; three are kept verbatim (Bodo-LASK, Galatasaray-Aston Villa, Brisbane Roar W - Melbourne City W), the rest dropped. 'total' is the captured value.",
+ "payload": {
+  "total": 1046,
+  "matches": [
+   {
+    "competition_name_bs": "LIGA  ŠAMPIONA",
+    "countKodds": 413,
+    "gameCounts": {
+     "5ae09c36df923371ecc9675a": 0,
+     "5ae09bb2df923371ecc96759": 0,
+     "5ada5fbedf923343c2505139": 40,
+     "5b99492ab8118876c583477f": 6,
+     "total": 764,
+     "5ada5917df923343c2505133": 28,
+     "6409aa55799aac63fecf9cbf": 0,
+     "5ae08e02df923371ecc96751": 0,
+     "5ae09cc0df923371ecc9675c": 0,
+     "5ada5c6bdf923343c2505136": 20,
+     "5ada479adf923343c250512d": 22,
+     "5ae0989adf923371ecc96758": 0,
+     "5ada5e04df923343c2505137": 55,
+     "5ada61addf923343c250513a": 51,
+     "6409aa55799aac63fecf9cbb": 0,
+     "6409aa55799aac63fecf9cbc": 0,
+     "6409aa55799aac63fecf9cbd": 0,
+     "5ada5b7edf923343c2505135": 9,
+     "6409aa55799aac63fecf9cbe": 0,
+     "5ada49c3df923343c250512f": 32,
+     "5ada6394df923343c250513c": 23,
+     "5ada5755df923343c2505131": 28,
+     "5ae09c7adf923371ecc9675b": 0,
+     "5ac7739adf92330546247efe": 33,
+     "5ada6262df923343c250513b": 7,
+     "5ada3fc8df923343c250512b": 410
+    },
+    "specialType": 0,
+    "oddsCount": 413,
+    "competition": {
+     "country": {
+      "name": "Međunarodno",
+      "id": 199
+     },
+     "name": "LIGA  ŠAMPIONA",
+     "id": 60,
+     "shortName": "LŠ",
+     "priority": 21,
+     "sport": {
+      "name": "Fudbal",
+      "id": 1,
+      "priority": 0,
+      "priorityByGroupation": {
+       "orderItems": [
+        {
+         "rank": 23,
+         "groupationId": 3
+        },
+        {
+         "rank": 24,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 17
+        },
+        {
+         "rank": 8,
+         "groupationId": 17
+        },
+        {
+         "rank": 9,
+         "groupationId": 17
+        },
+        {
+         "rank": 0,
+         "groupationId": 6
+        },
+        {
+         "rank": 1,
+         "groupationId": 6
+        },
+        {
+         "rank": 2,
+         "groupationId": 6
+        },
+        {
+         "rank": 0,
+         "groupationId": 2
+        },
+        {
+         "rank": 0,
+         "groupationId": 10
+        },
+        {
+         "rank": 1,
+         "groupationId": 10
+        },
+        {
+         "rank": 19,
+         "groupationId": 10
+        },
+        {
+         "rank": 0,
+         "groupationId": 9
+        },
+        {
+         "rank": 0,
+         "groupationId": 1
+        },
+        {
+         "rank": 1,
+         "groupationId": 1
+        },
+        {
+         "rank": 2,
+         "groupationId": 1
+        },
+        {
+         "rank": 0,
+         "groupationId": 15
+        },
+        {
+         "rank": 1,
+         "groupationId": 9
+        },
+        {
+         "rank": 2,
+         "groupationId": 9
+        },
+        {
+         "rank": 0,
+         "groupationId": 7
+        },
+        {
+         "rank": 1,
+         "groupationId": 7
+        },
+        {
+         "rank": 2,
+         "groupationId": 7
+        },
+        {
+         "rank": 0,
+         "groupationId": 11
+        },
+        {
+         "rank": 0,
+         "groupationId": 4
+        },
+        {
+         "rank": 0,
+         "groupationId": 13
+        },
+        {
+         "rank": 1,
+         "groupationId": 13
+        },
+        {
+         "rank": 17,
+         "groupationId": 13
+        },
+        {
+         "rank": 0,
+         "groupationId": 14
+        },
+        {
+         "rank": 0,
+         "groupationId": 12
+        },
+        {
+         "rank": 1,
+         "groupationId": 12
+        },
+        {
+         "rank": 2,
+         "groupationId": 12
+        },
+        {
+         "rank": 1,
+         "groupationId": 8
+        },
+        {
+         "rank": 0,
+         "groupationId": 16
+        },
+        {
+         "rank": 1,
+         "groupationId": 16
+        },
+        {
+         "rank": 2,
+         "groupationId": 16
+        },
+        {
+         "rank": 3,
+         "groupationId": 8
+        },
+        {
+         "rank": 4,
+         "groupationId": 8
+        },
+        {
+         "rank": 0,
+         "groupationId": 5
+        }
+       ]
+      }
+     },
+     "priorityByGroupation": {
+      "orderItems": [
+       {
+        "rank": 1,
+        "groupationId": 3
+       },
+       {
+        "rank": 0,
+        "groupationId": 17
+       },
+       {
+        "rank": 6,
+        "groupationId": 6
+       },
+       {
+        "rank": 25,
+        "groupationId": 2
+       },
+       {
+        "rank": 11,
+        "groupationId": 10
+       },
+       {
+        "rank": 0,
+        "groupationId": 9
+       },
+       {
+        "rank": 5,
+        "groupationId": 1
+       },
+       {
+        "rank": 0,
+        "groupationId": 7
+       },
+       {
+        "rank": 22,
+        "groupationId": 11
+       },
+       {
+        "rank": 24,
+        "groupationId": 4
+       },
+       {
+        "rank": 6,
+        "groupationId": 13
+       },
+       {
+        "rank": 23,
+        "groupationId": 14
+       },
+       {
+        "rank": 2,
+        "groupationId": 12
+       },
+       {
+        "rank": 20,
+        "groupationId": 8
+       },
+       {
+        "rank": 21,
+        "groupationId": 16
+       },
+       {
+        "rank": 3,
+        "groupationId": 5
+       }
+      ]
+     }
+    },
+    "startTime": 1795542300000,
+    "id": 10130180,
+    "matchNumber": 6411,
+    "mainMatch": "YES",
+    "participants": [
+     {
+      "name": "Bodo",
+      "description": "Bodo",
+      "id": 1482,
+      "shortName": "Bodo"
+     },
+     {
+      "name": "LASK",
+      "description": "LASK",
+      "id": 1226,
+      "shortName": "LASK"
+     }
+    ]
+   },
+   {
+    "competition_name_bs": "LIGA  ŠAMPIONA",
+    "countKodds": 416,
+    "gameCounts": {
+     "5ae09c36df923371ecc9675a": 0,
+     "5ae09bb2df923371ecc96759": 0,
+     "5ada5fbedf923343c2505139": 40,
+     "5b99492ab8118876c583477f": 6,
+     "total": 770,
+     "5ada5917df923343c2505133": 28,
+     "6409aa55799aac63fecf9cbf": 0,
+     "5ae08e02df923371ecc96751": 0,
+     "5ae09cc0df923371ecc9675c": 0,
+     "5ada5c6bdf923343c2505136": 23,
+     "5ada479adf923343c250512d": 22,
+     "5ae0989adf923371ecc96758": 0,
+     "5ada5e04df923343c2505137": 55,
+     "5ada61addf923343c250513a": 51,
+     "6409aa55799aac63fecf9cbb": 0,
+     "6409aa55799aac63fecf9cbc": 0,
+     "6409aa55799aac63fecf9cbd": 0,
+     "5ada5b7edf923343c2505135": 9,
+     "6409aa55799aac63fecf9cbe": 0,
+     "5ada49c3df923343c250512f": 31,
+     "5ada6394df923343c250513c": 23,
+     "5ada5755df923343c2505131": 29,
+     "5ae09c7adf923371ecc9675b": 0,
+     "5ac7739adf92330546247efe": 33,
+     "5ada6262df923343c250513b": 7,
+     "5ada3fc8df923343c250512b": 413
+    },
+    "specialType": 0,
+    "oddsCount": 416,
+    "competition": {
+     "country": {
+      "name": "Međunarodno",
+      "id": 199
+     },
+     "name": "LIGA  ŠAMPIONA",
+     "id": 60,
+     "shortName": "LŠ",
+     "priority": 21,
+     "sport": {
+      "name": "Fudbal",
+      "id": 1,
+      "priority": 0,
+      "priorityByGroupation": {
+       "orderItems": [
+        {
+         "rank": 23,
+         "groupationId": 3
+        },
+        {
+         "rank": 24,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 17
+        },
+        {
+         "rank": 8,
+         "groupationId": 17
+        },
+        {
+         "rank": 9,
+         "groupationId": 17
+        },
+        {
+         "rank": 0,
+         "groupationId": 6
+        },
+        {
+         "rank": 1,
+         "groupationId": 6
+        },
+        {
+         "rank": 2,
+         "groupationId": 6
+        },
+        {
+         "rank": 0,
+         "groupationId": 2
+        },
+        {
+         "rank": 0,
+         "groupationId": 10
+        },
+        {
+         "rank": 1,
+         "groupationId": 10
+        },
+        {
+         "rank": 19,
+         "groupationId": 10
+        },
+        {
+         "rank": 0,
+         "groupationId": 9
+        },
+        {
+         "rank": 0,
+         "groupationId": 1
+        },
+        {
+         "rank": 1,
+         "groupationId": 1
+        },
+        {
+         "rank": 2,
+         "groupationId": 1
+        },
+        {
+         "rank": 0,
+         "groupationId": 15
+        },
+        {
+         "rank": 1,
+         "groupationId": 9
+        },
+        {
+         "rank": 2,
+         "groupationId": 9
+        },
+        {
+         "rank": 0,
+         "groupationId": 7
+        },
+        {
+         "rank": 1,
+         "groupationId": 7
+        },
+        {
+         "rank": 2,
+         "groupationId": 7
+        },
+        {
+         "rank": 0,
+         "groupationId": 11
+        },
+        {
+         "rank": 0,
+         "groupationId": 4
+        },
+        {
+         "rank": 0,
+         "groupationId": 13
+        },
+        {
+         "rank": 1,
+         "groupationId": 13
+        },
+        {
+         "rank": 17,
+         "groupationId": 13
+        },
+        {
+         "rank": 0,
+         "groupationId": 14
+        },
+        {
+         "rank": 0,
+         "groupationId": 12
+        },
+        {
+         "rank": 1,
+         "groupationId": 12
+        },
+        {
+         "rank": 2,
+         "groupationId": 12
+        },
+        {
+         "rank": 1,
+         "groupationId": 8
+        },
+        {
+         "rank": 0,
+         "groupationId": 16
+        },
+        {
+         "rank": 1,
+         "groupationId": 16
+        },
+        {
+         "rank": 2,
+         "groupationId": 16
+        },
+        {
+         "rank": 3,
+         "groupationId": 8
+        },
+        {
+         "rank": 4,
+         "groupationId": 8
+        },
+        {
+         "rank": 0,
+         "groupationId": 5
+        }
+       ]
+      }
+     },
+     "priorityByGroupation": {
+      "orderItems": [
+       {
+        "rank": 1,
+        "groupationId": 3
+       },
+       {
+        "rank": 0,
+        "groupationId": 17
+       },
+       {
+        "rank": 6,
+        "groupationId": 6
+       },
+       {
+        "rank": 25,
+        "groupationId": 2
+       },
+       {
+        "rank": 11,
+        "groupationId": 10
+       },
+       {
+        "rank": 0,
+        "groupationId": 9
+       },
+       {
+        "rank": 5,
+        "groupationId": 1
+       },
+       {
+        "rank": 0,
+        "groupationId": 7
+       },
+       {
+        "rank": 22,
+        "groupationId": 11
+       },
+       {
+        "rank": 24,
+        "groupationId": 4
+       },
+       {
+        "rank": 6,
+        "groupationId": 13
+       },
+       {
+        "rank": 23,
+        "groupationId": 14
+       },
+       {
+        "rank": 2,
+        "groupationId": 12
+       },
+       {
+        "rank": 20,
+        "groupationId": 8
+       },
+       {
+        "rank": 21,
+        "groupationId": 16
+       },
+       {
+        "rank": 3,
+        "groupationId": 5
+       }
+      ]
+     }
+    },
+    "startTime": 1795542300000,
+    "id": 10130215,
+    "matchNumber": 6401,
+    "mainMatch": "YES",
+    "participants": [
+     {
+      "name": "Galatasaray",
+      "description": "Galatasaray",
+      "id": 64,
+      "shortName": "Galatas."
+     },
+     {
+      "name": "Aston Villa",
+      "description": "Aston Villa",
+      "id": 11,
+      "shortName": "Aston V."
+     }
+    ]
+   },
+   {
+    "competition_name_bs": "AUSTRALIJA  1  W",
+    "countKodds": 292,
+    "gameCounts": {
+     "5ae09c36df923371ecc9675a": 0,
+     "5ae09bb2df923371ecc96759": 0,
+     "5ada5fbedf923343c2505139": 40,
+     "5b99492ab8118876c583477f": 6,
+     "total": 551,
+     "5ada5917df923343c2505133": 17,
+     "6409aa55799aac63fecf9cbf": 0,
+     "5ae08e02df923371ecc96751": 0,
+     "5ae09cc0df923371ecc9675c": 0,
+     "5ada5c6bdf923343c2505136": 16,
+     "5ada479adf923343c250512d": 15,
+     "5ae0989adf923371ecc96758": 0,
+     "5ada5e04df923343c2505137": 42,
+     "5ada61addf923343c250513a": 49,
+     "6409aa55799aac63fecf9cbb": 0,
+     "6409aa55799aac63fecf9cbc": 0,
+     "6409aa55799aac63fecf9cbd": 0,
+     "5ada5b7edf923343c2505135": 0,
+     "6409aa55799aac63fecf9cbe": 0,
+     "5ada49c3df923343c250512f": 24,
+     "5ada6394df923343c250513c": 0,
+     "5ada5755df923343c2505131": 23,
+     "5ae09c7adf923371ecc9675b": 0,
+     "5ac7739adf92330546247efe": 26,
+     "5ada6262df923343c250513b": 3,
+     "5ada3fc8df923343c250512b": 290
+    },
+    "specialType": 0,
+    "oddsCount": 295,
+    "competition": {
+     "country": {
+      "name": "Australija",
+      "id": 8
+     },
+     "name": "AUSTRALIJA  1  W",
+     "id": 13154,
+     "shortName": "AUS1W",
+     "priority": 32767,
+     "sport": {
+      "name": "Fudbal",
+      "id": 1,
+      "priority": 0,
+      "priorityByGroupation": {
+       "orderItems": [
+        {
+         "rank": 23,
+         "groupationId": 3
+        },
+        {
+         "rank": 24,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 3
+        },
+        {
+         "rank": 0,
+         "groupationId": 16
+        },
+        {
+         "rank": 1,
+         "groupationId": 16
+        },
+        {
+         "rank": 2,
+         "groupationId": 16
+        },
+        {
+         "rank": 0,
+         "groupationId": 17
+        },
+        {
+         "rank": 8,
+         "groupationId": 17
+        },
+        {
+         "rank": 9,
+         "groupationId": 17
+        },
+        {
+         "rank": 0,
+         "groupationId": 6
+        },
+        {
+         "rank": 1,
+         "groupationId": 6
+        },
+        {
+         "rank": 2,
+         "groupationId": 6
+        },
+        {
+         "rank": 0,
+         "groupationId": 2
+        },
+        {
+         "rank": 0,
+         "groupationId": 10
+        },
+        {
+         "rank": 1,
+         "groupationId": 10
+        },
+        {
+         "rank": 19,
+         "groupationId": 10
+        },
+        {
+         "rank": 0,
+         "groupationId": 15
+        },
+        {
+         "rank": 0,
+         "groupationId": 7
+        },
+        {
+         "rank": 1,
+         "groupationId": 7
+        },
+        {
+         "rank": 2,
+         "groupationId": 7
+        },
+        {
+         "rank": 0,
+         "groupationId": 9
+        },
+        {
+         "rank": 1,
+         "groupationId": 9
+        },
+        {
+         "rank": 2,
+         "groupationId": 9
+        },
+        {
+         "rank": 0,
+         "groupationId": 11
+        },
+        {
+         "rank": 0,
+         "groupationId": 4
+        },
+        {
+         "rank": 0,
+         "groupationId": 13
+        },
+        {
+         "rank": 1,
+         "groupationId": 13
+        },
+        {
+         "rank": 17,
+         "groupationId": 13
+        },
+        {
+         "rank": 0,
+         "groupationId": 14
+        },
+        {
+         "rank": 0,
+         "groupationId": 12
+        },
+        {
+         "rank": 1,
+         "groupationId": 12
+        },
+        {
+         "rank": 2,
+         "groupationId": 12
+        },
+        {
+         "rank": 0,
+         "groupationId": 1
+        },
+        {
+         "rank": 1,
+         "groupationId": 1
+        },
+        {
+         "rank": 2,
+         "groupationId": 1
+        },
+        {
+         "rank": 1,
+         "groupationId": 8
+        },
+        {
+         "rank": 3,
+         "groupationId": 8
+        },
+        {
+         "rank": 4,
+         "groupationId": 8
+        },
+        {
+         "rank": 0,
+         "groupationId": 5
+        }
+       ]
+      }
+     },
+     "priorityByGroupation": {
+      "orderItems": [
+       {
+        "rank": 111,
+        "groupationId": 3
+       },
+       {
+        "rank": 189,
+        "groupationId": 8
+       }
+      ]
+     }
+    },
+    "startTime": 1795240200000,
+    "id": 10129785,
+    "matchNumber": 11067,
+    "mainMatch": "YES",
+    "participants": [
+     {
+      "name": "Brisbane Roar W",
+      "description": "Brisbane R.W",
+      "id": 131628,
+      "shortName": "Brisb.R.W"
+     },
+     {
+      "name": "Melbourne City W",
+      "description": "Melbou.City W",
+      "id": 117011,
+      "shortName": "Melb.C.W"
+     }
+    ]
+   }
+  ]
+ }
+}

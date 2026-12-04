@@ -1,0 +1,440 @@
+{
+ "formula_events": 972,
+ "evlbet_events": 1767,
+ "evlbet_with_tracker": 1053,
+ "evlbet_market_counts": {
+  "1x2": 1766,
+  "double_chance": 1766,
+  "btts": 1753,
+  "over_under_2_5": 1228
+ },
+ "formula_market_counts": {
+  "1x2": 972,
+  "double_chance": 972,
+  "over_under_2_5": 972
+ },
+ "pairs": {
+  "formula~admiralbet": {
+   "overlap": 898,
+   "kickoff_equal": 898,
+   "identical": {
+    "1x2": "1/898",
+    "double_chance": "2/869",
+    "over_under_2_5": "27/898"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": []
+  },
+  "formula~betole": {
+   "overlap": 319,
+   "kickoff_equal": 318,
+   "identical": {
+    "1x2": "1/319",
+    "double_chance": "0/316",
+    "over_under_2_5": "11/319"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": [
+    [
+     "72398848",
+     "Rekord Bielsko Biala",
+     "KS Lechia Zielona Gora",
+     "2026-11-28T15:00",
+     "2026-11-29T11:00"
+    ]
+   ]
+  },
+  "formula~evlbet": {
+   "overlap": 575,
+   "kickoff_equal": 571,
+   "identical": {
+    "1x2": "4/575",
+    "double_chance": "1/575",
+    "over_under_2_5": "5/394"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": [
+    [
+     "72398848",
+     "Rekord Bielsko Biala",
+     "KS Lechia Zielona Gora",
+     "2026-11-28T15:00",
+     "2026-11-29T11:00"
+    ],
+    [
+     "70381752",
+     "Civil Sporting",
+     "Mitundu Baptist",
+     "2026-11-28T12:30",
+     "2026-11-28T13:00"
+    ],
+    [
+     "72516202",
+     "Lipno Steszew",
+     "WDA Swiecie",
+     "2026-11-28T11:30",
+     "2026-11-28T11:00"
+    ],
+    [
+     "77152032",
+     "AS Kayes",
+     "Onze Createurs",
+     "2026-11-28T18:15",
+     "2026-11-29T18:15"
+    ]
+   ]
+  },
+  "formula~maxbet": {
+   "overlap": 659,
+   "kickoff_equal": 657,
+   "identical": {
+    "1x2": "3/658",
+    "double_chance": "2/655",
+    "over_under_2_5": "11/659"
+   },
+   "median_abs_diff": 0.05,
+   "kickoff_mismatch_examples": [
+    [
+     "76609144",
+     "Portland Timbers",
+     "FC Dallas",
+     "2026-11-29T03:45",
+     "2026-11-29T03:30"
+    ],
+    [
+     "72882650",
+     "CD Lugo",
+     "RC Celta de Vigo",
+     "2026-11-28T15:00",
+     "2026-11-28T17:45"
+    ]
+   ]
+  },
+  "formula~mdshop": {
+   "overlap": 898,
+   "kickoff_equal": 898,
+   "identical": {
+    "1x2": "1/898",
+    "double_chance": "2/869",
+    "over_under_2_5": "27/898"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": []
+  },
+  "formula~sportplus": {
+   "overlap": 677,
+   "kickoff_equal": 676,
+   "identical": {
+    "1x2": "7/677",
+    "double_chance": "0/672",
+    "over_under_2_5": "28/677"
+   },
+   "median_abs_diff": 0.05,
+   "kickoff_mismatch_examples": [
+    [
+     "76735504",
+     "La Roche Vendee Football",
+     "Chateaubriant",
+     "2026-11-28T16:00",
+     "2026-11-28T13:00"
+    ]
+   ]
+  },
+  "formula~wwin": {
+   "overlap": 924,
+   "kickoff_equal": 924,
+   "identical": {
+    "1x2": "15/924",
+    "double_chance": "2/919",
+    "over_under_2_5": "54/831"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": []
+  },
+  "evlbet~admiralbet": {
+   "overlap": 649,
+   "kickoff_equal": 647,
+   "identical": {
+    "1x2": "1/649",
+    "double_chance": "24/624",
+    "btts": "3/615",
+    "over_under_2_5": "15/448"
+   },
+   "median_abs_diff": 0.03,
+   "kickoff_mismatch_examples": [
+    [
+     "72398848",
+     "Bielsko-Biala",
+     "Zielona Gora",
+     "2026-11-29T11:00",
+     "2026-11-28T15:00"
+    ],
+    [
+     "70381752",
+     "Civo Utd",
+     "Mitundu Baptist",
+     "2026-11-28T13:00",
+     "2026-11-28T12:30"
+    ]
+   ]
+  },
+  "evlbet~betole": {
+   "overlap": 552,
+   "kickoff_equal": 552,
+   "identical": {
+    "1x2": "253/550",
+    "double_chance": "10/534",
+    "over_under_2_5": "121/398",
+    "btts": "2/550"
+   },
+   "median_abs_diff": 0.01,
+   "kickoff_mismatch_examples": []
+  },
+  "evlbet~formula": {
+   "overlap": 575,
+   "kickoff_equal": 571,
+   "identical": {
+    "1x2": "4/575",
+    "double_chance": "1/575",
+    "over_under_2_5": "5/394"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": [
+    [
+     "72398848",
+     "Bielsko-Biala",
+     "Zielona Gora",
+     "2026-11-29T11:00",
+     "2026-11-28T15:00"
+    ],
+    [
+     "70381752",
+     "Civo Utd",
+     "Mitundu Baptist",
+     "2026-11-28T13:00",
+     "2026-11-28T12:30"
+    ],
+    [
+     "72516202",
+     "Lipno Steszew",
+     "Wda Swiecie",
+     "2026-11-28T11:00",
+     "2026-11-28T11:30"
+    ],
+    [
+     "77152032",
+     "AS Kayes",
+     "Onze Createurs",
+     "2026-11-29T18:15",
+     "2026-11-28T18:15"
+    ]
+   ]
+  },
+  "evlbet~maxbet": {
+   "overlap": 386,
+   "kickoff_equal": 386,
+   "identical": {
+    "1x2": "2/385",
+    "double_chance": "4/379",
+    "btts": "0/384",
+    "over_under_2_5": "12/245"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": []
+  },
+  "evlbet~mdshop": {
+   "overlap": 649,
+   "kickoff_equal": 647,
+   "identical": {
+    "1x2": "1/649",
+    "double_chance": "24/624",
+    "btts": "3/615",
+    "over_under_2_5": "15/448"
+   },
+   "median_abs_diff": 0.03,
+   "kickoff_mismatch_examples": [
+    [
+     "72398848",
+     "Bielsko-Biala",
+     "Zielona Gora",
+     "2026-11-29T11:00",
+     "2026-11-28T15:00"
+    ],
+    [
+     "70381752",
+     "Civo Utd",
+     "Mitundu Baptist",
+     "2026-11-28T13:00",
+     "2026-11-28T12:30"
+    ]
+   ]
+  },
+  "evlbet~sportplus": {
+   "overlap": 475,
+   "kickoff_equal": 470,
+   "identical": {
+    "1x2": "0/475",
+    "double_chance": "0/470",
+    "btts": "7/463",
+    "over_under_2_5": "25/319"
+   },
+   "median_abs_diff": 0.05,
+   "kickoff_mismatch_examples": [
+    [
+     "72508620",
+     "Tamaraceite",
+     "Ciudad de Lucena",
+     "2026-11-29T12:00",
+     "2026-11-29T11:00"
+    ],
+    [
+     "70381752",
+     "Civo Utd",
+     "Mitundu Baptist",
+     "2026-11-28T13:00",
+     "2026-11-28T12:30"
+    ],
+    [
+     "74063652",
+     "La Tribu de Cd. Juarez",
+     "Mineros de Fresnillo",
+     "2026-11-29T00:00",
+     "2026-11-29T01:00"
+    ],
+    [
+     "76735504",
+     "La Roche",
+     "Chateaubriant",
+     "2026-11-28T16:00",
+     "2026-11-28T13:00"
+    ],
+    [
+     "74515570",
+     "Tuloy",
+     "Azkals",
+     "2026-11-29T09:45",
+     "2026-11-29T08:00"
+    ]
+   ]
+  },
+  "evlbet~wwin": {
+   "overlap": 771,
+   "kickoff_equal": 764,
+   "identical": {
+    "1x2": "6/771",
+    "double_chance": "0/765",
+    "btts": "9/716",
+    "over_under_2_5": "3/507"
+   },
+   "median_abs_diff": 0.04,
+   "kickoff_mismatch_examples": [
+    [
+     "72508620",
+     "Tamaraceite",
+     "Ciudad de Lucena",
+     "2026-11-29T12:00",
+     "2026-11-29T11:00"
+    ],
+    [
+     "70381752",
+     "Civo Utd",
+     "Mitundu Baptist",
+     "2026-11-28T13:00",
+     "2026-11-28T12:30"
+    ],
+    [
+     "74063652",
+     "La Tribu de Cd. Juarez",
+     "Mineros de Fresnillo",
+     "2026-11-29T00:00",
+     "2026-11-29T01:00"
+    ],
+    [
+     "74515570",
+     "Tuloy",
+     "Azkals",
+     "2026-11-29T09:45",
+     "2026-11-29T08:00"
+    ],
+    [
+     "72516202",
+     "Lipno Steszew",
+     "Wda Swiecie",
+     "2026-11-28T11:00",
+     "2026-11-28T11:30"
+    ],
+    [
+     "77152032",
+     "AS Kayes",
+     "Onze Createurs",
+     "2026-11-29T18:15",
+     "2026-11-28T18:15"
+    ]
+   ]
+  }
+ },
+ "baseline_identical_1x2": {
+  "admiralbet~betole": "0/387",
+  "admiralbet~maxbet": "0/713",
+  "admiralbet~mdshop": "1088/1088",
+  "admiralbet~sportplus": "0/759",
+  "admiralbet~wwin": "0/1031",
+  "betole~maxbet": "6/290",
+  "betole~mdshop": "0/387",
+  "betole~sportplus": "0/335",
+  "betole~wwin": "2/549",
+  "maxbet~mdshop": "0/713",
+  "maxbet~sportplus": "5/622",
+  "maxbet~wwin": "2/811",
+  "mdshop~sportplus": "0/759",
+  "mdshop~wwin": "0/1031",
+  "sportplus~wwin": "21/852"
+ },
+ "indicative_arbs_existing_books": 10,
+ "indicative_arbs_with_new_books": 11,
+ "new_arbs_involving_new_books": [
+  [
+   0.16,
+   "72221412",
+   "1x2",
+   {
+    "1": [
+     2.15,
+     "betole"
+    ],
+    "X": [
+     3.75,
+     "formula"
+    ],
+    "2": [
+     3.75,
+     "formula"
+    ]
+   },
+   "Arsenal",
+   "Manchester City"
+  ]
+ ],
+ "best_price_legs": {
+  "1x2:betole": 861,
+  "1x2:evlbet": 311,
+  "1x2:formula": 430,
+  "1x2:maxbet": 735,
+  "1x2:mdshop": 1566,
+  "1x2:sportplus": 924,
+  "1x2:wwin": 855,
+  "btts:betole": 573,
+  "btts:evlbet": 457,
+  "btts:maxbet": 557,
+  "btts:mdshop": 1123,
+  "btts:sportplus": 314,
+  "btts:wwin": 618,
+  "over_under_2_5:betole": 779,
+  "over_under_2_5:evlbet": 145,
+  "over_under_2_5:formula": 372,
+  "over_under_2_5:maxbet": 765,
+  "over_under_2_5:mdshop": 917,
+  "over_under_2_5:sportplus": 325,
+  "over_under_2_5:wwin": 337
+ }
+}

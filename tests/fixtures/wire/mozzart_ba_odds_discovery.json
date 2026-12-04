@@ -1,0 +1,1161 @@
+{
+ "bookmaker": "mozzartbet",
+ "mode": "prematch",
+ "captured_at": "2026-11-21T03:00:00+00:00",
+ "source": "live_api_response",
+ "payload_kind": "mozzart_ba_wire",
+ "status": 200,
+ "endpoint": "POST https://www.mozzart.ba/getBettingOdds body={matchIds:[10130180],subgames:<union ids>}",
+ "provenance": "SR12-6, operator extension 2026-11-21. The discovery probe: one fixture priced against the catalog's union ids, captured 03:00 UTC with plain httpx. The captured request asked for the five families' catalog groups (196 ids), which names the same subGame metadata the union probe returns; the kept cells are the five families' plus two null and one foreign cell, verbatim.",
+ "payload": [
+  {
+   "gameCounts": {
+    "5ae09c36df923371ecc9675a": 0,
+    "5ae09bb2df923371ecc96759": 0,
+    "5ada5fbedf923343c2505139": 40,
+    "5b99492ab8118876c583477f": 6,
+    "total": 764,
+    "5ada5917df923343c2505133": 28,
+    "6409aa55799aac63fecf9cbf": 0,
+    "5ae08e02df923371ecc96751": 0,
+    "5ae09cc0df923371ecc9675c": 0,
+    "5ada5c6bdf923343c2505136": 20,
+    "5ada479adf923343c250512d": 22,
+    "5ae0989adf923371ecc96758": 0,
+    "5ada5e04df923343c2505137": 55,
+    "5ada61addf923343c250513a": 51,
+    "6409aa55799aac63fecf9cbb": 0,
+    "6409aa55799aac63fecf9cbc": 0,
+    "6409aa55799aac63fecf9cbd": 0,
+    "5ada5b7edf923343c2505135": 9,
+    "6409aa55799aac63fecf9cbe": 0,
+    "5ada49c3df923343c250512f": 32,
+    "5ada6394df923343c250513c": 23,
+    "5ada5755df923343c2505131": 28,
+    "5ae09c7adf923371ecc9675b": 0,
+    "5ac7739adf92330546247efe": 33,
+    "5ada6262df923343c250513b": 7,
+    "5ada3fc8df923343c250512b": 410
+   },
+   "id": 10130180,
+   "kodds": {
+    "1001001001": {
+     "id": 886700347,
+     "subGame": {
+      "id": 1001001001,
+      "subGameId": 1,
+      "gameId": 1,
+      "gameName": "Konačan ishod",
+      "subGameName": "1",
+      "gameShortName": "ki",
+      "subGameDescription": "Bodo će pobijediti na meču ",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.60",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001001002": {
+     "id": 886700135,
+     "subGame": {
+      "id": 1001001002,
+      "subGameId": 2,
+      "gameId": 1,
+      "gameName": "Konačan ishod",
+      "subGameName": "X",
+      "gameShortName": "ki",
+      "subGameDescription": "Meč će se završiti neriješenim rezultatom",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "4.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001001003": {
+     "id": 886700199,
+     "subGame": {
+      "id": 1001001003,
+      "subGameId": 3,
+      "gameId": 1,
+      "gameName": "Konačan ishod",
+      "subGameName": "2",
+      "gameShortName": "ki",
+      "subGameDescription": "LASK će pobijediti na meču",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "4.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001002001": {
+     "id": 886700251,
+     "subGame": {
+      "id": 1001002001,
+      "subGameId": 1,
+      "gameId": 2,
+      "gameName": "Dupla šansa",
+      "subGameName": "1X",
+      "gameShortName": "ds",
+      "subGameDescription": "Bodo će pobijediti na meču ili će se meč završiti nerjiešenim rezultatom",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.20",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001002002": {
+     "id": 886700311,
+     "subGame": {
+      "id": 1001002002,
+      "subGameId": 2,
+      "gameId": 2,
+      "gameName": "Dupla šansa",
+      "subGameName": "12",
+      "gameShortName": "ds",
+      "subGameDescription": "Bodo ili LASK će pobijediti na meču",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.18",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001002003": {
+     "id": 886700160,
+     "subGame": {
+      "id": 1001002003,
+      "subGameId": 3,
+      "gameId": 2,
+      "gameName": "Dupla šansa",
+      "subGameName": "X2",
+      "gameShortName": "ds",
+      "subGameDescription": "LASK će pobijediti na meču ili će se meč završiti neriješenim rezultatom",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.20",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003001": {
+     "id": 886700034,
+     "subGame": {
+      "id": 1001003001,
+      "subGameId": 1,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "0-1",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najviše 1",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "7.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003002": {
+     "id": 886700067,
+     "subGame": {
+      "id": 1001003002,
+      "subGameId": 2,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "0-2",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najviše 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003003": {
+     "id": 886699976,
+     "subGame": {
+      "id": 1001003003,
+      "subGameId": 3,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2-3",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 2 ili 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.35",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003004": {
+     "id": 886700150,
+     "subGame": {
+      "id": 1001003004,
+      "subGameId": 4,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "3+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.25",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003005": {
+     "id": 886700338,
+     "subGame": {
+      "id": 1001003005,
+      "subGameId": 5,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "4+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.63",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003006": {
+     "id": 886700122,
+     "subGame": {
+      "id": 1001003006,
+      "subGameId": 6,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "4-6",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 4 a najviše 6",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.00",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003007": {
+     "id": 886700056,
+     "subGame": {
+      "id": 1001003007,
+      "subGameId": 7,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "5+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.35",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003008": {
+     "id": 886700301,
+     "subGame": {
+      "id": 1001003008,
+      "subGameId": 8,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "7+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 7",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "7.75",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003012": {
+     "id": 886700190,
+     "subGame": {
+      "id": 1001003012,
+      "subGameId": 12,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.03",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003013": {
+     "id": 886700269,
+     "subGame": {
+      "id": 1001003013,
+      "subGameId": 13,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "0-3",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najviše 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003014": {
+     "id": 886700214,
+     "subGame": {
+      "id": 1001003014,
+      "subGameId": 14,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2-6",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 2 a najviše 6",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.03",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003015": {
+     "id": 886700352,
+     "subGame": {
+      "id": 1001003015,
+      "subGameId": 15,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "5.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003016": {
+     "id": 886700157,
+     "subGame": {
+      "id": 1001003016,
+      "subGameId": 16,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "3",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "4.00",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003017": {
+     "id": 886700318,
+     "subGame": {
+      "id": 1001003017,
+      "subGameId": 17,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "6+",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 6",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.90",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003018": {
+     "id": 886700087,
+     "subGame": {
+      "id": 1001003018,
+      "subGameId": 18,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2-4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 2 a najviše 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.53",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003019": {
+     "id": 886700049,
+     "subGame": {
+      "id": 1001003019,
+      "subGameId": 19,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "3-4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 3 ili 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.15",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003020": {
+     "id": 886700330,
+     "subGame": {
+      "id": 1001003020,
+      "subGameId": 20,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "1-3",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 1 a najviše 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.05",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003021": {
+     "id": 886700155,
+     "subGame": {
+      "id": 1001003021,
+      "subGameId": 21,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "2-5",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 2 a najviše 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.23",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003022": {
+     "id": 886699994,
+     "subGame": {
+      "id": 1001003022,
+      "subGameId": 22,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "3-5",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 3 a najviše 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.55",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003024": {
+     "id": 886700068,
+     "subGame": {
+      "id": 1001003024,
+      "subGameId": 24,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "1-2",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 1 ili 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003025": {
+     "id": 886700020,
+     "subGame": {
+      "id": 1001003025,
+      "subGameId": 25,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "4-5",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 4 ili 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.35",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003026": {
+     "id": 886700106,
+     "subGame": {
+      "id": 1001003026,
+      "subGameId": 26,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "0-4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najviše 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.45",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003027": {
+     "id": 886700369,
+     "subGame": {
+      "id": 1001003027,
+      "subGameId": 27,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "1-4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 1 a najviše 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.42",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003028": {
+     "id": 886700113,
+     "subGame": {
+      "id": 1001003028,
+      "subGameId": 28,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "3-6",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 3 a najviše 6",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.32",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003029": {
+     "id": 886700249,
+     "subGame": {
+      "id": 1001003029,
+      "subGameId": 29,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "par",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti paran broj",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.83",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003030": {
+     "id": 886700241,
+     "subGame": {
+      "id": 1001003030,
+      "subGameId": 30,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "nepar",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti neparan broj",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.85",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003031": {
+     "id": 886700227,
+     "subGame": {
+      "id": 1001003031,
+      "subGameId": 31,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "1",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 1",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "9.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003032": {
+     "id": 886700182,
+     "subGame": {
+      "id": 1001003032,
+      "subGameId": 32,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "4.20",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003033": {
+     "id": 886700188,
+     "subGame": {
+      "id": 1001003033,
+      "subGameId": 33,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "5",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "5.60",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003034": {
+     "id": 886700223,
+     "subGame": {
+      "id": 1001003034,
+      "subGameId": 34,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "1-5",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču će biti najmanje 1 a najviše 5",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.13",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003036": {
+     "id": 886700103,
+     "subGame": {
+      "id": 1001003036,
+      "subGameId": 36,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "ne 2",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču neće biti 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.05",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003037": {
+     "id": 886700277,
+     "subGame": {
+      "id": 1001003037,
+      "subGameId": 37,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "ne 3",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču neće biti 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001003038": {
+     "id": 886700175,
+     "subGame": {
+      "id": 1001003038,
+      "subGameId": 38,
+      "gameId": 3,
+      "gameName": "Ukupno golova",
+      "subGameName": "ne 4",
+      "gameShortName": "ug",
+      "subGameDescription": "Zbir golova na meču neće biti 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001004001": {
+     "id": 886700356,
+     "subGame": {
+      "id": 1001004001,
+      "subGameId": 1,
+      "gameId": 4,
+      "gameName": "Prvo poluvrijeme",
+      "subGameName": "1",
+      "gameShortName": "1pp",
+      "subGameDescription": "Bodo će pobijediti u prvom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.98",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001004002": {
+     "id": 886700119,
+     "subGame": {
+      "id": 1001004002,
+      "subGameId": 2,
+      "gameId": 4,
+      "gameName": "Prvo poluvrijeme",
+      "subGameName": "X",
+      "gameShortName": "1pp",
+      "subGameDescription": "Prvo poluvrijeme će se završiti neriješenim rezultatom",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.75",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001004003": {
+     "id": 886700260,
+     "subGame": {
+      "id": 1001004003,
+      "subGameId": 3,
+      "gameId": 4,
+      "gameName": "Prvo poluvrijeme",
+      "subGameName": "2",
+      "gameShortName": "1pp",
+      "subGameDescription": "LASK će pobijediti u prvom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "4.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001005001": {
+     "id": 886700185,
+     "subGame": {
+      "id": 1001005001,
+      "subGameId": 1,
+      "gameId": 5,
+      "gameName": "Poluvrijeme - Kraj",
+      "subGameName": "1-1",
+      "gameShortName": "pk",
+      "subGameDescription": "Bodo će voditi na poluvremenu i pobijediti na kraju meča",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.20",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130001": {
+     "id": 886700026,
+     "subGame": {
+      "id": 1001130001,
+      "subGameId": 1,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "GG",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol na meču",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.37",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130002": {
+     "id": 886700121,
+     "subGame": {
+      "id": 1001130002,
+      "subGameId": 2,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "ng",
+      "gameShortName": "tgg",
+      "subGameDescription": "Bar jedan tim neće postići gol na meču",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.80",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130003": {
+     "id": 886700287,
+     "subGame": {
+      "id": 1001130003,
+      "subGameId": 3,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "gg3+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol na meču i zbir golova će biti najmanje 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.53",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130004": {
+     "id": 886700092,
+     "subGame": {
+      "id": 1001130004,
+      "subGameId": 4,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "1gg",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol u prvom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.05",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130005": {
+     "id": 886700320,
+     "subGame": {
+      "id": 1001130005,
+      "subGameId": 5,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "2gg",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol u drugom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.30",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130006": {
+     "id": 886700265,
+     "subGame": {
+      "id": 1001130006,
+      "subGameId": 6,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "ggI&ggII",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol u oba poluvremena",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "7.50",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130007": {
+     "id": 886700207,
+     "subGame": {
+      "id": 1001130007,
+      "subGameId": 7,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "t1&t2 2+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po 2 gola na meču",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.40",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130008": {
+     "id": 886700177,
+     "subGame": {
+      "id": 1001130008,
+      "subGameId": 8,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "negg3+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Bar jedan tim neće postići gol ili će zbir golova na meču biti najviše 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.10",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130009": {
+     "id": 886700169,
+     "subGame": {
+      "id": 1001130009,
+      "subGameId": 9,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "gg4+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići najmanje po gol na meču i zbir golova će biti najmanje 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.92",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130010": {
+     "id": 886700344,
+     "subGame": {
+      "id": 1001130010,
+      "subGameId": 10,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "1ng",
+      "gameShortName": "tgg",
+      "subGameDescription": "Bar jedan tim neće postići gol u prvom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.35",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130011": {
+     "id": 886700252,
+     "subGame": {
+      "id": 1001130011,
+      "subGameId": 11,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "2ng",
+      "gameShortName": "tgg",
+      "subGameDescription": "Bar jedan tim neće postići gol u drugom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.43",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130013": {
+     "id": 886700275,
+     "subGame": {
+      "id": 1001130013,
+      "subGameId": 13,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "gg&I1+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima postižu minimum po gol i ukupno golova biće najmanje 1 u prvom poluvremenu",
+      "specialOddValueType": "NONE",
+      "priority": true
+     },
+     "matchId": 10130180,
+     "value": "1.43",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130014": {
+     "id": 886700154,
+     "subGame": {
+      "id": 1001130014,
+      "subGameId": 14,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "GG&2+II",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol na meču i zbir golova u drugom poluvremenu će biti najmanje 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.80",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130015": {
+     "id": 886700335,
+     "subGame": {
+      "id": 1001130015,
+      "subGameId": 15,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "IGG&3+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol u prvom poluvremenu i zbir golova na meču će biti najmanje 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.30",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130016": {
+     "id": 886700007,
+     "subGame": {
+      "id": 1001130016,
+      "subGameId": 16,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "IIGG&3+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol u drugom poluvremenu i zbir golova na meču će biti najmanje 3",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.45",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130017": {
+     "id": 886700055,
+     "subGame": {
+      "id": 1001130017,
+      "subGameId": 17,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "IGG&4+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol u prvom poluvremenu i zbir golova na meču će biti najmanje 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "3.90",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130018": {
+     "id": 886699992,
+     "subGame": {
+      "id": 1001130018,
+      "subGameId": 18,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "IIGG&4+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol u drugom poluvremenu i zbir golova na meču će biti najmanje 4",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.90",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130019": {
+     "id": 886699995,
+     "subGame": {
+      "id": 1001130019,
+      "subGameId": 19,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "GG& I1+ II1+",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima će postići gol na meču i biće postignut po najmanje 1 gol u oba poluvremena",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "1.57",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    },
+    "1001130020": {
+     "id": 886700377,
+     "subGame": {
+      "id": 1001130020,
+      "subGameId": 20,
+      "gameId": 130,
+      "gameName": "Oba tima daju gol",
+      "subGameName": "GG&2+I",
+      "gameShortName": "tgg",
+      "subGameDescription": "Oba tima ce postići gol na meču i zbir golova u prvom poluvremenu će biti najmanje 2",
+      "specialOddValueType": "NONE",
+      "priority": false
+     },
+     "matchId": 10130180,
+     "value": "2.20",
+     "specialOddValue": "-1",
+     "winStatus": "ACTIVE"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+  "matches": [
+    {
+      "away_team": "Closing Away",
+      "betradar_id": "br:closing",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "closing-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Closing Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.05
+            },
+            {
+              "label": "X",
+              "value": 3.275
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/closing-0"
+    },
+    {
+      "away_team": "Closing Away",
+      "betradar_id": "br:closing",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "closing-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Closing Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.125
+            },
+            {
+              "label": "X",
+              "value": 3.35
+            },
+            {
+              "label": "2",
+              "value": 3.35
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/closing-1"
+    },
+    {
+      "away_team": "Closing Away",
+      "betradar_id": "br:closing",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "closing-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Closing Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.075
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.425
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/closing-2"
+    }
+  ],
+  "mode": "prematch",
+  "name": "pairing-trend-continuity",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  },
+  "state": {
+    "pairing_trend": {
+      "live": [
+        {
+          "matches": 4,
+          "scan_time": "2030-01-01T16:55:00",
+          "strict_miss_group_count": 1,
+          "strict_miss_rate": 0.25,
+          "strict_misses": 1,
+          "top_groups": [
+            {
+              "book_pair": "mbet+wwin",
+              "count": 1,
+              "league": "x",
+              "share": 1.0
+            }
+          ]
+        }
+      ],
+      "prematch": [
+        {
+          "matches": 4,
+          "scan_time": "2030-01-01T16:50:00",
+          "strict_miss_group_count": 1,
+          "strict_miss_rate": 0.25,
+          "strict_misses": 1,
+          "top_groups": [
+            {
+              "book_pair": "mbet+wwin",
+              "count": 1,
+              "league": "x",
+              "share": 1.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

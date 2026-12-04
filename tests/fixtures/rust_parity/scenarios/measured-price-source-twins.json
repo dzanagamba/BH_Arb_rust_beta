@@ -1,0 +1,6317 @@
+{
+  "matches": [
+    {
+      "away_team": "Y0Z",
+      "betradar_id": "br:twin:0",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-0-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X0Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-0-maxbet"
+    },
+    {
+      "away_team": "Y0Z",
+      "betradar_id": "br:twin:0",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-0-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X0Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-0-wwin"
+    },
+    {
+      "away_team": "Y1Z",
+      "betradar_id": "br:twin:1",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-1-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X1Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-1-maxbet"
+    },
+    {
+      "away_team": "Y1Z",
+      "betradar_id": "br:twin:1",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-1-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X1Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-1-wwin"
+    },
+    {
+      "away_team": "Y2Z",
+      "betradar_id": "br:twin:2",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-2-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X2Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-2-maxbet"
+    },
+    {
+      "away_team": "Y2Z",
+      "betradar_id": "br:twin:2",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-2-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X2Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-2-wwin"
+    },
+    {
+      "away_team": "Y3Z",
+      "betradar_id": "br:twin:3",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-3-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X3Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-3-maxbet"
+    },
+    {
+      "away_team": "Y3Z",
+      "betradar_id": "br:twin:3",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-3-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X3Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-3-wwin"
+    },
+    {
+      "away_team": "Y4Z",
+      "betradar_id": "br:twin:4",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-4-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X4Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-4-maxbet"
+    },
+    {
+      "away_team": "Y4Z",
+      "betradar_id": "br:twin:4",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-4-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X4Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-4-wwin"
+    },
+    {
+      "away_team": "Y5Z",
+      "betradar_id": "br:twin:5",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-5-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X5Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-5-maxbet"
+    },
+    {
+      "away_team": "Y5Z",
+      "betradar_id": "br:twin:5",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-5-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X5Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-5-wwin"
+    },
+    {
+      "away_team": "Y6Z",
+      "betradar_id": "br:twin:6",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-6-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X6Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-6-maxbet"
+    },
+    {
+      "away_team": "Y6Z",
+      "betradar_id": "br:twin:6",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-6-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X6Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-6-wwin"
+    },
+    {
+      "away_team": "Y7Z",
+      "betradar_id": "br:twin:7",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-7-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X7Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-7-maxbet"
+    },
+    {
+      "away_team": "Y7Z",
+      "betradar_id": "br:twin:7",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-7-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X7Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-7-wwin"
+    },
+    {
+      "away_team": "Y8Z",
+      "betradar_id": "br:twin:8",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-8-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X8Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-8-maxbet"
+    },
+    {
+      "away_team": "Y8Z",
+      "betradar_id": "br:twin:8",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-8-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X8Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-8-wwin"
+    },
+    {
+      "away_team": "Y9Z",
+      "betradar_id": "br:twin:9",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-9-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X9Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-9-maxbet"
+    },
+    {
+      "away_team": "Y9Z",
+      "betradar_id": "br:twin:9",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-9-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X9Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-9-wwin"
+    },
+    {
+      "away_team": "Y10Z",
+      "betradar_id": "br:twin:10",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-10-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X10Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-10-maxbet"
+    },
+    {
+      "away_team": "Y10Z",
+      "betradar_id": "br:twin:10",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-10-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X10Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-10-wwin"
+    },
+    {
+      "away_team": "Y11Z",
+      "betradar_id": "br:twin:11",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-11-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X11Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-11-maxbet"
+    },
+    {
+      "away_team": "Y11Z",
+      "betradar_id": "br:twin:11",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-11-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X11Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-11-wwin"
+    },
+    {
+      "away_team": "Y12Z",
+      "betradar_id": "br:twin:12",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-12-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X12Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-12-maxbet"
+    },
+    {
+      "away_team": "Y12Z",
+      "betradar_id": "br:twin:12",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-12-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X12Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-12-wwin"
+    },
+    {
+      "away_team": "Y13Z",
+      "betradar_id": "br:twin:13",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-13-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X13Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-13-maxbet"
+    },
+    {
+      "away_team": "Y13Z",
+      "betradar_id": "br:twin:13",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-13-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X13Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-13-wwin"
+    },
+    {
+      "away_team": "Y14Z",
+      "betradar_id": "br:twin:14",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-14-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X14Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-14-maxbet"
+    },
+    {
+      "away_team": "Y14Z",
+      "betradar_id": "br:twin:14",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-14-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X14Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-14-wwin"
+    },
+    {
+      "away_team": "Y15Z",
+      "betradar_id": "br:twin:15",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-15-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X15Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-15-maxbet"
+    },
+    {
+      "away_team": "Y15Z",
+      "betradar_id": "br:twin:15",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-15-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X15Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-15-wwin"
+    },
+    {
+      "away_team": "Y16Z",
+      "betradar_id": "br:twin:16",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-16-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X16Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-16-maxbet"
+    },
+    {
+      "away_team": "Y16Z",
+      "betradar_id": "br:twin:16",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-16-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X16Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-16-wwin"
+    },
+    {
+      "away_team": "Y17Z",
+      "betradar_id": "br:twin:17",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-17-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X17Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-17-maxbet"
+    },
+    {
+      "away_team": "Y17Z",
+      "betradar_id": "br:twin:17",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-17-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X17Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-17-wwin"
+    },
+    {
+      "away_team": "Y18Z",
+      "betradar_id": "br:twin:18",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-18-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X18Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-18-maxbet"
+    },
+    {
+      "away_team": "Y18Z",
+      "betradar_id": "br:twin:18",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-18-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X18Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-18-wwin"
+    },
+    {
+      "away_team": "Y19Z",
+      "betradar_id": "br:twin:19",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-19-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X19Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-19-maxbet"
+    },
+    {
+      "away_team": "Y19Z",
+      "betradar_id": "br:twin:19",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-19-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X19Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-19-wwin"
+    },
+    {
+      "away_team": "Y20Z",
+      "betradar_id": "br:twin:20",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-20-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X20Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-20-maxbet"
+    },
+    {
+      "away_team": "Y20Z",
+      "betradar_id": "br:twin:20",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-20-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X20Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-20-wwin"
+    },
+    {
+      "away_team": "Y21Z",
+      "betradar_id": "br:twin:21",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-21-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X21Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-21-maxbet"
+    },
+    {
+      "away_team": "Y21Z",
+      "betradar_id": "br:twin:21",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-21-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X21Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-21-wwin"
+    },
+    {
+      "away_team": "Y22Z",
+      "betradar_id": "br:twin:22",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-22-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X22Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-22-maxbet"
+    },
+    {
+      "away_team": "Y22Z",
+      "betradar_id": "br:twin:22",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-22-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X22Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-22-wwin"
+    },
+    {
+      "away_team": "Y23Z",
+      "betradar_id": "br:twin:23",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-23-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X23Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-23-maxbet"
+    },
+    {
+      "away_team": "Y23Z",
+      "betradar_id": "br:twin:23",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-23-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X23Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-23-wwin"
+    },
+    {
+      "away_team": "Y24Z",
+      "betradar_id": "br:twin:24",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-24-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X24Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-24-maxbet"
+    },
+    {
+      "away_team": "Y24Z",
+      "betradar_id": "br:twin:24",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-24-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X24Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-24-wwin"
+    },
+    {
+      "away_team": "Y25Z",
+      "betradar_id": "br:twin:25",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-25-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X25Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-25-maxbet"
+    },
+    {
+      "away_team": "Y25Z",
+      "betradar_id": "br:twin:25",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-25-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X25Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-25-wwin"
+    },
+    {
+      "away_team": "Y26Z",
+      "betradar_id": "br:twin:26",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-26-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X26Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-26-maxbet"
+    },
+    {
+      "away_team": "Y26Z",
+      "betradar_id": "br:twin:26",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-26-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X26Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-26-wwin"
+    },
+    {
+      "away_team": "Y27Z",
+      "betradar_id": "br:twin:27",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-27-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X27Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-27-maxbet"
+    },
+    {
+      "away_team": "Y27Z",
+      "betradar_id": "br:twin:27",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-27-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X27Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-27-wwin"
+    },
+    {
+      "away_team": "Y28Z",
+      "betradar_id": "br:twin:28",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-28-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X28Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-28-maxbet"
+    },
+    {
+      "away_team": "Y28Z",
+      "betradar_id": "br:twin:28",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-28-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X28Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-28-wwin"
+    },
+    {
+      "away_team": "Y29Z",
+      "betradar_id": "br:twin:29",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-29-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X29Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-29-maxbet"
+    },
+    {
+      "away_team": "Y29Z",
+      "betradar_id": "br:twin:29",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-29-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X29Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-29-wwin"
+    },
+    {
+      "away_team": "Y30Z",
+      "betradar_id": "br:twin:30",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-30-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X30Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-30-maxbet"
+    },
+    {
+      "away_team": "Y30Z",
+      "betradar_id": "br:twin:30",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-30-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X30Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-30-wwin"
+    },
+    {
+      "away_team": "Y31Z",
+      "betradar_id": "br:twin:31",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-31-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X31Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-31-maxbet"
+    },
+    {
+      "away_team": "Y31Z",
+      "betradar_id": "br:twin:31",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-31-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X31Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-31-wwin"
+    },
+    {
+      "away_team": "Y32Z",
+      "betradar_id": "br:twin:32",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-32-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X32Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-32-maxbet"
+    },
+    {
+      "away_team": "Y32Z",
+      "betradar_id": "br:twin:32",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-32-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X32Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-32-wwin"
+    },
+    {
+      "away_team": "Y33Z",
+      "betradar_id": "br:twin:33",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-33-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X33Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-33-maxbet"
+    },
+    {
+      "away_team": "Y33Z",
+      "betradar_id": "br:twin:33",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-33-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X33Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-33-wwin"
+    },
+    {
+      "away_team": "Y34Z",
+      "betradar_id": "br:twin:34",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-34-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X34Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-34-maxbet"
+    },
+    {
+      "away_team": "Y34Z",
+      "betradar_id": "br:twin:34",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-34-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X34Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-34-wwin"
+    },
+    {
+      "away_team": "Y35Z",
+      "betradar_id": "br:twin:35",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-35-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X35Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-35-maxbet"
+    },
+    {
+      "away_team": "Y35Z",
+      "betradar_id": "br:twin:35",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-35-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X35Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-35-wwin"
+    },
+    {
+      "away_team": "Y36Z",
+      "betradar_id": "br:twin:36",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-36-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X36Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-36-maxbet"
+    },
+    {
+      "away_team": "Y36Z",
+      "betradar_id": "br:twin:36",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-36-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X36Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-36-wwin"
+    },
+    {
+      "away_team": "Y37Z",
+      "betradar_id": "br:twin:37",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-37-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X37Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-37-maxbet"
+    },
+    {
+      "away_team": "Y37Z",
+      "betradar_id": "br:twin:37",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-37-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X37Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-37-wwin"
+    },
+    {
+      "away_team": "Y38Z",
+      "betradar_id": "br:twin:38",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-38-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X38Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-38-maxbet"
+    },
+    {
+      "away_team": "Y38Z",
+      "betradar_id": "br:twin:38",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-38-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X38Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-38-wwin"
+    },
+    {
+      "away_team": "Y39Z",
+      "betradar_id": "br:twin:39",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-39-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X39Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-39-maxbet"
+    },
+    {
+      "away_team": "Y39Z",
+      "betradar_id": "br:twin:39",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-39-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X39Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-39-wwin"
+    },
+    {
+      "away_team": "Y40Z",
+      "betradar_id": "br:twin:40",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-40-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X40Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-40-maxbet"
+    },
+    {
+      "away_team": "Y40Z",
+      "betradar_id": "br:twin:40",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-40-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X40Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-40-wwin"
+    },
+    {
+      "away_team": "Y41Z",
+      "betradar_id": "br:twin:41",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-41-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X41Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-41-maxbet"
+    },
+    {
+      "away_team": "Y41Z",
+      "betradar_id": "br:twin:41",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-41-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X41Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-41-wwin"
+    },
+    {
+      "away_team": "Y42Z",
+      "betradar_id": "br:twin:42",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-42-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X42Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-42-maxbet"
+    },
+    {
+      "away_team": "Y42Z",
+      "betradar_id": "br:twin:42",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-42-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X42Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-42-wwin"
+    },
+    {
+      "away_team": "Y43Z",
+      "betradar_id": "br:twin:43",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-43-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X43Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-43-maxbet"
+    },
+    {
+      "away_team": "Y43Z",
+      "betradar_id": "br:twin:43",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-43-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X43Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-43-wwin"
+    },
+    {
+      "away_team": "Y44Z",
+      "betradar_id": "br:twin:44",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-44-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X44Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-44-maxbet"
+    },
+    {
+      "away_team": "Y44Z",
+      "betradar_id": "br:twin:44",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-44-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X44Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-44-wwin"
+    },
+    {
+      "away_team": "Y45Z",
+      "betradar_id": "br:twin:45",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-45-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X45Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-45-maxbet"
+    },
+    {
+      "away_team": "Y45Z",
+      "betradar_id": "br:twin:45",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-45-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X45Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-45-wwin"
+    },
+    {
+      "away_team": "Y46Z",
+      "betradar_id": "br:twin:46",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-46-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X46Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-46-maxbet"
+    },
+    {
+      "away_team": "Y46Z",
+      "betradar_id": "br:twin:46",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-46-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X46Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-46-wwin"
+    },
+    {
+      "away_team": "Y47Z",
+      "betradar_id": "br:twin:47",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-47-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X47Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-47-maxbet"
+    },
+    {
+      "away_team": "Y47Z",
+      "betradar_id": "br:twin:47",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-47-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X47Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-47-wwin"
+    },
+    {
+      "away_team": "Y48Z",
+      "betradar_id": "br:twin:48",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-48-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X48Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-48-maxbet"
+    },
+    {
+      "away_team": "Y48Z",
+      "betradar_id": "br:twin:48",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-48-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X48Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-48-wwin"
+    },
+    {
+      "away_team": "Y49Z",
+      "betradar_id": "br:twin:49",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-49-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X49Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-49-maxbet"
+    },
+    {
+      "away_team": "Y49Z",
+      "betradar_id": "br:twin:49",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-49-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X49Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-49-wwin"
+    },
+    {
+      "away_team": "Y50Z",
+      "betradar_id": "br:twin:50",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-50-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X50Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-50-maxbet"
+    },
+    {
+      "away_team": "Y50Z",
+      "betradar_id": "br:twin:50",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-50-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X50Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-50-wwin"
+    },
+    {
+      "away_team": "Y51Z",
+      "betradar_id": "br:twin:51",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-51-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X51Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-51-maxbet"
+    },
+    {
+      "away_team": "Y51Z",
+      "betradar_id": "br:twin:51",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-51-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X51Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-51-wwin"
+    },
+    {
+      "away_team": "Y52Z",
+      "betradar_id": "br:twin:52",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-52-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X52Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-52-maxbet"
+    },
+    {
+      "away_team": "Y52Z",
+      "betradar_id": "br:twin:52",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-52-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X52Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-52-wwin"
+    },
+    {
+      "away_team": "Y53Z",
+      "betradar_id": "br:twin:53",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-53-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X53Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-53-maxbet"
+    },
+    {
+      "away_team": "Y53Z",
+      "betradar_id": "br:twin:53",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-53-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X53Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-53-wwin"
+    },
+    {
+      "away_team": "Y54Z",
+      "betradar_id": "br:twin:54",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-54-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X54Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-54-maxbet"
+    },
+    {
+      "away_team": "Y54Z",
+      "betradar_id": "br:twin:54",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-54-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X54Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-54-wwin"
+    },
+    {
+      "away_team": "Y55Z",
+      "betradar_id": "br:twin:55",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-55-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X55Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-55-maxbet"
+    },
+    {
+      "away_team": "Y55Z",
+      "betradar_id": "br:twin:55",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-55-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X55Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-55-wwin"
+    },
+    {
+      "away_team": "Y56Z",
+      "betradar_id": "br:twin:56",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-56-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X56Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-56-maxbet"
+    },
+    {
+      "away_team": "Y56Z",
+      "betradar_id": "br:twin:56",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-56-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X56Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-56-wwin"
+    },
+    {
+      "away_team": "Y57Z",
+      "betradar_id": "br:twin:57",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-57-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X57Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-57-maxbet"
+    },
+    {
+      "away_team": "Y57Z",
+      "betradar_id": "br:twin:57",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-57-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X57Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-57-wwin"
+    },
+    {
+      "away_team": "Y58Z",
+      "betradar_id": "br:twin:58",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-58-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X58Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-58-maxbet"
+    },
+    {
+      "away_team": "Y58Z",
+      "betradar_id": "br:twin:58",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-58-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X58Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-58-wwin"
+    },
+    {
+      "away_team": "Y59Z",
+      "betradar_id": "br:twin:59",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-59-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X59Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-59-maxbet"
+    },
+    {
+      "away_team": "Y59Z",
+      "betradar_id": "br:twin:59",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-59-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X59Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-59-wwin"
+    },
+    {
+      "away_team": "Y60Z",
+      "betradar_id": "br:twin:60",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-60-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X60Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-60-maxbet"
+    },
+    {
+      "away_team": "Y60Z",
+      "betradar_id": "br:twin:60",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-60-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X60Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-60-wwin"
+    },
+    {
+      "away_team": "Y61Z",
+      "betradar_id": "br:twin:61",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-61-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X61Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-61-maxbet"
+    },
+    {
+      "away_team": "Y61Z",
+      "betradar_id": "br:twin:61",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-61-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X61Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-61-wwin"
+    },
+    {
+      "away_team": "Y62Z",
+      "betradar_id": "br:twin:62",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-62-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X62Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-62-maxbet"
+    },
+    {
+      "away_team": "Y62Z",
+      "betradar_id": "br:twin:62",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-62-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X62Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-62-wwin"
+    },
+    {
+      "away_team": "Y63Z",
+      "betradar_id": "br:twin:63",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-63-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X63Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-63-maxbet"
+    },
+    {
+      "away_team": "Y63Z",
+      "betradar_id": "br:twin:63",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-63-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X63Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-63-wwin"
+    },
+    {
+      "away_team": "Y64Z",
+      "betradar_id": "br:twin:64",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-64-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X64Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-64-maxbet"
+    },
+    {
+      "away_team": "Y64Z",
+      "betradar_id": "br:twin:64",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-64-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X64Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-64-wwin"
+    },
+    {
+      "away_team": "Y65Z",
+      "betradar_id": "br:twin:65",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-65-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X65Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-65-maxbet"
+    },
+    {
+      "away_team": "Y65Z",
+      "betradar_id": "br:twin:65",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-65-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X65Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-65-wwin"
+    },
+    {
+      "away_team": "Y66Z",
+      "betradar_id": "br:twin:66",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-66-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X66Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-66-maxbet"
+    },
+    {
+      "away_team": "Y66Z",
+      "betradar_id": "br:twin:66",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-66-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X66Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-66-wwin"
+    },
+    {
+      "away_team": "Y67Z",
+      "betradar_id": "br:twin:67",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-67-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X67Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-67-maxbet"
+    },
+    {
+      "away_team": "Y67Z",
+      "betradar_id": "br:twin:67",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-67-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X67Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-67-wwin"
+    },
+    {
+      "away_team": "Y68Z",
+      "betradar_id": "br:twin:68",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-68-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X68Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-68-maxbet"
+    },
+    {
+      "away_team": "Y68Z",
+      "betradar_id": "br:twin:68",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-68-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X68Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-68-wwin"
+    },
+    {
+      "away_team": "Y69Z",
+      "betradar_id": "br:twin:69",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-69-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X69Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-69-maxbet"
+    },
+    {
+      "away_team": "Y69Z",
+      "betradar_id": "br:twin:69",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-69-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X69Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-69-wwin"
+    },
+    {
+      "away_team": "Y70Z",
+      "betradar_id": "br:twin:70",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-70-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X70Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-70-maxbet"
+    },
+    {
+      "away_team": "Y70Z",
+      "betradar_id": "br:twin:70",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-70-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X70Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-70-wwin"
+    },
+    {
+      "away_team": "Y71Z",
+      "betradar_id": "br:twin:71",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-71-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X71Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-71-maxbet"
+    },
+    {
+      "away_team": "Y71Z",
+      "betradar_id": "br:twin:71",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-71-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X71Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-71-wwin"
+    },
+    {
+      "away_team": "Y72Z",
+      "betradar_id": "br:twin:72",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-72-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X72Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-72-maxbet"
+    },
+    {
+      "away_team": "Y72Z",
+      "betradar_id": "br:twin:72",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-72-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X72Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-72-wwin"
+    },
+    {
+      "away_team": "Y73Z",
+      "betradar_id": "br:twin:73",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-73-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X73Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-73-maxbet"
+    },
+    {
+      "away_team": "Y73Z",
+      "betradar_id": "br:twin:73",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-73-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X73Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-73-wwin"
+    },
+    {
+      "away_team": "Y74Z",
+      "betradar_id": "br:twin:74",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-74-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X74Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-74-maxbet"
+    },
+    {
+      "away_team": "Y74Z",
+      "betradar_id": "br:twin:74",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-74-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X74Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-74-wwin"
+    },
+    {
+      "away_team": "Y75Z",
+      "betradar_id": "br:twin:75",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-75-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X75Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-75-maxbet"
+    },
+    {
+      "away_team": "Y75Z",
+      "betradar_id": "br:twin:75",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-75-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X75Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-75-wwin"
+    },
+    {
+      "away_team": "Y76Z",
+      "betradar_id": "br:twin:76",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-76-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X76Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-76-maxbet"
+    },
+    {
+      "away_team": "Y76Z",
+      "betradar_id": "br:twin:76",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-76-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X76Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-76-wwin"
+    },
+    {
+      "away_team": "Y77Z",
+      "betradar_id": "br:twin:77",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-77-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X77Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-77-maxbet"
+    },
+    {
+      "away_team": "Y77Z",
+      "betradar_id": "br:twin:77",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-77-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X77Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-77-wwin"
+    },
+    {
+      "away_team": "Y78Z",
+      "betradar_id": "br:twin:78",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-78-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X78Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-78-maxbet"
+    },
+    {
+      "away_team": "Y78Z",
+      "betradar_id": "br:twin:78",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-78-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X78Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-78-wwin"
+    },
+    {
+      "away_team": "Y79Z",
+      "betradar_id": "br:twin:79",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-79-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X79Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-79-maxbet"
+    },
+    {
+      "away_team": "Y79Z",
+      "betradar_id": "br:twin:79",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-79-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X79Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-79-wwin"
+    },
+    {
+      "away_team": "Y80Z",
+      "betradar_id": "br:twin:80",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-80-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X80Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-80-maxbet"
+    },
+    {
+      "away_team": "Y80Z",
+      "betradar_id": "br:twin:80",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-80-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X80Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-80-wwin"
+    },
+    {
+      "away_team": "Y81Z",
+      "betradar_id": "br:twin:81",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-81-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X81Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-81-maxbet"
+    },
+    {
+      "away_team": "Y81Z",
+      "betradar_id": "br:twin:81",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-81-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X81Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-81-wwin"
+    },
+    {
+      "away_team": "Y82Z",
+      "betradar_id": "br:twin:82",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-82-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X82Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-82-maxbet"
+    },
+    {
+      "away_team": "Y82Z",
+      "betradar_id": "br:twin:82",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-82-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X82Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-82-wwin"
+    },
+    {
+      "away_team": "Y83Z",
+      "betradar_id": "br:twin:83",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-83-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X83Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-83-maxbet"
+    },
+    {
+      "away_team": "Y83Z",
+      "betradar_id": "br:twin:83",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-83-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X83Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-83-wwin"
+    },
+    {
+      "away_team": "Y84Z",
+      "betradar_id": "br:twin:84",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-84-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X84Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-84-maxbet"
+    },
+    {
+      "away_team": "Y84Z",
+      "betradar_id": "br:twin:84",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-84-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X84Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-84-wwin"
+    },
+    {
+      "away_team": "Y85Z",
+      "betradar_id": "br:twin:85",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-85-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X85Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-85-maxbet"
+    },
+    {
+      "away_team": "Y85Z",
+      "betradar_id": "br:twin:85",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-85-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X85Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-85-wwin"
+    },
+    {
+      "away_team": "Y86Z",
+      "betradar_id": "br:twin:86",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-86-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X86Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-86-maxbet"
+    },
+    {
+      "away_team": "Y86Z",
+      "betradar_id": "br:twin:86",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-86-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X86Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-86-wwin"
+    },
+    {
+      "away_team": "Y87Z",
+      "betradar_id": "br:twin:87",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-87-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X87Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-87-maxbet"
+    },
+    {
+      "away_team": "Y87Z",
+      "betradar_id": "br:twin:87",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-87-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X87Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-87-wwin"
+    },
+    {
+      "away_team": "Y88Z",
+      "betradar_id": "br:twin:88",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-88-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X88Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-88-maxbet"
+    },
+    {
+      "away_team": "Y88Z",
+      "betradar_id": "br:twin:88",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-88-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X88Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-88-wwin"
+    },
+    {
+      "away_team": "Y89Z",
+      "betradar_id": "br:twin:89",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-89-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X89Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-89-maxbet"
+    },
+    {
+      "away_team": "Y89Z",
+      "betradar_id": "br:twin:89",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-89-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X89Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-89-wwin"
+    },
+    {
+      "away_team": "Y90Z",
+      "betradar_id": "br:twin:90",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-90-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X90Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-90-maxbet"
+    },
+    {
+      "away_team": "Y90Z",
+      "betradar_id": "br:twin:90",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-90-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X90Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-90-wwin"
+    },
+    {
+      "away_team": "Y91Z",
+      "betradar_id": "br:twin:91",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-91-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X91Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-91-maxbet"
+    },
+    {
+      "away_team": "Y91Z",
+      "betradar_id": "br:twin:91",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-91-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X91Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-91-wwin"
+    },
+    {
+      "away_team": "Y92Z",
+      "betradar_id": "br:twin:92",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-92-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X92Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-92-maxbet"
+    },
+    {
+      "away_team": "Y92Z",
+      "betradar_id": "br:twin:92",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-92-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X92Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-92-wwin"
+    },
+    {
+      "away_team": "Y93Z",
+      "betradar_id": "br:twin:93",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-93-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X93Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-93-maxbet"
+    },
+    {
+      "away_team": "Y93Z",
+      "betradar_id": "br:twin:93",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-93-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X93Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-93-wwin"
+    },
+    {
+      "away_team": "Y94Z",
+      "betradar_id": "br:twin:94",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-94-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X94Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-94-maxbet"
+    },
+    {
+      "away_team": "Y94Z",
+      "betradar_id": "br:twin:94",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-94-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X94Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-94-wwin"
+    },
+    {
+      "away_team": "Y95Z",
+      "betradar_id": "br:twin:95",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-95-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X95Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-95-maxbet"
+    },
+    {
+      "away_team": "Y95Z",
+      "betradar_id": "br:twin:95",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-95-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X95Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-95-wwin"
+    },
+    {
+      "away_team": "Y96Z",
+      "betradar_id": "br:twin:96",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-96-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X96Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-96-maxbet"
+    },
+    {
+      "away_team": "Y96Z",
+      "betradar_id": "br:twin:96",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-96-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X96Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-96-wwin"
+    },
+    {
+      "away_team": "Y97Z",
+      "betradar_id": "br:twin:97",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-97-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X97Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-97-maxbet"
+    },
+    {
+      "away_team": "Y97Z",
+      "betradar_id": "br:twin:97",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-97-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X97Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-97-wwin"
+    },
+    {
+      "away_team": "Y98Z",
+      "betradar_id": "br:twin:98",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-98-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X98Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-98-maxbet"
+    },
+    {
+      "away_team": "Y98Z",
+      "betradar_id": "br:twin:98",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-98-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X98Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-98-wwin"
+    },
+    {
+      "away_team": "Y99Z",
+      "betradar_id": "br:twin:99",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "twin-99-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X99Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/twin-99-maxbet"
+    },
+    {
+      "away_team": "Y99Z",
+      "betradar_id": "br:twin:99",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "twin-99-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "X99Q",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.0
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/twin-99-wwin"
+    },
+    {
+      "away_team": "Measured Twin Away",
+      "betradar_id": "br:measured-special",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "measured-special-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Measured Twin Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 3.2
+            },
+            {
+              "label": "X",
+              "value": 3.2
+            },
+            {
+              "label": "2",
+              "value": 1.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/measured-special-maxbet"
+    },
+    {
+      "away_team": "Measured Twin Away",
+      "betradar_id": "br:measured-special",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "measured-special-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Measured Twin Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 3.2
+            },
+            {
+              "label": "X",
+              "value": 3.2
+            },
+            {
+              "label": "2",
+              "value": 1.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/measured-special-wwin"
+    },
+    {
+      "away_team": "Measured Twin Away",
+      "betradar_id": "br:measured-special",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "measured-special-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Measured Twin Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.2
+            },
+            {
+              "label": "X",
+              "value": 1.2
+            },
+            {
+              "label": "2",
+              "value": 3.2
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/measured-special-mbet"
+    }
+  ],
+  "mode": "prematch",
+  "name": "measured-price-source-twins",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

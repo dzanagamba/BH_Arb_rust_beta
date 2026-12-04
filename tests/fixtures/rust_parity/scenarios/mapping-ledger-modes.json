@@ -1,0 +1,308 @@
+{
+  "matches": [
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "ledger-0-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/ledger-0-mbet"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "ledger-0-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha FC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/ledger-0-wwin"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "ledger-1-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Stale United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:01:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/ledger-1-mbet"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "ledger-1-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Stale FC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:01:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/ledger-1-wwin"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "ledger-2-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Quarantined United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:02:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/ledger-2-mbet"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "ledger-2-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Quarantined FC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:02:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/ledger-2-wwin"
+    }
+  ],
+  "mode": "prematch",
+  "name": "mapping-ledger-modes",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  },
+  "state": {
+    "mapping_evidence": {
+      "claims": {
+        "team_alias:alpha fc|alpha united": {
+          "confidence": 0.95,
+          "contradictions": [],
+          "decided_at": "2030-01-01T17:00:00",
+          "evidence": [
+            {
+              "books": [
+                "mbet",
+                "wwin"
+              ],
+              "detail": {
+                "seed": "rust-parity"
+              },
+              "observed_at": "2030-01-01T17:00:00",
+              "scan": "2030-01-01T16:00:00",
+              "type": "exact_shared_fixture"
+            }
+          ],
+          "first_seen": "2030-01-01T17:00:00",
+          "key": "alpha fc|alpha united",
+          "kind": "team_alias",
+          "last_seen": "2030-01-01T17:00:00",
+          "reason": "seed",
+          "status": "accepted",
+          "ttl_days": 90
+        },
+        "team_alias:quarantined fc|quarantined united": {
+          "confidence": 0.3,
+          "contradictions": [],
+          "decided_at": "2030-01-01T17:00:00",
+          "evidence": [
+            {
+              "books": [
+                "mbet",
+                "wwin"
+              ],
+              "detail": {
+                "seed": "rust-parity"
+              },
+              "observed_at": "2030-01-01T17:00:00",
+              "scan": "2030-01-01T16:00:00",
+              "type": "similarity"
+            }
+          ],
+          "first_seen": "2030-01-01T17:00:00",
+          "key": "quarantined fc|quarantined united",
+          "kind": "team_alias",
+          "last_seen": "2030-01-01T17:00:00",
+          "reason": "seed",
+          "status": "quarantined",
+          "ttl_days": 90
+        },
+        "team_alias:stale fc|stale united": {
+          "confidence": 0.95,
+          "contradictions": [],
+          "decided_at": "2020-01-01T00:00:00",
+          "evidence": [
+            {
+              "books": [
+                "mbet",
+                "wwin"
+              ],
+              "detail": {
+                "seed": "rust-parity"
+              },
+              "observed_at": "2020-01-01T00:00:00",
+              "scan": "2030-01-01T16:00:00",
+              "type": "exact_shared_fixture"
+            }
+          ],
+          "first_seen": "2020-01-01T00:00:00",
+          "key": "stale fc|stale united",
+          "kind": "team_alias",
+          "last_seen": "2020-01-01T00:00:00",
+          "reason": "seed",
+          "status": "accepted",
+          "ttl_days": 90
+        }
+      },
+      "generated_at": "2030-01-01T17:00:00",
+      "schema": 1
+    }
+  }
+}

@@ -1,0 +1,413 @@
+/* Surebet BiH — interface styles (UX1-11)
+ *
+ * Settings → Appearance sets `data-ui` on <html>. "classic" is style.css alone;
+ * every other style is an override in this file and nothing else: no markup,
+ * data or behaviour differs between styles. A style that brings its own palette
+ * defines it three times, like style.css does — dark (the default), light by
+ * system preference, light pinned by the theme button — so each style follows
+ * the Theme setting.
+ */
+
+/* ═══ Compact: one dense line per surebet, joined like a table ═══════════ */
+:root[data-ui="compact"] {
+    --radius: 6px;
+    --radius-sm: 4px;
+    --shadow: none;
+}
+:root[data-ui="compact"] body { font-size: 13px; background: var(--bg); }
+:root[data-ui="compact"] .topbar { padding-top: 6px; padding-bottom: 6px; }
+:root[data-ui="compact"] .btn { height: 30px; padding: 0 10px; }
+:root[data-ui="compact"] .btn-icon { width: 30px; padding: 0; }
+:root[data-ui="compact"] .input { height: 30px; }
+:root[data-ui="compact"] .results-tabs { margin: 8px 0 10px; }
+:root[data-ui="compact"] .tab-btn { padding: 7px 10px; }
+:root[data-ui="compact"] .kpis { gap: 0; margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+:root[data-ui="compact"] .kpi { padding: 7px 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; }
+:root[data-ui="compact"] .kpi:last-child { border-right: 0; }
+:root[data-ui="compact"] .kpi-k { font-size: 10.5px; }
+:root[data-ui="compact"] .kpi-v, :root[data-ui="compact"] .kpi-hero .kpi-v { font-size: 17px; }
+:root[data-ui="compact"] .kpi-sub { font-size: 11.5px; }
+:root[data-ui="compact"] .board { gap: 12px; }
+:root[data-ui="compact"] .market-chips { margin-bottom: 8px; }
+:root[data-ui="compact"] .mchip { height: 26px; padding: 0 9px; font-size: 12px; }
+:root[data-ui="compact"] .results-grid { gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+:root[data-ui="compact"] .results-grid:empty { border: 0; }
+:root[data-ui="compact"] .sb-row { gap: 10px; padding: 5px 10px 5px 6px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+:root[data-ui="compact"] .sb-row:last-child { border-bottom: 0; }
+:root[data-ui="compact"] .sb-row.selected { box-shadow: inset 3px 0 0 var(--accent); }
+:root[data-ui="compact"] body.feed-stale .sb-row { border-bottom-style: dashed; }
+:root[data-ui="compact"] .row-profit { flex-direction: row; align-items: baseline; gap: 6px; padding: 3px 6px; }
+:root[data-ui="compact"] .row-profit b { font-size: 14px; }
+:root[data-ui="compact"] .row-profit small { font-size: 10.5px; }
+:root[data-ui="compact"] .row-main { flex-direction: row; align-items: baseline; gap: 10px; }
+:root[data-ui="compact"] .row-teams { flex: 0 1 auto; font-size: 13px; }
+:root[data-ui="compact"] .row-meta { flex: 1 1 0; font-size: 11.5px; overflow: hidden; }
+:root[data-ui="compact"] .leg-pill { height: 24px; font-size: 11.5px; }
+:root[data-ui="compact"] .leg-pill .leg-odds { font-size: 12px; }
+:root[data-ui="compact"] .book-dot { height: 18px; min-width: 30px; }
+:root[data-ui="compact"] .row-meta .row-league { min-width: 0; }
+:root[data-ui="compact"] .row-meta .row-reach { flex: none; }
+/* The re-check badge sits beside the legs, not on top of them: a row this
+   short has no free corner. */
+:root[data-ui="compact"] .sb-row:has(.row-check) { padding-right: 104px; }
+:root[data-ui="compact"] .row-check { top: 50%; right: 6px; transform: translateY(-50%); line-height: 16px; font-size: 10px; }
+:root[data-ui="compact"] .slip-pane { top: 56px; max-height: calc(100vh - 68px); padding: 12px; border-radius: var(--radius); box-shadow: none; }
+:root[data-ui="compact"] .slip-title h2 { font-size: 16px; }
+:root[data-ui="compact"] .slip-hero { margin: 10px 0 8px; padding: 10px; }
+:root[data-ui="compact"] .slip-profit span { font-size: 26px; }
+:root[data-ui="compact"] .slip-totals > span { padding: 6px 8px; }
+:root[data-ui="compact"] .leg { padding: 9px; gap: 8px; }
+:root[data-ui="compact"] .drawer-section { padding: 11px 0; }
+@media (min-width: 1280px) {
+    :root[data-ui="compact"] .sb-row { grid-template-columns: 132px minmax(0, 1fr) auto; }
+}
+@media (max-width: 1279px) {
+    :root[data-ui="compact"] .sb-row { grid-template-columns: 132px minmax(0, 1fr); row-gap: 3px; }
+    :root[data-ui="compact"] .row-main { flex-direction: column; align-items: stretch; gap: 1px; }
+    :root[data-ui="compact"] .row-meta { flex: none; }
+    :root[data-ui="compact"] .sb-row:has(.row-check) { padding-right: 10px; }
+    :root[data-ui="compact"] .row-check { top: 2px; right: 4px; transform: none; }
+}
+@media (max-width: 899px) {
+    :root[data-ui="compact"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-ui="compact"] .kpi { border-bottom: 1px solid var(--line); }
+    :root[data-ui="compact"] .row-meta { overflow: visible; }
+    :root[data-ui="compact"] .sb-row { grid-template-columns: 66px minmax(0, 1fr); }
+    :root[data-ui="compact"] .row-profit { flex-direction: column; align-items: center; gap: 0; }
+}
+
+/* ═══ Terminal: monospace, square, no decoration ═════════════════════════ */
+:root[data-ui="terminal"] {
+    --bg: #050805;
+    --bg-glow: #050805;
+    --panel: #0a0f0a;
+    --panel-2: #0e150e;
+    --panel-3: #142014;
+    --line: #1f3320;
+    --line-strong: #2f5a31;
+    --text: #c9f5cf;
+    --muted: #7fb287;
+    --faint: #6a9a71;
+    --accent: #39ff6a;
+    --accent-strong: #1fd14f;
+    --accent-ink: #021205;
+    --blue: #6fd3ff;
+    --warn: #ffc94a;
+    --bad: #ff6b6b;
+    --shadow: none;
+    --shadow-lg: 0 0 0 1px var(--line-strong);
+    --radius: 0px;
+    --radius-sm: 0px;
+    color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+    :root[data-ui="terminal"]:not([data-theme="dark"]) {
+        --bg: #f3f1e7; --bg-glow: #f3f1e7; --panel: #fbfaf3; --panel-2: #f1eee2; --panel-3: #e6e2d2;
+        --line: #cfc9b4; --line-strong: #8f8a76; --text: #1b1d16; --muted: #55584a; --faint: #5f6253;
+        --accent: #0b5d1e; --accent-strong: #084716; --accent-ink: #fbfaf3; --blue: #124b9c;
+        --warn: #8a4b00; --bad: #a11616; color-scheme: light;
+    }
+}
+:root[data-ui="terminal"][data-theme="light"] {
+    --bg: #f3f1e7; --bg-glow: #f3f1e7; --panel: #fbfaf3; --panel-2: #f1eee2; --panel-3: #e6e2d2;
+    --line: #cfc9b4; --line-strong: #8f8a76; --text: #1b1d16; --muted: #55584a; --faint: #5f6253;
+    --accent: #0b5d1e; --accent-strong: #084716; --accent-ink: #fbfaf3; --blue: #124b9c;
+    --warn: #8a4b00; --bad: #a11616; color-scheme: light;
+}
+:root[data-ui="terminal"] body { background: var(--bg); font: 13px/1.45 var(--mono); }
+:root[data-ui="terminal"] .topbar { background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line-strong); }
+:root[data-ui="terminal"] .brand-mark { border-radius: 0; background: none; box-shadow: none; color: var(--accent); border: 1px solid var(--accent); }
+:root[data-ui="terminal"] .brand-name::before { content: '> '; color: var(--accent); }
+:root[data-ui="terminal"] .btn,
+:root[data-ui="terminal"] .segmented,
+:root[data-ui="terminal"] .segment,
+:root[data-ui="terminal"] .status-pill,
+:root[data-ui="terminal"] .mchip,
+:root[data-ui="terminal"] .chip,
+:root[data-ui="terminal"] .tab-count,
+:root[data-ui="terminal"] .leg-pill,
+:root[data-ui="terminal"] .book-dot,
+:root[data-ui="terminal"] .mkt,
+:root[data-ui="terminal"] .row-check,
+:root[data-ui="terminal"] .status-badge,
+:root[data-ui="terminal"] .scan-bookie,
+:root[data-ui="terminal"] .feed-integrity-badge,
+:root[data-ui="terminal"] .book-tag,
+:root[data-ui="terminal"] .sport-badge,
+:root[data-ui="terminal"] .slip-pane,
+:root[data-ui="terminal"] .slip-presets button,
+:root[data-ui="terminal"] .empty-state-icon,
+:root[data-ui="terminal"] .near-misses,
+:root[data-ui="terminal"] .toast,
+:root[data-ui="terminal"] kbd { border-radius: 0; }
+:root[data-ui="terminal"] .btn-primary,
+:root[data-ui="terminal"] .btn-primary:hover:not(:disabled) { background: var(--accent); box-shadow: none; text-transform: uppercase; letter-spacing: .04em; }
+:root[data-ui="terminal"] .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+:root[data-ui="terminal"] .tab-btn { text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+:root[data-ui="terminal"] .tab-btn.active { background: var(--panel-2); }
+:root[data-ui="terminal"] .kpi-hero,
+:root[data-ui="terminal"] .slip-hero { background: var(--panel-2); }
+:root[data-ui="terminal"] .kpi-v { font-family: var(--mono); }
+:root[data-ui="terminal"] .results-grid { gap: 0; }
+:root[data-ui="terminal"] .sb-row { margin-top: -1px; }
+:root[data-ui="terminal"] .sb-row.selected { z-index: 1; border-color: var(--accent); background: var(--panel-2); box-shadow: inset 4px 0 0 var(--accent); }
+:root[data-ui="terminal"] .row-teams { font-weight: 700; }
+:root[data-ui="terminal"] .row-teams::before { content: '$ '; color: var(--faint); font-weight: 400; }
+:root[data-ui="terminal"] .scan-bar { box-shadow: none; background: var(--accent); }
+:root[data-ui="terminal"] .drawer-backdrop { backdrop-filter: none; }
+
+/* ═══ Betting shop: bold, navy and yellow, big profit badges ═════════════ */
+:root[data-ui="sportsbook"] {
+    --bg: #0a1026;
+    --bg-glow: #14204a;
+    --panel: #111a3a;
+    --panel-2: #16214a;
+    --panel-3: #1d2b5e;
+    --line: #25336b;
+    --line-strong: #3a4c92;
+    --text: #f2f5ff;
+    --muted: #a3afd6;
+    --faint: #8f9bc6;
+    --accent: #ffd23f;
+    --accent-strong: #f5b800;
+    --accent-ink: #1a1400;
+    --blue: #7db4ff;
+    --warn: #ff9f43;
+    --bad: #ff6b7a;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 0 rgb(0 0 0 / .25), 0 12px 28px -16px rgb(0 0 0 / .7);
+    color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+    :root[data-ui="sportsbook"]:not([data-theme="dark"]) {
+        --bg: #eef1fa; --bg-glow: #dfe6fb; --panel: #ffffff; --panel-2: #f3f5fc; --panel-3: #e6eaf7;
+        --line: #d5dbee; --line-strong: #aab4d6; --text: #0d1533; --muted: #4c5880; --faint: #56628a;
+        --accent: #1d3fb8; --accent-strong: #162f8c; --accent-ink: #ffffff; --blue: #1d4ed8;
+        --warn: #a85100; --bad: #c01b34;
+        --shadow: 0 2px 0 rgb(13 21 51 / .06), 0 12px 28px -18px rgb(13 21 51 / .3); color-scheme: light;
+    }
+}
+:root[data-ui="sportsbook"][data-theme="light"] {
+    --bg: #eef1fa; --bg-glow: #dfe6fb; --panel: #ffffff; --panel-2: #f3f5fc; --panel-3: #e6eaf7;
+    --line: #d5dbee; --line-strong: #aab4d6; --text: #0d1533; --muted: #4c5880; --faint: #56628a;
+    --accent: #1d3fb8; --accent-strong: #162f8c; --accent-ink: #ffffff; --blue: #1d4ed8;
+    --warn: #a85100; --bad: #c01b34;
+    --shadow: 0 2px 0 rgb(13 21 51 / .06), 0 12px 28px -18px rgb(13 21 51 / .3); color-scheme: light;
+}
+/* The bar keeps the shop's navy and yellow in both themes, so it redefines the
+   tokens its own children read instead of following the page palette. */
+:root[data-ui="sportsbook"] .topbar {
+    --bg: #070b1c; --panel-2: #16214a; --panel-3: #25336b; --line: #2c3b78; --line-strong: #4458a8;
+    --text: #ffffff; --muted: #b6c0e6; --faint: #9aa6d2;
+    --accent: #ffd23f; --accent-strong: #f5b800; --accent-ink: #1a1400; --accent-soft: rgb(255 210 63 / .16);
+    --warn: #ff9f43; --bad: #ff6b7a;
+    background: #0c1330;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 3px solid #ffd23f;
+    color: var(--text);
+}
+:root[data-ui="sportsbook"] .brand { font-size: 18px; font-style: italic; text-transform: uppercase; letter-spacing: .01em; }
+:root[data-ui="sportsbook"] .brand-name span { color: var(--accent); font-weight: 800; }
+:root[data-ui="sportsbook"] .brand-mark { border-radius: 50%; }
+:root[data-ui="sportsbook"] .btn { font-weight: 700; border-radius: 99px; }
+:root[data-ui="sportsbook"] .btn-primary { text-transform: uppercase; letter-spacing: .03em; }
+:root[data-ui="sportsbook"] .segmented { border-radius: 99px; }
+:root[data-ui="sportsbook"] .segment { border-radius: 99px; }
+:root[data-ui="sportsbook"] .results-tabs { gap: 6px; border-bottom: 0; }
+:root[data-ui="sportsbook"] .tab-btn { margin-bottom: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); text-transform: uppercase; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+:root[data-ui="sportsbook"] .tab-btn.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+:root[data-ui="sportsbook"] .tab-btn.active .tab-count { background: color-mix(in srgb, var(--accent-ink) 16%, transparent); color: var(--accent-ink); }
+:root[data-ui="sportsbook"] .kpi { border-width: 0 0 3px; border-bottom-color: var(--line-strong); }
+:root[data-ui="sportsbook"] .kpi-hero { border-bottom-color: var(--accent); }
+:root[data-ui="sportsbook"] .kpi-v { font-weight: 800; }
+:root[data-ui="sportsbook"] .sb-row { padding: 14px 16px 14px 14px; border-width: 2px; }
+:root[data-ui="sportsbook"] .sb-row.selected { border-color: var(--accent); box-shadow: var(--shadow); }
+:root[data-ui="sportsbook"] .row-teams { font-size: 16px; font-weight: 800; }
+:root[data-ui="sportsbook"] .row-profit { border-radius: 12px; transform: rotate(-2deg); }
+:root[data-ui="sportsbook"] .row-profit b { font-size: 19px; font-weight: 800; }
+:root[data-ui="sportsbook"] .sb-row[data-tier="high"] .row-profit,
+:root[data-ui="sportsbook"] .sb-row[data-tier="mid"] .row-profit { background: var(--accent); }
+:root[data-ui="sportsbook"] .sb-row[data-tier="high"] .row-profit b,
+:root[data-ui="sportsbook"] .sb-row[data-tier="mid"] .row-profit b,
+:root[data-ui="sportsbook"] .sb-row[data-tier="high"] .row-profit small,
+:root[data-ui="sportsbook"] .sb-row[data-tier="mid"] .row-profit small { color: var(--accent-ink); }
+:root[data-ui="sportsbook"] .leg-pill { height: 34px; border-radius: 10px; border-width: 2px; }
+:root[data-ui="sportsbook"] .leg-pill .leg-odds { font-size: 14px; }
+:root[data-ui="sportsbook"] .mkt { background: var(--accent); color: var(--accent-ink); }
+:root[data-ui="sportsbook"] .slip-pane { border-width: 2px; border-radius: 20px; }
+:root[data-ui="sportsbook"] .slip-title h2 { font-weight: 800; }
+:root[data-ui="sportsbook"] .slip-profit span { font-weight: 800; }
+
+/* ═══ Cards: a grid of tiles instead of a list ═══════════════════════════ */
+:root[data-ui="cards"] {
+    --bg: #0d0b14;
+    --bg-glow: #1b1433;
+    --panel: #15121f;
+    --panel-2: #1b1729;
+    --panel-3: #241f36;
+    --line: #2a2440;
+    --line-strong: #40375f;
+    --text: #edeaf7;
+    --muted: #9d96b5;
+    --faint: #8a83a3;
+    --accent: #a78bfa;
+    --accent-strong: #8b5cf6;
+    --accent-ink: #12092b;
+    --blue: #7dd3fc;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 32px -20px rgb(0 0 0 / .8);
+    color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+    :root[data-ui="cards"]:not([data-theme="dark"]) {
+        --bg: #f6f4fb; --bg-glow: #ece6fb; --panel: #ffffff; --panel-2: #f7f5fc; --panel-3: #eeeaf8;
+        --line: #e4dff1; --line-strong: #cbc3e0; --text: #1a1528; --muted: #5d5673; --faint: #645d7a;
+        --accent: #5b21b6; --accent-strong: #4c1d95; --accent-ink: #ffffff; --blue: #0369a1;
+        --warn: #b45309; --bad: #b91c1c;
+        --shadow: 0 1px 2px rgb(26 21 40 / .05), 0 16px 32px -22px rgb(26 21 40 / .3); color-scheme: light;
+    }
+}
+:root[data-ui="cards"][data-theme="light"] {
+    --bg: #f6f4fb; --bg-glow: #ece6fb; --panel: #ffffff; --panel-2: #f7f5fc; --panel-3: #eeeaf8;
+    --line: #e4dff1; --line-strong: #cbc3e0; --text: #1a1528; --muted: #5d5673; --faint: #645d7a;
+    --accent: #5b21b6; --accent-strong: #4c1d95; --accent-ink: #ffffff; --blue: #0369a1;
+    --warn: #b45309; --bad: #b91c1c;
+    --shadow: 0 1px 2px rgb(26 21 40 / .05), 0 16px 32px -22px rgb(26 21 40 / .3); color-scheme: light;
+}
+:root[data-ui="cards"] .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+:root[data-ui="cards"] .sb-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "profit" "main" "legs";
+    align-content: start;
+    gap: 12px;
+    padding: 14px;
+}
+:root[data-ui="cards"] .sb-row:hover { transform: translateY(-2px); }
+:root[data-ui="cards"] .sb-row.selected { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+:root[data-ui="cards"] .row-profit { flex-direction: row; align-items: baseline; justify-content: space-between; align-self: auto; padding: 10px 14px; }
+:root[data-ui="cards"] .row-profit b { font-size: 22px; }
+:root[data-ui="cards"] .row-profit small { font-size: 12px; }
+:root[data-ui="cards"] .row-teams { white-space: normal; font-size: 15px; line-height: 1.3; }
+:root[data-ui="cards"] .row-meta { flex-wrap: wrap; row-gap: 4px; white-space: normal; }
+:root[data-ui="cards"] .row-legs { justify-content: flex-start; padding-top: 10px; border-top: 1px solid var(--line); }
+:root[data-ui="cards"] .leg-pill { flex: 1 1 auto; justify-content: space-between; border-radius: 10px; }
+:root[data-ui="cards"] .kpi { border-radius: 20px; }
+:root[data-ui="cards"] .slip-pane { border-radius: 22px; }
+:root[data-ui="cards"] .btn-primary { border-radius: 99px; }
+
+/* ═══ High contrast: strong borders, larger text, no transparency ════════ */
+:root[data-ui="contrast"] {
+    --bg: #000000;
+    --bg-glow: #000000;
+    --panel: #000000;
+    --panel-2: #0d0d0d;
+    --panel-3: #1c1c1c;
+    --line: #8c8c8c;
+    --line-strong: #ffffff;
+    --text: #ffffff;
+    --muted: #d9d9d9;
+    --faint: #c4c4c4;
+    --accent: #ffe600;
+    --accent-strong: #ffe600;
+    --accent-ink: #000000;
+    --accent-soft: #332e00;
+    --blue: #8ad1ff;
+    --warn: #ffb347;
+    --bad: #ff8f8f;
+    --shadow: none;
+    --shadow-lg: 0 0 0 2px #ffffff;
+    --radius: 6px;
+    --radius-sm: 4px;
+    color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+    :root[data-ui="contrast"]:not([data-theme="dark"]) {
+        --bg: #ffffff; --bg-glow: #ffffff; --panel: #ffffff; --panel-2: #f2f2f2; --panel-3: #e3e3e3;
+        --line: #595959; --line-strong: #000000; --text: #000000; --muted: #262626; --faint: #3b3b3b;
+        --accent: #003a9e; --accent-strong: #003a9e; --accent-ink: #ffffff; --accent-soft: #dbe6ff;
+        --blue: #003a9e; --warn: #7a3600; --bad: #9c0000; --shadow-lg: 0 0 0 2px #000000; color-scheme: light;
+    }
+}
+:root[data-ui="contrast"][data-theme="light"] {
+    --bg: #ffffff; --bg-glow: #ffffff; --panel: #ffffff; --panel-2: #f2f2f2; --panel-3: #e3e3e3;
+    --line: #595959; --line-strong: #000000; --text: #000000; --muted: #262626; --faint: #3b3b3b;
+    --accent: #003a9e; --accent-strong: #003a9e; --accent-ink: #ffffff; --accent-soft: #dbe6ff;
+    --blue: #003a9e; --warn: #7a3600; --bad: #9c0000; --shadow-lg: 0 0 0 2px #000000; color-scheme: light;
+}
+:root[data-ui="contrast"] body { background: var(--bg); font-size: 15px; }
+:root[data-ui="contrast"] .topbar { background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 2px solid var(--line-strong); }
+:root[data-ui="contrast"] .btn,
+:root[data-ui="contrast"] .input,
+:root[data-ui="contrast"] .kpi,
+:root[data-ui="contrast"] .sb-row,
+:root[data-ui="contrast"] .slip-pane,
+:root[data-ui="contrast"] .leg,
+:root[data-ui="contrast"] .leg-pill,
+:root[data-ui="contrast"] .mchip,
+:root[data-ui="contrast"] .segmented { border-width: 2px; }
+:root[data-ui="contrast"] .btn-ghost { border-color: transparent; color: var(--text); }
+:root[data-ui="contrast"] .btn-primary,
+:root[data-ui="contrast"] .btn-primary:hover:not(:disabled) { background: var(--accent); box-shadow: none; }
+:root[data-ui="contrast"] .kpi-hero,
+:root[data-ui="contrast"] .slip-hero { background: var(--panel); border-color: var(--accent); }
+:root[data-ui="contrast"] .sb-row.selected { border-color: var(--accent); background: var(--panel-2); box-shadow: inset 6px 0 0 var(--accent); }
+:root[data-ui="contrast"] .row-teams { font-size: 16px; font-weight: 700; }
+:root[data-ui="contrast"] .row-meta { font-size: 13.5px; }
+:root[data-ui="contrast"] .kpi-k { font-size: 12.5px; }
+:root[data-ui="contrast"] .kpi-sub { font-size: 13.5px; }
+:root[data-ui="contrast"] .leg-pill { font-size: 13px; }
+:root[data-ui="contrast"] .leg-pill-generic { opacity: 1; }
+:root[data-ui="contrast"] .leg-placed { opacity: 1; }
+:root[data-ui="contrast"] .tab-btn { font-size: 15px; }
+:root[data-ui="contrast"] .tab-btn.active { border-bottom-width: 4px; }
+:root[data-ui="contrast"] .book-dot { background: var(--panel-3); border: 1px solid var(--line); }
+:root[data-ui="contrast"] .chip { color: var(--muted); }
+:root[data-ui="contrast"] .chip.active { color: var(--text); border-color: var(--line-strong); background: var(--panel-3); }
+:root[data-ui="contrast"] .drawer { border-left: 2px solid var(--line-strong); }
+:root[data-ui="contrast"] .drawer-backdrop { backdrop-filter: none; background: rgb(0 0 0 / .8); }
+:root[data-ui="contrast"] a { text-decoration: underline; }
+:root[data-ui="contrast"] .btn:focus-visible,
+:root[data-ui="contrast"] .sb-row:focus-visible,
+:root[data-ui="contrast"] .chip:focus-visible,
+:root[data-ui="contrast"] .mchip:focus-visible,
+:root[data-ui="contrast"] .segment:focus-visible,
+:root[data-ui="contrast"] .tab-btn:focus-visible,
+:root[data-ui="contrast"] .input:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ─── Settings → Appearance ────────────────────────────────────────────── */
+.ui-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.ui-style {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.ui-style:hover { border-color: var(--line-strong); }
+.ui-style:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-style[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ui-style small { color: var(--muted); font-size: 11.5px; font-weight: 500; line-height: 1.35; }
+/* A fixed miniature of each style: its own colours, never the active palette,
+   so the six tiles can be compared side by side. */
+.ui-swatch { display: grid; gap: 3px; height: 46px; padding: 5px; border-radius: 5px; background: var(--s-bg); border: 1px solid var(--s-line); }
+.ui-swatch i { display: block; border-radius: var(--s-r, 3px); background: var(--s-panel); border: 1px solid var(--s-line); box-shadow: inset 8px 0 0 var(--s-accent); }
+.ui-swatch[data-swatch="classic"] { --s-bg: #0a0e14; --s-panel: #171e29; --s-line: #334054; --s-accent: #34d399; }
+.ui-swatch[data-swatch="compact"] { --s-bg: #0a0e14; --s-panel: #171e29; --s-line: #334054; --s-accent: #34d399; --s-r: 0; gap: 0; grid-template-rows: repeat(5, 1fr); }
+.ui-swatch[data-swatch="terminal"] { --s-bg: #050805; --s-panel: #0e150e; --s-line: #2f5a31; --s-accent: #39ff6a; --s-r: 0; }
+.ui-swatch[data-swatch="sportsbook"] { --s-bg: #0a1026; --s-panel: #16214a; --s-line: #3a4c92; --s-accent: #ffd23f; --s-r: 6px; border-top: 4px solid #ffd23f; }
+.ui-swatch[data-swatch="cards"] { --s-bg: #0d0b14; --s-panel: #241f36; --s-line: #40375f; --s-accent: #a78bfa; --s-r: 6px; grid-template-columns: 1fr 1fr; }
+.ui-swatch[data-swatch="cards"] i { box-shadow: inset 0 8px 0 var(--s-accent); }
+.ui-swatch[data-swatch="contrast"] { --s-bg: #000000; --s-panel: #000000; --s-line: #ffffff; --s-accent: #ffe600; }
+.ui-swatch i:nth-child(n+3) { display: none; }
+.ui-swatch[data-swatch="compact"] i:nth-child(n+3) { display: block; }

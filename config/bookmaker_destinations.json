@@ -1,0 +1,2250 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-11",
+  "scope": "Eleven enabled football books: Mozzartbet, MDShop, Admiralbet, Betole, MBet, SportPlus, Premier Kladionica, WWIN, MaxBet, Formula, EVLBet (the last two added 2026-11-28).",
+  "method": "Operator spot check in the OpenChamber browser on 2026-11-03. No bookmaker credentials were stored and no bet was placed. A route is confirmed only when the fixture (and, for ticket-filled, the populated selection) was seen on the book's own page. Re-checked on 2026-11-11 (SR9-1) in the OpenChamber browser panel and in plain headless Chromium against fixtures from that day's scan; each route's proof names which.",
+  "books": {
+    "mozzartbet": {
+      "name": "Mozzartbet",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open Mozzartbet match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel",
+                "sample_event_id": "10105660",
+                "sample_fixture": "America Mineiro - Avai",
+                "sample_url": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/10105660",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Per-event page opened with the fixture heading (Sub 20:30, Brazil 2) and its full offer."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "10088115",
+                  "sample_fixture": "Shakhtar - Sporting",
+                  "result": "confirmed",
+                  "notes": "Per-event page opened with the fixture heading and its 1X2/DC/BTTS markets.",
+                  "url": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/10088115"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel",
+                  "url": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/10105660",
+                  "sample_event_id": "10105660",
+                  "sample_fixture": "America Mineiro - Avai",
+                  "result": "confirmed",
+                  "notes": "Per-event page opened with the fixture heading (Sub 20:30, Brazil 2) and its full offer."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Mozzartbet for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar - Sporting",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "Mozzartbet exposes an in-page search box, not a stable query-string search URL. The fallback offers the book's own spelling for copying."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.mozzartbet.ba/sr/kladjenje/sport/1",
+              "label": "Open Mozzartbet football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The football competition page opened and listed the fixture."
+              },
+              "identifier_source": "teams"
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/{event_id}",
+            "method": "clicks the odds button whose Vue key carries the page's own fullId (game id + subgame name), reads the Vuex slip row back",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "10150577",
+                "sample_fixture": "Maccabi Neve - Hapoel Migdal",
+                "sample_selections": [
+                  "1 @ 2.85 on the slip (scan 2.75)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "10150577",
+                "sample_fixture": "Maccabi Neve - Hapoel Migdal",
+                "sample_selections": [
+                  "Over 2.5 @ 1.6 on the slip (scan 1.6)",
+                  "Under 1.5 @ 3.9 on the slip (scan 3.9)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "10150577",
+                "sample_fixture": "Maccabi Neve - Hapoel Migdal",
+                "sample_selections": [
+                  "X2 @ 1.33 on the slip (scan 1.35)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "10150577",
+                "sample_fixture": "Maccabi Neve - Hapoel Migdal",
+                "sample_selections": [
+                  "GG @ 1.53 on the slip (scan 1.55)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://www.mozzartbet.ba/sr/uzivo/mec/1/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open Mozzartbet live match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "failed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "10108850",
+                "sample_fixture": "Italy U19 - Romania U19",
+                "sample_url": "https://www.mozzartbet.ba/sr/uzivo/mec/1/10108850",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The adapter's live matches come from the prematch feed and carry the prematch id; /sr/uzivo/mec/1/<prematch id> showed the live list with no fixture open, and /sr/kladjenje/sport/1/match/<prematch id> showed no fixture once the match was in play. The live page needs the live-feed id (/sr/uzivo/mec/1/74723528 opened Czech Republic M19 : Netherland M19 with in-play markets; the same 74723528 is the SportPlus id of that match), which the adapter does not parse. SR9-2 / SR8-1."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "74560606",
+                  "sample_fixture": "Shakhtar M19 - Sporting M19",
+                  "result": "confirmed",
+                  "notes": "Live per-event page opened with the fixture heading and in-play markets.",
+                  "url": "https://www.mozzartbet.ba/sr/uzivo/mec/1/74560606"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.mozzartbet.ba/sr/uzivo/mec/1/10108850",
+                  "sample_event_id": "10108850",
+                  "sample_fixture": "Italy U19 - Romania U19",
+                  "result": "failed",
+                  "notes": "The adapter's live matches come from the prematch feed and carry the prematch id; /sr/uzivo/mec/1/<prematch id> showed the live list with no fixture open, and /sr/kladjenje/sport/1/match/<prematch id> showed no fixture once the match was in play. The live page needs the live-feed id (/sr/uzivo/mec/1/74723528 opened Czech Republic M19 : Netherland M19 with in-play markets; the same 74723528 is the SportPlus id of that match), which the adapter does not parse. SR9-2 / SR8-1."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Mozzartbet for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar M19 - Sporting M19",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.mozzartbet.ba/sr/uzivo",
+              "label": "Open Mozzartbet live competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.mozzartbet.ba/sr/uzivo",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Redirected to /sr/uzivo/sport/all with the live list; this is now the live fallback (the match route is demoted)."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "live football competition page",
+                  "result": "confirmed",
+                  "notes": "The live competition page opened and listed the fixture."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.mozzartbet.ba/sr/uzivo",
+                  "result": "confirmed",
+                  "notes": "Redirected to /sr/uzivo/sport/all with the live list; this is now the live fallback (the match route is demoted)."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "mdshop": {
+      "name": "MDShop",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems={ticket_items}",
+              "identifier_source": "nsoft_ticket_items",
+              "label": "Open MDShop ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "NSoft ticketItems: [sportId, regionId, competitionId, eventId, betId, betOutcomeId]"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel",
+                "sample_event_id": "7060446",
+                "sample_fixture": "America MG - Avai",
+                "sample_url": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C10%2C772%2C7060446%2C644826088%2C2018088225%5D%5D",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "MDShop slip showed America MG - Avai, Konacan ishod 1 @ 3.90 with the site's default 0.50 BAM stake."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "6971587",
+                  "sample_fixture": "Shakhtar Donetsk - Sporting",
+                  "result": "confirmed",
+                  "notes": "The slip showed Shakhtar Donetsk - Sporting, Konacan ishod 1 @ 3.42, Ulog 0.50. The site's default stake was shown; NSoft does not accept a stake query parameter.",
+                  "url": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C104%2C764%2C6971587%2C633141222%2C1990033033%5D%5D"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel",
+                  "url": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C10%2C772%2C7060446%2C644826088%2C2018088225%5D%5D",
+                  "sample_event_id": "7060446",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "MDShop slip showed America MG - Avai, Konacan ishod 1 @ 3.90 with the site's default 0.50 BAM stake."
+                }
+              ]
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&region={region}&competition={competition}&competitionId={competition_key}&event={event_id}&eventName={event_name}",
+              "identifier_source": "event_id",
+              "label": "Open MDShop match",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_event_id": "6971587",
+                "sample_fixture": "Shakhtar Donetsk - Sporting",
+                "sample_url": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&region=Me%C4%91unarodne_klupske&competition=Liga_%C5%A1ampiona&competitionId=1-104-764&event=6971587&eventName=Shakhtar_Donetsk_-_Sporting",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The full hash route opened the fixture with its markets; a bare ?event= is inert."
+              }
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MDShop for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar Donetsk - Sporting",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The NSoft app exposes an in-page search box, not a stable query-string search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.mdshop.ba/sport-prematch?sport=Fudbal",
+              "label": "Open MDShop football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The public football competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.mdshop.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems={ticket_items}",
+            "method": "the ticketItems URL adds the pick by NSoft ids; the filler confirms sessionStorage ticketItemGroups and types #totalStakeInput",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "1 @ 3.18 on the slip (scan 3.18)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "Over 2.5 @ 1.49 on the slip (scan 1.49)",
+                  "Under 1.5 @ 5.2 on the slip (scan 5.2)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "X2 @ 1.31 on the slip (scan 1.31)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "GG @ 1.46 on the slip (scan 1.46)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.mdshop.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems={ticket_items}",
+              "identifier_source": "nsoft_ticket_items",
+              "label": "Open MDShop live ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "NSoft ticketItems: [sportId, regionId, competitionId, eventId, betId, betOutcomeId]"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "7070062",
+                "sample_fixture": "Bangladesh - Sri Lanka",
+                "sample_url": "https://www.mdshop.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C2%2C16%2C7070062%2C645832210%2C2021224627%5D%5D",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "Live slip held one selection for Bangladesh - Sri Lanka (SAFF Championship), under 1.5 at the live price."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "7030846",
+                  "sample_fixture": "Estrela U23 - Santa Clara U23",
+                  "result": "confirmed",
+                  "notes": "The live slip showed Estrela U23 - Santa Clara U23, Pobednik ostatka meca 0:0 1 @ 2.34, Ulog 0.50. The match went offline during the check, which the site flagged on the slip.",
+                  "url": "https://www.mdshop.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C28%2C2881%2C7030846%2C642012640%2C2009930884%5D%5D"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.mdshop.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C2%2C16%2C7070062%2C645832210%2C2021224627%5D%5D",
+                  "sample_event_id": "7070062",
+                  "sample_fixture": "Bangladesh - Sri Lanka",
+                  "result": "confirmed",
+                  "notes": "Live slip held one selection for Bangladesh - Sri Lanka (SAFF Championship), under 1.5 at the live price."
+                }
+              ]
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.mdshop.ba/sport-site/sr/#/betting/live?event={event_id}&eventName={event_name}",
+              "identifier_source": "event_id",
+              "label": "Open MDShop live match",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_event_id": "7030846",
+                "sample_fixture": "Estrela U23 - Santa Clara U23",
+                "sample_url": "https://www.mdshop.ba/sport-site/sr/#/betting/live?event=7030846&eventName=Estrela_U23_-_Santa_Clara_U23",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The live hash route opened the event with its league and score."
+              }
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MDShop live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Estrela U23 - Santa Clara U23",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.mdshop.ba/sport-live",
+              "label": "Open MDShop live competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "live football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The public live competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ]
+        }
+      }
+    },
+    "admiralbet": {
+      "name": "Admiralbet",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems={ticket_items}",
+              "identifier_source": "nsoft_ticket_items",
+              "label": "Open Admiralbet ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "NSoft ticketItems: [sportId, regionId, competitionId, eventId, betId, betOutcomeId]"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel",
+                "sample_event_id": "7060446",
+                "sample_fixture": "America MG - Avai",
+                "sample_url": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C10%2C772%2C7060446%2C644826220%2C2018088901%5D%5D",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "Admiralbet slip showed America MG - Avai, Konacan ishod 1 @ 3.90 with the site's default 0.50 BAM stake."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "6971587",
+                  "sample_fixture": "Shakhtar Donetsk - Sporting",
+                  "result": "confirmed",
+                  "notes": "The slip showed Shakhtar Donetsk - Sporting, Oba tima daju gol / GG @ 1.64, Ulog 0.5.",
+                  "url": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C104%2C764%2C6971587%2C633141250%2C1990033099%5D%5D"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel",
+                  "url": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems=%5B%5B1%2C10%2C772%2C7060446%2C644826220%2C2018088901%5D%5D",
+                  "sample_event_id": "7060446",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "Admiralbet slip showed America MG - Avai, Konacan ishod 1 @ 3.90 with the site's default 0.50 BAM stake."
+                }
+              ]
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&region={region}&competition={competition}&competitionId={competition_key}&event={event_id}&eventName={event_name}",
+              "identifier_source": "event_id",
+              "label": "Open Admiralbet match",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_event_id": "6971587",
+                "sample_fixture": "Shakhtar Donetsk - Sporting",
+                "sample_url": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&region=Me%C4%91unarodne_klupske&competition=Liga_%C5%A1ampiona&competitionId=1-104-764&event=6971587&eventName=Shakhtar_Donetsk_-_Sporting",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The NSoft hash route opened the fixture with its markets."
+              }
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Admiralbet for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar Donetsk - Sporting",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable query-string search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.admiralbet.ba/sport-prematch?sport=Fudbal",
+              "label": "Open Admiralbet football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The public football competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.admiralbet.ba/sport-site/sr/#/betting/prematch?sport=Fudbal&ticketItems={ticket_items}",
+            "method": "the ticketItems URL adds the pick by NSoft ids; the filler confirms sessionStorage ticketItemGroups and types #totalStakeInput",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "1 @ 3.18 on the slip (scan 3.18)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "Over 2.5 @ 1.49 on the slip (scan 1.49)",
+                  "Under 1.5 @ 5.2 on the slip (scan 5.2)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "X2 @ 1.31 on the slip (scan 1.31)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "7150057",
+                "sample_fixture": "Vannes OC - Concarneau",
+                "sample_selections": [
+                  "GG @ 1.46 on the slip (scan 1.46)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems={ticket_items}",
+              "identifier_source": "nsoft_ticket_items",
+              "label": "Open Admiralbet live ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "NSoft ticketItems: [sportId, regionId, competitionId, eventId, betId, betOutcomeId]"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "7070062",
+                "sample_fixture": "Bangladesh - Sri Lanka",
+                "sample_url": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C2%2C16%2C7070062%2C645832210%2C2021224627%5D%5D",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "Live slip held one selection for Bangladesh - Sri Lanka (SAFF Championship), under 1.5 at the live price."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "7030846",
+                  "sample_fixture": "Estrela U23 - Santa Clara U23",
+                  "result": "confirmed",
+                  "notes": "The live slip showed Estrela U23 - Santa Clara U23, Pobednik ostatka meca 0:0 1 @ 2.34, Ulog 0.5.",
+                  "url": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C28%2C2881%2C7030846%2C642012640%2C2009930884%5D%5D"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?sport=Fudbal&ticketItems=%5B%5B1%2C2%2C16%2C7070062%2C645832210%2C2021224627%5D%5D",
+                  "sample_event_id": "7070062",
+                  "sample_fixture": "Bangladesh - Sri Lanka",
+                  "result": "confirmed",
+                  "notes": "Live slip held one selection for Bangladesh - Sri Lanka (SAFF Championship), under 1.5 at the live price."
+                }
+              ]
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?event={event_id}&eventName={event_name}",
+              "identifier_source": "event_id",
+              "label": "Open Admiralbet live match",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_event_id": "7030846",
+                "sample_fixture": "Estrela U23 - Santa Clara U23",
+                "sample_url": "https://www.admiralbet.ba/sport-site/sr/#/betting/live?event=7030846&eventName=Estrela_U23_-_Santa_Clara_U23",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The live hash route opened the event with its league and score."
+              }
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Admiralbet live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Estrela U23 - Santa Clara U23",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.admiralbet.ba/sport-live",
+              "label": "Open Admiralbet live competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "live football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The public live competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ]
+        }
+      }
+    },
+    "betole": {
+      "name": "Betole",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://www.betole.ba/match-special/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open Betole match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium + operator's own browser (2026-11-11, reported in chat)",
+                "sample_event_id": "91420001",
+                "sample_fixture": "America MG - Avai",
+                "sample_url": "https://www.betole.ba/match-special/91420001",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Operator confirmed in a normal browser that https://www.betole.ba/match-special/91420001 opens America MG - Avai; headless Chromium rendered Brazil, Serie B, America MG - Avai with 1X2 3.65/3.35/1.85. The OpenChamber panel renders the whole Betole site blank."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "91367737",
+                  "sample_fixture": "Sporting CP - Moreirense",
+                  "result": "confirmed",
+                  "notes": "Operator confirms the link works: /match-special/91367737 opens Sporting CP - Moreirense. The embedded browser panel showed a blank page because of a site JS error in that panel; the route itself is valid.",
+                  "url": "https://www.betole.ba/match-special/91367737"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.betole.ba/match-special/91420001",
+                  "sample_event_id": "91420001",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "Headless Chromium rendered Brazil, Serie B, America MG - Avai with 1X2 3.65/3.35/1.85. The OpenChamber panel still renders the whole Betole site blank (as on 2026-11-03), so this stays confirmed on the operator's 2026-11-03 browser check plus this render."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "operator's own browser (2026-11-11, reported in chat)",
+                  "url": "https://www.betole.ba/match-special/91420001",
+                  "sample_event_id": "91420001",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "Opens the match."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Betole for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Sporting CP - Moreirense",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The site has an in-page search; no stable query-string search URL was confirmed."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.betole.ba/ba/sport/S",
+              "label": "Open Betole football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "failed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The operator browser rendered a blank page (only the chat widget) for the Betole site, so even the competition fallback is not clickable."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://www.betole.ba/ba/sport/S",
+                  "sample_fixture": "football competition page",
+                  "result": "failed",
+                  "notes": "Blank page in the operator browser; the site JS logged an error."
+                }
+              ]
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.betole.ba/match-special/{event_id}",
+            "method": "clicks the one button with the exact caption inside the [bp-id] market group, confirms the persisted Ionic ticket (event id + tip code)",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "91560259",
+                "sample_fixture": "Auckland FC II - Auckland City",
+                "sample_selections": [
+                  "1 @ 9 on the slip (scan 9.0)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_2_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "91560259",
+                "sample_fixture": "Auckland FC II - Auckland City",
+                "sample_selections": [
+                  "Over 2.5 @ 1.29 on the slip (scan 1.29)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_1_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "91560259",
+                "sample_fixture": "Auckland FC II - Auckland City",
+                "sample_selections": [
+                  "Under 1.5 @ 7.4 on the slip (scan 7.4)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "91560259",
+                "sample_fixture": "Auckland FC II - Auckland City",
+                "sample_selections": [
+                  "X2 @ 1.02 on the slip (scan 1.02)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "91560259",
+                "sample_fixture": "Auckland FC II - Auckland City",
+                "sample_selections": [
+                  "GG @ 1.7 on the slip (scan 1.7)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://www.betole.ba/live-special/{match_code}",
+              "identifier_source": "match_code",
+              "label": "Open Betole live match",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "url": "https://www.betole.ba/live-special/116",
+                  "sample_event_id": "91367387",
+                  "sample_fixture": "Shakhtar Donetsk - Sporting CP",
+                  "result": "failed",
+                  "notes": "The live route answered with “Nema podataka za ovaj meč” (no data for this match) for the sampled live event."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "url": "https://www.betole.ba/live-special/213",
+                  "sample_event_id": "91367437",
+                  "sample_fixture": "Anaitasuna FT - Alaves",
+                  "result": "failed",
+                  "notes": "Same empty-match response for a second live event."
+                }
+              ],
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "failed",
+                "method": "browser spot check",
+                "sample_event_id": "91367387",
+                "sample_fixture": "Shakhtar Donetsk - Sporting CP",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The route pattern exists in the client but did not resolve the sampled live events, so this mode falls back to the competition page."
+              }
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Betole live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "live fixture",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.betole.ba/ba/sport/S",
+              "label": "Open Betole live competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "failed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The operator browser rendered a blank page (only the chat widget) for the Betole site, so even the competition fallback is not clickable."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://www.betole.ba/ba/sport/S",
+                  "sample_fixture": "football competition page",
+                  "result": "failed",
+                  "notes": "Blank page in the operator browser; the site JS logged an error."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "mbet": {
+      "name": "MBet",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://mbet.ba/single?id={event_id}",
+              "identifier_source": "event_id",
+              "label": "Open MBet match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel",
+                "sample_event_id": "e:fb:ame-ava:0002",
+                "sample_fixture": "America MG - Avai",
+                "sample_url": "https://mbet.ba/single?id=e:fb:ame-ava:0002",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Fixture page (Brazil 2, 14.11. 20:30) opened with all market tabs."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "e:fb:sha-spo:0001",
+                  "sample_fixture": "Shakhtar Donetsk - Sporting CP",
+                  "result": "confirmed",
+                  "notes": "The route opened the fixture page with its markets.",
+                  "url": "https://mbet.ba/single?id=e:fb:sha-spo:0001"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel",
+                  "url": "https://mbet.ba/single?id=e:fb:ame-ava:0002",
+                  "sample_event_id": "e:fb:ame-ava:0002",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "Fixture page (Brazil 2, 14.11. 20:30) opened with all market tabs."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MBet for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar Donetsk - Sporting CP",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable query-string search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://mbet.ba/prematch",
+              "label": "Open MBet football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The football competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ],
+          "fill": {
+            "url_template": "https://mbet.ba/single?id={event_id}",
+            "method": "clicks the button whose React list key is the book's own odd key (ofb:fs:1, ofb:tg:3+) for this event id, confirms CapacitorStorage ticket",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "e:fb:alc-lor:0001",
+                "sample_fixture": "Alcoyano - Lorca Deportiva",
+                "sample_selections": [
+                  "1 @ 2.59 on the slip (scan 2.36)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "e:fb:alc-lor:0001",
+                "sample_fixture": "Alcoyano - Lorca Deportiva",
+                "sample_selections": [
+                  "Over 2.5 @ 2.18 on the slip (scan 2.08)",
+                  "Under 1.5 @ 2.58 on the slip (scan 2.7)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://mbet.ba/live?id={event_id}",
+              "identifier_source": "event_id",
+              "label": "Open MBet live match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "e:fb:cze-net:0001",
+                "sample_fixture": "Czech Republic U19 - Netherlands U19",
+                "sample_url": "https://mbet.ba/live?id=e:fb:cze-net:0001",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "single-live?id=<id> now returns the site's 404 page (Stranica nije pronadena). Clicking the fixture on /live navigates to /live?id=<id>; opened cold, that URL showed the fixture (75' 2nd Half, 2:0) with its live markets in both browsers."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "e:fb:sha-spo:0002",
+                  "sample_fixture": "Shakhtar Donetsk U19 - Sporting CP U19",
+                  "result": "confirmed",
+                  "notes": "The live route opened the fixture page with in-play markets.",
+                  "url": "https://mbet.ba/single-live?id=e:fb:sha-spo:0002"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                  "url": "https://mbet.ba/live?id=e:fb:cze-net:0001",
+                  "sample_event_id": "e:fb:cze-net:0001",
+                  "sample_fixture": "Czech Republic U19 - Netherlands U19",
+                  "result": "confirmed",
+                  "notes": "single-live?id=<id> now returns the site's 404 page (Stranica nije pronadena). Clicking the fixture on /live navigates to /live?id=<id>; opened cold, that URL showed the fixture (75' 2nd Half, 2:0) with its live markets in both browsers."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MBet live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar Donetsk U19 - Sporting CP U19",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://mbet.ba/live",
+              "label": "Open MBet live competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "live football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The live competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ]
+        }
+      }
+    },
+    "sportplus": {
+      "name": "SportPlus",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search SportPlus for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar - Sporting L.",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "SportPlus exposes an in-page search only; no stable query-string search URL was confirmed."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.sportplus.ba/prematch/betting",
+              "label": "Open SportPlus football competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.sportplus.ba/prematch/betting",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Prematch betting page opened with the sport menu."
+              },
+              "identifier_source": "teams",
+              "manual_ticket_prefill": {
+                "available": true,
+                "method": "copyable localStorage script",
+                "confirmed": false,
+                "note": "SportPlus has no per-event URL and no ticket query parameter. Its slip is read from localStorage['ticket'] on load; the dashboard offers a copyable script that fetches the current offer, matches the leg by match id/market code/alias, writes one pair with the planned stake, and reloads. It places no bet and is not a ticket-filled link."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "football competition page",
+                  "result": "confirmed",
+                  "notes": "The football competition page opened and listed the fixture."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.sportplus.ba/prematch/betting",
+                  "result": "confirmed",
+                  "notes": "Prematch betting page opened with the sport menu."
+                }
+              ]
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.sportplus.ba/prematch/betting",
+            "method": "run 1 writes localStorage cn-prematch.ticket from the site's own offer and reloads; run 2 types #stakeInput and reads the slip (two bookmarklet clicks)",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3339612",
+                "sample_fixture": "Lokeren - Beerschot W.",
+                "sample_selections": [
+                  "1 @ 2.95 on the slip (scan 3.15)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_2_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3339612",
+                "sample_fixture": "Lokeren - Beerschot W.",
+                "sample_selections": [
+                  "Over 2.5 @ 1.55 on the slip (scan 1.55)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3339612",
+                "sample_fixture": "Lokeren - Beerschot W.",
+                "sample_selections": [
+                  "X2 @ 1.3 on the slip (scan 1.3)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3339612",
+                "sample_fixture": "Lokeren - Beerschot W.",
+                "sample_selections": [
+                  "GG @ 1.5 on the slip (scan 1.5)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search SportPlus live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "live fixture",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.sportplus.ba/live/betting",
+              "label": "Open SportPlus live competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.sportplus.ba/live/betting",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "https://www.sportplus.ba/live now answers the site's 404 page; the site's own KLAĐENJE UŽIVO link is /live/betting, which opened with the live football list."
+              },
+              "identifier_source": "teams",
+              "manual_ticket_prefill": {
+                "available": false,
+                "method": "none",
+                "confirmed": false,
+                "note": "The prematch localStorage script was verified against the prematch offer only; the live offer/ticket shape has not been confirmed, so live remains a competition fallback."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "live competition page",
+                  "result": "confirmed",
+                  "notes": "The live competition page opened."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.sportplus.ba/live/betting",
+                  "result": "confirmed",
+                  "notes": "https://www.sportplus.ba/live now answers the site's 404 page; the site's own KLAĐENJE UŽIVO link is /live/betting, which opened with the live football list."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "premier_kladionica": {
+      "name": "Premier Kladionica",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Premier Kladionica for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar - Sporting L",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "No stable query-string search URL was confirmed; the competition page has an in-page filter."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.premier-kladionica.com/ponuda/",
+              "label": "Open Premier Kladionica football competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.premier-kladionica.com/ponuda/",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "/ponuda opened with the date menu; the offer is empty until a league is picked."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "football competition page",
+                  "result": "confirmed",
+                  "notes": "The /ponuda/ page opened; /ponuda/<id> and ?event=<id> both return 404 or an inert list."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.premier-kladionica.com/ponuda/",
+                  "result": "confirmed",
+                  "notes": "/ponuda opened with the date menu; the offer is empty until a league is picked."
+                }
+              ]
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.premier-kladionica.com/ponuda",
+            "method": "adds the whole offer (SVE) if needed, clicks the cell by tr[data-who=event.group.market] + cell title kod, reads the slip back",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "4602173",
+                "sample_fixture": "Lokeren - Beerschot",
+                "sample_selections": [
+                  "1 @ 3.2 on the slip (scan 3.25)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "4602173",
+                "sample_fixture": "Lokeren - Beerschot",
+                "sample_selections": [
+                  "Over 2.5 @ 1.58 on the slip (scan 1.58)",
+                  "Under 1.5 @ 4.3 on the slip (scan 4.3)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search Premier Kladionica live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "live fixture",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "No stable live search URL was confirmed."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.premier-kladionica.com/live",
+              "label": "Open Premier Kladionica live competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.premier-kladionica.com/live",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "/ponuda shows no live list; /live (the site's Uživo link) opened with the in-play football rows (e.g. Italija 19 - Rumunjska)."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "live competition page",
+                  "result": "confirmed",
+                  "notes": "The same /ponuda/ page carries the live offer."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.premier-kladionica.com/live",
+                  "result": "confirmed",
+                  "notes": "/ponuda shows no live list; /live (the site's Uživo link) opened with the in-play football rows (e.g. Italija 19 - Rumunjska)."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "wwin": {
+      "name": "WWIN",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://wwin.ba/kladjenje/#/top-bets/match/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open WWIN match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium + operator's own browser (2026-11-11, reported in chat)",
+                "sample_event_id": "4730200",
+                "sample_fixture": "America MG - Avai SC",
+                "sample_url": "https://wwin.ba/kladjenje/#/top-bets/match/4730200",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Operator confirmed in a normal browser that https://wwin.ba/kladjenje/#/top-bets/match/4730200 opens America MG - Avai SC; headless Chromium showed the same. Only the OpenChamber panel shows the empty shell, so the panel is not the reference for WWIN."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://wwin.ba/kladjenje/#/top-bets/match/4684404",
+                  "sample_event_id": "4684404",
+                  "sample_fixture": "Shakhtar D. - Sporting L.",
+                  "result": "failed",
+                  "notes": "Direct navigation in the operator browser rendered the generic competition/SEO page, not the fixture; the hash route is not deep-linkable on a cold load."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "4684404",
+                  "sample_fixture": "Shakhtar D. - Sporting L.",
+                  "result": "failed",
+                  "notes": "Direct navigation in the operator browser rendered the generic competition/SEO page, not the fixture; the hash route is not deep-linkable on a cold load.",
+                  "url": "https://wwin.ba/kladjenje/#/top-bets/match/4684404"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking) (panel disagrees or untested)",
+                  "url": "https://wwin.ba/kladjenje/#/top-bets/match/4730200",
+                  "sample_event_id": "4730200",
+                  "sample_fixture": "America MG - Avai SC",
+                  "result": "failed",
+                  "notes": "Headless Chromium opened the fixture page (Brasileiro, Serie B, all markets) on a cold load, but the OpenChamber panel again showed only the site shell (the competition page itself renders there). Kept failed until the operator confirms in a normal browser."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "operator's own browser (2026-11-11, reported in chat)",
+                  "url": "https://wwin.ba/kladjenje/#/top-bets/match/4730200",
+                  "sample_event_id": "4730200",
+                  "sample_fixture": "America MG - Avai SC",
+                  "result": "confirmed",
+                  "notes": "Opens the match."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search WWIN for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar D. - Sporting L.",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable query-string search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://wwin.ba/kladjenje/#/top-bets",
+              "label": "Open WWIN football competition",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "confirmed",
+                "method": "browser spot check",
+                "sample_fixture": "football competition page",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The top-bets competition page opened."
+              },
+              "identifier_source": "teams"
+            }
+          ],
+          "fill": {
+            "url_template": "https://wwin.ba/kladjenje/#/top-bets/match/{event_id}",
+            "method": "clicks [data-bet-type-id] / [data-outcome] in the single match pane (line read from its specifier), confirms localStorage ticket",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "4772600",
+                "sample_fixture": "CD Lalin - Boiro",
+                "sample_selections": [
+                  "1 @ 3.3 on the slip (scan 3.3)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_2_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "4772600",
+                "sample_fixture": "CD Lalin - Boiro",
+                "sample_selections": [
+                  "Over 2.5 @ 2.16 on the slip (scan 2.16)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://wwin.ba/kladjenje-uzivo/#/match/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open WWIN live match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "operator's own browser (2026-11-11, reported in chat)",
+                "sample_event_id": "4732588",
+                "sample_fixture": "Z.Podbrezova - Z.Moravce",
+                "sample_url": "https://wwin.ba/kladjenje-uzivo/#/match/4732588",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The operator opened the route for a live match from that day's scan and reported that it opens the fixture. The OpenChamber panel renders WWIN as an empty shell, so the operator's browser is the reference (as for the prematch route). This is the live id from the live feed, not the prematch id."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://wwin.ba/kladjenje-uzivo/#/match/4713116",
+                  "sample_event_id": "4713116",
+                  "sample_fixture": "Galatasaray/19 - Stuttgart/19",
+                  "result": "failed",
+                  "notes": "Direct navigation in the operator browser rendered the generic live page, not the fixture; the hash route is not deep-linkable on a cold load."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "4713116",
+                  "sample_fixture": "Galatasaray/19 - Stuttgart/19",
+                  "result": "failed",
+                  "notes": "Direct navigation in the operator browser rendered the generic live page, not the fixture; the hash route is not deep-linkable on a cold load.",
+                  "url": "https://wwin.ba/kladjenje-uzivo/#/match/4713116"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://wwin.ba/kladjenje-uzivo/#/match/4734682",
+                  "sample_event_id": "4734682",
+                  "sample_fixture": "Al Qanater - El Obour SC",
+                  "result": "confirmed",
+                  "notes": "Headless Chromium opened the in-play fixture with its score panel; kept failed at the time because the operator had not yet clicked it, which the entry below settles."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "operator's own browser (2026-11-11, reported in chat)",
+                  "url": "https://wwin.ba/kladjenje-uzivo/#/match/4732588",
+                  "sample_event_id": "4732588",
+                  "sample_fixture": "Z.Podbrezova - Z.Moravce",
+                  "result": "confirmed",
+                  "notes": "Opens the fixture."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search WWIN live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Galatasaray/19 - Stuttgart/19",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://wwin.ba/kladjenje-uzivo/#/sport/2",
+              "label": "Open WWIN live competition",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://wwin.ba/kladjenje-uzivo/#/sport/2",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Live football page opened."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "live football competition page",
+                  "result": "confirmed",
+                  "notes": "The live football competition page opened."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://wwin.ba/kladjenje-uzivo/#/sport/2",
+                  "result": "confirmed",
+                  "notes": "Live football page opened."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "maxbet": {
+      "name": "MaxBet",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}?outcome={outcome_id}",
+              "identifier_source": "event_id",
+              "label": "Open MaxBet ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "?outcome=<odds[].outcomes[].id>"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "1027619",
+                "sample_fixture": "CD Universitario - Herrera FC",
+                "sample_url": "https://www.maxbet.ba/ba/sportsbook/match/1027619?outcome=147294305",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "The fixture page opened (Fudbal / Panama / Panama 1, Sat 14.11 22:00, CD Universitario - Herrera FC, Konačan ishod 1 @ 1.55) and the slip held that one selection with the site's default 0.50 BAM stake. The id is the per-row outcomes[].id of the adapter's own /rest/v2/matches payload (147294305); outcomeId is the type id (1001) and does not fill a slip. Both ids are in the same list response, so the adapter needs no second request. SR9-2 wired the shipped template to it."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.maxbet.ba/ba/sportsbook/match/1024788?outcome=146730868",
+                  "sample_event_id": "1024788",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "Slip showed America MG - Avai, Konačan ishod 1 @ 3.70 in both browsers (SR9-1); the route was not shipped then because the adapter did not keep the per-outcome id."
+                }
+              ]
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open MaxBet match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "1024788",
+                "sample_fixture": "America MG - Avai",
+                "sample_url": "https://www.maxbet.ba/ba/sportsbook/match/1024788",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "www.maxbet.ba/ba/sportsbook/match/<id> opens the fixture inside the site shell (Fudbal / Brazil / Brazil 2, all markets). Its own home page links matches this way. The 2026-11-03 failures used sportsbook.maxbet.ba/match/<id> and www.maxbet.ba/match/<id>, which still render blank or redirect home. Adding ?outcome=<outcome id> also puts that selection on the slip (seen in both browsers); the shipped ticket route now carries the per-outcome id (SR9-2)."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://sportsbook.maxbet.ba/match/971607",
+                  "sample_event_id": "971607",
+                  "sample_fixture": "Shakhtar - Sporting Lisbon",
+                  "result": "failed",
+                  "notes": "The sportsbook host rendered blank and www.maxbet.ba/match/971607 redirected to the homepage; the route is not usable from the dashboard."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "971607",
+                  "sample_fixture": "Shakhtar - Sporting Lisbon",
+                  "result": "failed",
+                  "notes": "The sportsbook host rendered blank and www.maxbet.ba/match/971607 redirected to the homepage; the route is not usable from the dashboard.",
+                  "url": "https://sportsbook.maxbet.ba/match/971607"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.maxbet.ba/ba/sportsbook/match/1024788",
+                  "sample_event_id": "1024788",
+                  "sample_fixture": "America MG - Avai",
+                  "result": "confirmed",
+                  "notes": "www.maxbet.ba/ba/sportsbook/match/<id> opens the fixture inside the site shell (Fudbal / Brazil / Brazil 2, all markets). Its own home page links matches this way. The 2026-11-03 failures used sportsbook.maxbet.ba/match/<id> and www.maxbet.ba/match/<id>, which still render blank or redirect home. Adding ?outcome=<outcome id> also puts that selection on the slip (seen in both browsers); the shipped ticket route now carries the per-outcome id (SR9-2)."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MaxBet for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Shakhtar - Sporting Lisbon",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "The sportsbook has an in-page search; no stable query-string search URL was confirmed."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.maxbet.ba/ba",
+              "label": "Open MaxBet sport page",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.maxbet.ba/ba",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Home page opened; now only a fallback behind the confirmed match page."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://www.maxbet.ba/ba",
+                  "sample_fixture": "MaxBet sport page",
+                  "result": "confirmed",
+                  "notes": "Opened with top matches and sport navigation."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "football competition page",
+                  "result": "confirmed",
+                  "notes": "www.maxbet.ba/ba opened with the sport navigation and top matches; the sportsbook host rendered blank."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.maxbet.ba/ba",
+                  "result": "confirmed",
+                  "notes": "Home page opened; now only a fallback behind the confirmed match page."
+                }
+              ]
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
+            "method": "clicks button[data-cy-id=<outcome id>] inside the shadow roots, checks the market wrapper id, reads the slip back",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "1081546",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - Hapoel Migdal Haemek",
+                "sample_selections": [
+                  "1 @ 2.85 on the slip (scan 2.85)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_*": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "1081546",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - Hapoel Migdal Haemek",
+                "sample_selections": [
+                  "Over 2.5 @ 1.6 on the slip (scan 1.6)",
+                  "Under 1.5 @ 4.5 on the slip (scan 4.5)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true,
+                "notes": "Lines seen: Over 2.5, Under 1.5. Other .5 lines use the same id/line rule; the filler refuses a line it cannot find exactly."
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "1081546",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - Hapoel Migdal Haemek",
+                "sample_selections": [
+                  "X2 @ 1.37 on the slip (scan 1.37)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "1081546",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - Hapoel Migdal Haemek",
+                "sample_selections": [
+                  "GG @ 1.5 on the slip (scan 1.5)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "ticket_filled",
+              "url_template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}?outcome={outcome_id}",
+              "identifier_source": "event_id",
+              "label": "Open MaxBet live ticket (pick prefilled; set stake)",
+              "ticket": {
+                "stake_prefilled": false,
+                "format": "?outcome=<odds[].outcomes[].id>"
+              },
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "1032215",
+                "sample_fixture": "CD Ibiza Islas Pitiusas - UD Arenal",
+                "sample_url": "https://www.maxbet.ba/ba/sportsbook/match/1032215?outcome=148101262",
+                "fixture_confirmed": true,
+                "ticket_confirmed": true,
+                "notes": "The in-play fixture (Fudbal / Spain / Spain Tercera RFEF, HT) opened with its live markets and the slip held UŽIVO HT CD Ibiza Islas Pitiusas - UD Arenal, Konačan ishod 1 @ 1.21 with the site's default 0.50 BAM stake. The row id came from the live /rest/v2/matches?status=Live response, so the live leg needs no extra request either."
+              }
+            },
+            {
+              "kind": "match_page",
+              "url_template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
+              "identifier_source": "event_id",
+              "label": "Open MaxBet live match",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "1028009",
+                "sample_fixture": "Czech Rep U19 - Netherlands U19",
+                "sample_url": "https://www.maxbet.ba/ba/sportsbook/match/1028009",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The same path opened the in-play fixture (H2 77', 2:0) with live markets."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://sportsbook.maxbet.ba/match/1006541",
+                  "sample_event_id": "1006541",
+                  "sample_fixture": "Galatasaray U19 - VFB Stuttgart U19",
+                  "result": "failed",
+                  "notes": "The same /match/{id} template rendered blank in the operator browser for a live sample; it is not usable from the dashboard."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_event_id": "1006541",
+                  "sample_fixture": "Galatasaray U19 - VFB Stuttgart U19",
+                  "result": "failed",
+                  "notes": "The same /match/{id} template rendered blank in the operator browser for a live sample; it is not usable from the dashboard.",
+                  "url": "https://sportsbook.maxbet.ba/match/1006541"
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "OpenChamber browser panel and headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.maxbet.ba/ba/sportsbook/match/1028009",
+                  "sample_event_id": "1028009",
+                  "sample_fixture": "Czech Rep U19 - Netherlands U19",
+                  "result": "confirmed",
+                  "notes": "The same path opened the in-play fixture (H2 77', 2:0) with live markets."
+                }
+              ]
+            },
+            {
+              "kind": "search",
+              "search_text_template": "{home} {away}",
+              "label": "Search MaxBet live for “{text}”",
+              "proof": {
+                "checked_at": "2026-11-03",
+                "result": "unavailable",
+                "method": "browser spot check",
+                "sample_fixture": "Galatasaray U19 - VFB Stuttgart U19",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "In-page search only; no stable live search URL."
+              },
+              "identifier_source": "teams"
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.maxbet.ba/ba",
+              "label": "Open MaxBet sport page",
+              "proof": {
+                "checked_at": "2026-11-11",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "competition page",
+                "sample_url": "https://www.maxbet.ba/ba",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Home page opened; now only a fallback behind the confirmed match page."
+              },
+              "identifier_source": "teams",
+              "attempts": [
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "operator browser spot check",
+                  "url": "https://www.maxbet.ba/ba",
+                  "sample_fixture": "MaxBet sport page",
+                  "result": "confirmed",
+                  "notes": "Opened with top matches and sport navigation."
+                },
+                {
+                  "checked_at": "2026-11-03",
+                  "method": "browser spot check",
+                  "sample_fixture": "live football competition page",
+                  "result": "confirmed",
+                  "notes": "www.maxbet.ba/ba opened with the sport navigation and top matches; the sportsbook host rendered blank."
+                },
+                {
+                  "checked_at": "2026-11-11",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://www.maxbet.ba/ba",
+                  "result": "confirmed",
+                  "notes": "Home page opened; now only a fallback behind the confirmed match page."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "formula": {
+      "name": "Formula",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "match_page",
+              "url_template": "https://www.formula.ba/prematch/1-ponuda/18-nogomet/0-x/0-x/{event_id}-x",
+              "identifier_source": "event_id",
+              "label": "Open Formula match",
+              "proof": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_event_id": "3736086",
+                "sample_fixture": "Sloga Doboj - Radnik Bijeljina",
+                "sample_url": "https://www.formula.ba/prematch/1-ponuda/18-nogomet/0-x/0-x/3736086-x",
+                "fixture_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Event 3736086 (BiH Premijer Liga, Sloga Doboj - Radnik Bijeljina, Sat 28.11 13:30): the id-only URL with placeholder slugs loaded /api/v1/events/3736086 in the embedded sportsbook, showed the fixture and was rewritten to the canonical /210-bosna-i-hercegovina/474-bih-premijer-liga/3736086-sloga-doboj-radnik-bi. Ticket prefill not checked."
+              }
+            },
+            {
+              "kind": "competition",
+              "url": "https://www.formula.ba/prematch/1-ponuda/18-nogomet",
+              "label": "Open Formula football",
+              "identifier_source": "teams",
+              "proof": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no request blocking)",
+                "sample_fixture": "football page",
+                "sample_url": "https://www.formula.ba/prematch/1-ponuda/18-nogomet",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "The football prematch page opened and listed the day's fixtures (after a welcome-bonus overlay that closes on click)."
+              }
+            }
+          ],
+          "fill": {
+            "url_template": "https://www.formula.ba/prematch/1-ponuda/18-nogomet/0-x/0-x/{event_id}-x",
+            "method": "reloads the cross-origin sportsbook frame with its own deep link (idEventMarket/idEventMarketOutcome); the stake cannot be typed from the page",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3721437",
+                "sample_fixture": "KSC Lokeren Temse - Kfco Beerschot Wilrijk",
+                "sample_selections": [
+                  "1 @ 3.15 on the slip (scan 3.15); stake typed by hand"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": false
+              },
+              "over_under_2_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3721437",
+                "sample_fixture": "KSC Lokeren Temse - Kfco Beerschot Wilrijk",
+                "sample_selections": [
+                  "Over 2.5 @ 1.57 on the slip (scan 1.58); stake typed by hand"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": false
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "3721437",
+                "sample_fixture": "KSC Lokeren Temse - Kfco Beerschot Wilrijk",
+                "sample_selections": [
+                  "X2 @ 1.31 on the slip (scan 1.31); stake typed by hand"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": false
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "competition",
+              "url": "https://www.formula.ba/prematch/1-ponuda/18-nogomet",
+              "label": "Open Formula football",
+              "identifier_source": "teams",
+              "proof": {
+                "checked_at": "2026-11-28",
+                "result": "unavailable",
+                "method": "not checked",
+                "sample_fixture": "",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "Formula is prematch only (live_coverage=False, docs/ACCEPTED_LIMITATIONS.md); no live route was looked at, so none is offered."
+              }
+            }
+          ]
+        }
+      }
+    },
+    "evlbet": {
+      "name": "EVLBet",
+      "modes": {
+        "prematch": {
+          "routes": [
+            {
+              "kind": "competition",
+              "url": "https://evlbet.com",
+              "label": "Open EVLBet",
+              "identifier_source": "teams",
+              "proof": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "operator's own browser (2026-11-28, reported in chat)",
+                "sample_fixture": "home page",
+                "sample_url": "https://evlbet.com",
+                "fixture_confirmed": false,
+                "page_confirmed": true,
+                "ticket_confirmed": false,
+                "notes": "Operator reported in chat that https://evlbet.com opens normally in their own browser. Headless Chromium still renders an empty dark shell (two checks, 2026-11-28; the screenshot attached to the report was also blank), like the panel does for WWIN and Betole. Home page only: no fixture or football page is confirmed."
+              },
+              "attempts": [
+                {
+                  "checked_at": "2026-11-28",
+                  "method": "headless Chromium (plain context, no request blocking)",
+                  "url": "https://evlbet.com",
+                  "result": "failed",
+                  "notes": "The home page loaded (title EVLBET) but after 15 s rendered an empty dark shell with no text or links, so no fixture or football page could be confirmed. Needs the operator's own browser."
+                },
+                {
+                  "checked_at": "2026-11-28",
+                  "method": "headless Chromium (networkidle + 10 s)",
+                  "url": "https://evlbet.com",
+                  "result": "failed",
+                  "notes": "Re-check after the operator's report: body text still empty."
+                },
+                {
+                  "checked_at": "2026-11-28",
+                  "method": "operator's own browser (2026-11-28, reported in chat)",
+                  "url": "https://evlbet.com",
+                  "result": "confirmed",
+                  "notes": "\"evlbet.com is opening normally\"."
+                }
+              ]
+            }
+          ],
+          "fill": {
+            "url_template": "https://evlbet.com/sports-betting/offer?match={betradar_or_negative_event_id}",
+            "method": "clicks the odd component whose Angular context has this event id, uofKey and outcome id, types the ng-select stake",
+            "markets": {
+              "1x2": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "108051872",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - H. Migdal HaEmek",
+                "sample_selections": [
+                  "1 @ 2.75 on the slip (scan 2.75)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "over_under_2_5": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "108051872",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - H. Migdal HaEmek",
+                "sample_selections": [
+                  "Over 2.5 @ 1.55 on the slip (scan 1.55)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "double_chance": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "108051872",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - H. Migdal HaEmek",
+                "sample_selections": [
+                  "X2 @ 1.38 on the slip (scan 1.38)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              },
+              "btts": {
+                "checked_at": "2026-11-28",
+                "result": "confirmed",
+                "method": "headless Chromium (plain context, no login): BH_Arb bookmarklet v1, leg handed over in window.name",
+                "sample_event_id": "108051872",
+                "sample_fixture": "Maccabi Neve Shaanan Eldad - H. Migdal HaEmek",
+                "sample_selections": [
+                  "GG @ 1.5 on the slip (scan 1.5)"
+                ],
+                "ticket_confirmed": true,
+                "stake_confirmed": true
+              }
+            }
+          }
+        },
+        "live": {
+          "routes": [
+            {
+              "kind": "competition",
+              "url": "https://evlbet.com",
+              "label": "Open EVLBet",
+              "identifier_source": "teams",
+              "proof": {
+                "checked_at": "2026-11-28",
+                "result": "unavailable",
+                "method": "not checked",
+                "sample_fixture": "",
+                "fixture_confirmed": false,
+                "ticket_confirmed": false,
+                "notes": "EVLBet is prematch only (live_coverage=False, docs/ACCEPTED_LIMITATIONS.md); no live route was looked at, so none is offered."
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ticket_filler": {
+    "checked_at": "2026-11-28",
+    "notes": "Per-mode 'fill' blocks are the ticket-filler bookmarklet (frontend/js/bharb-fill.js). A market is filled only when its own proof saw the pick land on the slip; stake_confirmed says whether the stake was typed and accepted (payout = stake x odds). Live has no fill block yet. The bookmarklet never places a bet."
+  }
+}

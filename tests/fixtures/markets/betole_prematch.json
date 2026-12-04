@@ -1,0 +1,63 @@
+{
+  "bookmaker": "betole",
+  "mode": "prematch",
+  "captured_at": "2026-11-08",
+  "endpoint": "https://www.betole.ba/restapi/offer/ba/matches/by-ids?matchIdsToken=91393484&annex=0&desktopVersion=2.47.6.10&locale=ba",
+  "source": "live_api_response",
+  "payload_kind": "betole_full_offer",
+  "provenance": "odds{} of one prematch football event (id 91393484, 'San Carlos' v 'Zeledon') from the live full-offer endpoint, trimmed to the pick codes the parser resolves: 1X2 (1/2/3), double chance (7/8/9), BTTS (272/273), the experimental first-half 1X2 (4/5/6) and the 1.5/2.5/3.5/4.5/5.5 totals (242/21, 24/22, 25/219, 27/453, 223/266). Pick 284 is kept as a control: the 2026-11-08 ttg_lang catalog names it AT_1, 'team wins the match or the first half', a combination this project does not price.",
+  "dropped_fields": [
+    "all pick codes except the mapped families and the 284 control"
+  ],
+  "excluded_ids_present": [
+    {
+      "id": 284,
+      "context": "AT_1 team wins match or first half"
+    }
+  ],
+  "expected_markets": [
+    "1x2",
+    "double_chance",
+    "btts",
+    "over_under_1_5",
+    "over_under_2_5",
+    "over_under_3_5",
+    "over_under_4_5",
+    "over_under_5_5"
+  ],
+  "experimental_markets": [
+    "first_half_1x2"
+  ],
+  "uncovered_registry_rows": [],
+  "bets": {
+    "1": 1.47,
+    "2": 4.1,
+    "3": 6.25,
+    "4": 1.97,
+    "5": 2.27,
+    "6": 6.0,
+    "7": 1.08,
+    "8": 1.19,
+    "9": 2.47,
+    "21": 4.1,
+    "22": 2.05,
+    "24": 1.67,
+    "25": 2.8,
+    "219": 1.38,
+    "242": 1.19,
+    "272": 1.9,
+    "273": 1.77,
+    "27": 5.35,
+    "453": 1.11,
+    "223": 11.25,
+    "266": 1.01,
+    "284": 1.35
+  },
+  "recorded_at": "2026-11-08T02:23:42+01:00",
+  "recorded_at_source": "git_commit",
+  "recorded_at_commit": "d963625",
+  "http_method": "GET",
+  "http_status": 200,
+  "capture_tool_version": "pre-metadata",
+  "metadata_backfilled": true
+}

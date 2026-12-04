@@ -1,0 +1,86 @@
+{
+  "mdshop": {
+    "supports_event_id": false,
+    "template": "https://www.mdshop.ba/sport-prematch?sport=Fudbal",
+    "template_live": "https://www.mdshop.ba/sport-live",
+    "note": "2026-10-20 browser re-check: ?event=<id> is inert (same page as the plain football list); match detail opens a login wall. No public per-event route — declared false, competition page is the best public link.",
+    "verified_at": "2026-10-20"
+  },
+  "admiralbet": {
+    "supports_event_id": false,
+    "template": "https://www.admiralbet.ba/sport-prematch?sport=Fudbal",
+    "template_live": "https://www.admiralbet.ba/sport-live",
+    "note": "2026-10-20 browser re-check: ?event=<id> is inert (same page as the plain football list); same NSoft platform as MDShop. No public per-event route — declared false, competition page is the best public link.",
+    "verified_at": "2026-10-20"
+  },
+  "mozzartbet": {
+    "supports_event_id": true,
+    "template": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/{event_id}",
+    "template_live": "https://www.mozzartbet.ba/sr/uzivo/mec/1/{event_id}",
+    "note": "2026-11-03: route pattern re-verified on 3 sampled events; the path embeds the provider event id. Per-event proof is no longer required when the id is present.",
+    "route_pattern_verified": true,
+    "route_pattern_checked_at": "2026-11-03",
+    "route_pattern_sample": "3/3 events: 10077474, 10077500, 10088115",
+    "verified_at": "2026-11-03"
+  },
+  "wwin": {
+    "supports_event_id": false,
+    "template": "https://wwin.ba/kladjenje/",
+    "note": "2026-11-04 declaration audit: the Betradar feed exposes brid but no per-event route; original finding unchanged.",
+    "verified_at": "2026-11-04"
+  },
+  "mbet": {
+    "supports_event_id": false,
+    "template": "https://www.mbet.ba/",
+    "note": "2026-11-04 declaration audit: the SPA has no stable per-event URL; original finding unchanged.",
+    "verified_at": "2026-11-04"
+  },
+  "sportplus": {
+    "supports_event_id": false,
+    "template": "https://www.sportplus.ba/prematch/betting",
+    "note": "2026-11-04 declaration audit: the SPA uses in-page selection, not a per-event URL; original finding unchanged.",
+    "verified_at": "2026-11-04"
+  },
+  "premier_kladionica": {
+    "supports_event_id": false,
+    "template": "https://www.premier-kladionica.com/ponuda/",
+    "note": "2026-11-04 declaration audit: no per-event route found in the public offer; original finding unchanged.",
+    "verified_at": "2026-11-04"
+  },
+  "betole": {
+    "supports_event_id": false,
+    "template": "https://www.betole.ba/ba/sport/S",
+    "note": "2026-11-04 declaration audit: no per-event route found in the public offer; original finding unchanged.",
+    "verified_at": "2026-11-04"
+  },
+  "maxbet": {
+    "supports_event_id": true,
+    "template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
+    "template_live": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
+    "fallback": "https://www.maxbet.ba/ba",
+    "note": "2026-11-03: route pattern verified on 3 sampled events; /match/<id> makes the app request /sportsbook/rest/v2/matches/<id>. Per-event proof is no longer required when the id is present. 2026-11-11 (SR9-1, operator decision): sportsbook.maxbet.ba/match/<id> and /sport/1 render blank in a browser; the template now names the page that opens the fixture, www.maxbet.ba/ba/sportsbook/match/<id> (prematch 1024788 and live 1028009 confirmed in the OpenChamber panel and headless Chromium). Event identity and route_pattern_verified are unchanged; only the declared URL moved.",
+    "route_pattern_verified": true,
+    "route_pattern_checked_at": "2026-11-03",
+    "route_pattern_sample": "3/3 events: 1004636, 1004669, 1006942",
+    "verified_at": "2026-11-03"
+  },
+  "formula": {
+    "supports_event_id": true,
+    "template": "https://www.formula.ba/prematch/1-ponuda/18-nogomet/0-x/0-x/{event_id}-x",
+    "fallback": "https://www.formula.ba/prematch/1-ponuda/18-nogomet",
+    "payload_hosts": [
+      "sports-sm-distribution-api.de-2.nsoftcdn.com"
+    ],
+    "note": "2026-11-28: the site routes an event by its id alone. Headless Chromium on event 3736086 (Sloga Doboj - Radnik Bijeljina): the canonical /18-nogomet/210-bosna-i-hercegovina/474-bih-premijer-liga/3736086-sloga-doboj-radnik-bi, the same with slugs '210-x/474-x/3736086-x', and with category/tournament '0-x/0-x' all loaded /api/v1/events/3736086, showed the fixture and were rewritten to the canonical URL. Same day, operator decision: the event payload comes from NSoft's API host, so that exact host is declared in payload_hosts. scripts/verify_deeplinks.py then proved 6/6 sampled scan listings by the /api/v1/events/<id> payload (companyUuid of Formula); a dead id (9999991) failed.",
+    "route_pattern_verified": true,
+    "route_pattern_checked_at": "2026-11-28",
+    "route_pattern_sample": "6/6 events: 3721848, 3721851, 3755679, 3755682, 3749085, 3749115",
+    "verified_at": "2026-11-28"
+  },
+  "evlbet": {
+    "supports_event_id": false,
+    "template": "https://evlbet.com",
+    "note": "2026-11-28: no per-event route is known; the offer API's event keys (BetxId, EventCode) were not checked against any site URL. Like Betole, groups verify on identity alone and the link opens the site.",
+    "verified_at": "2026-11-28"
+  }
+}

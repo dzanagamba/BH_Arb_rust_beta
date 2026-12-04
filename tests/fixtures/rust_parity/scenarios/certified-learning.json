@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "name": "certified-learning",
+  "mode": "prematch",
+  "fixture": "tests/fixtures/replay/2026-11-03/scan.json",
+  "now": "2030-01-01T17:00:00",
+  "settings": {
+    "auto_learn": true,
+    "min_learn_matches": 0,
+    "price_guard": true,
+    "stamp_fetched_at": true
+  }
+}

@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Rust build artifacts
+/target/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Worktrees (isolated workspaces branched off this repo)
+.worktrees/
+
+# Cache directory (runtime)
+cache/*.json
+cache/*.sqlite3
+cache/*.sqlite3-*
+cache/*.db
+cache/*.db-*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Playwright
+playwright-report/
+test-results/
+
+# Coverage output
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Hypothesis example database (N3-1)
+.hypothesis/
+
+# Release SBOM artifacts (generated in CI; never commit)
+sbom*.json
+sbom*.xml
+
+# Logs
+*.log
+
+# Local agent notes
+.superpowers/
+.openchamber/
+
+# SBOM build artifacts
+.sbom-venv/
+sbom-requirements.txt
+
+# Runtime-generated mapping evidence (learned from scans; never commit)
+config/generated/mapping_evidence.json
+
+# Runtime-generated structural fingerprints (learned from live feeds; never commit)
+config/generated/wire_fingerprints.json
+
+# Named API keys (hashed) and audit trail; never commit
+config/generated/api_keys.json

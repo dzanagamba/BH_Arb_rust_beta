@@ -1,0 +1,304 @@
+{
+  "matches": [
+    {
+      "away_team": "near-half-cent Away",
+      "betradar_id": "br:rounding:0",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "rounding-0-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "near-half-cent Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:40:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 4.180593748551464
+            },
+            {
+              "label": "X",
+              "value": 1.5
+            },
+            {
+              "label": "2",
+              "value": 1.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/rounding-0-0"
+    },
+    {
+      "away_team": "near-half-cent Away",
+      "betradar_id": "br:rounding:0",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "rounding-0-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "near-half-cent Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:40:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.5
+            },
+            {
+              "label": "X",
+              "value": 2.7802475820936583
+            },
+            {
+              "label": "2",
+              "value": 1.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/rounding-0-1"
+    },
+    {
+      "away_team": "near-half-cent Away",
+      "betradar_id": "br:rounding:0",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "rounding-0-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "near-half-cent Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:40:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.5
+            },
+            {
+              "label": "X",
+              "value": 1.5
+            },
+            {
+              "label": "2",
+              "value": 2.899329580754281
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/rounding-0-2"
+    },
+    {
+      "away_team": "quarter-line Away",
+      "betradar_id": "br:rounding:1",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "rounding-1-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "quarter-line Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:41:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.25",
+              "value": 2.1
+            },
+            {
+              "label": "2 +0.25",
+              "value": 1.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/rounding-1-0"
+    },
+    {
+      "away_team": "quarter-line Away",
+      "betradar_id": "br:rounding:1",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "rounding-1-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "quarter-line Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:41:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.25",
+              "value": 1.5
+            },
+            {
+              "label": "2 +0.25",
+              "value": 2.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/rounding-1-1"
+    },
+    {
+      "away_team": "quarter-line Away",
+      "betradar_id": "br:rounding:1",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "rounding-1-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "quarter-line Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:41:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.25",
+              "value": 1.6
+            },
+            {
+              "label": "2 +0.25",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/rounding-1-2"
+    },
+    {
+      "away_team": "whole-line-push Away",
+      "betradar_id": "br:rounding:2",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "rounding-2-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "whole-line-push Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:42:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 2.05
+            },
+            {
+              "label": "2 0",
+              "value": 1.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/rounding-2-0"
+    },
+    {
+      "away_team": "whole-line-push Away",
+      "betradar_id": "br:rounding:2",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "rounding-2-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "whole-line-push Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:42:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.5
+            },
+            {
+              "label": "2 0",
+              "value": 1.98
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/rounding-2-1"
+    },
+    {
+      "away_team": "whole-line-push Away",
+      "betradar_id": "br:rounding:2",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "rounding-2-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "whole-line-push Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:42:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.6
+            },
+            {
+              "label": "2 0",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/rounding-2-2"
+    }
+  ],
+  "mode": "prematch",
+  "name": "stake-rounding-edges",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "investment": 100.0,
+    "price_guard": false
+  }
+}

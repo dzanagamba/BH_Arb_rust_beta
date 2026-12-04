@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "profit_floor_percent": 0.2,
+  "placeholders": [
+    "matches",
+    "unverified_links",
+    "verified_groups",
+    "surebets",
+    "profit_floor_percent"
+  ],
+  "flags": {
+    "scanned": "matches_cached (live_matches_cached) is above zero AND prematch.last_scan_age_sec (live.last_scan_age_sec) is not null, for the mode on screen",
+    "scan_completed": "last_scan_age_sec (live.last_scan_age_sec) is not null for the mode on screen, whether the completed scan read any matches or none",
+    "unverified_links": "unverified_links (live_unverified_links) is above zero, for the mode on screen",
+    "verified_groups": "match_groups on /api/results for the mode on screen, which is the same count as the health endpoint's verified_groups but read per mode",
+    "have_surebets": "the surebets the /api/results payload returned, as held in allSurebets",
+    "show_surebets": "shownSurebets: the count left after the client's own filters, so at most have_surebets"
+  },
+  "group_statuses": "Deliberately not rendered. `group_matches` returns only the groups the certainty gate accepted, so the match report it feeds never holds a `suggested` or `rejected` entry and group_statuses can only be {} or {\"verified\": n}. Printing a count of verified groups next to a sentence about refused pairings would read as though the refusals had been counted too.",
+  "cases": [
+    {
+      "id": "never_scanned",
+      "panel": "empty-state",
+      "decided_by": [
+        "matches_cached",
+        "live_matches_cached",
+        "last_scan_age_sec"
+      ],
+      "guard": {
+        "all": [],
+        "none": [
+          "scan_completed"
+        ]
+      },
+      "title": "Ready to Hunt Surebets",
+      "title_live": "No Live Matches Scanned",
+      "body": "Click <strong>Scan Now</strong> to read the odds from the bookmakers you have turned on. A scan of upcoming matches takes a few minutes. The scanner only reads public odds: it never logs in and never places a bet.",
+      "body_live": "Click <strong>Scan Now</strong> to scan all bookmakers for <strong>in-play</strong> arbitrage opportunities. Live odds change fast — rescan often.",
+      "actions": [],
+      "title_bs": "Spremno za lov na sigurne dobitke",
+      "title_live_bs": "Nema skeniranih utakmica uživo",
+      "body_bs": "Kliknite <strong>Skeniraj sada</strong> da učitate kvote knjiga koje ste uključili. Skeniranje nadolazećih utakmica traje nekoliko minuta. Skener samo čita javne kvote: nigdje se ne prijavljuje i nikada ne uplaćuje opkladu.",
+      "body_live_bs": "Kliknite <strong>Skeniraj sada</strong> da skenirate sve knjige za <strong>in-play</strong> arbitražne prilike. Kvote uživo se brzo mijenjaju — skenirajte često."
+    },
+    {
+      "id": "zero_matches",
+      "panel": "empty-state",
+      "decided_by": [
+        "matches_cached",
+        "live_matches_cached",
+        "last_scan_age_sec"
+      ],
+      "guard": {
+        "all": [
+          "scan_completed"
+        ],
+        "none": [
+          "scanned"
+        ]
+      },
+      "title": "No Matches — The Scan Read Nothing",
+      "title_live": "No Live Matches — The Scan Read Nothing",
+      "body": "The scan finished, but every connected bookmaker returned no matches for this feed. A book that could not be read is left out of the scan rather than filled with stale prices, so this is a feed result, not a filter result. Check the per-book status and any error on the health bar, then scan again. <strong>This is not a filter problem:</strong> no market, bookmaker or minimum profit can create a match the books did not publish.",
+      "body_live": "The live scan finished, but every connected bookmaker returned no in-play matches. A book that could not be read is left out of the scan rather than filled with stale prices, so this is a feed result, not a filter result. Check the per-book status and any error on the health bar, then scan again. <strong>This is not a filter problem:</strong> no market, bookmaker or minimum profit can create a match the books did not publish.",
+      "actions": [
+        "scanNow"
+      ],
+      "title_bs": "Nema utakmica — skeniranje nije pročitalo ništa",
+      "title_live_bs": "Nema utakmica uživo — skeniranje nije pročitalo ništa",
+      "body_bs": "Skeniranje je završeno, ali nijedna povezana kladionica nije vratila utakmice za ovaj feed. Knjiga koja se nije mogla pročitati izostavljena je iz skeniranja umjesto da bude popunjena zastarjelim kvotama, pa je ovo rezultat feeda, a ne filtera. Provjerite status po knjigama i eventualnu grešku na health traci, pa skenirajte ponovo. <strong>Ovo nije problem filtera:</strong> nijedno tržište, knjiga ni minimalni profit ne mogu stvoriti utakmicu koju knjige nisu objavile.",
+      "body_live_bs": "Skeniranje uživo je završeno, ali nijedna povezana kladionica nije vratila in-play utakmice. Knjiga koja se nije mogla pročitati izostavljena je iz skeniranja umjesto da bude popunjena zastarjelim kvotama, pa je ovo rezultat feeda, a ne filtera. Provjerite status po knjigama i eventualnu grešku na health traci, pa skenirajte ponovo. <strong>Ovo nije problem filtera:</strong> nijedno tržište, knjiga ni minimalni profit ne mogu stvoriti utakmicu koju knjige nisu objavile."
+    },
+    {
+      "id": "links_unverified",
+      "panel": "empty-state",
+      "decided_by": [
+        "unverified_links",
+        "live_unverified_links",
+        "verified_groups",
+        "match_groups",
+        "matches_cached"
+      ],
+      "guard": {
+        "all": [
+          "scanned",
+          "unverified_links"
+        ],
+        "none": [
+          "verified_groups",
+          "have_surebets"
+        ]
+      },
+      "title": "No Surebets — Deep Links Are Unproven",
+      "body": "The scan read {matches} matches. {unverified_links} of them carry a per-event link that has never been proven, and the certainty gate refuses a pairing the moment one side's link is unproven, so a match on that list can never join a verified group. {verified_groups} match groups came out verified, which leaves the surebet engine with nothing to price. <strong>This is not a filter problem:</strong> no market, bookmaker or minimum profit can prove a link. The pairings the gate refused are queued in the Review tab.",
+      "actions": [
+        "showReview"
+      ],
+      "title_bs": "Nema sigurnih dobitaka — duboki linkovi nisu dokazani",
+      "body_bs": "Skeniranje je pročitalo {matches} utakmica. {unverified_links} ih nosi link po događaju koji nikada nije dokazan, a gate sigurnosti odbija par čim je link jedne strane nedokazan, pa utakmica s tog popisa nikada ne može u potvrđenu grupu. {verified_groups} grupa utakmica je potvrđeno, što surebet engine ostavlja bez ičega za obračun. <strong>Ovo nije problem filtera:</strong> nijedno tržište, knjiga ni minimalni profit ne mogu dokazati link. Parovi koje je gate odbio su u redu za pregled."
+    },
+    {
+      "id": "identity_unproven",
+      "panel": "empty-state",
+      "decided_by": [
+        "unverified_links",
+        "live_unverified_links",
+        "verified_groups",
+        "match_groups",
+        "matches_cached"
+      ],
+      "guard": {
+        "all": [
+          "scanned"
+        ],
+        "none": [
+          "unverified_links",
+          "verified_groups",
+          "have_surebets"
+        ]
+      },
+      "title": "No Surebets — No Match Group Is Verified",
+      "body": "The scan read {matches} matches. {unverified_links} of them are carrying an unproven per-event link, and {verified_groups} match groups came out verified, so nothing reached the surebet engine: it is only ever fed groups the certainty gate has proven to be the same event — the same league (or the exact same two teams under a differently-named league), kickoff within 15 minutes, the same match category, the same two teams in the same home/away order, and each side's link either proven or declared absent. The pairings the gate refused are queued in the Review tab. <strong>This is not a filter problem:</strong> no threshold or market choice can prove that two fixtures are the same event.",
+      "actions": [
+        "showReview"
+      ],
+      "title_bs": "Nema sigurnih dobitaka — nijedna grupa utakmica nije potvrđena",
+      "body_bs": "Skeniranje je pročitalo {matches} utakmica. {unverified_links} ih nosi nedokazan link po događaju, a {verified_groups} grupa utakmica je potvrđeno, pa ništa nije stiglo do surebet enginea: on prima samo grupe koje je gate sigurnosti dokazao kao isti događaj — ista liga (ili ista dva tima pod drugim nazivom lige), početak unutar 15 minuta, ista kategorija utakmice, ista dva tima u istom redoslijedu domaćin/gost, i link svake strane dokazan ili deklarisan kao odsutan. Parovi koje je gate odbio su u redu za pregled. <strong>Ovo nije problem filtera:</strong> nijedan prag ni izbor tržišta ne mogu dokazati da su dvije utakmice isti događaj."
+    },
+    {
+      "id": "no_edge",
+      "panel": "empty-state",
+      "decided_by": [
+        "verified_groups",
+        "match_groups",
+        "matches_cached"
+      ],
+      "guard": {
+        "all": [
+          "scanned",
+          "verified_groups"
+        ],
+        "none": [
+          "have_surebets"
+        ]
+      },
+      "title": "No Surebets — Verified Groups, Nothing Priced",
+      "body": "The scan proved {verified_groups} match groups, so pairing worked, and the surebet engine priced none of them. A group is only priced once its kickoff has not passed and its odds are still inside the freshness window the health bar reports, so a group already under way — or a scan older than that window — is never priced at all. <strong>This is not a filter problem:</strong> this scan priced no surebet at the {profit_floor_percent}% floor it applies, so there is nothing for the filters to reveal. Scan again for a fresher read of the same fixtures.",
+      "actions": [],
+      "title_bs": "Nema sigurnih dobitaka — potvrđene grupe, ništa obračunato",
+      "body_bs": "Skeniranje je dokazalo {verified_groups} grupa utakmica, pa je uparivanje radilo, a surebet engine nije obračunao nijednu. Grupa se obračunava samo ako joj početak nije prošao i kvote su još unutar prozora svježine koji prikazuje health bar, pa se grupa koja je već počela — ili skeniranje starije od tog prozora — nikada ne obračunava. <strong>Ovo nije problem filtera:</strong> ovo skeniranje nije obračunalo nijedan siguran dobitak na pragu od {profit_floor_percent}% koji primjenjuje, pa filteri nemaju šta otkriti. Skenirajte ponovno za svježiji prikaz istih utakmica."
+    },
+    {
+      "id": "filters_hiding",
+      "panel": "no-results",
+      "decided_by": [
+        "have_surebets",
+        "surebets",
+        "matches_cached"
+      ],
+      "guard": {
+        "all": [
+          "scanned",
+          "have_surebets"
+        ],
+        "none": [
+          "show_surebets"
+        ]
+      },
+      "title": "No Surebets Match Your Filters",
+      "body": "The scan priced {surebets} surebets and the filters in force are showing none of them. Every control on this bar is applied on top of the scan, so the market, the bookmakers, the search text and the minimum profit can each hide all of them. The certainty gate is not involved here — the scan already priced these.",
+      "actions": [
+        "resetFilters"
+      ],
+      "title_bs": "Nema sigurnih dobitaka koji odgovaraju filterima",
+      "body_bs": "Skeniranje je obračunalo {surebets} sigurnih dobitaka, a aktivni filteri ne prikazuju nijedan. Svaki kontrol na ovoj traci se primjenjuje nakon skeniranja, pa tržište, knjige, tekst pretrage i minimalni profit mogu sakriti sve. Gate sigurnosti ovdje nije uključen — skeniranje ih je već obračunalo."
+    }
+  ]
+}

@@ -1,0 +1,2136 @@
+{
+  "_excluded": {
+    "mdshop": [
+      136,
+      140,
+      143,
+      144,
+      148,
+      149,
+      153,
+      154,
+      161,
+      162,
+      166,
+      174,
+      1,
+      14,
+      17,
+      24,
+      261,
+      10,
+      30,
+      39,
+      43,
+      303,
+      304,
+      11,
+      437,
+      1064,
+      56,
+      41,
+      28,
+      6,
+      18,
+      42,
+      995,
+      1065,
+      1066,
+      1067,
+      1112,
+      12,
+      1236,
+      1237,
+      1238,
+      1239,
+      1240,
+      1241,
+      1242,
+      1243,
+      1244,
+      1245,
+      1246,
+      1247,
+      1248,
+      1249,
+      1250,
+      1251,
+      1252,
+      16,
+      1685,
+      1686,
+      1687,
+      1688,
+      1690,
+      1691,
+      27,
+      33,
+      35,
+      37,
+      38,
+      418,
+      419,
+      44,
+      534,
+      54,
+      57,
+      59,
+      60,
+      688,
+      689,
+      9,
+      973,
+      974,
+      975,
+      976,
+      977,
+      978
+    ],
+    "admiralbet": [
+      136,
+      140,
+      143,
+      144,
+      148,
+      149,
+      153,
+      154,
+      161,
+      162,
+      166,
+      174,
+      1,
+      14,
+      17,
+      24,
+      261,
+      10,
+      30,
+      39,
+      43,
+      303,
+      304,
+      11,
+      437,
+      1064,
+      56,
+      41,
+      28,
+      6,
+      18,
+      42,
+      995,
+      1065,
+      1066,
+      1067,
+      1112,
+      12,
+      1236,
+      1237,
+      1238,
+      1239,
+      1240,
+      1241,
+      1242,
+      1243,
+      1244,
+      1245,
+      1246,
+      1247,
+      1248,
+      1249,
+      1250,
+      1251,
+      1252,
+      16,
+      1685,
+      1686,
+      1687,
+      1688,
+      1690,
+      1691,
+      27,
+      33,
+      35,
+      37,
+      38,
+      418,
+      419,
+      44,
+      534,
+      54,
+      57,
+      59,
+      60,
+      688,
+      689,
+      9,
+      973,
+      974,
+      975,
+      976,
+      977,
+      978
+    ],
+    "mozzartbet": [
+      141,
+      "*DALJE*",
+      "*PROLAZ*",
+      "*KVALIFIKACIJE*",
+      5,
+      7,
+      8,
+      9,
+      16,
+      19,
+      20,
+      26,
+      128,
+      129,
+      131,
+      132,
+      139,
+      140,
+      142,
+      143,
+      153,
+      154,
+      179,
+      297
+    ],
+    "wwin": [
+      7,
+      10,
+      4,
+      476,
+      443,
+      51
+    ],
+    "premier_kladionica": [
+      1435,
+      1440,
+      "*HENDIKEP*",
+      "*HT/FT*",
+      "*KUTOVI*",
+      "*KARTICE*",
+      "*STRIJELCI*",
+      "*KOMBINACIJA*",
+      "*PROLAZ*",
+      "*REZULTAT*",
+      "*KLA\u0110ENJE*POBJEDU*",
+      "*POLUVRIJEME*KRAJ*",
+      "*TO\u010cAN*",
+      "*RASPON*",
+      "*PAR/NEPAR*",
+      "*POLUVRIJEME*",
+      "*POLUVREM*",
+      "*POL.*",
+      "*POL -*",
+      "*POL-*",
+      "*POL/*",
+      "*KARTON*",
+      "*KORNER*",
+      "*UDAR*",
+      "*PREKR\u0160*",
+      "*ZALE*",
+      "*STRIJELAC*",
+      "*IGRA\u010c*",
+      "PRVI *",
+      "ZADNJI GOL",
+      "*DAJE GOL*",
+      "BROJ GOLOVA *",
+      "*POBJEDA*",
+      "KOJI TIM*",
+      "*FINALE*",
+      "RAZLIKA *",
+      "RAZDOBLJE *",
+      "PRVIH 10*",
+      "*JEDANAESTERAC*",
+      "*PENAL*",
+      "*IZMJENU*",
+      "*DVOZNAK*",
+      "*TIP + *",
+      "*TIP I *",
+      "UTAKMICA I *",
+      "ZBROJ GOLOVA I *",
+      "ZBROJ GOLOVA MANJI*",
+      "ZBROJ GOLOVA VE\u0106I*",
+      "*GOL+*",
+      "TO\u010cAN REZULTAT",
+      "TKO *",
+      "TIM SA VI\u0160E*",
+      "TIM S VI\u0160E*",
+      "X-TI GOL",
+      "UTAKMICA/ZBROJ",
+      "VRIJEME POSTIZANJA*",
+      "OBA TIMA DAJU 2 ILI*",
+      "POBJEDNIK OSTATKA*"
+    ],
+    "mbet": [
+      "ofb:fts",
+      "ofb:sh",
+      "ofb:htdc",
+      "ofb:shdc",
+      "ofb:dnb",
+      "ofb:fi",
+      "lfb:tg1sth",
+      "ofb:1hfg",
+      "ofb:2hfg",
+      "ofb:acar",
+      "ofb:asom",
+      "ofb:asot",
+      "ofb:atc",
+      "ofb:atfo",
+      "ofb:atg",
+      "ofb:atgc",
+      "ofb:aweh",
+      "ofb:btrc",
+      "ofb:btrc2",
+      "ofb:car1",
+      "ofb:cgg",
+      "ofb:coh",
+      "ofb:cor",
+      "ofb:corfh",
+      "ofb:cr",
+      "ofb:crfh",
+      "ofb:ctg",
+      "ofb:dcg",
+      "ofb:dchtft2",
+      "ofb:dchtft3",
+      "ofb:dchtft32",
+      "ofb:dnbfh",
+      "ofb:dnbsh",
+      "ofb:dw",
+      "ofb:etc",
+      "ofb:etcfh",
+      "ofb:fgm",
+      "ofb:fgs",
+      "ofb:fhatg",
+      "ofb:fhcar",
+      "ofb:fhg",
+      "ofb:fhhtg",
+      "ofb:fhoff",
+      "ofb:frcor",
+      "ofb:fsg",
+      "ofb:fsgg",
+      "ofb:gg2+",
+      "ofb:ggg",
+      "ofb:ggi",
+      "ofb:ggii",
+      "ofb:hcar",
+      "ofb:hsom",
+      "ofb:hsot",
+      "ofb:htc",
+      "ofb:htfo",
+      "ofb:htft",
+      "ofb:htftg",
+      "ofb:htfthcg",
+      "ofb:htg",
+      "ofb:htgc",
+      "ofb:hthc",
+      "ofb:hweh",
+      "ofb:hwmg",
+      "ofb:lts",
+      "ofb:mbc1",
+      "ofb:oe",
+      "ofb:or",
+      "ofb:owg",
+      "ofb:paaw",
+      "ofb:paho",
+      "ofb:pn",
+      "ofb:rc",
+      "ofb:shatg",
+      "ofb:shg",
+      "ofb:shhtg",
+      "ofb:som",
+      "ofb:sot",
+      "ofb:sott",
+      "ofb:sw",
+      "ofb:t1g",
+      "ofb:tc",
+      "ofb:tcfh",
+      "ofb:tfo",
+      "ofb:tgra",
+      "ofb:tgrh",
+      "ofb:tof",
+      "ofb:tofa",
+      "ofb:tofh",
+      "ofb:toq",
+      "ofb:twfb",
+      "ofb:wma",
+      "ofb:wmh",
+      "lfb:3waagn",
+      "lfb:atg",
+      "lfb:atgi1sth",
+      "lfb:bhats",
+      "lfb:bhhts",
+      "lfb:btts1hny",
+      "lfb:cs",
+      "lfb:dc1sth",
+      "lfb:dc2ndh",
+      "lfb:dcag",
+      "lfb:dnb",
+      "lfb:dnb1sth",
+      "lfb:dnb2ndh",
+      "lfb:eg",
+      "lfb:eg1sth",
+      "lfb:eo",
+      "lfb:gg3ny",
+      "lfb:h",
+      "lfb:hf",
+      "lfb:htg",
+      "lfb:htgi1sth",
+      "lfb:hwmg1ste2nd",
+      "lfb:ng",
+      "lfb:tco",
+      "lfb:tg2ndh",
+      "lfb:tw1sth",
+      "lfb:tw2ndh",
+      "lfb:wag"
+    ],
+    "betole": [
+      284,
+      285,
+      286,
+      295,
+      296,
+      316,
+      317,
+      335,
+      336,
+      363,
+      364,
+      615,
+      50244,
+      50310,
+      50311,
+      50685,
+      51568,
+      53171,
+      55173,
+      55182,
+      55352,
+      55353
+    ],
+    "sportplus": [
+      5,
+      178,
+      308,
+      309,
+      310,
+      311,
+      1285,
+      "*DALJE*",
+      "*PROLAZ*",
+      "*KVALIFIKACIJE*",
+      "*ADVANCE*",
+      "*QUALIF*",
+      "*POLUVRIJEME*",
+      "*POLUVREM*",
+      "*POL.*",
+      "*POL -*",
+      "*POL-*",
+      "*POL/*",
+      "*KARTON*",
+      "*KORNER*",
+      "*UDAR*",
+      "*PREKR\u0160*",
+      "*ZALE*",
+      "*STRIJELAC*",
+      "*IGRA\u010c*",
+      "PRVI *",
+      "ZADNJI GOL",
+      "*DAJE GOL*",
+      "BROJ GOLOVA *",
+      "*POBJEDA*",
+      "KOJI TIM*",
+      "*FINALE*",
+      "RAZLIKA *",
+      "RAZDOBLJE *",
+      "PRVIH 10*",
+      "*JEDANAESTERAC*",
+      "*PENAL*",
+      "*IZMJENU*",
+      "*DVOZNAK*",
+      "*TIP + *",
+      "*TIP I *",
+      "UTAKMICA I *",
+      "ZBROJ GOLOVA I *",
+      "ZBROJ GOLOVA MANJI*",
+      "ZBROJ GOLOVA VE\u0106I*",
+      "*GOL+*",
+      "TO\u010cAN REZULTAT",
+      "TKO *",
+      "TIM SA VI\u0160E*",
+      "TIM S VI\u0160E*"
+    ],
+    "formula": [
+      407,
+      413,
+      428,
+      431,
+      434,
+      479,
+      488,
+      899,
+      4737,
+      5366,
+      5369
+    ]
+  },
+  "mdshop": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          135
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          152
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          151
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "over_under_1_5": {
+        "ids": [
+          22
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          22
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          22
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "admiralbet": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          1639
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          152
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          151
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          137,
+          138
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "over_under_1_5": {
+        "ids": [
+          22
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          22
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          22
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          22
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "wwin": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          95
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          6
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          11
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          11
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          11
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          95
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          6
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          11
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          11
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          11
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          11
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "premier_kladionica": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          "UTAKMICA_1X2"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          "UTAKMICA_DC"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          "OBA_DAJU_GOL"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          "LIVE_UTAKMICA"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          "LIVE_UTAKMICA_DC"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          "LIVE_OBA_DAJU_GOL"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          "LIVE_ZBROJ_GOLOVA"
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "mbet": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          "ofb:fs"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          "ofb:dc"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          "ofb:gg"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          "ofb:tg"
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          "ofb:tg"
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          "ofb:tg"
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          "ofb:tg"
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          "ofb:tg"
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          "lfb:ft"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          "lfb:dc"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          "lfb:bttsny"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          "lfb:tg"
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          "lfb:tg"
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          "lfb:tg"
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          "lfb:tg"
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          "lfb:tg"
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "sportplus": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          6
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          800,
+          802
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          768,
+          800,
+          802
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          800,
+          802
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          "POBJEDNIK"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          "DVOSTRUKA_PRILIKA"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          "OBA_DAJU_GOL"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          "ZBROJ_GOLOVA"
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      }
+    }
+  },
+  "betole": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          1,
+          2,
+          3,
+          135
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          7,
+          8,
+          9,
+          152,
+          2
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          272,
+          273,
+          151,
+          130
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          242,
+          21,
+          137,
+          138,
+          3
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          24,
+          22,
+          137,
+          138,
+          3
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          25,
+          219,
+          137,
+          138,
+          3
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          27,
+          453
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "line": 4.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          223,
+          266
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "line": 5.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          7,
+          8,
+          9
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          272,
+          273
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          242,
+          21
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          24,
+          22
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          25,
+          219
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          27,
+          453
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "line": 4.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          223,
+          266
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "line": 5.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "mozzartbet": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          2
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          130
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          3
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          3
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          3
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          2
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          130
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          3
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          3
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          3
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_4_5": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          3
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "maxbet": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          10
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          27
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          17
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          17
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          17
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    },
+    "live": {
+      "1x2": {
+        "ids": [
+          1
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3
+      },
+      "double_chance": {
+        "ids": [
+          10
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2
+      },
+      "btts": {
+        "ids": [
+          27
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2
+      },
+      "over_under_1_5": {
+        "ids": [
+          17
+        ],
+        "line": 1.5,
+        "min_legs": 2
+      },
+      "over_under_2_5": {
+        "ids": [
+          17
+        ],
+        "line": 2.5,
+        "min_legs": 2
+      },
+      "over_under_3_5": {
+        "ids": [
+          17
+        ],
+        "line": 3.5,
+        "min_legs": 2
+      },
+      "over_under_0_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 0.5",
+          "Under 0.5"
+        ],
+        "min_legs": 2,
+        "line": 0.5,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "min_legs": 2,
+        "line": 4.5,
+        "settlement": "full_time"
+      },
+      "over_under_5_5": {
+        "ids": [
+          17
+        ],
+        "labels": [
+          "Over 5.5",
+          "Under 5.5"
+        ],
+        "min_legs": 2,
+        "line": 5.5,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "formula": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          6
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          368
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_2_5": {
+        "ids": [
+          443
+        ],
+        "labels": [
+          "Over 2.5",
+          "Under 2.5"
+        ],
+        "line": 2.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      }
+    }
+  },
+  "evlbet": {
+    "prematch": {
+      "1x2": {
+        "ids": [
+          "12005"
+        ],
+        "labels": [
+          "1",
+          "X",
+          "2"
+        ],
+        "min_legs": 3,
+        "settlement": "full_time"
+      },
+      "double_chance": {
+        "ids": [
+          "12008"
+        ],
+        "labels": [
+          "1X",
+          "12",
+          "X2"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "btts": {
+        "ids": [
+          "12016"
+        ],
+        "labels": [
+          "GG",
+          "NG"
+        ],
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_1_5": {
+        "ids": [
+          "12151"
+        ],
+        "labels": [
+          "Over 1.5",
+          "Under 1.5"
+        ],
+        "line": 1.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_2_5": {
+        "ids": [
+          "12151"
+        ],
+        "labels": [
+          "Over 2.5",
+          "Under 2.5"
+        ],
+        "line": 2.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_3_5": {
+        "ids": [
+          "12151"
+        ],
+        "labels": [
+          "Over 3.5",
+          "Under 3.5"
+        ],
+        "line": 3.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      },
+      "over_under_4_5": {
+        "ids": [
+          "12151"
+        ],
+        "labels": [
+          "Over 4.5",
+          "Under 4.5"
+        ],
+        "line": 4.5,
+        "min_legs": 2,
+        "settlement": "full_time"
+      }
+    }
+  }
+}

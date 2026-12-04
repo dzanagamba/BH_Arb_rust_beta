@@ -1,0 +1,564 @@
+{
+  "matches": [
+    {
+      "away_team": "Basketball Rovers",
+      "betradar_id": "br:parity:basketball",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "multi-basketball-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Basketball Stars",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "NBA",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.8
+            },
+            {
+              "label": "2",
+              "value": 2.025
+            }
+          ],
+          "settlement": "full_time_incl_ot"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -4.5",
+              "value": 1.925
+            },
+            {
+              "label": "2 +4.5",
+              "value": 2.0
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 221.5",
+              "value": 1.855
+            },
+            {
+              "label": "Under 221.5",
+              "value": 1.96
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "basketball",
+      "url": "https://example.invalid/mbet/multi-basketball-0"
+    },
+    {
+      "away_team": "Basketball Rovers",
+      "betradar_id": "br:parity:basketball",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "multi-basketball-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Basketball Stars",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "NBA",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.875
+            },
+            {
+              "label": "2",
+              "value": 2.1
+            }
+          ],
+          "settlement": "full_time_incl_ot"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -4.5",
+              "value": 1.875
+            },
+            {
+              "label": "2 +4.5",
+              "value": 1.95
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 221.5",
+              "value": 1.93
+            },
+            {
+              "label": "Under 221.5",
+              "value": 1.91
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "basketball",
+      "url": "https://example.invalid/wwin/multi-basketball-1"
+    },
+    {
+      "away_team": "Basketball Rovers",
+      "betradar_id": "br:parity:basketball",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "multi-basketball-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Basketball Stars",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "NBA",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.825
+            },
+            {
+              "label": "2",
+              "value": 2.05
+            }
+          ],
+          "settlement": "full_time_incl_ot"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -4.5",
+              "value": 1.95
+            },
+            {
+              "label": "2 +4.5",
+              "value": 1.9
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 221.5",
+              "value": 1.88
+            },
+            {
+              "label": "Under 221.5",
+              "value": 1.985
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "basketball",
+      "url": "https://example.invalid/sportplus/multi-basketball-2"
+    },
+    {
+      "away_team": "Blair Player",
+      "betradar_id": "br:parity:tennis",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "multi-tennis-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alex Player",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ATP Singles",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.775
+            },
+            {
+              "label": "2",
+              "value": 2.2
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 2.175
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.75
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 20.5",
+              "value": 1.97
+            },
+            {
+              "label": "Under 20.5",
+              "value": 1.88
+            }
+          ],
+          "settlement": "full_match"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "tennis",
+      "url": "https://example.invalid/mbet/multi-tennis-0"
+    },
+    {
+      "away_team": "Blair Player",
+      "betradar_id": "br:parity:tennis",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "multi-tennis-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alex Player",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ATP Singles",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.725
+            },
+            {
+              "label": "2",
+              "value": 2.15
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 2.25
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.7
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 20.5",
+              "value": 1.92
+            },
+            {
+              "label": "Under 20.5",
+              "value": 1.955
+            }
+          ],
+          "settlement": "full_match"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "tennis",
+      "url": "https://example.invalid/wwin/multi-tennis-1"
+    },
+    {
+      "away_team": "Blair Player",
+      "betradar_id": "br:parity:tennis",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "multi-tennis-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alex Player",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ATP Singles",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.8
+            },
+            {
+              "label": "2",
+              "value": 2.1
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 2.2
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.775
+            }
+          ],
+          "settlement": "full_match"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 20.5",
+              "value": 1.87
+            },
+            {
+              "label": "Under 20.5",
+              "value": 1.905
+            }
+          ],
+          "settlement": "full_match"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "tennis",
+      "url": "https://example.invalid/sportplus/multi-tennis-2"
+    },
+    {
+      "away_team": "Southern HC",
+      "betradar_id": "br:parity:ice_hockey",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "multi-ice_hockey-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Northern HC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ICE League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline_3way",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.175
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.125
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 2.01
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.84
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.87
+            },
+            {
+              "label": "Under 5.5",
+              "value": 2.005
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "ice_hockey",
+      "url": "https://example.invalid/mbet/multi-ice_hockey-0"
+    },
+    {
+      "away_team": "Southern HC",
+      "betradar_id": "br:parity:ice_hockey",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "multi-ice_hockey-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Northern HC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ICE League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline_3way",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.25
+            },
+            {
+              "label": "X",
+              "value": 3.35
+            },
+            {
+              "label": "2",
+              "value": 3.075
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 1.96
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.915
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.82
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.955
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "ice_hockey",
+      "url": "https://example.invalid/wwin/multi-ice_hockey-1"
+    },
+    {
+      "away_team": "Southern HC",
+      "betradar_id": "br:parity:ice_hockey",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "multi-ice_hockey-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Northern HC",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "ICE League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "moneyline_3way",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.2
+            },
+            {
+              "label": "X",
+              "value": 3.425
+            },
+            {
+              "label": "2",
+              "value": 3.15
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "handicap",
+          "odds": [
+            {
+              "label": "1 -1.5",
+              "value": 1.91
+            },
+            {
+              "label": "2 +1.5",
+              "value": 1.865
+            }
+          ],
+          "settlement": "regulation"
+        },
+        {
+          "market_type": "total",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.895
+            },
+            {
+              "label": "Under 5.5",
+              "value": 2.03
+            }
+          ],
+          "settlement": "regulation"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "ice_hockey",
+      "url": "https://example.invalid/sportplus/multi-ice_hockey-2"
+    }
+  ],
+  "mode": "prematch",
+  "name": "multisport-settlements",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

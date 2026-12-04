@@ -1,0 +1,17 @@
+{
+ "compared": 455,
+ "equal": 452,
+ "mismatches": [
+  "brisbaneroarw - melbournecityw @1795240200 btts GG: .ba=1.75 mozzart.ba=1.78",
+  "brisbaneroarw - melbournecityw @1795240200 btts NG: .ba=1.9 mozzart.ba=1.87",
+  "brisbaneroarw - melbournecityw @1795240200 over_under_1_5 Under 1.5: .ba=5.2 mozzart.ba=5.3"
+ ],
+ "families_missing_on_mba": {
+  "match_result": 30
+ },
+ "families_missing_on_ba": {
+  "1x2": 30,
+  "over_under_5_5": 25,
+  "over_under_4_5": 7
+ }
+}

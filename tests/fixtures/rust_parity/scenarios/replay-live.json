@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "replay-live",
+  "mode": "live",
+  "fixture": "tests/fixtures/replay/2026-11-04/live.json",
+  "now": "2026-11-03T13:00:00",
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true,
+    "stamp_fetched_at": true
+  }
+}

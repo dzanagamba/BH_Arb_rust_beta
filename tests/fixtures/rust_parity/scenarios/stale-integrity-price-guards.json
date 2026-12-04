@@ -1,0 +1,519 @@
+{
+  "matches": [
+    {
+      "away_team": "Frozen Price Away",
+      "betradar_id": "br:frozen",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "frozen-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Frozen Price Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:25:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ],
+          "source_updated_at": "2030-01-01T16:00:00"
+        }
+      ],
+      "source_updated_at": "2030-01-01T16:00:00",
+      "sport": "football",
+      "url": "https://example.invalid/mbet/frozen-mbet"
+    },
+    {
+      "away_team": "Frozen Price Away",
+      "betradar_id": "br:frozen",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "frozen-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Frozen Price Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:25:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.9
+            },
+            {
+              "label": "X",
+              "value": 3.6
+            },
+            {
+              "label": "2",
+              "value": 4.0
+            }
+          ],
+          "source_updated_at": null
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/frozen-wwin"
+    },
+    {
+      "away_team": "Frozen Price Away",
+      "betradar_id": "br:frozen",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "frozen-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Frozen Price Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:25:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.5
+            },
+            {
+              "label": "2",
+              "value": 3.8
+            }
+          ],
+          "source_updated_at": null
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/frozen-sportplus"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "mozzartbet",
+      "deep_link_verified": true,
+      "event_id": "outlier-mozzartbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 3.3
+            },
+            {
+              "label": "X",
+              "value": 2.8
+            },
+            {
+              "label": "2",
+              "value": 2.8
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mozzartbet/outlier-mozzartbet"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "betole",
+      "deep_link_verified": true,
+      "event_id": "outlier-betole",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 3.1
+            },
+            {
+              "label": "X",
+              "value": 2.8
+            },
+            {
+              "label": "2",
+              "value": 2.8
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/betole/outlier-betole"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "outlier-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.8
+            },
+            {
+              "label": "X",
+              "value": 3.1
+            },
+            {
+              "label": "2",
+              "value": 2.8
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/outlier-mbet"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "outlier-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.8
+            },
+            {
+              "label": "X",
+              "value": 3.1
+            },
+            {
+              "label": "2",
+              "value": 2.8
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/outlier-sportplus"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "premier_kladionica",
+      "deep_link_verified": true,
+      "event_id": "outlier-premier_kladionica",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.8
+            },
+            {
+              "label": "X",
+              "value": 2.8
+            },
+            {
+              "label": "2",
+              "value": 3.1
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/premier_kladionica/outlier-premier_kladionica"
+    },
+    {
+      "away_team": "Outlier Away",
+      "betradar_id": "br:outlier",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "outlier-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:30:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.8
+            },
+            {
+              "label": "X",
+              "value": 2.8
+            },
+            {
+              "label": "2",
+              "value": 3.1
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/outlier-wwin"
+    },
+    {
+      "away_team": "Line Outlier Away",
+      "betradar_id": "br:line-outlier",
+      "bookmaker": "mozzartbet",
+      "deep_link_verified": true,
+      "event_id": "line-outlier-mozzartbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Line Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:32:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.8
+            },
+            {
+              "label": "Under 2.5",
+              "value": 2.2
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mozzartbet/line-outlier-mozzartbet"
+    },
+    {
+      "away_team": "Line Outlier Away",
+      "betradar_id": "br:line-outlier",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "line-outlier-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Line Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:32:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.2
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/line-outlier-wwin"
+    },
+    {
+      "away_team": "Line Outlier Away",
+      "betradar_id": "br:line-outlier",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "line-outlier-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Line Outlier Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:32:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.55
+            },
+            {
+              "label": "Under 2.5",
+              "value": 2.4
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/line-outlier-sportplus"
+    },
+    {
+      "away_team": "Integrity Away",
+      "betradar_id": "br:integrity",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "integrity-mbet",
+      "fetched_at": "2030-01-01T16:00:00",
+      "home_team": "Integrity Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:35:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.1
+            },
+            {
+              "label": "NG",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/integrity-mbet"
+    },
+    {
+      "away_team": "Integrity Away",
+      "betradar_id": "br:integrity",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "integrity-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Integrity Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:35:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.9
+            },
+            {
+              "label": "NG",
+              "value": 2.1
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/integrity-wwin"
+    },
+    {
+      "away_team": "Integrity Away",
+      "betradar_id": "br:integrity",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "integrity-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Integrity Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:35:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.95
+            },
+            {
+              "label": "NG",
+              "value": 2.05
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/integrity-sportplus"
+    }
+  ],
+  "mode": "prematch",
+  "name": "stale-integrity-price-guards",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

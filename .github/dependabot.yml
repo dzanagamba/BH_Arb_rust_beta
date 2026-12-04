@@ -1,0 +1,55 @@
+version: 2
+# Version-update PRs are disabled (`open-pull-requests-limit: 0`).
+# Dependabot security updates and alerts are also off in the repository
+# settings. Remove the zero limits to re-enable version updates.
+#
+# Dependency updates stay reviewable: runtime and dev bumps are separate PRs,
+# CI is manual-only, so start it by hand on a Dependabot PR's branch before
+# merging (quality, tests, security and SBOM).
+#
+# GitHub Actions are pinned to commit SHAs with a `# vX.Y.Z` version comment;
+# Dependabot's github-actions ecosystem rewrites both the SHA and that comment.
+# Never replace a pin with a moving tag.
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+    groups:
+      runtime-dependencies:
+        patterns:
+          - "fastapi"
+          - "uvicorn"
+          - "playwright"
+          - "pydantic"
+          - "rapidfuzz"
+          - "httpx"
+          - "python-dotenv"
+          - "tzdata"
+      dev-dependencies:
+        patterns:
+          - "pytest*"
+          - "coverage"
+          - "ruff"
+          - "mypy"
+          - "pip-audit"
+          - "bandit"
+          - "cyclonedx-bom"
+          - "hypothesis"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "github-actions"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+

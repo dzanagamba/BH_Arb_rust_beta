@@ -1,0 +1,3125 @@
+{
+  "matches": [
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "mozzartbet",
+      "deep_link_verified": true,
+      "event_id": "all-football-0",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.05
+            },
+            {
+              "label": "X",
+              "value": 3.275
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.75
+            },
+            {
+              "label": "NG",
+              "value": 2.025
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.6
+            },
+            {
+              "label": "X2",
+              "value": 2.125
+            },
+            {
+              "label": "12",
+              "value": 1.3
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.2
+            },
+            {
+              "label": "X",
+              "value": 3.075
+            },
+            {
+              "label": "2",
+              "value": 3.8
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.875
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mozzartbet/all-football-0"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "mdshop",
+      "deep_link_verified": true,
+      "event_id": "all-football-1",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.125
+            },
+            {
+              "label": "X",
+              "value": 3.35
+            },
+            {
+              "label": "2",
+              "value": 3.35
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.825
+            },
+            {
+              "label": "NG",
+              "value": 2.1
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.675
+            },
+            {
+              "label": "X2",
+              "value": 2.2
+            },
+            {
+              "label": "12",
+              "value": 1.25
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.275
+            },
+            {
+              "label": "X",
+              "value": 3.15
+            },
+            {
+              "label": "2",
+              "value": 3.75
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 0.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 1.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 2.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 3.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 4.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 5.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.975
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.975
+            },
+            {
+              "label": "2 -0",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.95
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mdshop/all-football-1"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "admiralbet",
+      "deep_link_verified": true,
+      "event_id": "all-football-2",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.075
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.425
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.775
+            },
+            {
+              "label": "NG",
+              "value": 2.05
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.625
+            },
+            {
+              "label": "X2",
+              "value": 2.15
+            },
+            {
+              "label": "12",
+              "value": 1.325
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.225
+            },
+            {
+              "label": "X",
+              "value": 3.1
+            },
+            {
+              "label": "2",
+              "value": 3.825
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.925
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.925
+            },
+            {
+              "label": "2 -0",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.925
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/admiralbet/all-football-2"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "betole",
+      "deep_link_verified": true,
+      "event_id": "all-football-3",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.15
+            },
+            {
+              "label": "X",
+              "value": 3.25
+            },
+            {
+              "label": "2",
+              "value": 3.375
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.85
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.7
+            },
+            {
+              "label": "X2",
+              "value": 2.1
+            },
+            {
+              "label": "12",
+              "value": 1.275
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.3
+            },
+            {
+              "label": "X",
+              "value": 3.05
+            },
+            {
+              "label": "2",
+              "value": 3.775
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 2.0
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.85
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 2.0
+            },
+            {
+              "label": "2 -0",
+              "value": 1.85
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.85
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/betole/all-football-3"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "all-football-4",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.325
+            },
+            {
+              "label": "2",
+              "value": 3.45
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.8
+            },
+            {
+              "label": "NG",
+              "value": 2.075
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.65
+            },
+            {
+              "label": "X2",
+              "value": 2.175
+            },
+            {
+              "label": "12",
+              "value": 1.35
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.25
+            },
+            {
+              "label": "X",
+              "value": 3.125
+            },
+            {
+              "label": "2",
+              "value": 3.85
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.95
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.95
+            },
+            {
+              "label": "2 -0",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.925
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/all-football-4"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "all-football-5",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.05
+            },
+            {
+              "label": "X",
+              "value": 3.275
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.75
+            },
+            {
+              "label": "NG",
+              "value": 2.025
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.6
+            },
+            {
+              "label": "X2",
+              "value": 2.125
+            },
+            {
+              "label": "12",
+              "value": 1.3
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.2
+            },
+            {
+              "label": "X",
+              "value": 3.075
+            },
+            {
+              "label": "2",
+              "value": 3.8
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.875
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/all-football-5"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "premier_kladionica",
+      "deep_link_verified": true,
+      "event_id": "all-football-6",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.125
+            },
+            {
+              "label": "X",
+              "value": 3.35
+            },
+            {
+              "label": "2",
+              "value": 3.35
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.825
+            },
+            {
+              "label": "NG",
+              "value": 2.1
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.675
+            },
+            {
+              "label": "X2",
+              "value": 2.2
+            },
+            {
+              "label": "12",
+              "value": 1.25
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.275
+            },
+            {
+              "label": "X",
+              "value": 3.15
+            },
+            {
+              "label": "2",
+              "value": 3.75
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 0.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 1.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 2.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 3.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 4.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.925
+            },
+            {
+              "label": "Under 5.5",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.025
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.975
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.975
+            },
+            {
+              "label": "2 -0",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.95
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/premier_kladionica/all-football-6"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "all-football-7",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.075
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.425
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.775
+            },
+            {
+              "label": "NG",
+              "value": 2.05
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.625
+            },
+            {
+              "label": "X2",
+              "value": 2.15
+            },
+            {
+              "label": "12",
+              "value": 1.325
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.225
+            },
+            {
+              "label": "X",
+              "value": 3.1
+            },
+            {
+              "label": "2",
+              "value": 3.825
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.875
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.85
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.975
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.85
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.925
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.925
+            },
+            {
+              "label": "2 -0",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.925
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/all-football-7"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "all-football-8",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.15
+            },
+            {
+              "label": "X",
+              "value": 3.25
+            },
+            {
+              "label": "2",
+              "value": 3.375
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.85
+            },
+            {
+              "label": "NG",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.7
+            },
+            {
+              "label": "X2",
+              "value": 2.1
+            },
+            {
+              "label": "12",
+              "value": 1.275
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.3
+            },
+            {
+              "label": "X",
+              "value": 3.05
+            },
+            {
+              "label": "2",
+              "value": 3.775
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.9
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.05
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.8
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 2.0
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.85
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 2.0
+            },
+            {
+              "label": "2 -0",
+              "value": 1.85
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.85
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/all-football-8"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "formula",
+      "deep_link_verified": true,
+      "event_id": "all-football-9",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.325
+            },
+            {
+              "label": "2",
+              "value": 3.45
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.8
+            },
+            {
+              "label": "NG",
+              "value": 2.075
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.65
+            },
+            {
+              "label": "X2",
+              "value": 2.175
+            },
+            {
+              "label": "12",
+              "value": 1.35
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.25
+            },
+            {
+              "label": "X",
+              "value": 3.125
+            },
+            {
+              "label": "2",
+              "value": 3.85
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.9
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.975
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.875
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 2.0
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.875
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.95
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.95
+            },
+            {
+              "label": "2 -0",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.925
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/formula/all-football-9"
+    },
+    {
+      "away_team": "Beta City",
+      "betradar_id": "br:parity:football",
+      "bookmaker": "evlbet",
+      "deep_link_verified": true,
+      "event_id": "all-football-10",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Alpha United",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.05
+            },
+            {
+              "label": "X",
+              "value": 3.275
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.75
+            },
+            {
+              "label": "NG",
+              "value": 2.025
+            }
+          ]
+        },
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.6
+            },
+            {
+              "label": "X2",
+              "value": 2.125
+            },
+            {
+              "label": "12",
+              "value": 1.3
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.2
+            },
+            {
+              "label": "X",
+              "value": 3.075
+            },
+            {
+              "label": "2",
+              "value": 3.8
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_0_5",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_1_5",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_2_5",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_3_5",
+          "odds": [
+            {
+              "label": "Over 3.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 3.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_4_5",
+          "odds": [
+            {
+              "label": "Over 4.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 4.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "over_under_5_5",
+          "odds": [
+            {
+              "label": "Over 5.5",
+              "value": 1.85
+            },
+            {
+              "label": "Under 5.5",
+              "value": 1.925
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 0.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "second_half_ou",
+          "odds": [
+            {
+              "label": "Over 2.5",
+              "value": 1.95
+            },
+            {
+              "label": "Under 2.5",
+              "value": 1.825
+            }
+          ],
+          "period": "second_half"
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0",
+              "value": 1.875
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 0.5",
+              "value": 1.9
+            },
+            {
+              "label": "2 -0.5",
+              "value": 1.875
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/evlbet/all-football-10"
+    }
+  ],
+  "mode": "prematch",
+  "name": "all-football-markets",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

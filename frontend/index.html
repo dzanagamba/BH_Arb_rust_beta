@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surebet BiH</title>
+    <meta name="description" content="Find and research surebets across Bosnian bookmakers.">
+    <script nonce="__CSP_NONCE__">
+        // Apply the saved theme and interface style before first paint, so the page never flashes.
+        try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+        try { const u = localStorage.getItem('ui'); if (['compact', 'terminal', 'sportsbook', 'cards', 'contrast'].includes(u)) document.documentElement.dataset.ui = u; } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=__ASSET_V__">
+    <link rel="stylesheet" href="/css/skins.css?v=__ASSET_V__">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="Skip to content">Skip to content</a>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>
+        </span>
+        <h1 class="brand-name">Surebet <span>BiH</span></h1>
+    </div>
+
+    <div class="segmented" id="mode-toggle" role="tablist" aria-label="Match mode" data-i18n-aria-label="Match mode">
+        <button class="segment active" id="mode-prematch" role="tab" aria-selected="true"
+                aria-controls="surebets-panel" tabindex="0" data-action="switch-mode"
+                data-mode="prematch" data-i18n="Upcoming">Upcoming</button>
+        <button class="segment" id="mode-live" role="tab" aria-selected="false"
+                aria-controls="surebets-panel" tabindex="-1" data-action="switch-mode"
+                data-mode="live"><span class="live-dot"></span><span data-i18n="Live">Live</span></button>
+    </div>
+
+    <div class="topbar-right">
+        <div class="status-pill" id="status-pill">
+            <span class="status-dot"></span>
+            <span id="status-text" data-i18n="Ready">Ready</span>
+        </div>
+        <span class="autorescan" id="autorescan-countdown" hidden></span>
+        <button class="btn btn-icon btn-ghost" id="theme-btn" data-action="cycle-theme" aria-label="Theme" data-i18n-aria-label="Theme" title="Theme: system">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+        </button>
+        <button class="btn btn-icon btn-ghost" id="settings-btn" data-action="toggle-settings" data-open="true" aria-expanded="false" aria-controls="settings-drawer" aria-label="Settings" data-i18n-aria-label="Settings" title="Settings" data-i18n-title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+        <button class="btn btn-primary btn-scan" id="scan-btn" data-action="scan-now"><span data-i18n="Scan now">Scan now</span></button>
+    </div>
+</header>
+
+<div class="scan-progress" id="scan-progress" hidden>
+    <div class="scan-progress-row">
+        <span class="spinner"></span>
+        <span class="scan-progress-sub" id="scan-progress-sub" data-i18n="Scanning…">Scanning…</span>
+        <div class="scan-bookies" id="scan-bookies-done"></div>
+    </div>
+    <div class="scan-bar-wrap"><div class="scan-bar" id="scan-bar"></div></div>
+</div>
+
+<div class="error-banner" id="error-banner" hidden role="alert">
+    <svg class="error-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <span id="error-banner-text"></span>
+    <button class="error-banner-close" data-action="hide-error" aria-label="Dismiss" data-i18n-aria-label="Dismiss">✕</button>
+</div>
+
+<main class="main" id="main" tabindex="-1">
+    <!-- P0-4: cached rows stay visible, but a feed past its TTL must never look
+         like a current opportunity. The text is written by renderFreshnessBanner. -->
+    <div class="freshness-banner" id="freshness-banner" role="status" hidden></div>
+    <div class="feed-integrity" id="feed-integrity" role="status" aria-live="polite" hidden></div>
+
+    <nav class="results-tabs" role="tablist" aria-label="Dashboard views" data-i18n-aria-label="Dashboard views">
+        <button class="tab-btn active" id="surebets-tab" data-tab="surebets" role="tab"
+                aria-selected="true" aria-controls="surebets-panel" tabindex="0"
+                data-action="switch-tab"><span data-i18n="Surebets">Surebets</span> <span id="surebets-count" class="tab-count">0</span></button>
+        <button class="tab-btn" id="review-tab" title="Why a book or a match is missing from the scan." data-i18n-title="Why a book or a match is missing from the scan." data-tab="review" role="tab"
+                aria-selected="false" aria-controls="review-panel" tabindex="-1"
+                data-action="switch-tab"><span data-i18n="Diagnostics">Diagnostics</span> <span id="review-count" class="tab-count">0</span></button>
+        <button class="tab-btn" id="history-tab" data-tab="history" role="tab"
+                aria-selected="false" aria-controls="history-panel" tabindex="-1"
+                data-action="switch-tab"><span data-i18n="History">History</span></button>
+        <button class="tab-btn" id="bets-tab" data-tab="bets" role="tab"
+                aria-selected="false" aria-controls="bets-panel" tabindex="-1"
+                data-action="switch-tab"><span data-i18n="Bets">Bets</span></button>
+        <button class="tab-btn" id="evidence-tab" title="Every matched event and the proof that its listings are the same match." data-i18n-title="Every matched event and the proof that its listings are the same match." data-tab="evidence" role="tab"
+                aria-selected="false" aria-controls="evidence-panel" tabindex="-1"
+                data-action="switch-tab"><span data-i18n="Evidence">Evidence</span></button>
+        <button class="tab-btn" id="other-tab" data-tab="other" role="tab"
+                aria-selected="false" aria-controls="other-panel" tabindex="-1"
+                data-action="switch-tab"><span data-i18n="Other sports">Other sports</span> <span id="other-count" class="tab-count">0</span></button>
+    </nav>
+
+    <!-- Surebets: summary strip, then list on the left and bet slip on the right -->
+    <section id="surebets-panel" class="tab-panel" role="tabpanel" aria-labelledby="surebets-tab"
+             aria-hidden="false" data-tab-panel="surebets">
+        <div class="kpis" aria-label="Scan summary" data-i18n-aria-label="Scan summary">
+            <div class="kpi kpi-hero" title="The highest profit among the surebets shown, before stakes are rounded." data-i18n-title="The highest profit among the surebets shown, before stakes are rounded.">
+                <span class="kpi-k" data-i18n="Best edge">Best edge</span>
+                <span class="kpi-v mono" id="kpi-best">—</span>
+                <span class="kpi-sub" id="kpi-best-sub" data-i18n="no surebet yet">no surebet yet</span>
+            </div>
+            <div class="kpi" title="Surebets at or above your minimum profit. Only matches proven to be the same event at every book are priced." data-i18n-title="Surebets at or above your minimum profit. Only matches proven to be the same event at every book are priced.">
+                <span class="kpi-k" data-i18n="Surebets">Surebets</span>
+                <span class="kpi-v mono" id="kpi-count">0</span>
+                <span class="kpi-sub" id="kpi-count-sub" data-i18n="above your minimum">above your minimum</span>
+            </div>
+            <div class="kpi" title="Share of the priced markets where the best odds across books add up to a profit. Well under 1 % is normal." data-i18n-title="Share of the priced markets where the best odds across books add up to a profit. Well under 1 % is normal.">
+                <span class="kpi-k" data-i18n="Crossing rate">Crossing rate</span>
+                <span class="kpi-v mono" id="kpi-crossing">—</span>
+                <span class="kpi-sub" id="kpi-crossing-sub" data-i18n="no boards priced">no boards priced</span>
+            </div>
+            <div class="kpi" title="Listings read from all books in the last scan, and how many matches were proven to be the same event at two or more books." data-i18n-title="Listings read from all books in the last scan, and how many matches were proven to be the same event at two or more books.">
+                <span class="kpi-k" data-i18n="Matches scanned">Matches scanned</span>
+                <span class="kpi-v mono" id="stat-matches">—</span>
+                <span class="kpi-sub"><b class="mono" id="stat-groups">—</b> <span data-i18n="verified across books">verified across books</span></span>
+            </div>
+            <div class="kpi" title="When these odds were read. Odds older than the freshness limit are shown as historical." data-i18n-title="When these odds were read. Odds older than the freshness limit are shown as historical.">
+                <span class="kpi-k" data-i18n="Last scan">Last scan</span>
+                <span class="kpi-v" id="stat-time" data-i18n="never">never</span>
+                <span class="kpi-sub" id="kpi-mode-sub" data-i18n="upcoming matches">upcoming matches</span>
+            </div>
+        </div>
+
+        <div class="board">
+            <div class="list-pane">
+                <div class="filters" id="filter-bar">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input class="input search-input" type="search" id="filter-search"
+                               placeholder="Search team or league" data-i18n-placeholder="Search team or league" aria-label="Search" data-i18n-aria-label="Search">
+                    </label>
+                    <label class="inline-field" title="Hide surebets below this profit" data-i18n-title="Hide surebets below this profit">
+                        <span data-i18n="Min">Min</span>
+                        <input class="input input-narrow mono" type="number" id="filter-profit"
+                               value="0.5" min="0" max="50" step="0.1">
+                        <span>%</span>
+                    </label>
+                    <select class="input" id="filter-sort" aria-label="Sort" data-i18n-aria-label="Sort">
+                        <option value="profit" data-i18n="Best profit">Best profit</option>
+                        <option value="kickoff" data-i18n="Soonest kickoff">Soonest kickoff</option>
+                        <option value="league" data-i18n="League">League</option>
+                        <option value="newest" data-i18n="Newest first">Newest first</option>
+                    </select>
+                    <select class="input" id="filter-window" aria-label="Kickoff" data-i18n-aria-label="Kickoff">
+                        <option value="0" data-i18n="Any kickoff">Any kickoff</option>
+                        <option value="24" data-i18n="Next 24 h">Next 24 h</option>
+                        <option value="48" data-i18n="Next 48 h">Next 48 h</option>
+                        <option value="168" data-i18n="Next 7 days">Next 7 days</option>
+                    </select>
+                </div>
+                <!-- Market filter: the chips write this field; applyFilters reads it. -->
+                <input type="hidden" id="filter-market" value="">
+                <div class="market-chips" id="market-chips" role="group" aria-label="Market" data-i18n-aria-label="Market" hidden></div>
+                <div class="market-chips" id="book-chips" role="group" aria-label="Bookmakers" data-i18n-aria-label="Bookmakers" hidden></div>
+
+                <div class="results-grid" id="results-grid" role="listbox" tabindex="0" aria-label="Surebets" data-i18n-aria-label="Surebets"></div>
+                <p class="list-hint" id="filter-hidden-note" hidden></p>
+                <p class="list-hint" id="list-loading" role="status" hidden></p>
+                <p class="list-hint" id="list-hint" hidden data-i18n-html="true" data-i18n="&lt;kbd&gt;J&lt;/kbd&gt; &lt;kbd&gt;K&lt;/kbd&gt; move through the list · click a surebet to open its bet slip"><kbd>J</kbd> <kbd>K</kbd> move through the list · click a surebet to open its bet slip</p>
+
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 12l2-2 2 2 3-3"/></svg>
+                    </div>
+                    <h2 class="empty-state-title" data-i18n="Ready to Hunt Surebets">Ready to Hunt Surebets</h2>
+                    <p class="empty-state-desc" data-i18n-html="true" data-i18n="Click &lt;strong&gt;Scan Now&lt;/strong&gt; to read the odds from the bookmakers you have turned on. A scan of upcoming matches takes a few minutes. The scanner only reads public odds: it never logs in and never places a bet.">
+                        Click <strong>Scan Now</strong> to read the odds from the bookmakers you have turned on. A scan of upcoming matches takes a few minutes. The scanner only reads public odds: it never logs in and never places a bet.
+                    </p>
+                    <div id="empty-state-actions" hidden></div>
+                    <button type="button" class="btn btn-primary btn-lg empty-cta" data-action="scan-now"><span data-i18n="Scan now">Scan now</span></button>
+                    <div class="empty-state-bookies" id="empty-state-bookies"></div>
+                </div>
+
+                <!-- Copy comes from frontend/js/no-surebet-reasons.json -->
+                <div class="no-results" id="no-results" hidden>
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
+                    </div>
+                    <h3 id="no-results-title"></h3>
+                    <p id="no-results-desc"></p>
+                    <div id="no-results-actions" hidden></div>
+                </div>
+                <!-- M10-14: boards that just missed (M10-12). Collapsed, inert:
+                     no link, no button, no slip, no KPI count. -->
+                <details class="near-misses" id="near-misses" hidden>
+                    <summary id="near-misses-summary"></summary>
+                    <p class="hint" data-i18n="Not surebets. These boards would lose money if placed; they only show how close the market is.">Not surebets. These boards would lose money if placed; they only show how close the market is.</p>
+                    <ul id="near-misses-list"></ul>
+                </details>
+            </div>
+
+            <aside class="slip-pane" id="slip" aria-label="Bet slip" data-i18n-aria-label="Bet slip">
+                <div class="slip-placeholder">
+                    <h3 data-i18n="Bet slip">Bet slip</h3>
+                    <p data-i18n="Pick a surebet on the left. Its odds are re-checked first, then you get each leg in the order to place it, with the stake to type.">Pick a surebet on the left. Its odds are re-checked first, then you get each leg in the order to place it, with the stake to type.</p>
+                </div>
+            </aside>
+            <p class="sr-only" id="slip-status" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <!-- Diagnostics (read-only) -->
+    <section id="review-panel" class="tab-panel" role="tabpanel" aria-labelledby="review-tab"
+             aria-hidden="true" data-tab-panel="review" hidden>
+        <div class="review-toolbar">
+            <p class="review-intro" data-i18n="Pairings the scanner could not prove, with the evidence it used. This view is read-only: the evidence ledger learns team, league and market spellings automatically on every scan; nothing here changes a mapping.">Pairings the scanner could not prove, with the evidence it used. This view is read-only: the evidence ledger learns team, league and market spellings automatically on every scan; nothing here changes a mapping.</p>
+        </div>
+        <!-- N2-3: ranked, proposal-only remediation. Counts carry the queue as
+             their denominator; nothing in this panel applies a suggestion. -->
+        <div class="remediation-panel" id="remediation-panel" hidden>
+            <div class="remediation-head">
+                <span class="coverage-trend-title" data-i18n="Top recurring blockers">Top recurring blockers</span>
+                <span class="mono" id="remediation-summary">—</span>
+            </div>
+            <p class="remediation-note" id="remediation-note" data-i18n="Queue size is a diagnostic, not a coverage-progress claim. A proposal is never applied here.">Queue size is a diagnostic, not a coverage-progress claim. A proposal is never applied here.</p>
+            <ul class="remediation-groups" id="remediation-groups"></ul>
+            <div class="remediation-trend">
+                <svg class="coverage-spark" id="remediation-spark" viewBox="0 0 240 44"
+                     role="img" aria-label="Strict misses per recent scan" data-i18n-aria-label="Strict misses per recent scan"
+                     preserveAspectRatio="none">
+                    <polyline class="coverage-line remediation-line" id="remediation-line" points=""></polyline>
+                </svg>
+                <div class="coverage-trend-legend">
+                    <span><i class="coverage-dot remediation-dot-miss"></i> <span data-i18n="Strict misses per scan (numerator)">Strict misses per scan (numerator)</span></span>
+                    <span class="mono" id="remediation-trend-summary">—</span>
+                </div>
+            </div>
+        </div>
+        <!-- N1-2: bounded per-scan trend, drawn from /api/health. -->
+        <div class="coverage-trend" id="coverage-trend" hidden>
+            <div class="coverage-trend-head">
+                <span class="coverage-trend-title" data-i18n="Coverage trend">Coverage trend</span>
+                <span class="mono" id="coverage-trend-summary">—</span>
+            </div>
+            <svg class="coverage-spark" id="coverage-spark" viewBox="0 0 240 44"
+                 role="img" aria-label="Coverage flags and unmapped market rows over recent scans" data-i18n-aria-label="Coverage flags and unmapped market rows over recent scans"
+                 preserveAspectRatio="none">
+                <polyline class="coverage-line coverage-line-flags" id="coverage-line-flags" points=""></polyline>
+                <polyline class="coverage-line coverage-line-unmapped" id="coverage-line-unmapped" points=""></polyline>
+            </svg>
+            <div class="coverage-trend-legend">
+                <span><i class="coverage-dot coverage-dot-flags"></i> <span data-i18n="Coverage flags">Coverage flags</span></span>
+                <span><i class="coverage-dot coverage-dot-unmapped"></i> <span data-i18n="Unmapped rows">Unmapped rows</span></span>
+            </div>
+        </div>
+        <!-- UX1-7: what /api/health says per book. Display only: pricing never
+             reads this field, and nothing here retries or re-enables a book. -->
+        <div class="scan-cost" id="book-health" hidden>
+            <div class="scan-cost-head">
+                <span class="coverage-trend-title" data-i18n="Book health">Book health</span>
+            </div>
+            <div class="table-wrap">
+                <table class="scan-cost-table">
+                    <thead>
+                        <tr><th data-i18n="Book">Book</th><th data-i18n="State">State</th><th data-i18n="Why">Why</th><th data-i18n="Matches">Matches</th><th data-i18n="Unreadable">Unreadable</th><th data-i18n="Last scan">Last scan</th></tr>
+                    </thead>
+                    <tbody id="book-health-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <!-- N1-3: last scan's per-book cost. Counts only; no URLs or payloads. -->
+        <div class="scan-cost" id="scan-cost" hidden>
+            <div class="scan-cost-head">
+                <span class="coverage-trend-title" data-i18n="Scan cost">Scan cost</span>
+                <span class="mono" id="scan-cost-summary">—</span>
+            </div>
+            <div class="table-wrap">
+                <table class="scan-cost-table">
+                    <thead>
+                        <tr><th data-i18n="Book">Book</th><th data-i18n="Outcome">Outcome</th><th data-i18n="Wall">Wall</th><th data-i18n="Browser">Browser</th><th data-i18n="Requests">Requests</th><th data-i18n="Bytes">Bytes</th><th data-i18n="Matches">Matches</th><th data-i18n="s/match">s/match</th></tr>
+                    </thead>
+                    <tbody id="scan-cost-body"></tbody>
+                </table>
+            </div>
+            <p class="hint mono" id="scan-stages" hidden></p>
+        </div>
+        <div id="candidates-list" class="candidates-list">
+            <div class="empty-state">
+                <h2 class="empty-state-title" data-i18n="No unresolved pairings.">No unresolved pairings.</h2>
+                <p class="empty-state-desc" data-i18n="The ledger has not left any pairing without a terminal decision.">The ledger has not left any pairing without a terminal decision.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- History -->
+    <section id="history-panel" class="tab-panel" role="tabpanel" aria-labelledby="history-tab"
+             aria-hidden="true" data-tab-panel="history" hidden>
+        <div class="table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr><th data-i18n="Feed">Feed</th><th data-i18n="Time">Time</th><th data-i18n="Matches">Matches</th><th data-i18n="Groups">Groups</th><th data-i18n="Surebets">Surebets</th><th data-i18n="Queue">Queue</th><th data-i18n="Errors">Errors</th></tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </section>
+    <!-- The bet log: what you logged yourself, and (UX1-2) how each leg settled. -->
+    <section id="bets-panel" class="tab-panel" role="tabpanel" aria-labelledby="bets-tab"
+             aria-hidden="true" data-tab-panel="bets" hidden>
+        <div class="kpis" id="bets-kpis" aria-label="Bet log summary" data-i18n-aria-label="Bet log summary"></div>
+        <div class="filters">
+            <label class="inline-field"><span data-i18n="Time window">Time window</span>
+                <select class="input" id="bets-window" aria-label="Time window" data-i18n-aria-label="Time window">
+                    <option value="7" data-i18n="Last 7 days">Last 7 days</option>
+                    <option value="30" selected data-i18n="Last 30 days">Last 30 days</option>
+                    <option value="90" data-i18n="Last 90 days">Last 90 days</option>
+                    <option value="365" data-i18n="Last 365 days">Last 365 days</option>
+                </select></label>
+            <button type="button" class="btn btn-small btn-secondary" data-action="bets-export" data-i18n="Export CSV">Export CSV</button>
+        </div>
+        <p class="review-intro" data-i18n="A manual record of the bets you placed yourself. The scanner never places or settles a bet.">A manual record of the bets you placed yourself. The scanner never places or settles a bet.</p>
+        <div class="table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr><th data-i18n="Logged">Logged</th><th data-i18n="Match">Match</th><th data-i18n="Market">Market</th><th data-i18n="Total stake">Total stake</th><th data-i18n="Status">Status</th><th data-i18n="Profit">Profit</th></tr>
+                </thead>
+                <tbody id="bets-body"></tbody>
+            </table>
+        </div>
+        <div class="scan-cost" id="bets-exposure" hidden>
+            <div class="scan-cost-head">
+                <span class="coverage-trend-title" data-i18n="Open stake per bookmaker">Open stake per bookmaker</span>
+            </div>
+            <p class="review-intro" data-i18n="Advisory. Counts only open bets you logged in this window; it does not read any bookmaker account.">Advisory. Counts only open bets you logged in this window; it does not read any bookmaker account.</p>
+            <div class="table-wrap">
+                <table class="scan-cost-table">
+                    <thead>
+                        <tr><th data-i18n="Book">Book</th><th data-i18n="Open stake">Open stake</th><th data-i18n="Legs">Legs</th><th data-i18n="Advisory limit">Advisory limit</th><th data-i18n="Balance">Balance</th><th data-i18n="Free">Free</th></tr>
+                    </thead>
+                    <tbody id="bets-exposure-body"></tbody>
+                </table>
+            </div>
+            <p class="review-intro" data-i18n="Balances are numbers you type. The scanner never reads a bookmaker account and never changes them.">Balances are numbers you type. The scanner never reads a bookmaker account and never changes them.</p>
+        </div>
+    </section>
+    <!-- Group evidence: bounded summaries, then one group's full gate trail. -->
+    <section id="evidence-panel" class="tab-panel" role="tabpanel" aria-labelledby="evidence-tab"
+             aria-hidden="true" data-tab-panel="evidence" hidden>
+        <div class="evidence-head">
+            <div class="filters">
+                <label class="inline-field"><span data-i18n="Status">Status</span>
+                    <select class="input" id="evidence-status" aria-label="Group status" data-i18n-aria-label="Group status">
+                        <option value="" data-i18n="All">All</option>
+                        <option value="verified" data-i18n="Verified">Verified</option>
+                        <option value="suggested" data-i18n="Suggested">Suggested</option>
+                        <option value="rejected" data-i18n="Rejected">Rejected</option>
+                    </select></label>
+                <label class="inline-field"><span data-i18n="Sport">Sport</span>
+                    <select class="input" id="evidence-sport" aria-label="Sport" data-i18n-aria-label="Sport">
+                        <option value="" data-i18n="All">All</option>
+                        <option value="football" data-i18n="Football">Football</option>
+                        <option value="basketball" data-i18n="Basketball">Basketball</option>
+                        <option value="tennis" data-i18n="Tennis">Tennis</option>
+                    </select></label>
+                <label class="search">
+                    <input class="input search-input" type="search" id="evidence-search"
+                           placeholder="Search team or league" data-i18n-placeholder="Search team or league" aria-label="Search groups" data-i18n-aria-label="Search groups">
+                </label>
+            </div>
+            <div class="evidence-pager">
+                <button type="button" class="btn btn-small btn-secondary" data-action="evidence-prev" data-i18n="Previous">Previous</button>
+                <span id="evidence-page" class="mono">—</span>
+                <button type="button" class="btn btn-small btn-secondary" data-action="evidence-next" data-i18n="Next">Next</button>
+            </div>
+        </div>
+        <div id="evidence-list" class="evidence-list">
+            <div class="empty-state">
+                <h2 class="empty-state-title" data-i18n="No groups loaded.">No groups loaded.</h2>
+                <p class="empty-state-desc" data-i18n="Open this tab to read the current scan's group summaries.">Open this tab to read the current scan's group summaries.</p>
+            </div>
+        </div>
+        <div id="evidence-detail" class="evidence-detail" hidden></div>
+    </section>
+
+    <!-- Other sports: separate from football, with its own sport filter. -->
+    <section id="other-panel" class="tab-panel" role="tabpanel" aria-labelledby="other-tab"
+             aria-hidden="true" data-tab-panel="other" hidden>
+        <div class="kpis" aria-label="Other sports summary" data-i18n-aria-label="Other sports summary">
+            <div class="kpi kpi-hero">
+                <span class="kpi-k" data-i18n="Best other-sport edge">Best other-sport edge</span>
+                <span class="kpi-v mono" id="other-kpi-best">—</span>
+                <span class="kpi-sub" id="other-kpi-sports" data-i18n="none yet">none yet</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-k" data-i18n="Surebets">Surebets</span>
+                <span class="kpi-v mono" id="other-kpi-count">0</span>
+                <span class="kpi-sub" data-i18n="basketball and tennis">basketball and tennis</span>
+            </div>
+        </div>
+        <div class="filters">
+            <label class="inline-field">
+                <span data-i18n="Sport">Sport</span>
+                <select class="input" id="other-sport-filter" aria-label="Sport" data-i18n-aria-label="Sport">
+                    <option value="all" data-i18n="All other sports">All other sports</option>
+                </select>
+            </label>
+            <label class="search">
+                <input class="input search-input" type="search" id="other-search"
+                       placeholder="Search team, player or league" data-i18n-placeholder="Search team, player or league" aria-label="Search other sports" data-i18n-aria-label="Search other sports">
+            </label>
+            <label class="inline-field" title="Hide surebets below this profit" data-i18n-title="Hide surebets below this profit">
+                <span data-i18n="Min">Min</span>
+                <input class="input input-narrow mono" type="number" id="other-profit"
+                       value="0.5" min="0" max="50" step="0.1">
+                <span>%</span>
+            </label>
+        </div>
+        <div class="results-grid" id="other-grid" role="listbox" tabindex="0" aria-label="Other sports surebets" data-i18n-aria-label="Other sports surebets"></div>
+        <div class="empty-state" id="other-empty">
+            <h2 class="empty-state-title" data-i18n="No other-sport surebets in this scan">No other-sport surebets in this scan</h2>
+            <p class="empty-state-desc" data-i18n="Basketball and tennis are scanned in both Upcoming and Live. Football stays in the Surebets tab.">Basketball and tennis are scanned in both Upcoming and Live. Football stays in the Surebets tab.</p>
+        </div>
+    </section>
+
+</main>
+
+<!-- Settings drawer -->
+<div class="drawer-backdrop" id="settings-backdrop" data-action="toggle-settings" data-open="false" hidden></div>
+<aside class="drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-label="Settings" data-i18n-aria-label="Settings" hidden>
+    <div class="drawer-head">
+        <h2 id="settings-title" data-i18n="Settings">Settings</h2>
+        <button class="btn btn-icon btn-ghost" data-action="toggle-settings" data-open="false" aria-label="Close settings" data-i18n-aria-label="Close settings">✕</button>
+    </div>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Language">Language</h3>
+        <label class="field"><span data-i18n="Interface language">Interface language</span>
+            <select class="input" id="filter-language">
+                <option value="en">English</option>
+                <option value="bs">Bosanski</option>
+            </select></label>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Appearance">Appearance</h3>
+        <p class="hint" data-i18n="Only the look changes; the data and the prices are the same in every style.">Only the look changes; the data and the prices are the same in every style.</p>
+        <div class="ui-styles" id="ui-styles" role="group" aria-label="Interface style" data-i18n-aria-label="Interface style">
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="classic" aria-pressed="true">
+                <span class="ui-swatch" data-swatch="classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="Classic">Classic</span>
+                <small data-i18n="The original list and bet slip">The original list and bet slip</small>
+            </button>
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="compact" aria-pressed="false">
+                <span class="ui-swatch" data-swatch="compact" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="Compact">Compact</span>
+                <small data-i18n="One dense line per surebet">One dense line per surebet</small>
+            </button>
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="terminal" aria-pressed="false">
+                <span class="ui-swatch" data-swatch="terminal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="Terminal">Terminal</span>
+                <small data-i18n="Monospace, square, no decoration">Monospace, square, no decoration</small>
+            </button>
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="sportsbook" aria-pressed="false">
+                <span class="ui-swatch" data-swatch="sportsbook" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="Betting shop">Betting shop</span>
+                <small data-i18n="Bold navy and yellow">Bold navy and yellow</small>
+            </button>
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="cards" aria-pressed="false">
+                <span class="ui-swatch" data-swatch="cards" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="Cards">Cards</span>
+                <small data-i18n="A grid of tiles instead of a list">A grid of tiles instead of a list</small>
+            </button>
+            <button type="button" class="ui-style" data-action="set-ui-style" data-ui-style="contrast" aria-pressed="false">
+                <span class="ui-swatch" data-swatch="contrast" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span data-i18n="High contrast">High contrast</span>
+                <small data-i18n="Strong borders and larger text">Strong borders and larger text</small>
+            </button>
+        </div>
+        <label class="field"><span data-i18n="Theme">Theme</span>
+            <select class="input" id="filter-theme">
+                <option value="system" data-i18n="Follow the system">Follow the system</option>
+                <option value="light" data-i18n="Light">Light</option>
+                <option value="dark" data-i18n="Dark">Dark</option>
+            </select></label>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Staking">Staking</h3>
+        <label class="field"><span data-i18n="Default total stake (KM)">Default total stake (KM)</span>
+            <input class="input mono" type="number" id="filter-investment" value="100" min="1" max="100000" step="10"></label>
+        <label class="field"><span data-i18n="Round stakes to">Round stakes to</span>
+            <select class="input" id="filter-rounding">
+                <option value="1" data-i18n="Whole KM (recommended)">Whole KM (recommended)</option>
+                <option value="5" data-i18n="Nearest 5 KM">Nearest 5 KM</option>
+                <option value="exact" data-i18n="Exact (2 decimals)">Exact (2 decimals)</option>
+            </select></label>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Scanning">Scanning</h3>
+        <label class="field"><span data-i18n="Rescan automatically">Rescan automatically</span>
+            <select class="input" id="filter-autorescan">
+                <option value="0" data-i18n="Off">Off</option>
+                <option value="2" data-i18n="Every 2 min">Every 2 min</option>
+                <option value="5" data-i18n="Every 5 min">Every 5 min</option>
+                <option value="10" data-i18n="Every 10 min">Every 10 min</option>
+            </select></label>
+        <p class="hint" data-i18n="This timer runs in this browser tab only. It stops when the tab is closed or the computer sleeps.">This timer runs in this browser tab only. It stops when the tab is closed or the computer sleeps.</p>
+        <label class="field"><span data-i18n="Server scans upcoming matches">Server scans upcoming matches</span>
+            <select class="input" id="server-schedule-select">
+                <option value="0" data-i18n="Off">Off</option>
+                <option value="10" data-i18n="Every 10 min">Every 10 min</option>
+                <option value="15" data-i18n="Every 15 min">Every 15 min</option>
+                <option value="30" data-i18n="Every 30 min">Every 30 min</option>
+                <option value="60" data-i18n="Every 60 min">Every 60 min</option>
+            </select></label>
+        <p class="hint" data-i18n="Runs on the server, also with this page closed. Each scan reads every enabled bookmaker (about 150 requests on 2026-11-21).">Runs on the server, also with this page closed. Each scan reads every enabled bookmaker (about 150 requests on 2026-11-21).</p>
+        <p class="hint" id="server-schedule"></p>
+        <label class="field field-check"><input type="checkbox" id="sound-toggle"> <span data-i18n="Chime on a new surebet">Chime on a new surebet</span></label>
+        <label class="field"><span data-i18n="Alert me from">Alert me from</span>
+            <select class="input" id="alert-threshold">
+                <option value="1" data-i18n="1 %">1 %</option>
+                <option value="2" data-i18n="2 %">2 %</option>
+                <option value="3" selected data-i18n="3 %">3 %</option>
+                <option value="5" data-i18n="5 %">5 %</option>
+            </select></label>
+        <button class="btn btn-secondary btn-small" id="notify-btn" data-action="enable-notifications" data-i18n="Enable browser alerts">Enable browser alerts</button>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Alerts">Alerts</h3>
+        <p class="hint" id="alerts-status"></p>
+        <button class="btn btn-secondary btn-small" id="alerts-test-btn" data-action="send-test-alert" data-i18n="Send test alert" hidden>Send test alert</button>
+    </section>
+
+    <section class="drawer-section" id="ticket-filler-section">
+        <h3 data-i18n="Ticket filler">Ticket filler</h3>
+        <p class="hint" data-i18n="Drag this link to your bookmarks bar once. On a leg, press Fill ticket; on the bookmaker's page, click the bookmark. It puts the pick on the slip and types the stake. It never places the bet: you check the slip and place it yourself.">Drag this link to your bookmarks bar once. On a leg, press Fill ticket; on the bookmaker's page, click the bookmark. It puts the pick on the slip and types the stake. It never places the bet: you check the slip and place it yourself.</p>
+        <a class="btn btn-secondary btn-small bookmarklet-link" id="bookmarklet-link" href="#" draggable="true" aria-disabled="true" data-action="bookmarklet-hint" data-i18n="BH_Arb fill">BH_Arb fill</a>
+        <p class="hint" data-i18n="Firefox: if the bookmark asks for a leg code, paste it (Fill ticket copied it). SportPlus needs two clicks: the page reloads after the first.">Firefox: if the bookmark asks for a leg code, paste it (Fill ticket copied it). SportPlus needs two clicks: the page reloads after the first.</p>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Bookmakers">Bookmakers</h3>
+        <p class="hint" data-i18n="Turned-off books are skipped by the next scan.">Turned-off books are skipped by the next scan.</p>
+        <div class="chips" id="bookie-chips"></div>
+    </section>
+
+    <!-- Hidden until /api/config lists an experimental market (loadConfig). -->
+    <section class="drawer-section" id="experimental-section" hidden>
+        <h3 data-i18n="Experimental markets">Experimental markets</h3>
+        <p class="hint" data-i18n="Applied on the next scan.">Applied on the next scan.</p>
+        <div id="experimental-checks">
+            <label class="field field-check exp-check" data-market="first_half_1x2"><input type="checkbox" value="first_half_1x2"> <span data-i18n="1st half 1X2">1st half 1X2</span></label>
+            <label class="field field-check exp-check" data-market="first_half_ou"><input type="checkbox" value="first_half_ou"> <span data-i18n="1st half Over/Under">1st half Over/Under</span></label>
+            <label class="field field-check exp-check" data-market="second_half_ou"><input type="checkbox" value="second_half_ou"> <span data-i18n="2nd half Over/Under">2nd half Over/Under</span></label>
+            <label class="field field-check exp-check" data-market="asian_handicap"><input type="checkbox" value="asian_handicap"> <span data-i18n="Asian handicap">Asian handicap</span></label>
+        </div>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Diagnostics">Diagnostics</h3>
+        <div class="sweep-control">
+            <label class="field"><span data-i18n="Link sweep book">Link sweep book</span>
+                <select class="input" id="sweep-book"></select></label>
+            <label class="field"><span data-i18n="Feed">Feed</span>
+                <select class="input" id="sweep-mode">
+                    <option value="prematch" data-i18n="Prematch">Prematch</option>
+                    <option value="live" data-i18n="Live">Live</option>
+                </select></label>
+            <button class="btn btn-secondary btn-small" data-action="sweep-links" data-i18n="Sweep links">Sweep links</button>
+            <p class="hint" id="sweep-status" aria-live="polite" data-i18n="Calls verify-links until every event is decided.">Calls verify-links until every event is decided.</p>
+        </div>
+        <p class="hint" id="bet-summary" data-i18n="No logged bets in the last 30 days.">No logged bets in the last 30 days.</p>
+        <div class="health-bar" id="health-bar" hidden></div>
+        <p class="drawer-links">
+            <a href="/api/debug/report" target="_blank" rel="noopener" data-action="open-report" data-report-url="/api/debug/report" data-i18n="Match report">Match report</a>
+            <a href="/api/bets/export.csv?days=30" data-action="bets-export" data-i18n="Export bets CSV">Export bets CSV</a>
+            <a href="/api/health" target="_blank" rel="noopener" data-i18n="Health">Health</a>
+            <a href="/docs" target="_blank" rel="noopener" data-i18n="API docs">API docs</a>
+        </p>
+    </section>
+
+    <section class="drawer-section">
+        <h3 data-i18n="Server">Server</h3>
+        <p class="hint" data-i18n-html="true" data-i18n="Stops the scanner on this computer. Start it again with &lt;span class=&quot;mono&quot;&gt;Start Surebet.bat&lt;/span&gt; (Windows) or &lt;span class=&quot;mono&quot;&gt;./start.sh&lt;/span&gt; (Linux, macOS).">Stops the scanner on this computer. Start it again with <span class="mono">Start Surebet.bat</span> (Windows) or <span class="mono">./start.sh</span> (Linux, macOS).</p>
+        <button class="btn btn-danger" id="shutdown-btn" data-action="shutdown-server" data-i18n="Stop server">Stop server</button>
+        <p class="hint mono" id="app-version"></p>
+    </section>
+</aside>
+
+<div class="stopped-screen" id="stopped-screen" hidden>
+    <div class="stopped-card">
+        <h2 data-i18n="Server stopped">Server stopped</h2>
+        <p data-i18n-html="true" data-i18n="The scanner is off. Double-click &lt;span class=&quot;mono&quot;&gt;Start Surebet.bat&lt;/span&gt; (Windows) or &lt;span class=&quot;mono&quot;&gt;./start.sh&lt;/span&gt; (Linux, macOS) in the project folder to start it again.">The scanner is off. Double-click <span class="mono">Start Surebet.bat</span> (Windows) or <span class="mono">./start.sh</span> (Linux, macOS) in the project folder to start it again.</p>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/js/i18n.js?v=__ASSET_V__" nonce="__CSP_NONCE__"></script>
+<script src="/js/app.js?v=__ASSET_V__" nonce="__CSP_NONCE__"></script>
+</body>
+</html>
