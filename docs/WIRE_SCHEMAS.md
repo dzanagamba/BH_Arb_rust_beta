@@ -81,8 +81,7 @@ to see it.
 ### MDShop (SR4-3)
 
 `NSoftResponse` / `NSoftEvent` / `NSoftBet` / `NSoftOutcome`, validated by
-`validate_response()` in `_parse_sport` (one call per sport response) and by
-`validate_bets()` on the `bets` array both dated fixtures freeze. A failure
+`validate_response()` in `_parse_sport` (one call per sport response). A failure
 drops the whole book.
 
 ### Mozzartbet (SR4-3b, SR12-6)
@@ -116,17 +115,16 @@ parser. A row that names an event outside its batch, or a row without teams,
 kickoff or competition, is `schema_drift`. A drifted, rate-limited or blocked
 batch drops the whole book instead of leaving the other events priced.
 
-The SR4-3b models (`MozzartGame` / `MozzartSubgame` / `MozzartOdd`, wrapped by
-`validate_mozzart_offer()` and `validate_mozzart_page()`) froze the
+The SR4-3b models (`MozzartGame` / `MozzartSubgame` / `MozzartOdd`, and the
+`MozzartMatch` / `MozzartOffer` / `MozzartMatchesPage` envelopes) froze the
 mozzartbet.ba endpoints the browser era called (`POST /betting/match/{id}` and
-`POST /betting/matches`). The adapter no longer calls those endpoints or
-validators; the models stay as the frozen schema of the platform's odds row,
-which the re-keyed rows reuse. That era's measurement stands: an unpriced pick
-omitted the `value` key entirely (measured 2026-11-08: 105 of 518 rows in one
-offer; SR4-10). Its list *item* shell was never captured or modelled.
+`POST /betting/matches`). The adapter no longer calls those endpoints; the
+models stay as the frozen schema of the platform's odds row, which the re-keyed
+rows reuse in shape. That era's measurement stands: an unpriced pick omitted
+the `value` key entirely (measured 2026-11-08: 105 of 518 rows in one offer;
+SR4-10). Its list *item* shell was never captured or modelled.
 
-Tests: `tests/test_wire_schemas_mozzart_ba.py` (portal API) and
-`tests/test_wire_schemas_mozzartbet.py` (the platform odds row).
+Tests: `tests/test_wire_schemas_mozzart_ba.py` (portal API).
 
 ### Admiralbet (SR4-3c)
 
@@ -170,13 +168,12 @@ field. Two envelopes wrap that map:
   drifted row or a failed batch (SR10-4) raises instead of silently keeping the
   desk odds.
 
-`validate_betole_offer_map()` validates the captured `bets` map directly. The
-map **keys are pick codes, not field names**, so they are data rather than an
-allow-list: every code is accepted (the parser's `record_unmapped` tracks the
-ones it cannot price) and the unmapped `284` control stays in the capture. The
-**values** are the pricing surface: a string or boolean price is drift, an
-integer is accepted, and a `null` pick is kept because the parser already reads
-it as "no price".
+The captured `bets` map **keys are pick codes, not field names**, so they are
+data rather than an allow-list: every code is accepted (the parser's
+`record_unmapped` tracks the ones it cannot price) and the unmapped `284`
+control stays in the capture. The **values** are the pricing surface: a string
+or boolean price is drift, an integer is accepted, and a `null` pick is kept
+because the parser already reads it as "no price".
 
 The desk *event* shell (teams, kickoff, live flags) has no dated capture, so it
 stays unmodelled: its keys are neither rejected nor counted, and a renamed team
@@ -195,8 +192,6 @@ number. The entry object (`MbetOdd`) carries `value`, `market_key`,
 for every key (values may be null), so they are required — a renamed `value` or
 status field is drift instead of an odd the parser reads as suspended.
 
-- `validate_mbet_odds()` validates the captured `bets` map directly, so both
-  dated fixtures (prematch and live) prove it.
 - `validate_mbet_response()` validates the envelope (`events` required) and
   every event's odds map; it runs in `_decode_page`, which `fetch_and_parse`'s
   page fetch calls right after the response arrives.
@@ -250,10 +245,10 @@ definition rows (`lookup`). Each model maps its positional list through a
 - `PremierSetTipVar` — `sport_id`, `set_tip_id`, `var_id`, `line` (column 9).
 - `PremierSetTipTip` — `sport_id`, `set_tip_id`, `tip_id`, `code` (column 4).
 
-`validate_premier_odds` and `validate_premier_lookup` are the fixture entry
-points. `_sync_call` runs `validate_premier_sync` (through `_decode_sync`, in a
+`_sync_call` runs `validate_premier_sync` (through `_decode_sync`, in a
 worker thread): a **full** sync must be a `[sections]` list with at least ten
-slots (each slot a list) and its sections 7/8/9 are typed; a **delta** sync carries five positional tables (execRes 5
+slots (each slot a list) and its sections 7/8/9 are typed; a **delta** sync
+carries five positional tables (execRes 5
 columns, dogVar 14, dogTipK odds 9, dogLiveScore 43, scalars) and omits the
 empty ones, so a section is typed as odds only when at least one row has the
 dogTipK shape. Every row of a recognised odds section is then validated, so a
@@ -284,7 +279,7 @@ shell around it. The same row arrives in three envelopes:
 - `WwinHeaderBetsPage` — `{"bets": [{"<eventId>": bet}]}`; the event id is data,
   not a field name.
 
-`validate_wwin_bets` is the fixture entry point. `validate_wwin_events` runs on
+`validate_wwin_events` runs on
 each events page (it requires the mode's page key and validates every event's
 `bets`) and `validate_wwin_header_bets` on each live `headerBets` page, all
 immediately after the body is decoded. Response bodies are classified by shape
@@ -316,13 +311,13 @@ typed part; the event shell stays unmodelled.
 - `MaxbetMarket` — `id`, `name`, `specifiers` (optional: line-less markets omit
   the key) and `outcomes`.
 
-`validate_maxbet_odds` is the fixture entry point; `validate_maxbet_events` runs
-in `fetch_and_parse` immediately after `response.json()` and validates the bare
-list and every event's `odds`. A non-JSON body, a non-list response, a
-non-object event or a drifted market/outcome row raises `SCHEMA_DRIFT` and the
-book drops out. Unknown keys are counted at `level="market"`, `"specifiers"`
-and `"outcome"`. A renamed specifier on a totals market degrades to "no line"
-rather than drift, because line-less markets legitimately omit `specifiers`.
+`validate_maxbet_events` runs in `fetch_and_parse` immediately after
+`response.json()` and validates the bare list and every event's `odds`. A
+non-JSON body, a non-list response, a non-object event or a drifted
+market/outcome row raises `SCHEMA_DRIFT` and the book drops out. Unknown keys
+are counted at `level="market"`, `"specifiers"` and `"outcome"`. A renamed
+specifier on a totals market degrades to "no line" rather than drift, because
+line-less markets legitimately omit `specifiers`.
 
 Tests: `tests/test_wire_schemas_maxbet.py`.
 

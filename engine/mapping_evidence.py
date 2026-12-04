@@ -250,11 +250,6 @@ def league_equivalence_key(left: str, right: str) -> str:
     return "|".join(sorted((left.strip(), right.strip())))
 
 
-def market_mapping_key(bookmaker: str, mode: str, source_id: object, labels: list[str] | None = None) -> str:
-    label_key = ",".join(sorted(label.strip() for label in (labels or []) if label.strip()))
-    return f"{bookmaker}|{mode}|{source_id}|{label_key}"
-
-
 def _confidence(evidence: list[Evidence]) -> float:
     if not evidence:
         return 0.0

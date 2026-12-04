@@ -14,8 +14,8 @@ two code paths each launched one. This module owns a per-scan pool instead:
   replaced when the age limit is reached.
 
 ``run_scan`` opens the pool around the scraping gather, so a scan shares one
-browser. A standalone ``scrape()`` (a probe, a capture script, a test) has no
-active pool and gets a private one-shot pool from ``browser_session()``.
+browser. A standalone probe or capture script has no active pool; it calls
+``launch_browser()`` directly.
 
 The deep-link verifier does not use the scan pool: it calls ``launch_browser()``
 directly, keeping its own isolated context so a scraper session can never

@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 from pathlib import Path
 from typing import Any
 
@@ -38,9 +37,7 @@ import respx
 
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
-    METRIC_UNKNOWN_KEYS,
     validate_maxbet_events,
-    validate_maxbet_odds,
 )
 from server.observability import metrics
 
@@ -98,16 +95,6 @@ def _scrape(payload: Any, *, live: bool = False, raw: bytes | None = None):
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_every_maxbet_fixture_satisfies_the_strict_schema(mode):
-    capture = _capture(mode)
-
-    markets = validate_maxbet_odds(capture["bets"])
-
-    assert len(markets) == len(capture["bets"])
-    assert {market.id for market in markets} == {bet["id"] for bet in capture["bets"]}
-
-
-@pytest.mark.parametrize("mode", MODES)
 def test_the_matches_envelope_accepts_the_captured_odds(mode):
     capture = _capture(mode)
 
@@ -115,120 +102,6 @@ def test_the_matches_envelope_accepts_the_captured_odds(mode):
 
     assert len(events) == 1
     assert "bh_wire_unknown_keys_total" not in metrics.render()
-
-
-def test_a_renamed_price_field_is_schema_drift():
-    capture = _capture()
-    outcome = capture["bets"][0]["outcomes"][0]
-    outcome["price"] = outcome.pop("oddValue")
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_maxbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "oddValue" in str(caught.value)
-
-
-def test_a_string_price_is_never_coerced():
-    capture = _capture()
-    capture["bets"][0]["outcomes"][0]["oddValue"] = "4.0"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_maxbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "oddValue" in str(caught.value)
-
-
-def test_a_null_price_is_accepted_because_the_parser_already_drops_it():
-    capture = _capture()
-    capture["bets"][0]["outcomes"][0]["oddValue"] = None
-
-    markets = validate_maxbet_odds(capture["bets"])
-
-    assert markets[0].outcomes[0].oddValue is None
-
-
-def test_a_missing_outcome_id_is_schema_drift():
-    capture = _capture()
-    del capture["bets"][0]["outcomes"][0]["outcomeId"]
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_maxbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "outcomeId" in str(caught.value)
-
-
-def test_a_string_status_is_schema_drift():
-    capture = _capture()
-    capture["bets"][0]["outcomes"][0]["status"] = "0"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_maxbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "status" in str(caught.value)
-
-
-def test_a_string_market_id_is_schema_drift():
-    capture = _capture()
-    capture["bets"][0]["id"] = "17"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_maxbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "id" in str(caught.value)
-
-
-def test_an_integer_price_is_accepted_without_becoming_a_string():
-    markets = validate_maxbet_odds(
-        [
-            {
-                "id": 1,
-                "name": "Konačan ishod",
-                "outcomes": [
-                    {
-                        "outcome": "1",
-                        "outcomeId": "1001",
-                        "status": 0,
-                        "oddValue": 2,
-                        "marketAvailableForBetting": True,
-                    }
-                ],
-            }
-        ]
-    )
-
-    assert markets[0].outcomes[0].oddValue == 2.0
-
-
-def test_unknown_keys_are_kept_counted_and_logged(caplog):
-    capture = _capture()
-    capture["bets"][0]["brandNewMarketField"] = 1
-    capture["bets"][0]["outcomes"][0]["brandNewOutcomeField"] = "x"
-    capture["bets"][0]["specifiers"]["brandNewSpecifierField"] = "y"
-
-    with caplog.at_level(logging.INFO, logger="scrapers.wire_schemas"):
-        markets = validate_maxbet_odds(capture["bets"])
-
-    assert len(markets) == len(capture["bets"])
-    assert markets[0].model_extra["brandNewMarketField"] == 1
-    text = metrics.render()
-    assert (
-        'bh_wire_unknown_keys_total{book="maxbet",field="brandNewMarketField",'
-        'level="market"} 1' in text
-    )
-    assert (
-        'bh_wire_unknown_keys_total{book="maxbet",field="brandNewOutcomeField",'
-        'level="outcome"} 1' in text
-    )
-    assert (
-        'bh_wire_unknown_keys_total{book="maxbet",field="brandNewSpecifierField",'
-        'level="specifiers"} 1' in text
-    )
-    assert "brandNewMarketField" in caplog.text
 
 
 def test_a_non_list_matches_response_is_drift():
@@ -286,13 +159,3 @@ def test_a_non_json_body_in_the_real_scrape_is_drift():
         _scrape(None, raw=b"<html>not json</html>")
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_the_metric_name_is_the_documented_one():
-    capture = _capture()
-    capture["bets"][0]["brandNewMarketField"] = 1
-
-    validate_maxbet_odds(capture["bets"])
-
-    counters, _gauges = metrics.snapshot()
-    assert METRIC_UNKNOWN_KEYS in counters

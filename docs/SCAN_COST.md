@@ -17,7 +17,7 @@ the active book through a context variable:
 | `elapsed_seconds` | The scan's real duration: latest book finish − earliest book start
   (M10-8). The books run concurrently, so this is the number to read first. |
 | `browser_seconds` | Playwright start + Chromium launch + context setup, or `null` with a "book does not use a browser" reason. Since SR12-6 no book uses a browser, so every book reports `null`. |
-| `requests` | HTTP requests made through `fetch_with_retry` (every book since SR12-6, including Premier's JSON-RPC call). The dormant browser path's `scrapers.base.goto` and in-page `measured_api_get/post` (SR4-8a) still count when a browser book returns. |
+| `requests` | HTTP requests made through `fetch_with_retry` (every book since SR12-6, including Premier's JSON-RPC call). `scrapers.base.goto` still counts a standalone navigation. |
 | `bytes` | Sum of readable response bodies, or `null` when the size is unavailable. |
 | `outcome` | Historical label: `success`, `empty`, `parse_error`, `blocked` or `skipped`. |
 | `kind` | SR2-1 taxonomy: `ok`, `empty`, `blocked`, `rate_limited`, `timeout`, `transport`, `upstream_5xx`, `parse_error`, `schema_drift` or `skipped`. |

@@ -27,14 +27,6 @@ def implied_sum(odds: Sequence[float]) -> float:
     return sum(1.0 / float(value) for value in odds)
 
 
-def exact_profit_percent(odds: Sequence[float]) -> float:
-    """Profit percent implied by the served odds, before stake rounding."""
-    margin = implied_sum(odds)
-    if margin <= 0:
-        return 0.0
-    return (1.0 / margin - 1.0) * 100.0
-
-
 def round_stake(value: float, rounding: RoundingMode | str = "exact") -> float:
     """Round a stake with the same three modes the dashboard offers."""
     if rounding == "1":

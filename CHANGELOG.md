@@ -7,6 +7,28 @@ Settings → Server.
 
 ## [Unreleased]
 
+- Dead-code sweep (2026-12-04): the reachability audit
+  (`docs/REACHABILITY_REPORT.md`) removed every production helper that only
+  tests reached: five Python helpers (`mapping_learner._delta_minutes`,
+  `pricing_invariant.exact_profit_percent`,
+  `mapping_evidence.market_mapping_key`, `errors.is_failure_kind` with
+  `_NON_FAILURE_KINDS`, `structural_drift.optional_paths`), the dormant
+  browser page-fetch cluster in `scrapers/base.py` (with three test files),
+  the whole forensics capture subsystem (module, `FORENSICS_*` settings,
+  failure-note wiring, and its test), `market_consensus.compare` (with its
+  test), and the Rust items `evidence::market_mapping_key`,
+  `arbitrage::{exact_profit_percent, leg_payout, rounded_stakes,
+  round_stake}`,
+  `candidates::name_score`, `matcher::{candidate_ledger,
+  _calculate_confidence}`, `guards::{explain_outliers, lift_recovery,
+  evaluate_stale_prices}`, `diagnostics::build_mapping_coverage`,
+  `deeplinks::{declares_no_event_id, declares_route_pattern_verified,
+  declaration_audit, effective_deeplink_declarations,
+  deeplink_declaration_source}` and `sports::display_name`, with the private
+  helpers they orphaned. A round-3 pass then removed the eleven fixture-time
+  wire-schema validators in `scrapers/wire_schemas.py` (their runtime
+  counterparts stay), their 69 tests, and two dead CSS selectors. No
+  behaviour change.
 - Docs now match the Rust default engine. The upgrade steps
   (`docs/DEPLOYMENT.md`) rebuild `target/release/bh-arb-rust` after a
   `git pull` — a pulled checkout does not rebuild it, and a stale binary keeps

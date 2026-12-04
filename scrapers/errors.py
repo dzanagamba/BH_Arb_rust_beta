@@ -108,10 +108,6 @@ _OUTCOME_KINDS: dict[str, ScrapeKind] = {
     "skipped": ScrapeKind.SKIPPED,
 }
 
-_NON_FAILURE_KINDS = frozenset(
-    {ScrapeKind.OK, ScrapeKind.EMPTY, ScrapeKind.SKIPPED}
-)
-
 
 def legacy_outcome(kind: ScrapeKind | str) -> str:
     """Map a kind onto the historical ``outcome`` label."""
@@ -124,14 +120,6 @@ def legacy_outcome(kind: ScrapeKind | str) -> str:
 def kind_for_outcome(outcome: str) -> ScrapeKind:
     """Recover a kind for a record written before this taxonomy existed."""
     return _OUTCOME_KINDS.get(str(outcome), ScrapeKind.PARSE_ERROR)
-
-
-def is_failure_kind(kind: ScrapeKind | str) -> bool:
-    """True for a kind that counts against a book's health."""
-    try:
-        return ScrapeKind(kind) not in _NON_FAILURE_KINDS
-    except ValueError:
-        return True
 
 
 def _status_of(response: Any) -> int:
@@ -220,7 +208,6 @@ __all__ = [
     "classify_response",
     "classify_scrape",
     "header_value",
-    "is_failure_kind",
     "kind_for_outcome",
     "legacy_outcome",
 ]

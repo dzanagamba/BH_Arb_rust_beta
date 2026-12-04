@@ -39,7 +39,7 @@ normal suite keeps its runtime.
 ## What the invariants say
 
 * **Implied sum / profit identity.** `implied_sum` is exactly `sum(1/odds)`;
-  `exact_profit_percent` is derived only from that margin; the served
+  the exact profit percent is derived only from that margin; the served
   `total_margin` is its four-decimal form and `raw_margin` is the exact value.
 * **Stake split worst case.** For a verified group, the best combination uses
   distinct bookmakers and distinct price sources, and the proportional split

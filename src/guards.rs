@@ -70,16 +70,6 @@ fn elapsed_ms(started: Instant) -> f64 {
     started.elapsed().as_secs_f64() * 1000.0
 }
 
-fn python_datetime_text(epoch: f64) -> String {
-    let datetime = datetime_utc(epoch);
-    let mut text = datetime.format("%Y-%m-%d %H:%M:%S").to_string();
-    let micros = datetime.timestamp_subsec_micros();
-    if micros != 0 {
-        text.push_str(&format!(".{micros:06}"));
-    }
-    text
-}
-
 fn json_number(value: &Value) -> Option<f64> {
     match value {
         Value::Number(number) => number.as_f64(),
@@ -506,28 +496,6 @@ fn mark_stale(market: &mut Market, odd_index: usize, reasons: &[String]) {
         }
     }
     market.stale_reason = combined.join(",");
-}
-
-/// Update the bounded observation store and mark every refused outcome and its
-/// containing market. Existing stale marks are never cleared by a later fresh
-/// observation; the caller starts each scan with newly parsed rows.
-pub fn evaluate_stale_prices(
-    groups: &mut [MatchGroup],
-    previous_store: &Value,
-    mode: &str,
-    now_epoch: f64,
-    ttl_sec: i64,
-    sources: GuardSources<'_>,
-) -> StalePriceResult {
-    evaluate_stale_prices_with_policy(
-        groups,
-        previous_store,
-        mode,
-        now_epoch,
-        ttl_sec,
-        StalePricePolicy::default(),
-        sources,
-    )
 }
 
 /// The Python function's test/config seams for the unchanged-scan threshold,
@@ -1121,11 +1089,6 @@ fn median(values: &mut [f64]) -> f64 {
     }
 }
 
-fn upper_median(values: &mut [f64]) -> f64 {
-    values.sort_by(f64::total_cmp);
-    values[values.len() / 2]
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConsensusResult {
     pub status: String,
@@ -1220,7 +1183,6 @@ pub fn compare_market_consensus(
     }
 }
 
-type ConsensusMarketKey = (String, String, String);
 type OutlierMarketKey = (String, String, String, String);
 
 /// Return outlier rows and the number of group/market comparisons. A comparison
@@ -1763,39 +1725,6 @@ pub fn is_recovering(entry: &Value) -> bool {
             == Some("recovering")
 }
 
-/// End a recovery streak by operator action. A current fault is not liftable.
-pub fn lift_recovery(entry: &Value, now_epoch: f64) -> Option<Value> {
-    if !is_recovering(entry) {
-        return None;
-    }
-    let mut lifted = entry.as_object()?.clone();
-    let stamp = iso_naive(now_epoch);
-    lifted.insert("state".to_owned(), json!("healthy"));
-    lifted.insert("reasons".to_owned(), json!([]));
-    lifted.insert(
-        "reason".to_owned(),
-        json!("healthy feed (recovery lifted by the operator)"),
-    );
-    lifted.insert(
-        "consecutive_healthy_scans".to_owned(),
-        json!(
-            json_integer(entry.get("consecutive_healthy_scans")).max(FEED_INTEGRITY_RECOVERY_SCANS)
-        ),
-    );
-    lifted.insert("lifted_at".to_owned(), Value::String(stamp.clone()));
-    let mut history = entry
-        .get("history")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    append_history(
-        &mut history,
-        json!({"scan_time": stamp, "state": "healthy", "reasons": ["manual_lift"]}),
-    );
-    lifted.insert("history".to_owned(), Value::Array(history));
-    Some(Value::Object(lifted))
-}
-
 pub fn quarantined_books(scorecard: &Value) -> BTreeSet<String> {
     scorecard
         .as_object()
@@ -1898,224 +1827,31 @@ pub fn filter_price_outliers(
 // Operator-facing outlier explanations (scripts/price_check.py --explain)
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone)]
-struct ExplanationEntry {
-    source: String,
-    book: String,
-    home: String,
-    away: String,
-    probs: IndexMap<String, f64>,
-    fetched_at: Option<f64>,
-    source_updated_at: Option<f64>,
-}
-
-fn line_of(market_type: &str) -> Option<f64> {
-    let tail = market_type
-        .strip_prefix("over_under_")
-        .or_else(|| market_type.strip_prefix("first_half_over_under_"))?;
-    let parts: Vec<&str> = tail.rsplit('_').take(2).collect();
-    (parts.len() == 2)
-        .then(|| format!("{}.{}", parts[1], parts[0]).parse::<f64>().ok())
-        .flatten()
-}
-
-/// Explain each outlier with its source, timestamps and deterministic flags.
-/// These classifications are diagnostics only; they never excuse a price.
-pub fn explain_outliers(
-    groups: &[MatchGroup],
-    threshold: f64,
-    sources: GuardSources<'_>,
-) -> Vec<Value> {
-    let mut explained = Vec::new();
-    for group in groups {
-        let mut boards: IndexMap<ConsensusMarketKey, Vec<ExplanationEntry>> = IndexMap::new();
-        for listing in &group.matches {
-            for market in &listing.markets {
-                let Some(probs) = devigged(market) else {
-                    continue;
-                };
-                let key = (
-                    market.market_type.clone(),
-                    market.settlement.clone(),
-                    market.period.clone(),
-                );
-                boards.entry(key).or_default().push(ExplanationEntry {
-                    source: sources.price_source(&listing.bookmaker),
-                    book: listing.bookmaker.clone(),
-                    home: listing.home_team.clone(),
-                    away: listing.away_team.clone(),
-                    probs,
-                    fetched_at: listing.fetched_at.as_deref().and_then(parse_timestamp),
-                    source_updated_at: market
-                        .source_updated_at
-                        .as_deref()
-                        .and_then(parse_timestamp),
-                });
-            }
-        }
-
-        for (key, entries) in &boards {
-            let source_count = entries
-                .iter()
-                .map(|entry| entry.source.as_str())
-                .collect::<BTreeSet<_>>()
-                .len();
-            if source_count < 3 {
-                continue;
-            }
-            let labels: BTreeSet<&str> = entries
-                .iter()
-                .flat_map(|entry| entry.probs.keys().map(String::as_str))
-                .collect();
-            let mut medians: IndexMap<String, f64> = IndexMap::new();
-            for label in &labels {
-                let mut values: Vec<f64> = entries
-                    .iter()
-                    .filter_map(|entry| entry.probs.get(*label).copied())
-                    .collect();
-                medians.insert((*label).to_owned(), upper_median(&mut values));
-            }
-            let mut gapped: Vec<(usize, String)> = Vec::new();
-            for (entry_index, entry) in entries.iter().enumerate() {
-                for (label, probability) in &entry.probs {
-                    if (probability - medians[label]).abs() > threshold {
-                        gapped.push((entry_index, label.clone()));
-                    }
-                }
-            }
-            if gapped.is_empty() {
-                continue;
-            }
-            let mut board_times: Vec<f64> = entries
-                .iter()
-                .filter_map(|entry| entry.fetched_at)
-                .collect();
-            let board_time = (!board_times.is_empty()).then(|| upper_median(&mut board_times));
-            let newest_updated = entries
-                .iter()
-                .filter_map(|entry| entry.source_updated_at)
-                .max_by(f64::total_cmp);
-            let own_line = line_of(&key.0);
-            let adjacent: Vec<ConsensusMarketKey> = boards
-                .keys()
-                .filter(|other| {
-                    own_line.is_some_and(|own_line| {
-                        other.1 == key.1
-                            && other.2 == key.2
-                            && line_of(&other.0).is_some_and(|line| {
-                                let difference = (line - own_line).abs();
-                                (0.5..=1.0).contains(&difference)
-                            })
-                    })
-                })
-                .cloned()
-                .collect();
-            let board_sources: BTreeSet<&str> = gapped
-                .iter()
-                .map(|(index, _)| entries[*index].source.as_str())
-                .collect();
-
-            for (entry_index, label) in gapped {
-                let entry = &entries[entry_index];
-                let mut flags = Vec::new();
-                if matches!(
-                    key.0.as_str(),
-                    "1x2" | "double_chance" | "handicap" | "moneyline"
-                ) && labels.len() == 2
-                {
-                    let other = labels.iter().find(|name| **name != label).copied();
-                    if let Some(other) = other {
-                        let median_swap = medians[other];
-                        if (entry.probs[&label] - median_swap).abs() <= threshold
-                            && (entry.probs[other] - medians[&label]).abs() <= threshold
-                            && (entry.probs[other] - medians[other]).abs() > threshold
-                        {
-                            flags.push("swap_suspect".to_owned());
-                        }
-                    }
-                }
-                if board_sources.len() == 1 && board_sources.contains(entry.source.as_str()) {
-                    flags.push("lone_source".to_owned());
-                }
-                if entries.iter().enumerate().any(|(index, other)| {
-                    index != entry_index
-                        && other.source == entry.source
-                        && other.probs.get(&label).is_some_and(|probability| {
-                            (probability - entry.probs[&label]).abs() < 1e-9
-                        })
-                }) {
-                    flags.push("twin_agrees".to_owned());
-                }
-                if board_time.is_some_and(|board_time| {
-                    entry
-                        .fetched_at
-                        .is_some_and(|fetched| board_time - fetched > 60.0)
-                }) || newest_updated.is_some_and(|newest| {
-                    entry
-                        .source_updated_at
-                        .is_some_and(|updated| updated < newest)
-                }) {
-                    flags.push("stale_suspect".to_owned());
-                }
-                let side = label
-                    .split_once(' ')
-                    .map_or(label.as_str(), |(side, _)| side);
-                'adjacent: for other_key in &adjacent {
-                    for other in &boards[other_key] {
-                        let twin_label = other
-                            .probs
-                            .keys()
-                            .find(|name| {
-                                name.split_once(' ').map_or(name.as_str(), |(side, _)| side) == side
-                            })
-                            .cloned();
-                        let Some(twin_label) = twin_label else {
-                            continue;
-                        };
-                        let mut neighbours: Vec<f64> = boards[other_key]
-                            .iter()
-                            .filter_map(|board| board.probs.get(&twin_label).copied())
-                            .collect();
-                        if !neighbours.is_empty()
-                            && (entry.probs[&label] - median(&mut neighbours)).abs() <= threshold
-                        {
-                            flags.push("line_suspect".to_owned());
-                            break 'adjacent;
-                        }
-                    }
-                }
-                explained.push(json!({
-                    "match": format!("{} - {}", group.canonical_home, group.canonical_away),
-                    "league": group.league,
-                    "market": key.0,
-                    "settlement": key.1,
-                    "period": key.2,
-                    "bookmaker": entry.book,
-                    "source": entry.source,
-                    "label": label,
-                    "prob": py_round(entry.probs[&label], 3),
-                    "median_others": py_round(medians[&label], 3),
-                    "gap": py_round(entry.probs[&label] - medians[&label], 3),
-                    "flags": flags,
-                    "listing": {"home": entry.home, "away": entry.away},
-                    "fetched_at": entry.fetched_at.map(python_datetime_text).unwrap_or_default(),
-                    "source_updated_at": entry.source_updated_at.map(python_datetime_text).unwrap_or_default(),
-                    "sources": entries.iter().map(|item| json!({
-                        "book": item.book,
-                        "source": item.source,
-                        "probs": item.probs.iter().map(|(name, value)| (name.clone(), json!(py_round(*value, 3)))).collect::<IndexMap<_, _>>(),
-                    })).collect::<Vec<_>>(),
-                }));
-            }
-        }
-    }
-    explained
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::models::OddsValue;
+
+    /// Test-only default-policy spelling, kept so the stale-price tests read
+    /// the same as the public API they describe.
+    fn evaluate_stale_prices(
+        groups: &mut [MatchGroup],
+        previous_store: &Value,
+        mode: &str,
+        now_epoch: f64,
+        ttl_sec: i64,
+        sources: GuardSources<'_>,
+    ) -> StalePriceResult {
+        evaluate_stale_prices_with_policy(
+            groups,
+            previous_store,
+            mode,
+            now_epoch,
+            ttl_sec,
+            StalePricePolicy::default(),
+            sources,
+        )
+    }
 
     const NOW: f64 = 1_795_867_200.0; // 2026-11-28T12:00:00Z
     const FRESH: &str = "2026-11-28T11:59:40";
@@ -3273,7 +3009,7 @@ mod tests {
     }
 
     #[test]
-    fn integrity_history_is_bounded_and_manual_lift_only_ends_recovery() {
+    fn integrity_history_is_bounded() {
         let capabilities = capabilities();
         let twins = MeasuredTwins::new();
         let healthy = listing("mbet", vec![market("btts", &[("GG", 1.9), ("NG", 1.9)])]);
@@ -3291,144 +3027,5 @@ mod tests {
             );
         }
         assert_eq!(previous["mbet"]["history"].as_array().unwrap().len(), 20);
-        let lifted = lift_recovery(
-            &json!({
-                "state": "quarantined",
-                "reasons": ["recovering"],
-                "consecutive_healthy_scans": 1,
-                "history": [],
-            }),
-            NOW,
-        )
-        .unwrap();
-        assert_eq!(lifted["state"], "healthy");
-        assert_eq!(lifted["reasons"], json!([]));
-        assert_eq!(lifted["consecutive_healthy_scans"], 3);
-        assert_eq!(lifted["history"][0]["reasons"], json!(["manual_lift"]));
-        assert!(lift_recovery(
-            &json!({"state": "quarantined", "reasons": ["stale_prices"]}),
-            NOW
-        )
-        .is_none());
-    }
-
-    #[test]
-    fn outlier_explanations_classify_without_excusing() {
-        let capabilities = capabilities();
-        let twins = MeasuredTwins::new();
-        let moneyline = |book: &str, one: f64, two: f64, fetched: &str| {
-            let mut value = listing(book, vec![market("moneyline", &[("1", one), ("2", two)])]);
-            value.fetched_at = Some(fetched.to_owned());
-            value
-        };
-        let clean = group(vec![
-            moneyline("mdshop", 2.0, 2.0, FRESH),
-            moneyline("mbet", 2.0, 2.0, FRESH),
-            moneyline("betole", 2.0, 2.0, FRESH),
-        ]);
-        assert!(explain_outliers(&[clean], 0.10, sources(&capabilities, &twins)).is_empty());
-
-        let swapped = group(vec![
-            moneyline("mbet", 1.4, 6.0, FRESH),
-            moneyline("mdshop", 6.0, 1.4, FRESH),
-            moneyline("betole", 6.1, 1.4, FRESH),
-        ]);
-        let rows = explain_outliers(&[swapped], 0.10, sources(&capabilities, &twins));
-        let row = rows.iter().find(|row| row["bookmaker"] == "mbet").unwrap();
-        assert!(row["flags"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("swap_suspect")));
-        assert!(row["flags"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("lone_source")));
-
-        let twin = group(vec![
-            moneyline("mdshop", 1.4, 6.0, FRESH),
-            moneyline("admiralbet", 1.4, 6.0, FRESH),
-            moneyline("betole", 2.5, 2.5, FRESH),
-            moneyline("mbet", 2.5, 2.5, FRESH),
-        ]);
-        let rows = explain_outliers(&[twin], 0.10, sources(&capabilities, &twins));
-        assert!(rows
-            .iter()
-            .filter(|row| row["bookmaker"] == "mdshop")
-            .all(|row| {
-                row["flags"]
-                    .as_array()
-                    .unwrap()
-                    .contains(&json!("twin_agrees"))
-            }));
-
-        let stale = group(vec![
-            moneyline("mbet", 1.4, 6.0, "2026-11-28T11:50:00"),
-            moneyline("mdshop", 2.5, 2.5, FRESH),
-            moneyline("betole", 2.5, 2.5, FRESH),
-        ]);
-        let rows = explain_outliers(&[stale], 0.10, sources(&capabilities, &twins));
-        assert!(
-            rows.iter().find(|row| row["bookmaker"] == "mbet").unwrap()["flags"]
-                .as_array()
-                .unwrap()
-                .contains(&json!("stale_suspect"))
-        );
-    }
-
-    #[test]
-    fn outlier_explanation_detects_an_adjacent_line_mixup() {
-        let capabilities = capabilities();
-        let twins = MeasuredTwins::new();
-        let total = |book: &str, line: &str, over: f64, under: f64| {
-            let number = line.strip_prefix("over_under_").unwrap().replace('_', ".");
-            let over_label = format!("Over {number}");
-            let under_label = format!("Under {number}");
-            listing(
-                book,
-                vec![serde_json::from_value(json!({
-                    "market_type": line,
-                    "odds": [
-                        {"label": over_label, "value": over},
-                        {"label": under_label, "value": under},
-                    ],
-                }))
-                .unwrap()],
-            )
-        };
-        let matches = vec![
-            listing(
-                "mbet",
-                vec![market(
-                    "over_under_2_5",
-                    &[("Over 2.5", 2.1), ("Under 2.5", 1.6)],
-                )],
-            ),
-            listing(
-                "mdshop",
-                vec![market(
-                    "over_under_2_5",
-                    &[("Over 2.5", 3.4), ("Under 2.5", 1.22)],
-                )],
-            ),
-            listing(
-                "betole",
-                vec![market(
-                    "over_under_2_5",
-                    &[("Over 2.5", 3.4), ("Under 2.5", 1.22)],
-                )],
-            ),
-            total("mbet", "over_under_3_5", 2.1, 1.6),
-            total("mdshop", "over_under_3_5", 2.1, 1.6),
-            total("betole", "over_under_3_5", 2.1, 1.6),
-        ];
-        let rows = explain_outliers(&[group(matches)], 0.10, sources(&capabilities, &twins));
-        let row = rows
-            .iter()
-            .find(|row| row["bookmaker"] == "mbet" && row["market"] == "over_under_2_5")
-            .unwrap();
-        assert!(row["flags"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("line_suspect")));
     }
 }

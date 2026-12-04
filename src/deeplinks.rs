@@ -9,8 +9,7 @@ use crate::config::Config;
 use crate::evidence::now_epoch;
 use crate::models::Match;
 use crate::time::datetime_utc;
-use chrono::{NaiveDate, SecondsFormat};
-use indexmap::IndexMap;
+use chrono::SecondsFormat;
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::fs;
@@ -213,27 +212,6 @@ impl Deeplinks {
             == Some(true)
     }
 
-    /// Whether the declaration explicitly proves that no per-event route exists.
-    ///
-    /// Only the JSON boolean `false` counts.  Missing, null, string and numeric
-    /// values all answer `false` and therefore leave the link gate blocking.
-    pub fn declares_no_event_id(&self, bookmaker: &str) -> bool {
-        let state = self.load_state();
-        declared_config(&state.declarations, bookmaker)
-            .get("supports_event_id")
-            .and_then(Value::as_bool)
-            == Some(false)
-    }
-
-    /// Whether a browser-proven route pattern is declared for this book.
-    pub fn declares_route_pattern_verified(&self, bookmaker: &str) -> bool {
-        let state = self.load_state();
-        declared_config(&state.declarations, bookmaker)
-            .get("route_pattern_verified")
-            .and_then(Value::as_bool)
-            == Some(true)
-    }
-
     /// The declaration's manually checked date, or an empty string.
     pub fn declaration_verified_at(&self, bookmaker: &str) -> String {
         let state = self.load_state();
@@ -299,86 +277,6 @@ impl Deeplinks {
                 python_repr(template)
             )
         })
-    }
-
-    /// Return one audit row per requested book, preserving order and duplicates.
-    pub fn declaration_audit(
-        &self,
-        bookmakers: &[&str],
-        max_age_days: i64,
-        today: Option<NaiveDate>,
-    ) -> Vec<DeclarationAudit> {
-        let state = self.load_state();
-        let today = today.unwrap_or_else(|| datetime_utc(now_epoch()).naive_utc().date());
-        bookmakers
-            .iter()
-            .map(|bookmaker| {
-                let verified_at = declaration_verified_at_from(&state.declarations, bookmaker);
-                let checked = parse_iso_date(&verified_at);
-                let age_days =
-                    checked.map(|checked| today.signed_duration_since(checked).num_days());
-                DeclarationAudit {
-                    bookmaker: (*bookmaker).to_owned(),
-                    verified_at,
-                    age_days,
-                    max_age_days,
-                    stale: age_days.is_none_or(|age| age > max_age_days),
-                }
-            })
-            .collect()
-    }
-
-    /// Return the declaration answer and file provenance the gate is using.
-    ///
-    /// Requested books come first; configured books omitted by the caller are
-    /// appended so a partial request cannot hide a declaration.
-    pub fn effective_deeplink_declarations(
-        &self,
-        bookmakers: Option<&[&str]>,
-    ) -> IndexMap<String, EffectiveDeclaration> {
-        let state = self.load_state();
-        let current_signature = file_signature(&self.path);
-        let source = declaration_source_locked(&self.path, &state, &current_signature);
-
-        let mut names: Vec<String> = bookmakers
-            .unwrap_or_default()
-            .iter()
-            .map(|name| (*name).to_owned())
-            .collect();
-        for name in state.declarations.keys() {
-            if !names.contains(name) {
-                names.push(name.clone());
-            }
-        }
-
-        let mut result = IndexMap::new();
-        for name in names {
-            let declared = state.declarations.get(&name);
-            let configured = declared.is_some_and(Value::is_object);
-            let raw_supports = declared
-                .and_then(Value::as_object)
-                .and_then(|cfg| cfg.get("supports_event_id"))
-                .and_then(Value::as_bool);
-            result.insert(
-                name,
-                EffectiveDeclaration {
-                    loaded_at: source.loaded_at.clone(),
-                    source_mtime: source.source_mtime,
-                    stale: source.stale,
-                    configured,
-                    supports_event_id: raw_supports,
-                    declared_no_event_id: raw_supports == Some(false),
-                },
-            );
-        }
-        result
-    }
-
-    /// Describe the declaration file and the map currently in force.
-    pub fn deeplink_declaration_source(&self) -> DeclarationSource {
-        let state = self.load_state();
-        let current_signature = file_signature(&self.path);
-        declaration_source_locked(&self.path, &state, &current_signature)
     }
 
     fn load_state(&self) -> std::sync::MutexGuard<'_, DeclarationState> {
@@ -481,23 +379,6 @@ fn replace_from_file(
     }
 }
 
-fn declaration_source_locked(
-    path: &Path,
-    state: &DeclarationState,
-    current_signature: &Result<FileSignature, String>,
-) -> DeclarationSource {
-    let current = current_signature.as_ref().ok().copied();
-    DeclarationSource {
-        path: path.display().to_string(),
-        loaded_at: state.loaded_at.clone(),
-        source_mtime: state.source_mtime,
-        current_mtime: current.and_then(FileSignature::mtime_seconds),
-        source_size: state.signature.map(|signature| signature.size),
-        stale: state.error.is_some() || current != state.signature,
-        error: state.error.clone(),
-    }
-}
-
 fn python_iso_now() -> String {
     let now = datetime_utc(now_epoch());
     let precision = if now.timestamp_subsec_micros() == 0 {
@@ -544,36 +425,6 @@ fn quote_event_id(event_id: &str) -> String {
         }
     }
     quoted
-}
-
-fn parse_iso_date(value: &str) -> Option<NaiveDate> {
-    // Python 3.11's date.fromisoformat accepts calendar dates in extended or
-    // basic form and ISO week dates in extended or basic form.  It rejects
-    // reduced precision and non-zero-padded components; chrono's strptime is
-    // more permissive about padding, so check the shape first.
-    let bytes = value.as_bytes();
-    let digits = |indices: &[usize]| {
-        indices
-            .iter()
-            .all(|index| bytes.get(*index).is_some_and(u8::is_ascii_digit))
-    };
-    match bytes.len() {
-        10 if bytes[4] == b'-' && bytes[7] == b'-' && digits(&[0, 1, 2, 3, 5, 6, 8, 9]) => {
-            NaiveDate::parse_from_str(value, "%Y-%m-%d").ok()
-        }
-        8 if digits(&[0, 1, 2, 3, 4, 5, 6, 7]) => NaiveDate::parse_from_str(value, "%Y%m%d").ok(),
-        10 if bytes[4] == b'-'
-            && bytes[5] == b'W'
-            && bytes[8] == b'-'
-            && digits(&[0, 1, 2, 3, 6, 7, 9]) =>
-        {
-            NaiveDate::parse_from_str(value, "%G-W%V-%u").ok()
-        }
-        8 if bytes[4] == b'W' && digits(&[0, 1, 2, 3, 5, 6, 7]) => {
-            NaiveDate::parse_from_str(value, "%GW%V%u").ok()
-        }
-        _ => None,
-    }
 }
 
 fn python_repr(value: &str) -> String {
@@ -840,7 +691,6 @@ fn format_python_string(value: &str, spec: &str) -> Result<String, ()> {
 mod tests {
     use super::*;
     use serde_json::json;
-    use tempfile::tempdir;
 
     fn synthetic(value: Value) -> Deeplinks {
         let (declarations, error) = declarations_from_value(&value);
@@ -899,12 +749,6 @@ mod tests {
             errors: Vec::new(),
             deeplink_override: None,
         }
-    }
-
-    fn write_declarations(root: &Path, text: &str) {
-        let path = root.join(DEEPLINK_CONFIG_PATH);
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(path, text).unwrap();
     }
 
     fn settlement(settled: bool, reason: &'static str) -> LinkSettlement {
@@ -1034,242 +878,6 @@ mod tests {
                 "{bookmaker:?}, event_id={event_id:?}, url={url:?}, proof={proof}"
             );
         }
-    }
-
-    #[test]
-    fn malformed_declarations_and_booleans_fail_closed() {
-        let links = synthetic(json!({
-            "missing": {},
-            "nulled": {"supports_event_id": null},
-            "stringy": {"supports_event_id": "false"},
-            "numeric": {"supports_event_id": 0},
-            "array": {"supports_event_id": []},
-            "object": {"supports_event_id": {}},
-            "not_an_object": [],
-            "declared": {"supports_event_id": false},
-            "pattern_string": {"route_pattern_verified": "true"}
-        }));
-
-        for bookmaker in [
-            "missing",
-            "nulled",
-            "stringy",
-            "numeric",
-            "array",
-            "object",
-            "not_an_object",
-            "unknown",
-        ] {
-            assert!(!links.supports_event_id(bookmaker), "{bookmaker}");
-            assert!(!links.declares_no_event_id(bookmaker), "{bookmaker}");
-            assert_eq!(
-                links.settle_link(bookmaker, "", "", false),
-                settlement(false, REASON_NO_EVENT_LINK),
-                "{bookmaker}"
-            );
-        }
-        assert!(!links.supports_event_id("declared"));
-        assert!(links.declares_no_event_id("declared"));
-        assert_eq!(
-            links.settle_link("declared", "42", "https://fallback.test/", false),
-            settlement(true, REASON_NO_EVENT_LINK)
-        );
-        assert!(!links.declares_route_pattern_verified("pattern_string"));
-    }
-
-    #[test]
-    fn malformed_top_level_config_grants_nothing() {
-        for value in [Value::Null, json!([]), json!("false"), json!(1)] {
-            let links = synthetic(value);
-            assert!(!links.declares_no_event_id("wwin"));
-            assert_eq!(
-                links.settle_link("wwin", "", "", false),
-                settlement(false, REASON_NO_EVENT_LINK)
-            );
-            assert!(links.deeplink_declaration_source().error.is_some());
-        }
-    }
-
-    #[test]
-    fn declaration_file_reloads_and_a_malformed_edit_clears_trust() {
-        let temp = tempdir().unwrap();
-        write_declarations(
-            temp.path(),
-            r#"{"demo":{"supports_event_id":false,"template":"https://demo.test/"}}"#,
-        );
-        let config = config_at(temp.path(), None);
-        let links = Deeplinks::new(&config);
-        assert!(links.declares_no_event_id("demo"));
-        let source = links.deeplink_declaration_source();
-        assert!(!source.stale);
-        assert!(Path::new(&source.path).is_absolute());
-        assert!(source
-            .loaded_at
-            .as_deref()
-            .is_some_and(|value| value.ends_with("+00:00")));
-        assert!(source.source_mtime.is_some());
-        assert!(source.current_mtime.is_some());
-        assert!(source.source_size.is_some());
-        let effective = links.effective_deeplink_declarations(Some(&["demo"]));
-        assert_eq!(effective["demo"].loaded_at, source.loaded_at);
-        assert_eq!(effective["demo"].source_mtime, source.source_mtime);
-        assert_eq!(effective["demo"].stale, source.stale);
-        let cloned = links.clone();
-
-        write_declarations(
-            temp.path(),
-            r#"{"demo":{"supports_event_id":true,"template":"https://demo.test/event/{event_id}"}}"#,
-        );
-        assert!(cloned.supports_event_id("demo"));
-        assert!(links.supports_event_id("demo"));
-        assert_eq!(
-            links.settle_link("demo", "42", "", false),
-            settlement(false, REASON_LINK_UNVERIFIED)
-        );
-
-        write_declarations(temp.path(), r#"{"demo": "#);
-        assert!(!links.declares_no_event_id("demo"));
-        assert_eq!(
-            links.settle_link("demo", "", "", false),
-            settlement(false, REASON_NO_EVENT_LINK)
-        );
-        let source = links.deeplink_declaration_source();
-        assert!(source.stale);
-        assert!(source
-            .error
-            .as_deref()
-            .is_some_and(|error| !error.is_empty()));
-
-        write_declarations(
-            temp.path(),
-            r#"{"demo":{"supports_event_id":false,"template":"https://demo.test/recovered"}}"#,
-        );
-        assert!(links.declares_no_event_id("demo"));
-        assert!(!links.deeplink_declaration_source().stale);
-    }
-
-    #[test]
-    fn a_missing_file_blocks_and_a_new_file_is_picked_up() {
-        let temp = tempdir().unwrap();
-        let config = config_at(temp.path(), None);
-        let links = Deeplinks::new(&config);
-        assert!(!links.declares_no_event_id("demo"));
-        let source = links.deeplink_declaration_source();
-        assert!(source.stale);
-        assert!(source.loaded_at.is_some());
-        assert!(source.error.is_some());
-
-        write_declarations(temp.path(), r#"{"demo":{"supports_event_id":false}}"#);
-        assert!(links.declares_no_event_id("demo"));
-        assert!(!links.deeplink_declaration_source().stale);
-    }
-
-    #[test]
-    fn a_non_object_file_blocks_and_reports_its_error() {
-        let temp = tempdir().unwrap();
-        write_declarations(temp.path(), r#"["not", "a", "declaration", "map"]"#);
-        let config = config_at(temp.path(), None);
-        let links = Deeplinks::new(&config);
-        assert!(!links.declares_no_event_id("demo"));
-        let source = links.deeplink_declaration_source();
-        assert!(source.stale);
-        assert!(source
-            .error
-            .as_deref()
-            .is_some_and(|error| error.contains("JSON object")));
-    }
-
-    #[test]
-    fn effective_declarations_preserve_false_and_include_provenance() {
-        let links = synthetic(json!({
-            "no_route": {"supports_event_id": false},
-            "route": {"supports_event_id": true},
-            "stringy": {"supports_event_id": "false"},
-            "broken": []
-        }));
-        let effective = links.effective_deeplink_declarations(Some(&["silent", "no_route"]));
-        let names: Vec<&str> = effective.keys().map(String::as_str).collect();
-        assert_eq!(names, ["silent", "no_route", "route", "stringy", "broken"]);
-        assert_eq!(effective["no_route"].supports_event_id, Some(false));
-        assert!(effective["no_route"].declared_no_event_id);
-        assert!(effective["no_route"].configured);
-        assert_eq!(effective["route"].supports_event_id, Some(true));
-        assert!(!effective["route"].declared_no_event_id);
-        assert_eq!(effective["stringy"].supports_event_id, None);
-        assert!(!effective["stringy"].declared_no_event_id);
-        assert!(!effective["broken"].configured);
-        assert!(!effective["silent"].configured);
-        assert!(!effective["silent"].declared_no_event_id);
-        assert!(effective["no_route"].loaded_at.is_none());
-        assert!(effective["no_route"].source_mtime.is_none());
-    }
-
-    #[test]
-    fn declaration_audit_marks_missing_malformed_old_and_future_dates() {
-        let links = synthetic(json!({
-            "fresh": {"verified_at": "2026-11-04"},
-            "boundary": {"verified_at": "2026-10-05"},
-            "old": {"verified_at": "2026-10-04"},
-            "missing": {},
-            "malformed": {"verified_at": "2026-02-30"},
-            "future": {"verified_at": "2026-11-05"},
-            "non_string": {"verified_at": 123}
-        }));
-        let rows = links.declaration_audit(
-            &[
-                "fresh",
-                "boundary",
-                "old",
-                "missing",
-                "malformed",
-                "future",
-                "non_string",
-            ],
-            30,
-            Some(NaiveDate::from_ymd_opt(2026, 11, 4).unwrap()),
-        );
-        assert_eq!(
-            rows.iter().map(|row| row.stale).collect::<Vec<_>>(),
-            [false, false, true, true, true, false, true]
-        );
-        assert_eq!(rows[0].age_days, Some(0));
-        assert_eq!(rows[1].age_days, Some(30));
-        assert_eq!(rows[2].age_days, Some(31));
-        assert_eq!(rows[5].age_days, Some(-1));
-        assert_eq!(rows[3].verified_at, "");
-        assert_eq!(rows[6].verified_at, "");
-        assert!(rows.iter().all(|row| row.max_age_days == 30));
-    }
-
-    #[test]
-    fn declaration_audit_accepts_python_iso_date_forms_but_not_reduced_precision() {
-        let links = synthetic(json!({
-            "calendar": {"verified_at": "2026-11-04"},
-            "basic_calendar": {"verified_at": "20261104"},
-            "week": {"verified_at": "2026-W45-3"},
-            "basic_week": {"verified_at": "2026W453"},
-            "unpadded": {"verified_at": "2026-1-4"},
-            "reduced": {"verified_at": "2026-11"},
-            "ordinal": {"verified_at": "2026-308"}
-        }));
-        let rows = links.declaration_audit(
-            &[
-                "calendar",
-                "basic_calendar",
-                "week",
-                "basic_week",
-                "unpadded",
-                "reduced",
-                "ordinal",
-            ],
-            30,
-            Some(NaiveDate::from_ymd_opt(2026, 11, 4).unwrap()),
-        );
-        assert_eq!(
-            rows.iter().map(|row| row.stale).collect::<Vec<_>>(),
-            [false, false, false, false, true, true, true]
-        );
-        assert!(rows[..4].iter().all(|row| row.age_days == Some(0)));
     }
 
     #[test]

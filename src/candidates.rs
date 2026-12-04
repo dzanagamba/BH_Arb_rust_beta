@@ -10,7 +10,7 @@ use crate::certainty::{CertaintyGate, VERIFIED};
 use crate::config::Config;
 use crate::deeplinks::Deeplinks;
 use crate::evidence::{league_equivalence_key, team_alias_key, MappingLedger};
-use crate::fuzzy::{partial_ratio, token_set_ratio};
+use crate::fuzzy::token_set_ratio;
 use crate::models::{
     CandidateRemediation, CandidateReview, Match, MatchGroup, PairSide, RemediationProposal,
     TeamPositionPair,
@@ -26,7 +26,6 @@ use sha1::{Digest, Sha1};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
-use unicode_casefold::UnicodeCaseFold;
 
 pub const CANDIDATE_BUCKET_SECONDS: i64 = 1_800;
 pub const CANDIDATE_TEAM_SIM_MIN: f64 = 70.0;
@@ -1408,22 +1407,6 @@ pub fn candidate_closeable(candidate: &CandidateReview) -> bool {
         })
 }
 
-/// Ranking aid added by the API serializer, not a field on `CandidateReview`.
-pub fn name_score(candidate: &CandidateReview) -> u32 {
-    let mut scores = candidate
-        .team_positions
-        .iter()
-        .filter(|position| !position.team_a.is_empty() && !position.team_b.is_empty())
-        .map(|position| {
-            let left: String = position.team_a.chars().case_fold().collect();
-            let right: String = position.team_b.chars().case_fold().collect();
-            token_set_ratio(&left, &right).max(partial_ratio(&left, &right))
-        })
-        .collect::<Vec<_>>();
-    scores.sort_by(f64::total_cmp);
-    scores.first().map_or(0, |score| *score as u32)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2259,7 +2242,6 @@ mod tests {
         assert_eq!(value["remediation"]["proposals"][0]["proposal_only"], true);
         assert_eq!(value["remediation"]["proposals"][0]["applied"], false);
         assert!(value.get("name_score").is_none());
-        assert!(name_score(&candidate) > 0);
     }
 
     #[test]

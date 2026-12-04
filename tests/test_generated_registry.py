@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from engine.mapping_evidence import Evidence, MappingLedger, market_mapping_key
+from engine.mapping_evidence import Evidence, MappingLedger
 from engine.market_registry import MarketRegistry
 from models.schemas import MarketType
 
@@ -76,7 +76,7 @@ def test_the_generator_reads_accepted_claims(tmp_path):
     from scripts.generate_market_registry import build_registry
 
     ledger = MappingLedger(tmp_path / "evidence.json")
-    key = market_mapping_key("mbet", "prematch", "5", ["Over 2.5", "Under 2.5"])
+    key = "mbet|prematch|5|Over 2.5,Under 2.5"
     ledger.accept(
         "market_mapping",
         key,

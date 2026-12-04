@@ -19,7 +19,7 @@ from scrapers.browser_pool import BrowserPool
 from scrapers.errors import ScrapeError
 from scrapers.retry import retry_call
 from scrapers.transport import policy_for
-from scrapers.wire_schemas import validate_mozzart_odds
+from scrapers.wire_schemas import validate_betole_offers
 from server.app import app
 from server.observability import metrics
 
@@ -91,16 +91,12 @@ def test_the_retry_path_counts_attempts_retries_status_and_latency():
 
 
 def test_a_schema_rejection_counts_the_book():
-    row = {
-        "game": {"id": 1, "name": "Konačan ishod", "shortName": "ki"},
-        "subgame": {"name": "1"},
-        "value": "2.2",
-    }
+    row = {"id": 1, "odds": {"1": "2.0"}}
 
     with pytest.raises(ScrapeError):
-        validate_mozzart_odds([row])
+        validate_betole_offers([row])
 
-    assert 'bh_schema_drift_total{book="mozzartbet"} 1' in metrics.render()
+    assert 'bh_schema_drift_total{book="betole"} 1' in metrics.render()
 
 
 class _Context:

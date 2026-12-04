@@ -216,12 +216,6 @@ def structural_paths(payload: Any) -> set[str]:
     return _entries(required)
 
 
-def optional_paths(payload: Any) -> set[str]:
-    """Path names carried by only some list items; diagnostics and tests."""
-    _required, optional = _structure(payload)
-    return set(optional)
-
-
 def _digest(paths: set[str]) -> str:
     canonical = json.dumps(sorted(paths), separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
@@ -475,6 +469,5 @@ __all__ = [
     "begin_scan",
     "fingerprint",
     "observe",
-    "optional_paths",
     "structural_paths",
 ]

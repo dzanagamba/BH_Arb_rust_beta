@@ -19,7 +19,6 @@ from scrapers.errors import (
     classify_exception,
     classify_response,
     classify_scrape,
-    is_failure_kind,
     kind_for_outcome,
     legacy_outcome,
 )
@@ -146,9 +145,3 @@ def test_every_kind_keeps_a_historical_outcome(kind, outcome):
 )
 def test_an_old_record_recovers_a_kind(outcome, kind):
     assert kind_for_outcome(outcome) is kind
-
-
-def test_only_ok_empty_and_skipped_are_not_failures():
-    non_failures = {ScrapeKind.OK, ScrapeKind.EMPTY, ScrapeKind.SKIPPED}
-    for kind in ScrapeKind:
-        assert is_failure_kind(kind) is (kind not in non_failures)

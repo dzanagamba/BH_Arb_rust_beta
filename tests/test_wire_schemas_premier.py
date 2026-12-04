@@ -38,8 +38,6 @@ import respx
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
     METRIC_UNKNOWN_KEYS,
-    validate_premier_lookup,
-    validate_premier_odds,
     validate_premier_sync,
 )
 from server.observability import metrics
@@ -143,19 +141,6 @@ def _scrape(
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_every_premier_fixture_satisfies_the_strict_schema(mode):
-    capture = _capture(mode)
-
-    odds = validate_premier_odds(capture["bets"])
-    set_tip, set_tip_var, set_tip_tip = validate_premier_lookup(**capture["lookup"])
-
-    assert len(odds) == len(capture["bets"])
-    assert len(set_tip) == len(capture["lookup"]["set_tip"])
-    assert len(set_tip_var) == len(capture["lookup"]["set_tip_var"])
-    assert len(set_tip_tip) == len(capture["lookup"]["set_tip_tip"])
-
-
-@pytest.mark.parametrize("mode", MODES)
 def test_the_envelopes_accept_the_captured_tables(mode):
     capture = _capture(mode)
 
@@ -165,68 +150,6 @@ def test_the_envelopes_accept_the_captured_tables(mode):
     assert len(full) == 15
     assert delta[2] == capture["bets"]
     assert "bh_wire_unknown_keys_total" not in metrics.render()
-
-
-def test_a_string_price_is_never_coerced():
-    rows = [row[:] for row in _capture()["bets"]]
-    rows[0][5] = "3.55"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_premier_odds(rows)
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_a_truncated_row_loses_the_price_column_and_is_drift():
-    rows = [row[:] for row in _capture()["bets"]]
-    rows[0] = rows[0][:8]  # the price (column 5) and later columns are gone
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_premier_odds(rows)
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "8" in str(caught.value)
-
-
-def test_an_integer_price_is_accepted_without_becoming_a_string():
-    odds = validate_premier_odds([[1, 2, 3, 4, 5, 2, 1, 0, 0]])
-
-    assert odds[0].koef == 2.0
-
-
-def test_a_non_string_line_specifier_is_drift():
-    capture = _capture()
-    set_tip_var = [row[:] for row in capture["lookup"]["set_tip_var"]]
-    set_tip_var[0][9] = 2.5
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_premier_lookup(
-            capture["lookup"]["set_tip"], set_tip_var, capture["lookup"]["set_tip_tip"]
-        )
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_a_non_string_outcome_code_is_drift():
-    capture = _capture()
-    set_tip_tip = [row[:] for row in capture["lookup"]["set_tip_tip"]]
-    set_tip_tip[0][4] = 1
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_premier_lookup(
-            capture["lookup"]["set_tip"],
-            capture["lookup"]["set_tip_var"],
-            set_tip_tip,
-        )
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_a_short_set_tip_row_is_drift():
-    with pytest.raises(ScrapeError) as caught:
-        validate_premier_lookup([["2", 1440]], [], [])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
 def test_an_unknown_section_slot_is_counted_and_logged(caplog):

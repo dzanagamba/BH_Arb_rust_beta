@@ -456,15 +456,6 @@ impl MatchMatcher {
         )
     }
 
-    /// The read-only machine ledger used by candidate diagnostics.
-    ///
-    /// The current `CandidateMatcher` trait keeps the ledger as an explicit
-    /// collector argument; this accessor serves pipeline callers without
-    /// granting candidate discovery any inherited trust.
-    pub fn candidate_ledger(&self) -> Option<&MappingLedger> {
-        self.ledger.as_deref()
-    }
-
     /// Enrich every listing in place. Running this twice is idempotent.
     ///
     /// Rows are independent and the normalizer is read-only, so a large scan
@@ -1088,11 +1079,6 @@ impl MatchMatcher {
         } else {
             (direct_confidence.max(swapped_confidence), false)
         }
-    }
-
-    /// Python-compatible spelling of [`MatchMatcher::calculate_confidence`].
-    pub fn _calculate_confidence(&self, match_row: &Match, group: &MatchGroup) -> (f64, bool) {
-        self.calculate_confidence(match_row, group)
     }
 
     /// Generate the exact diagnostic report shape used by the Python service.
@@ -2389,7 +2375,6 @@ mod tests {
         let mut same = anchor.clone();
         same.bookmaker = "mbet".to_owned();
         assert_eq!(matcher.calculate_confidence(&same, &group), (1.0, false));
-        assert_eq!(matcher._calculate_confidence(&same, &group), (1.0, false));
 
         let mut swapped = anchor.clone();
         std::mem::swap(&mut swapped.home_team, &mut swapped.away_team);
@@ -2814,10 +2799,6 @@ mod tests {
         );
         assert_eq!(configured.candidate_config().root, config().root);
         assert_eq!(configured.candidate_equivalences(), &equivalences);
-        assert!(std::ptr::eq(
-            configured.candidate_ledger().unwrap(),
-            ledger.as_ref()
-        ));
         assert!(!matcher().candidate_equivalences().is_empty());
     }
 

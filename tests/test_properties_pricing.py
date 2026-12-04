@@ -28,7 +28,6 @@ from hypothesis import strategies as st
 from config.settings import price_source
 from engine.arbitrage import ArbitrageEngine
 from engine.pricing_invariant import (
-    exact_profit_percent,
     implied_sum,
     round_stake,
     rounding_summary,
@@ -65,26 +64,6 @@ def _group(rows: dict[str, tuple[float, float]], *, kickoff=None) -> MatchGroup:
         league="premier_liga",
         kickoff=kickoff,
         matches=matches,
-    )
-
-
-_ODDS = st.floats(
-    min_value=1.01,
-    max_value=1000.0,
-    allow_nan=False,
-    allow_infinity=False,
-)
-
-
-@given(odds=st.lists(_ODDS, min_size=2, max_size=6))
-@settings(max_examples=200, deadline=None)
-def test_implied_sum_and_exact_profit_are_one_formula(odds: list[float]) -> None:
-    margin = implied_sum(odds)
-
-    assert math.isfinite(margin)
-    assert margin > 0
-    assert exact_profit_percent(odds) == pytest.approx(
-        (1.0 / margin - 1.0) * 100.0, rel=1e-12, abs=1e-12
     )
 
 

@@ -216,13 +216,16 @@ def test_a_normal_spelling_variation_needs_only_one_observation(tmp_path):
 
 def _full_loop_pairs(matches: list[Match]) -> list[tuple[int, int]]:
     """The pairs the old n²/2 loop let past ``_learn_pair``'s first checks."""
-    from engine.mapping_learner import ALIAS_WINDOW_MINUTES, _delta_minutes
+    from engine.mapping_learner import ALIAS_WINDOW_MINUTES
 
     pairs = []
     for i, left in enumerate(matches):
         for j in range(i + 1, len(matches)):
-            delta = _delta_minutes(left, matches[j])
-            if delta is not None and delta <= ALIAS_WINDOW_MINUTES:
+            right = matches[j]
+            if not left.kickoff or not right.kickoff:
+                continue
+            delta = abs((left.kickoff - right.kickoff).total_seconds()) / 60.0
+            if delta <= ALIAS_WINDOW_MINUTES:
                 pairs.append((i, j))
     return pairs
 

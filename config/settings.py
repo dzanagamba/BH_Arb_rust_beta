@@ -471,12 +471,3 @@ CACHE_SIZE_BUDGET_BYTES = int(os.getenv("CACHE_SIZE_BUDGET_BYTES", str(40 * 1024
 # always computed per request.
 HEALTH_CACHE_SECONDS = float(os.getenv("HEALTH_CACHE_SECONDS", "2.0"))
 
-# SR3-4: a failed browser scrape keeps a trace and a screenshot under
-# cache/forensics/<book>/<scan_id>/; cookies and storage state are never
-# written. The directory is pruned by age and total size after every capture.
-FORENSICS_ENABLED = os.getenv("FORENSICS_ENABLED", "true").lower() in ("1", "true", "yes")
-FORENSICS_DIR = os.path.join(CACHE_DIR, "forensics")
-FORENSICS_MAX_MB = int(os.getenv("FORENSICS_MAX_MB", "200"))
-FORENSICS_MAX_BYTES = FORENSICS_MAX_MB * 1024 * 1024
-FORENSICS_MAX_AGE_DAYS = int(os.getenv("FORENSICS_MAX_AGE_DAYS", "7"))
-

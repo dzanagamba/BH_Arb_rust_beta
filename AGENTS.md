@@ -260,7 +260,7 @@ Read what the task needs; there is no fixed reading list.
 | `server/app.py` | FastAPI app: lifespan (`_restore_state()`, starts the `server/scheduler.py` loops), middleware, the `/api` key guard, static PWA. |
 | `server/api.py` | `run_scan(mode)` and every `/api` route. Large: grep for what you need rather than reading it top to bottom. The other `server/` modules are helpers named for what they hold. |
 | `server/rust_engine.py` | The engine boundary: snapshots the post-scrape input, runs the Rust core, decodes its canonical output and applies it to the API state. `BH_ARB_ENGINE` / `BH_ARB_RUST_BINARY` / `BH_ARB_RUST_FALLBACK` select and fall back; with the binary absent a scan quietly uses Python. |
-| `scrapers/` | One adapter per book plus shared code (`base`, `common`, `transport`, `retry`, `ratelimit`, `breaker`, `browser_pool`, `registry`, `protocol`, `errors`, `cost`, `wire_schemas`, `har_fixtures`, `forensics`). |
+| `scrapers/` | One adapter per book plus shared code (`base`, `common`, `transport`, `retry`, `ratelimit`, `breaker`, `browser_pool`, `registry`, `protocol`, `errors`, `cost`, `wire_schemas`, `har_fixtures`). |
 | `engine/` | Pure domain logic: names/teams/leagues, `matcher`, `certainty` (the gate), `deeplinks`, `destinations`, `market_registry`, `market_consensus`, `arbitrage`, stale/skin/feed-integrity guards, mapping learner and evidence ledger. Also the Python correctness oracle and fallback for the Rust core (`BH_ARB_ENGINE=python`). |
 | `src/`, `Cargo.toml` | The Rust post-scrape core (`bh-arb-rust`), the default engine when its release binary is built: the same pipeline as `engine/`, driven by the data registry `config/engine_capabilities.json`. Capability schema, parity commands and measured evidence: `docs/RUST_PORT.md`. |
 | `models/schemas.py` | Shared Pydantic types (`Match`, `Market`, `MatchGroup`, `Surebet`, …). |
@@ -365,11 +365,12 @@ or by test seams a copy would bypass.
   never truncates: a value it cannot read whole (an unknown zone such as
   `CEST`) returns `None`. Add a format only with a captured payload.
 - The browser scraping path is dormant: since SR12-6 every book reads its API
-  over plain HTTP through `scrapers.transport`. If a browser book returns: `scrapers.browser_pool.BrowserPool` serialises launch
-  and recycle behind one lock, never recycles under an open context, and is
-  the only place a scan launches Chromium. The book calls its JSON APIs
-  through `scrapers.base.measured_api_get/post` (an in-page `fetch`), never
-  `page.request`, which bypasses `context.route` and the HAR replay.
+  over plain HTTP through `scrapers.transport`. If a browser book returns:
+  `scrapers.browser_pool.BrowserPool` serialises launch and recycle behind one
+  lock, never recycles under an open context, and is the only place a scan
+  launches Chromium. A browser book must issue its JSON calls as an in-page
+  `fetch` so `context.route` and the HAR replay cover them, never through
+  `page.request`, which bypasses both.
   `scrapers/har_fixtures.py` owns the HAR rules and `scripts/capture_har.py`
   regenerates them (never hand-edit a `.har.gz`); a replay runs with
   `route_from_har(not_found="abort")` (`docs/HAR_REPLAY.md`).

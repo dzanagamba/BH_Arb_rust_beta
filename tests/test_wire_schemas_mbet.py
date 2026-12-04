@@ -38,8 +38,6 @@ import respx
 
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
-    METRIC_UNKNOWN_KEYS,
-    validate_mbet_odds,
     validate_mbet_response,
 )
 from server.observability import metrics
@@ -99,63 +97,6 @@ def _scrape(events: Any = None, *, live: bool = False, raw: bytes | None = None)
             return await MBetScraper().scrape(live=live)
 
     return asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("mode", MODES)
-def test_every_mbet_fixture_satisfies_the_strict_schema(mode):
-    capture = _capture(mode)
-
-    odds = validate_mbet_odds(capture["bets"])
-
-    assert len(odds) == len(capture["bets"])
-    assert all(not isinstance(entry, float) for entry in odds.values())
-    response = validate_mbet_response({"events": [_event(capture["bets"])]})
-    assert len(response.events) == 1
-
-
-def test_a_renamed_value_field_is_schema_drift():
-    capture = _capture()
-    entry = capture["bets"]["ofb:fs:1"]
-    entry["price"] = entry.pop("value")
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_mbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "value" in str(caught.value)
-
-
-def test_a_string_price_is_never_coerced():
-    capture = _capture()
-    capture["bets"]["ofb:fs:1"]["value"] = "5"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_mbet_odds(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_an_integer_price_is_accepted_without_becoming_a_string():
-    odds = validate_mbet_odds({"ofb:fs:1": _entry("ofb:fs:1", 5)})
-
-    entry = odds["ofb:fs:1"]
-    assert not isinstance(entry, float)
-    assert entry.value == 5.0
-
-
-def test_a_bare_number_entry_is_accepted():
-    """The parser reads a scalar entry as the price; the schema keeps that."""
-    odds = validate_mbet_odds({"ofb:fs:1": 5, "ofb:fs:2": 1.33, "ofb:fs:X": None})
-
-    assert odds == {"ofb:fs:1": 5.0, "ofb:fs:2": 1.33, "ofb:fs:X": None}
-
-
-def test_a_null_value_is_allowed():
-    odds = validate_mbet_odds({"ofb:fs:1": _entry("ofb:fs:1", None)})
-
-    entry = odds["ofb:fs:1"]
-    assert not isinstance(entry, float)
-    assert entry.value is None
 
 
 def test_unknown_keys_are_kept_counted_and_logged(caplog):
@@ -227,10 +168,3 @@ def test_a_non_json_page_is_schema_drift():
         _scrape(raw=b"<html>not json</html>")
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_the_metric_name_is_the_documented_one():
-    validate_mbet_odds({"ofb:fs:1": {**_entry("ofb:fs:1", 5), "brandNew": 1}})
-
-    counters, _gauges = metrics.snapshot()
-    assert METRIC_UNKNOWN_KEYS in counters

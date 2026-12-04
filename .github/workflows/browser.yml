@@ -35,7 +35,6 @@ jobs:
           BH_ARB_TEST_BROWSER: "1"
         run: |
           python -m pytest \
-            tests/test_page_fetch_browser.py \
             tests/test_browser_har_replay.py \
             tests/test_accessibility_axe.py \
             tests/test_browser_route_leak.py

@@ -423,28 +423,6 @@ pub fn league_equivalence_key(left: &str, right: &str) -> String {
     keys.join("|")
 }
 
-pub fn market_mapping_key<S>(
-    bookmaker: &str,
-    mode: &str,
-    source_id: impl ToString,
-    labels: &[S],
-) -> String
-where
-    S: AsRef<str>,
-{
-    let mut labels: Vec<String> = labels
-        .iter()
-        .map(|label| label.as_ref().trim().to_owned())
-        .filter(|label| !label.is_empty())
-        .collect();
-    labels.sort();
-    format!(
-        "{bookmaker}|{mode}|{}|{}",
-        source_id.to_string(),
-        labels.join(",")
-    )
-}
-
 /// The Python evidence marker: `(type, scan, json.dumps(detail, sort_keys=True))`.
 type EvidenceMarker = (String, String, String);
 
@@ -1325,10 +1303,6 @@ mod tests {
         assert_eq!(
             league_equivalence_key(" England 1 ", "Premier League"),
             league_equivalence_key("Premier League", "England 1")
-        );
-        assert_eq!(
-            market_mapping_key("mbet", "prematch", 5, &["1", "X", "2"]),
-            market_mapping_key("mbet", "prematch", 5, &["2", "1", "X"])
         );
         assert_eq!(raw_team_key("Bodo/Glimt"), "bodo glimt");
         assert_eq!(raw_team_key("Željezničar"), "zeljeznicar");

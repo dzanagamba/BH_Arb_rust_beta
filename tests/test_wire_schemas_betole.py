@@ -43,7 +43,6 @@ from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
     METRIC_UNKNOWN_KEYS,
     validate_betole_desk,
-    validate_betole_offer_map,
     validate_betole_offers,
 )
 from server.observability import metrics
@@ -102,36 +101,6 @@ def _scrape(desk: Any = None, offer: Any = None, *, live: bool = False):
             return await BetoleScraper().scrape(live=live)
 
     return asyncio.run(scenario())
-
-
-def test_the_captured_odds_map_satisfies_the_strict_schema():
-    capture = _capture()
-
-    odds = validate_betole_offer_map(capture["bets"])
-
-    assert odds == capture["bets"]
-    assert odds["284"] == 1.35  # the unmapped control code is kept, not rejected
-
-
-def test_an_integer_price_is_accepted_without_becoming_a_string():
-    odds = validate_betole_offer_map({"1": 2, "2": 3.4})
-
-    assert odds["1"] == 2.0
-
-
-def test_a_null_pick_is_allowed_and_read_as_no_price():
-    """The parser reads a null as "no price" instead of crashing; keep that."""
-    odds = validate_betole_offer_map({"1": None, "2": 3.4})
-
-    assert odds["1"] is None
-
-
-def test_a_string_price_is_never_coerced():
-    with pytest.raises(ScrapeError) as caught:
-        validate_betole_offer_map({"1": "1.47"})
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "1" in str(caught.value)
 
 
 def test_a_renamed_es_matches_key_is_schema_drift():

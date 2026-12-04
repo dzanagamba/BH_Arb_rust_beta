@@ -2,7 +2,10 @@
 
 **Updated:** 2026-12-04. **Branch:** `rust_beta`, an explicit merge
 commit of `origin/main` (`3b142a9`) into the Rust branch (`e253d90`).
-**Uncommitted:** nothing (this merge commit).
+**Uncommitted:** reachability dead-code sweep
+(`docs/REACHABILITY_REPORT.md`); Python, browser-path, forensics, Rust
+test-only helpers and the round-3 wire-schema fixture validators removed,
+suite green.
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).

@@ -16,7 +16,6 @@ use crate::arbitrage::{
 };
 use crate::capabilities::Capabilities;
 use crate::config::read_json;
-use crate::evidence::{MappingLedger, ACCEPTED, QUARANTINED};
 use crate::models::{Match, Surebet};
 use crate::name_identity;
 use crate::sports;
@@ -683,98 +682,6 @@ impl MappingCoverageRow for Value {
             .map(Vec::len)
             .unwrap_or(0)
     }
-}
-
-/// Read-only ledger coverage for the Diagnostics tab.  `now` makes stale-claim
-/// classification and the second-precision `generated_at` deterministic.
-pub fn build_mapping_coverage<R: MappingCoverageRow>(
-    ledger: &MappingLedger,
-    matches: &[R],
-    groups: &[Value],
-    mode: &str,
-    unmapped_markets: Option<&MarketCounters>,
-    now: f64,
-) -> Value {
-    let mut per_book: IndexMap<String, IndexMap<String, i64>> = IndexMap::new();
-    for match_row in matches {
-        let book = per_book
-            .entry(match_row.coverage_bookmaker())
-            .or_insert_with(|| {
-                IndexMap::from([("matches".to_owned(), 0), ("markets".to_owned(), 0)])
-            });
-        *book.get_mut("matches").expect("matches field") += 1;
-        *book.get_mut("markets").expect("markets field") +=
-            match_row.coverage_market_count() as i64;
-    }
-
-    let mut status_counts = BTreeMap::new();
-    let mut kind_counts = BTreeMap::new();
-    let mut quarantined = Vec::new();
-    let mut stale = Vec::new();
-    let mut claims: Vec<_> = ledger.claims.values().collect();
-    claims.sort_by(|left, right| {
-        left.kind
-            .cmp(&right.kind)
-            .then_with(|| left.key.cmp(&right.key))
-    });
-    for claim in claims {
-        *status_counts.entry(claim.status.clone()).or_insert(0_i64) += 1;
-        *kind_counts.entry(claim.kind.clone()).or_insert(0_i64) += 1;
-        if claim.status == QUARANTINED {
-            let evidence_types: BTreeSet<String> = claim
-                .evidence
-                .iter()
-                .map(|item| item.evidence_type.clone())
-                .collect();
-            quarantined.push(json!({
-                "kind": claim.kind,
-                "key": claim.key,
-                "reason": claim.reason,
-                "evidence_types": evidence_types,
-            }));
-        } else if claim.status == ACCEPTED && claim.is_stale_at(now) {
-            stale.push(json!({
-                "kind": claim.kind,
-                "key": claim.key,
-                "last_seen": claim.last_seen,
-            }));
-        }
-    }
-    quarantined.sort_by(|left, right| {
-        value_text_field(left, "kind")
-            .cmp(&value_text_field(right, "kind"))
-            .then_with(|| value_text_field(left, "key").cmp(&value_text_field(right, "key")))
-    });
-    stale.sort_by(|left, right| {
-        value_text_field(left, "kind")
-            .cmp(&value_text_field(right, "kind"))
-            .then_with(|| value_text_field(left, "key").cmp(&value_text_field(right, "key")))
-    });
-
-    let group_rows: Vec<_> = groups.iter().filter(|value| value.is_object()).collect();
-    let verified = group_rows
-        .iter()
-        .filter(|group| group.get("status").and_then(Value::as_str) == Some("verified"))
-        .count();
-    let unmapped = unmapped_markets.cloned().unwrap_or_default();
-
-    json!({
-        "mode": mode,
-        "generated_at": format!("{}Z", format_naive_seconds(now)),
-        "books": per_book,
-        "groups": {
-            "total": group_rows.len(),
-            "verified": verified,
-        },
-        "claims": {
-            "total": ledger.claims.len(),
-            "by_status": status_counts,
-            "by_kind": kind_counts,
-        },
-        "quarantined": quarantined,
-        "stale": stale,
-        "unmapped_markets": unmapped,
-    })
 }
 
 // ---------------------------------------------------------------------------
@@ -2432,7 +2339,6 @@ fn write_json_atomic(path: &Path, payload: &Value) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::evidence::{team_alias_key, Evidence, MappingClaim};
     use crate::models::{Market, MatchGroup};
     use serde_json::Value as JsonValue;
 
@@ -2771,70 +2677,6 @@ mod tests {
         assert_eq!(report["denominator"], 3);
         assert_eq!(report["coverage"], 0.6667);
         assert_eq!(report["below_floor"], false);
-    }
-
-    #[test]
-    fn ledger_coverage_counts_quarantine_staleness_and_cached_rows() {
-        let now = parse_timestamp("2026-11-08T12:00:00").unwrap();
-        let mut ledger = MappingLedger::new("unused.json");
-        let accepted_key = team_alias_key("A", "B");
-        ledger
-            .accept_at(
-                "team_alias",
-                &accepted_key,
-                &[Evidence::new("betradar_shared_id")],
-                "proven",
-                now,
-            )
-            .unwrap();
-        let quarantined_key = team_alias_key("C", "D");
-        ledger
-            .quarantine_at(
-                "team_alias",
-                &quarantined_key,
-                &[Evidence::new("similarity")],
-                "similarity_only",
-                true,
-                now,
-            )
-            .unwrap();
-        ledger.claims.insert(
-            "team_alias:old".to_owned(),
-            MappingClaim {
-                kind: "team_alias".to_owned(),
-                key: "old".to_owned(),
-                status: ACCEPTED.to_owned(),
-                last_seen: "2020-01-01T00:00:00".to_owned(),
-                ..MappingClaim::new("team_alias", "old")
-            },
-        );
-        let rows = vec![match_row("a", "football", 1), match_row("b", "football", 0)];
-        let report = build_mapping_coverage(
-            &ledger,
-            &rows,
-            &[
-                json!({"status": "verified"}),
-                json!({"status": "suggested"}),
-            ],
-            "prematch",
-            Some(&MarketCounters::from([("a:999".to_owned(), 2)])),
-            now,
-        );
-        assert_eq!(report["generated_at"], "2026-11-08T12:00:00Z");
-        assert_eq!(report["books"]["a"]["markets"], 1);
-        assert_eq!(report["books"]["b"]["matches"], 1);
-        assert_eq!(report["groups"], json!({"total": 2, "verified": 1}));
-        assert_eq!(report["claims"]["by_status"]["accepted"], 2);
-        assert_eq!(report["claims"]["by_status"]["quarantined"], 1);
-        assert_eq!(report["quarantined"][0]["reason"], "similarity_only");
-        assert_eq!(report["stale"][0]["key"], "old");
-
-        let cached = vec![json!({
-            "bookmaker": "a",
-            "markets": [{"market_type": "1x2"}, {"market_type": "btts"}],
-        })];
-        let cached_report = build_mapping_coverage(&ledger, &cached, &[], "live", None, now);
-        assert_eq!(cached_report["books"]["a"]["markets"], 2);
     }
 
     #[test]

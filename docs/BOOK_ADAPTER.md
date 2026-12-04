@@ -43,8 +43,9 @@ same fixture.
 * **Markets** — a book's registry rows are written from a captured payload
   (`scripts/capture_market_fixtures.py` keeps the fixture and its metadata), so
   every priced id is backed by a real response rather than a guess;
-  `engine/market_consensus.compare()` accepts a priced market only when at least
-  two other books agree on the de-vigged probabilities. A family the registry
+  `engine.market_consensus.find_outliers()` drops a priced market whose
+  de-vigged probabilities disagree with the median of at least two other books.
+  A family the registry
   does not price is reported as unmapped, never guessed. (The label classifier
   `engine/market_discovery.py` and its `RawOffer` seam were retired in M11-4: no
   adapter produced a `RawOffer`, and every book was onboarded through registry

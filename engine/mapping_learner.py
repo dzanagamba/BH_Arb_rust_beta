@@ -89,12 +89,6 @@ def _prepared(matches: list[Match]) -> list[_Prepared]:
     ]
 
 
-def _delta_minutes(a: Match, b: Match) -> float | None:
-    if not a.kickoff or not b.kickoff:
-        return None
-    return abs((_naive(a.kickoff) - _naive(b.kickoff)).total_seconds()) / 60.0
-
-
 def _source_name(match: Match, side: str) -> str:
     return (getattr(match, f"{side}_team_source") or getattr(match, f"{side}_team")).strip()
 
@@ -220,9 +214,8 @@ def _learn_pair(
 ) -> None:
     if a_pre.bookmaker == b_pre.bookmaker:
         return
-    # SR12-6: the naive kickoffs are precomputed per match, and the
-    # subtraction is the same one `_delta_minutes` did, so the window's edge
-    # behaves identically.
+    # SR12-6: the naive kickoffs are precomputed per match, so the window's
+    # edge behaves identically to the old per-pair subtraction.
     if a_pre.naive_kickoff is None or b_pre.naive_kickoff is None:
         return
     delta = abs((a_pre.naive_kickoff - b_pre.naive_kickoff).total_seconds()) / 60.0

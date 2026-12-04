@@ -809,124 +809,6 @@ pub fn implied_sum(odds: impl IntoIterator<Item = f64>) -> f64 {
         .fold(0.0, |total, value| total + 1.0 / value)
 }
 
-/// Profit percent before stake rounding.
-pub fn exact_profit_percent(odds: impl IntoIterator<Item = f64>) -> f64 {
-    let margin = implied_sum(odds);
-    if !margin.is_finite() || margin <= 0.0 {
-        return 0.0;
-    }
-    (1.0 / margin - 1.0) * 100.0
-}
-
-/// Round one stake using Python ties-to-even semantics.
-pub fn round_stake(value: f64, rounding: &str) -> f64 {
-    match rounding {
-        "1" => py_round_int(value),
-        "5" => py_round_int(value / 5.0) * 5.0,
-        _ => py_round(value, 2),
-    }
-}
-
-/// Proportional stakes, or the best floor/ceiling grid split for `1`/`5`.
-/// The search intentionally preserves Python's operation and tie order.
-pub fn rounded_stakes(odds: &[f64], investment: f64, rounding: &str) -> Vec<f64> {
-    let margin = implied_sum(odds.iter().copied());
-    if odds.is_empty() || !margin.is_finite() || margin <= 0.0 || !investment.is_finite() {
-        return Vec::new();
-    }
-    let exact: Vec<f64> = odds
-        .iter()
-        .map(|price| investment * (1.0 / price) / margin)
-        .collect();
-    let step = match rounding {
-        "1" => 1.0,
-        "5" => 5.0,
-        _ => return exact.into_iter().map(|value| py_round(value, 2)).collect(),
-    };
-    if odds.len() > 12 {
-        return exact
-            .into_iter()
-            .map(|value| round_stake(value, rounding).max(step))
-            .collect();
-    }
-
-    let choices: Vec<Vec<f64>> = exact
-        .iter()
-        .map(|value| {
-            let low = (value / step).floor() * step;
-            let high = (value / step).ceil() * step;
-            let low = low.max(step);
-            let high = high.max(step);
-            if low == high {
-                vec![low]
-            } else {
-                vec![low, high]
-            }
-        })
-        .collect();
-    let mut split = vec![0.0; odds.len()];
-    let mut best_key: Option<(f64, f64, f64)> = None;
-    let mut best_split: Vec<f64> = Vec::new();
-    search_rounding(
-        &choices,
-        0,
-        &mut split,
-        odds,
-        investment,
-        &mut best_key,
-        &mut best_split,
-    );
-    best_split
-}
-
-fn search_rounding(
-    choices: &[Vec<f64>],
-    index: usize,
-    split: &mut [f64],
-    odds: &[f64],
-    investment: f64,
-    best_key: &mut Option<(f64, f64, f64)>,
-    best_split: &mut Vec<f64>,
-) {
-    if index == choices.len() {
-        let total = split.iter().fold(0.0, |sum, value| sum + value);
-        let worst = split
-            .iter()
-            .zip(odds)
-            .map(|(stake, odds)| stake * odds)
-            .fold(f64::INFINITY, f64::min);
-        let key = (worst / total - 1.0, -(total - investment).abs(), -total);
-        if best_key.is_none_or(|previous| key > previous) {
-            *best_key = Some(key);
-            *best_split = split.to_vec();
-        }
-        return;
-    }
-    for value in &choices[index] {
-        split[index] = *value;
-        search_rounding(
-            choices,
-            index + 1,
-            split,
-            odds,
-            investment,
-            best_key,
-            best_split,
-        );
-    }
-}
-
-/// Payout for an explicitly settled leg.
-pub fn leg_payout(result: &str, stake: f64, odds: f64) -> f64 {
-    match result {
-        "won" => stake * odds,
-        "half_won" => stake * odds / 2.0 + stake / 2.0,
-        "half_lost" => stake / 2.0,
-        "void" => stake,
-        _ => 0.0,
-    }
-}
-
 fn settled_return(stake: f64, odds: f64, adjusted_margin: f64) -> f64 {
     let scaled = adjusted_margin * 4.0;
     if !scaled.is_finite() {
@@ -2856,9 +2738,6 @@ mod tests {
         let summary = rounding_summary(&rows, Some(100.0), "exact", &capabilities);
         assert_eq!(summary.realized_profit, 0.0);
         assert!((summary.settlement_shortfall - 1.23).abs() < 0.01);
-        assert_eq!(leg_payout("half_won", 100.0, 1.90), 145.0);
-        assert_eq!(leg_payout("half_lost", 100.0, 1.90), 50.0);
-        assert_eq!(leg_payout("void", 100.0, 1.90), 100.0);
     }
 
     #[test]
@@ -3028,22 +2907,7 @@ mod tests {
     }
 
     #[test]
-    fn rounding_uses_ties_to_even_search_and_bounded_gain() {
-        assert_eq!(round_stake(2.5, "1"), 2.0);
-        assert_eq!(round_stake(3.5, "1"), 4.0);
-        assert_eq!(round_stake(2.675, "exact"), 2.67);
-        assert_eq!(
-            rounded_stakes(&[1.64, 3.81, 8.22], 50.0, "1"),
-            vec![30.0, 13.0, 6.0]
-        );
-        assert_eq!(
-            rounded_stakes(&[2.10, 2.05], 100.0, "exact"),
-            vec![
-                py_round(100.0 / 2.10 / implied_sum([2.10, 2.05]), 2),
-                py_round(100.0 / 2.05 / implied_sum([2.10, 2.05]), 2)
-            ]
-        );
-
+    fn rounding_loss_stays_bounded() {
         let capabilities = capabilities();
         let rows = vec![
             stake("1", 2.28, 53.0, "", ""),
@@ -3051,28 +2915,15 @@ mod tests {
         ];
         let summary = rounding_summary(&rows, Some(100.0), "1", &capabilities);
         assert!((summary.rounding_loss + 0.14).abs() < 0.01);
-        let many = (0..13).map(|_| 2.0).collect::<Vec<_>>();
-        let split = rounded_stakes(&many, 100.0, "5");
-        assert_eq!(split.len(), 13);
-        assert!(split
-            .iter()
-            .all(|value| *value >= 5.0 && *value % 5.0 == 0.0));
     }
 
     proptest! {
         #[test]
-        fn pricing_identities_hold_for_finite_odds(
+        fn implied_sum_is_finite_and_positive(
             odds in proptest::collection::vec(1.01f64..1000.0, 2..6),
-            investment in 10.0f64..10_000.0,
         ) {
             let margin = implied_sum(odds.iter().copied());
             prop_assert!(margin.is_finite() && margin > 0.0);
-            prop_assert!((exact_profit_percent(odds.iter().copied()) - (1.0 / margin - 1.0) * 100.0).abs() < 1e-9);
-            let split = rounded_stakes(&odds, investment, "exact");
-            prop_assert_eq!(split.len(), odds.len());
-            prop_assert!(split.iter().all(|value| value.is_finite() && *value >= 0.0));
-            let rounded = rounded_stakes(&odds, investment, "1");
-            prop_assert!(rounded.iter().all(|value| value.is_finite() && *value >= 1.0 && value.fract() == 0.0));
         }
     }
 

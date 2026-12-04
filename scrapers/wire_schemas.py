@@ -126,7 +126,6 @@ _EVENT_FIELDS = frozenset(NSoftEvent.model_fields)
 _BET_FIELDS = frozenset(NSoftBet.model_fields)
 _OUTCOME_FIELDS = frozenset(NSoftOutcome.model_fields)
 
-_BETS_ADAPTER = TypeAdapter(list[NSoftBet])
 
 
 def _count_unknown(
@@ -321,49 +320,11 @@ class MozzartMatchesPage(BaseModel):
     totalPages: int | None = None
 
 
-_MOZZART_ODD_FIELDS = frozenset(MozzartOdd.model_fields)
-_MOZZART_GAME_FIELDS = frozenset(MozzartGame.model_fields)
-_MOZZART_SUBGAME_FIELDS = frozenset(MozzartSubgame.model_fields)
-_MOZZART_OFFER_FIELDS = frozenset(MozzartOffer.model_fields)
-_MOZZART_MATCH_FIELDS = frozenset(MozzartMatch.model_fields)
-_MOZZART_PAGE_FIELDS = frozenset(MozzartMatchesPage.model_fields)
-
-_MOZZART_ODDS_ADAPTER = TypeAdapter(list[MozzartOdd])
 
 
-def _mozzart_page_carries_a_price(items: Any) -> bool:
-    """Whether at least one list row carries a numeric ``value``.
-
-    A missing ``value`` is a suspended pick (SR4-10), so one such row must not
-    fail. If a whole list page (hundreds of rows) has no price at all, the price
-    field was renamed or removed: that is schema drift for the book.
-    """
-    if not isinstance(items, list):
-        return True
-    rows = 0
-    for item in items:
-        if not isinstance(item, dict) or not isinstance(item.get("odds"), list):
-            continue
-        for row in item["odds"]:
-            if not isinstance(row, dict):
-                continue
-            rows += 1
-            value = row.get("value")
-            if isinstance(value, int | float) and not isinstance(value, bool):
-                return True
-    return rows == 0
 
 
-def _count_mozzart_odds(rows: Any, counts: Counter[str]) -> None:
-    """Count unknown keys in one odds array (levels ``odd``, ``game``, ``subgame``)."""
-    if not isinstance(rows, list):
-        return
-    for row in rows:
-        _count_unknown(row, _MOZZART_ODD_FIELDS, "odd", counts)
-        if not isinstance(row, dict):
-            continue
-        _count_unknown(row.get("game"), _MOZZART_GAME_FIELDS, "game", counts)
-        _count_unknown(row.get("subgame"), _MOZZART_SUBGAME_FIELDS, "subgame", counts)
+
 
 
 def _drift(book: str, label: str, exc: ValidationError | ValueError) -> ScrapeError:
@@ -376,69 +337,10 @@ def _drift(book: str, label: str, exc: ValidationError | ValueError) -> ScrapeEr
     return ScrapeError(ScrapeKind.SCHEMA_DRIFT, message)
 
 
-def validate_mozzart_odds(
-    rows: Any, *, book: str = "mozzartbet"
-) -> list[MozzartOdd]:
-    """Validate one Mozzartbet odds array (the capture's ``bets``)."""
-    counts: Counter[str] = Counter()
-    _count_mozzart_odds(rows, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _MOZZART_ODDS_ADAPTER.validate_python(rows, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} odds", exc) from exc
 
 
-def validate_mozzart_offer(payload: Any, *, book: str = "mozzartbet") -> MozzartOffer:
-    """Validate the per-event ``{"match": {"odds": [...]}}`` response.
-
-    A per-event error payload (``{"error": ...}``) validates with ``match`` set
-    to ``None``: the event keeps its list odds rather than dropping the book.
-    A drifted odds row is schema drift and does drop the book.
-    """
-    counts: Counter[str] = Counter()
-    _count_unknown(payload, _MOZZART_OFFER_FIELDS, "root", counts)
-    match = payload.get("match") if isinstance(payload, dict) else None
-    _count_unknown(match, _MOZZART_MATCH_FIELDS, "match", counts)
-    if isinstance(match, dict):
-        _count_mozzart_odds(match.get("odds"), counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return MozzartOffer.model_validate(payload)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} offer", exc) from exc
 
 
-def validate_mozzart_page(
-    payload: Any, *, book: str = "mozzartbet"
-) -> MozzartMatchesPage:
-    """Validate the ``betting/matches`` list envelope and each item's odds.
-
-    The item shell (teams, kickoff, competition) is not modelled until a capture
-    freezes it; its keys are therefore neither rejected nor counted.  An item
-    that carries an ``odds`` array gets the same row schema as the offer.
-    """
-    counts: Counter[str] = Counter()
-    _count_unknown(payload, _MOZZART_PAGE_FIELDS, "root", counts)
-    items = payload.get("items") if isinstance(payload, dict) else None
-    if isinstance(items, list):
-        for item in items:
-            if isinstance(item, dict) and isinstance(item.get("odds"), list):
-                _count_mozzart_odds(item["odds"], counts)
-    if not _mozzart_page_carries_a_price(items):
-        raise _drift(
-            book, f"{book} matches page", ValueError("no odds row carries a value")
-        )
-    _record_unknown_keys(counts, book=book)
-    try:
-        page = MozzartMatchesPage.model_validate(payload)
-        for item in page.items:
-            odds = item.get("odds")
-            if isinstance(odds, list):
-                _MOZZART_ODDS_ADAPTER.validate_python(odds, strict=True)
-        return page
-    except ValidationError as exc:
-        raise _drift(book, f"{book} matches page", exc) from exc
 
 
 # ---- Mozzart.ba portal API (SR12-6) ---------------------------------------
@@ -713,20 +615,6 @@ _BETOLE_ODDS_ADAPTER = TypeAdapter(dict[str, float | None])
 _BETOLE_OFFERS_ADAPTER = TypeAdapter(list[BetoleOfferRow])
 
 
-def validate_betole_offer_map(
-    odds: Any, *, book: str = "betole"
-) -> dict[str, float | None]:
-    """Validate one event's ``{pick_code: price}`` map (the fixture's ``bets``).
-
-    The keys are pick codes, not field names, so they are data rather than an
-    allow-list: every code the feed serves is accepted and the parser decides
-    which ones it can price.  The values are the pricing surface, so they must
-    already be numbers (a string or a boolean price is drift).
-    """
-    try:
-        return _BETOLE_ODDS_ADAPTER.validate_python(odds, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} odds", exc) from exc
 
 
 def validate_betole_desk(payload: Any, *, book: str = "betole") -> BetoleDeskPage:
@@ -804,9 +692,6 @@ class MbetResponse(BaseModel):
 _MBET_RESPONSE_FIELDS = frozenset(MbetResponse.model_fields)
 _MBET_ODD_FIELDS = frozenset(MbetOdd.model_fields)
 
-_MBET_ODDS_ADAPTER: TypeAdapter[dict[str, MbetOdd | float | None]] = TypeAdapter(
-    dict[str, MbetOdd | float | None]
-)
 _MBET_ODD_ADAPTER: TypeAdapter[MbetOdd | float | None] = TypeAdapter(
     MbetOdd | float | None
 )
@@ -820,22 +705,6 @@ def _count_mbet_odds(odds: Any, counts: Counter[str]) -> None:
         _count_unknown(entry, _MBET_ODD_FIELDS, "odd", counts)
 
 
-def validate_mbet_odds(
-    odds: Any, *, book: str = "mbet"
-) -> dict[str, MbetOdd | float | None]:
-    """Validate one event's ``odds`` map (the fixture's ``bets``).
-
-    The keys are oddtype keys, not field names, so they are data: every key is
-    accepted and the parser decides which ones it can price.  A value may be
-    the entry object or a bare number; a string price is rejected.
-    """
-    counts: Counter[str] = Counter()
-    _count_mbet_odds(odds, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _MBET_ODDS_ADAPTER.validate_python(odds, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} odds", exc) from exc
 
 
 def validate_mbet_response(payload: Any, *, book: str = "mbet") -> MbetResponse:
@@ -947,17 +816,6 @@ def _check_sportplus_markets(markets: Any, *, book: str, label: str) -> None:
         raise _drift(book, label, exc) from exc
 
 
-def validate_sportplus_markets(
-    markets: Any, *, book: str = "sportplus"
-) -> list[SportplusMarket]:
-    """Validate one match's ``markets[]`` array (the fixtures' ``bets``)."""
-    counts: Counter[str] = Counter()
-    _count_sportplus_markets(markets, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _SPORTPLUS_MARKETS_ADAPTER.validate_python(markets, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} markets", exc) from exc
 
 
 def validate_sportplus_prematch(
@@ -1164,32 +1022,8 @@ def _premier_odds_shape(row: Any) -> bool:
     return isinstance(row[7], int | float) and not isinstance(row[7], bool)
 
 
-def validate_premier_odds(
-    rows: Any, *, book: str = "premier_kladionica"
-) -> list[PremierOddRow]:
-    """Validate one event's dogTipK rows (the fixtures' ``bets``)."""
-    try:
-        return _PREMIER_ODDS_ADAPTER.validate_python(rows, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} odds rows", exc) from exc
 
 
-def validate_premier_lookup(
-    set_tip: Any,
-    set_tip_var: Any,
-    set_tip_tip: Any,
-    *,
-    book: str = "premier_kladionica",
-) -> tuple[list[PremierSetTip], list[PremierSetTipVar], list[PremierSetTipTip]]:
-    """Validate the three definition tables (the fixtures' ``lookup``)."""
-    try:
-        return (
-            _PREMIER_SET_TIP_ADAPTER.validate_python(set_tip, strict=True),
-            _PREMIER_SET_TIP_VAR_ADAPTER.validate_python(set_tip_var, strict=True),
-            _PREMIER_SET_TIP_TIP_ADAPTER.validate_python(set_tip_tip, strict=True),
-        )
-    except ValidationError as exc:
-        raise _drift(book, f"{book} lookup rows", exc) from exc
 
 
 def validate_premier_sync(
@@ -1321,15 +1155,6 @@ def _count_wwin_bets(bets: Any, counts: Counter[str]) -> None:
                 _count_unknown(odd, _WWIN_ODD_FIELDS, "odd", counts)
 
 
-def validate_wwin_bets(bets: Any, *, book: str = "wwin") -> list[WwinBet]:
-    """Validate one event's ``bets[]`` array (the fixtures' ``bets``)."""
-    counts: Counter[str] = Counter()
-    _count_wwin_bets(bets, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _WWIN_BETS_ADAPTER.validate_python(bets, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} bets", exc) from exc
 
 
 def validate_wwin_events(
@@ -1484,17 +1309,6 @@ def _count_maxbet_odds(rows: Any, counts: Counter[str]) -> None:
                 _count_unknown(outcome, _MAXBET_OUTCOME_FIELDS, "outcome", counts)
 
 
-def validate_maxbet_odds(
-    rows: Any, *, book: str = "maxbet"
-) -> list[MaxbetMarket]:
-    """Validate one match's ``odds[]`` array (the fixtures' ``bets``)."""
-    counts: Counter[str] = Counter()
-    _count_maxbet_odds(rows, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _MAXBET_ODDS_ADAPTER.validate_python(rows, strict=True)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} odds", exc) from exc
 
 
 def validate_maxbet_events(
@@ -1735,21 +1549,6 @@ def validate_evlbet_page(payload: Any, *, book: str = "evlbet") -> dict[str, Any
     return payload
 
 
-def validate_bets(bets: Any, *, book: str = "mdshop") -> list[NSoftBet]:
-    """Validate just the ``events[*].bets`` array a captured fixture holds.
-
-    The dated fixtures freeze the bets array, not the event shell around it, so
-    this is the entry point that proves a capture still satisfies the schema.
-    """
-    counts: Counter[str] = Counter()
-    _count_bets_unknown(bets, counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        return _BETS_ADAPTER.validate_python(bets, strict=True)
-    except ValidationError as exc:
-        message = _drift_message(f"{book} bets", exc)
-        logger.warning("[%s] %s", book, message)
-        raise ScrapeError(ScrapeKind.SCHEMA_DRIFT, message) from exc
 
 
 __all__ = [
@@ -1792,28 +1591,17 @@ __all__ = [
     "WwinHeaderBetsPage",
     "WwinOdd",
     "unknown_key_counts",
-    "validate_bets",
     "validate_betole_desk",
-    "validate_betole_offer_map",
     "validate_betole_offers",
     "validate_evlbet_page",
     "validate_formula_events",
     "validate_formula_meta",
     "validate_maxbet_events",
-    "validate_maxbet_odds",
-    "validate_mbet_odds",
     "validate_mbet_response",
-    "validate_mozzart_odds",
-    "validate_mozzart_offer",
-    "validate_mozzart_page",
-    "validate_premier_lookup",
-    "validate_premier_odds",
     "validate_premier_sync",
     "validate_response",
     "validate_sportplus_live",
-    "validate_sportplus_markets",
     "validate_sportplus_prematch",
-    "validate_wwin_bets",
     "validate_wwin_events",
     "validate_wwin_header_bets",
 ]

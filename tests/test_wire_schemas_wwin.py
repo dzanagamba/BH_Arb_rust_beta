@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -37,8 +36,6 @@ import pytest
 import scrapers.wwin as wwin_module
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
-    METRIC_UNKNOWN_KEYS,
-    validate_wwin_bets,
     validate_wwin_events,
     validate_wwin_header_bets,
 )
@@ -153,16 +150,6 @@ def _scrape(
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_every_wwin_fixture_satisfies_the_strict_schema(mode):
-    capture = _capture(mode)
-
-    bets = validate_wwin_bets(capture["bets"])
-
-    assert len(bets) == len(capture["bets"])
-    assert {bet.idBt for bet in bets} == {bet["idBt"] for bet in capture["bets"]}
-
-
-@pytest.mark.parametrize("mode", MODES)
 def test_every_wwin_envelope_accepts_the_captured_rows(mode):
     capture = _capture(mode)
 
@@ -186,81 +173,6 @@ def test_the_legacy_prematch_events_key_is_accepted():
     events = validate_wwin_events(page)
 
     assert events[0]["id"] == PREMATCH_EVENT_ID
-
-
-def test_a_string_price_is_never_coerced():
-    capture = _capture()
-    capture["bets"][0]["odds"][0]["va"] = "8.0"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_bets(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "va" in str(caught.value)
-
-
-def test_a_renamed_price_field_is_schema_drift():
-    capture = _capture()
-    odd = capture["bets"][0]["odds"][0]
-    odd["price"] = odd.pop("va")
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_bets(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "va" in str(caught.value)
-
-
-def test_a_bet_without_its_spec_is_schema_drift():
-    capture = _capture()
-    del capture["bets"][0]["spec"]
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_bets(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "spec" in str(caught.value)
-
-
-def test_a_string_bet_id_is_schema_drift():
-    capture = _capture()
-    capture["bets"][0]["idBt"] = "95"
-
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_bets(capture["bets"])
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "idBt" in str(caught.value)
-
-
-def test_an_integer_price_is_accepted_without_becoming_a_string():
-    bets = validate_wwin_bets(
-        [{"idBt": 95, "spec": "", "odds": [{"t": "1", "va": 2, "isv": 1}]}]
-    )
-
-    assert bets[0].odds[0].va == 2.0
-
-
-def test_unknown_keys_are_kept_counted_and_logged(caplog):
-    capture = _capture()
-    capture["bets"][0]["brandNewBetField"] = 1
-    capture["bets"][0]["odds"][0]["brandNewOddField"] = "x"
-
-    with caplog.at_level(logging.INFO, logger="scrapers.wire_schemas"):
-        bets = validate_wwin_bets(capture["bets"])
-
-    assert len(bets) == len(capture["bets"])
-    assert bets[0].model_extra["brandNewBetField"] == 1
-    text = metrics.render()
-    assert (
-        'bh_wire_unknown_keys_total{book="wwin",field="brandNewBetField",'
-        'level="bet"} 1' in text
-    )
-    assert (
-        'bh_wire_unknown_keys_total{book="wwin",field="brandNewOddField",'
-        'level="odd"} 1' in text
-    )
-    assert "brandNewBetField" in caplog.text
 
 
 def test_a_missing_prematch_page_key_is_drift():
@@ -389,13 +301,3 @@ def test_an_unknown_root_key_is_counted():
         'bh_wire_unknown_keys_total{book="wwin",field="brandNewRootField",'
         'level="root"} 1' in metrics.render()
     )
-
-
-def test_the_metric_name_is_the_documented_one():
-    capture = _capture()
-    capture["bets"][0]["brandNewBetField"] = 1
-
-    validate_wwin_bets(capture["bets"])
-
-    counters, _gauges = metrics.snapshot()
-    assert METRIC_UNKNOWN_KEYS in counters

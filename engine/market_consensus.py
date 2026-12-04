@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import statistics
 from collections import defaultdict
-from dataclasses import dataclass, field
-from typing import Literal
 
 from config.settings import price_source
 from models.schemas import Market, MarketType
@@ -87,75 +85,6 @@ def devigged(market: Market) -> dict[str, float] | None:
         return None
     total = sum(1 / value for value in odds.values())
     return {label: (1 / value) / total * winners for label, value in odds.items()}
-
-
-@dataclass
-class ConsensusResult:
-    status: Literal["accepted", "outlier", "insufficient_evidence"]
-    market_type: MarketType
-    compared_books: int = 0
-    gaps: list[dict[str, float | str]] = field(default_factory=list)
-    evidence: str = ""
-
-
-def compare(
-    candidate: Market,
-    others: list[Market],
-    *,
-    threshold: float = 0.10,
-    min_other_books: int = 2,
-) -> ConsensusResult:
-    """Compare one candidate market with other books' mappings of the same bet."""
-    candidate_probs = devigged(candidate)
-    if candidate_probs is None:
-        return ConsensusResult(
-            "insufficient_evidence", candidate.market_type, 0, [], "candidate set incomplete"
-        )
-
-    reference: list[dict[str, float]] = []
-    for market in others:
-        if market.market_type != candidate.market_type:
-            continue
-        probs = devigged(market)
-        if probs is not None and set(probs) == set(candidate_probs):
-            reference.append(probs)
-    if len(reference) < min_other_books:
-        return ConsensusResult(
-            "insufficient_evidence",
-            candidate.market_type,
-            len(reference),
-            [],
-            f"needs {min_other_books} other books, has {len(reference)}",
-        )
-
-    gaps: list[dict[str, float | str]] = []
-    for label, probability in candidate_probs.items():
-        median = statistics.median(item[label] for item in reference)
-        gap = probability - median
-        if abs(gap) > threshold:
-            gaps.append(
-                {
-                    "label": label,
-                    "prob": round(probability, 4),
-                    "median_others": round(median, 4),
-                    "gap": round(gap, 4),
-                }
-            )
-    if gaps:
-        return ConsensusResult(
-            "outlier",
-            candidate.market_type,
-            len(reference),
-            gaps,
-            f"{len(gaps)} outcome(s) outside {threshold}",
-        )
-    return ConsensusResult(
-        "accepted",
-        candidate.market_type,
-        len(reference),
-        [],
-        f"all outcomes within {threshold} of {len(reference)} books",
-    )
 
 
 def find_outliers(groups, threshold: float = 0.10) -> tuple[list[dict], int]:

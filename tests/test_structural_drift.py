@@ -44,7 +44,6 @@ from engine.structural_drift import (
     begin_scan,
     fingerprint,
     observe,
-    optional_paths,
     structural_paths,
 )
 from server.app import app
@@ -316,7 +315,6 @@ def test_a_key_on_only_some_items_does_not_alert(tmp_path):
     first = {"events": [{"id": 1}, {"id": 2, "matchComment": "derby"}]}
     assert observe("book", "endpoint", first, path=path) == "new"
     assert "events[].matchComment" not in structural_paths(first)
-    assert "events[].matchComment" in optional_paths(first)
 
     # The optional key moves to the other item; the required shape is unchanged.
     second = {"events": [{"id": 1, "matchComment": "cup"}, {"id": 2}]}

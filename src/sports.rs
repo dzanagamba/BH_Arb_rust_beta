@@ -9,7 +9,6 @@ use fancy_regex::Regex;
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
 use unicode_casefold::UnicodeCaseFold;
-use unicode_normalization::char::is_combining_mark;
 
 pub const FOOTBALL: &str = "football";
 pub const BASKETBALL: &str = "basketball";
@@ -118,128 +117,6 @@ pub fn normalize_sport(value: &str) -> String {
 /// the market registry and therefore has no `SportSpec` entry here.
 pub fn spec_for(sport: &str) -> Option<&'static SportSpec> {
     SPORT_SPECS.iter().find(|spec| spec.key == sport)
-}
-
-/// Display a canonical sport key.  Unknown keys retain the Python fallback of
-/// replacing underscores and title-casing the result rather than guessing a
-/// supported sport.
-pub fn display_name(sport: &str) -> String {
-    if let Some(spec) = spec_for(sport) {
-        return spec.label.to_owned();
-    }
-    python_title(&sport.replace('_', " "))
-}
-
-fn is_titlecase_char(ch: char) -> bool {
-    let original = ch.to_string();
-    let lower = ch.to_lowercase().to_string();
-    let upper = ch.to_uppercase().to_string();
-    lower != original && upper != original && lower != upper
-}
-
-fn is_cased(ch: char) -> bool {
-    ch.is_lowercase() || ch.is_uppercase() || is_titlecase_char(ch)
-}
-
-fn title_mapping(ch: char) -> String {
-    let code = ch as u32;
-    match ch {
-        'ß' => return "Ss".to_owned(),
-        '\u{1c4}'..='\u{1c9}' | '\u{1ca}'..='\u{1cc}' | '\u{1f1}'..='\u{1f3}' => {
-            let title_code = if ch.is_lowercase() {
-                code - 1
-            } else if ch.is_uppercase() {
-                code + 1
-            } else {
-                code
-            };
-            return char::from_u32(title_code)
-                .expect("the titlecase successor is valid")
-                .to_string();
-        }
-        '\u{587}' => return "Եւ".to_owned(),
-        '\u{10d0}'..='\u{10fa}' | '\u{10fd}'..='\u{10ff}' => return ch.to_string(),
-        '\u{1f80}'..='\u{1faf}' => {
-            return char::from_u32(if ch.is_lowercase() { code + 8 } else { code })
-                .expect("the Greek titlecase successor is valid")
-                .to_string();
-        }
-        '\u{1fb2}' => return "Ὰͅ".to_owned(),
-        '\u{1fb3}' => return "ᾼ".to_owned(),
-        '\u{1fb4}' => return "Άͅ".to_owned(),
-        '\u{1fb7}' => return "ᾼ͂".to_owned(),
-        '\u{1fbc}' => return "ᾼ".to_owned(),
-        '\u{1fc2}' => return "Ὴͅ".to_owned(),
-        '\u{1fc3}' => return "ῌ".to_owned(),
-        '\u{1fc4}' => return "Ήͅ".to_owned(),
-        '\u{1fc7}' => return "ῌ͂".to_owned(),
-        '\u{1fcc}' => return "ῌ".to_owned(),
-        '\u{1ff2}' => return "Ὼͅ".to_owned(),
-        '\u{1ff3}' => return "ῼ".to_owned(),
-        '\u{1ff4}' => return "Ώͅ".to_owned(),
-        '\u{1ff7}' => return "ῼ͂".to_owned(),
-        '\u{1ffc}' => return "ῼ".to_owned(),
-        '\u{fb00}' => return "Ff".to_owned(),
-        '\u{fb01}' => return "Fi".to_owned(),
-        '\u{fb02}' => return "Fl".to_owned(),
-        '\u{fb03}' => return "Ffi".to_owned(),
-        '\u{fb04}' => return "Ffl".to_owned(),
-        '\u{fb05}' | '\u{fb06}' => return "St".to_owned(),
-        '\u{fb13}' => return "Մն".to_owned(),
-        '\u{fb14}' => return "Մե".to_owned(),
-        '\u{fb15}' => return "Մի".to_owned(),
-        '\u{fb16}' => return "Վն".to_owned(),
-        '\u{fb17}' => return "Մխ".to_owned(),
-        _ => {}
-    }
-    ch.to_uppercase().collect()
-}
-
-fn is_case_ignorable(ch: char) -> bool {
-    is_combining_mark(ch)
-        || matches!(
-            ch,
-            '\'' | '’'
-                | '\u{2bc}'
-                | '\u{3a}'
-                | '\u{b7}'
-                | '\u{387}'
-                | '\u{55a}'
-                | '\u{200c}'
-                | '\u{200d}'
-        )
-}
-
-fn following_cased(chars: &std::iter::Peekable<std::str::Chars<'_>>) -> bool {
-    let mut lookahead = chars.clone();
-    while let Some(&ch) = lookahead.peek() {
-        if is_case_ignorable(ch) {
-            lookahead.next();
-        } else {
-            return is_cased(ch);
-        }
-    }
-    false
-}
-
-fn python_title(text: &str) -> String {
-    let mut result = String::new();
-    let mut previous_cased = false;
-    let mut chars = text.chars().peekable();
-    while let Some(ch) = chars.next() {
-        let cased = is_cased(ch);
-        if cased && !previous_cased {
-            result.push_str(&title_mapping(ch));
-        } else if ch == 'Σ' && previous_cased && !following_cased(&chars) {
-            result.push('ς');
-        } else if cased {
-            result.extend(ch.to_lowercase());
-        } else {
-            result.push(ch);
-        }
-        previous_cased = cased;
-    }
-    result
 }
 
 /// Settlement for a sport/market pair.  Unknown sports and unrelated market
@@ -522,12 +399,6 @@ mod tests {
         assert!(spec_for("rugby").is_none());
         assert_eq!(settlement_for("rugby", "moneyline"), "full_time");
         assert_eq!(settlement_for("", "total"), "full_time");
-        assert_eq!(display_name("unknown_sport"), "Unknown Sport");
-        assert_eq!(display_name("ǳabc"), "ǲabc");
-        assert_eq!(display_name("ᾀ_b"), "ᾈ B");
-        assert_eq!(display_name("ΣΟΣ_baz"), "Σος Baz");
-        assert_eq!(display_name("straße_name"), "Straße Name");
-        assert_eq!(display_name(""), "");
     }
 
     #[test]

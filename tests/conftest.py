@@ -45,7 +45,6 @@ from pathlib import Path
 import pytest
 
 from engine import deeplinks
-from scrapers import forensics
 from scripts.check_test_isolation import runtime_state_snapshot
 
 EXAMPLE_ROUTE_BOOKS = {
@@ -277,9 +276,6 @@ def _isolated_runtime_state(
         structural_drift, "DEFAULT_PATH", generated / "wire_fingerprints.json"
     )
     monkeypatch.setattr(settings, "CACHE_DIR", str(cache))
-    # SR3-4: no forensics artefacts during the suite unless a test enables them.
-    monkeypatch.setattr(forensics, "FORENSICS_DIR", cache / "forensics")
-    monkeypatch.setattr(forensics, "FORENSICS_ENABLED", False)
     monkeypatch.setattr(api, "CACHE_DIR", str(cache))
     # M1-1: every test gets a private key store. The operator's
     # config/generated/api_keys.json must never decide whether the suite's API

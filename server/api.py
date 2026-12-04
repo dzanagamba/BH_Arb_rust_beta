@@ -160,7 +160,6 @@ from scrapers.errors import (
     is_local_setup_failure,
     legacy_outcome,
 )
-from scrapers.forensics import artefact_summary, take_artefacts
 from scrapers.protocol import BookAdapter, EventRefresher
 from scrapers.registry import SCRAPERS
 from scrapers.transport import policy_for, transport_pool
@@ -2351,15 +2350,14 @@ def _scrape_failed(
 ) -> tuple[ScrapeKind, str]:
     """Record a book whose scrape raised (M10-9 stage: error arm).
 
-    The failure is classified, its artefacts summarised, and it is charged to the
-    book's breaker — this one *is* the book failing.
+    The failure is classified and charged to the book's breaker — this one
+    *is* the book failing.
     """
     kind = classify_exception(error)
     if is_local_setup_failure(error):
         state.setup_failed.add(bookie_id)
-    artefacts = artefact_summary(take_artefacts())
-    note = f"{type(error).__name__}: {str(error)[:200]}{artefacts}"
-    error_msg = f"{config['name']}: {str(error)[:200]}{artefacts}"
+    note = f"{type(error).__name__}: {str(error)[:200]}"
+    error_msg = f"{config['name']}: {str(error)[:200]}"
     state.status.bookmaker_progress[bookie_id] = "error"
     state.status.errors.append(error_msg)
     _record_book_result(state.mode, bookie_id, kind)

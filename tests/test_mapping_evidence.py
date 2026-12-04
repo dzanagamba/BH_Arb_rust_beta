@@ -15,7 +15,6 @@ from engine.mapping_evidence import (
     MappingLedger,
     claim_id,
     league_equivalence_key,
-    market_mapping_key,
     team_alias_key,
 )
 
@@ -230,9 +229,6 @@ def test_key_helpers_are_order_insensitive():
     )
     assert league_equivalence_key("England 1", "Premier League") == league_equivalence_key(
         "Premier League", "England 1"
-    )
-    assert market_mapping_key("mbet", "prematch", 5, ["1", "X", "2"]) == market_mapping_key(
-        "mbet", "prematch", 5, ["2", "1", "X"]
     )
 
 

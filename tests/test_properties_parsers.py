@@ -18,10 +18,7 @@ invariants that must hold however the feed is malformed:
   settlement.
 
 The mutations are seeded by Hypothesis, so a failure reproduces from the
-printed example. The payload container (``bets`` list/dict) is kept intact,
-and a mutation the book's wire schema (SR4-3) rejects is skipped: the real
-pipeline validates the raw payload before any parser runs, so those examples
-would test the schema's absence, not the parser.
+printed example. The payload container (``bets`` list/dict) is kept intact.
 
 KNOWN DEFECT FIXED (SR4-7a)
 --------------------------
@@ -43,7 +40,6 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -51,19 +47,10 @@ from typing import Any
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 from test_market_fixtures import FIXTURES, _run_parser
 
-from scrapers.errors import ScrapeError
-from scrapers.wire_schemas import (
-    validate_betole_offer_map,
-    validate_bets,
-    validate_maxbet_odds,
-    validate_mbet_odds,
-    validate_mozzart_odds,
-    validate_premier_odds,
-    validate_sportplus_markets,
-    validate_wwin_bets,
-)
+from scrapers.wire_schemas import PremierOddRow
 
 CASES = [
     path
@@ -155,33 +142,20 @@ def _mutated_bets(bets: Any, draw: Any) -> Any:
     return result
 
 
-_SCHEMA_VALIDATORS: dict[str, Callable[[Any], Any]] = {
-    "mdshop": lambda bets: validate_bets(bets, book="mdshop"),
-    "admiralbet": lambda bets: validate_bets(bets, book="admiralbet"),
-    "mozzartbet": validate_mozzart_odds,
-    "betole": validate_betole_offer_map,
-    "mbet": validate_mbet_odds,
-    "sportplus": validate_sportplus_markets,
-    "premier_kladionica": validate_premier_odds,
-    "wwin": validate_wwin_bets,
-    "maxbet": validate_maxbet_odds,
-}
+def _shape_reaches_the_parser(book: str, bets: Any) -> bool:
+    """Whether a mutated payload keeps the shape the pipeline guarantees.
 
-
-def _schema_accepts(book: str, bets: Any) -> bool:
-    """Whether the book's wire schema (SR4-3) would let this payload through.
-
-    The real pipeline validates the raw payload before any parser runs, so a
-    mutation the schema rejects cannot reach a parser in production. Filtering
-    those examples keeps the property about the parser, not about a second
-    schema implementation.
+    The strict wire schema rejects a truncated or re-typed Premier odds row
+    before the parser runs, so such a mutation is outside the parser's
+    contract. Every other parser tolerates shapes its schema would reject, and
+    the property below covers those directly.
     """
-    validator = _SCHEMA_VALIDATORS.get(book)
-    if validator is None:
+    if book != "premier_kladionica" or not isinstance(bets, list):
         return True
     try:
-        validator(bets)
-    except ScrapeError:
+        for row in bets:
+            PremierOddRow.model_validate(row)
+    except (ValidationError, TypeError):
         return False
     return True
 
@@ -215,7 +189,7 @@ def test_a_mutated_capture_never_breaks_a_parser(fixture: Path, data: st.DataObj
 
     mutated = deepcopy(original)
     mutated["bets"] = _mutated_bets(original["bets"], data.draw)
-    if not _schema_accepts(original["bookmaker"], mutated["bets"]):
+    if not _shape_reaches_the_parser(original["bookmaker"], mutated["bets"]):
         return
 
     markets = _run_parser(mutated)
@@ -230,26 +204,6 @@ def test_the_clean_capture_still_satisfies_the_same_invariants(fixture: Path):
     markets = _run_parser(_capture(fixture))
 
     _assert_safe(markets, _baseline(fixture))
-
-
-def test_the_schema_filter_keeps_an_accepted_mutation():
-    """A shape the real pipeline accepts still reaches the parser."""
-    capture = _capture(next(path for path in CASES if path.stem == "mdshop_prematch"))
-    mutated = deepcopy(capture["bets"])
-    mutated[0]["brandNewFeedField"] = 1
-
-    assert _schema_accepts("mdshop", mutated)
-
-
-def test_the_schema_filter_rejects_a_mutation_the_pipeline_drops():
-    """A short Premier row cannot reach the parser in production, so it is skipped."""
-    capture = _capture(
-        next(path for path in CASES if path.stem == "premier_kladionica_prematch")
-    )
-    mutated = deepcopy(capture["bets"])
-    mutated[0] = mutated[0][:3]
-
-    assert not _schema_accepts("premier_kladionica", mutated)
 
 
 # ─── SR4-7a regression pin (fixed in SR4-7a) ───────────────────────────────
