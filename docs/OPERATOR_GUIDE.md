@@ -25,7 +25,7 @@ type every stake. Nothing is placed for you.
 - Live reads 8 of the 11 books: Mozzartbet, Formula and EVLBet are not read
   live and are skipped (accepted limitations, `docs/ACCEPTED_LIMITATIONS.md`).
 - The dashboard only prices match groups the certainty gate could prove are the
-  same match (`README.md` → "Match & mapping certainty").
+  same match (`README_FULL.md` → "Match & mapping certainty").
 - Prices age. When the last scan is older than the odds TTL, the freshness
   banner says so and the prices are historical: re-check before you use a slip.
 

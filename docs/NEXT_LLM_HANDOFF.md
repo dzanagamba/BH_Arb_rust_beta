@@ -422,7 +422,7 @@ Read both before you write an adapter test; the full row is in
   "unify" them without a row.
 - `MARKET_MAPPING.md` is generated; edit `config/bookmaker_markets.json` and run
   `scripts/generate_market_mapping_doc.py`.
-- `tests/test_readme_claims.py` checks sentences in `README.md`. If you edit the
+- `tests/test_readme_claims.py` checks sentences in `README_FULL.md`. If you edit the
   README's "What verified means" box, the deep-link section or the Review tab
   text, run that test.
 - Asset URLs carry `?v=__ASSET_V__`, which the server fills with a hash of

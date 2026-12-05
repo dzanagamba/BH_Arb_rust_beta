@@ -169,7 +169,7 @@ they are the separate manual workflow `browser.yml`.
   harnesses pin it for their own process.
 - **Docs-only change:** no tests, except one that reads that doc
   (`git grep -l <name>.md tests/`; e.g. `tests/test_readme_claims.py` for
-  `README.md`, `tests/test_ci_hardening.py` for `docs/CI.md`).
+  `README_FULL.md`, `tests/test_ci_hardening.py` for `docs/CI.md`).
 - **Frontend change:** `tests/test_frontend_*.py` skip without `node` (v22)
   on `PATH`; a skip is not a pass.
 

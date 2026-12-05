@@ -7,6 +7,11 @@ Settings → Server.
 
 ## [Unreleased]
 
+- The repository `README.md` is now a tour of how the code fits together: the
+  big picture, the scan flow, the conventions worth knowing and where to start.
+  The full operator guide — install, betting session, settings, security,
+  deployment, the API and the certainty reference — moved unchanged to
+  `README_FULL.md`.
 - Dead-code sweep (2026-12-04): the reachability audit
   (`docs/REACHABILITY_REPORT.md`) removed every production helper that only
   tests reached: five Python helpers (`mapping_learner._delta_minutes`,

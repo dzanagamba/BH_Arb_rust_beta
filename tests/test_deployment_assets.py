@@ -15,7 +15,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SYSTEMD = (REPO_ROOT / "deploy" / "bh-arb.service").read_text(encoding="utf-8")
-README = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+README = (REPO_ROOT / "README_FULL.md").read_text(encoding="utf-8")
 DEPLOYMENT = (REPO_ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
 START_SH = REPO_ROOT / "start.sh"
 INDEX_HTML = (REPO_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

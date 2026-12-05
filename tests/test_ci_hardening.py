@@ -69,7 +69,7 @@ def test_every_workflow_is_least_privilege():
 
 
 def test_development_install_matches_ci():
-    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (REPO_ROOT / "README_FULL.md").read_text(encoding="utf-8")
     install = "pip install -r requirements-dev.lock"
     assert install in CI
     assert install in readme

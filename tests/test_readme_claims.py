@@ -1,4 +1,4 @@
-"""Every checkable claim in README.md, compared to the code it describes.
+"""Every checkable claim in README_FULL.md, compared to the code it describes.
 
 WHY THIS FILE EXISTS
 --------------------
@@ -14,7 +14,7 @@ that confirms the code still says what it said, and it occupies a test slot whil
 guarding nothing. So two rules hold throughout:
 
 1. Every predicate below takes the document's text and is called with the real
-   ``README.md`` *and* with the implementation's current values. Where the naive
+   ``README_FULL.md`` *and* with the implementation's current values. Where the naive
    version of a check inspected only one side, the missing side is now explicit:
    the reason vocabulary is produced by *running* the gate rather than by
    grepping it.
@@ -64,7 +64,7 @@ from tests.js_helpers import (
 pytestmark = pytest.mark.real_deeplinks
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-README = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+README = (REPO_ROOT / "README_FULL.md").read_text(encoding="utf-8")
 
 # A backticked bare identifier. The tables legitimately enumerate paths, URLs,
 # numbers and prose as well, and only these can be a claim about a name.
@@ -561,7 +561,7 @@ def test_readme_cites_hard_reject_reasons_by_symbol_and_not_by_line():
     """
     cited = re.findall(r"`engine/certainty\.py:(\d+)`", README)
     assert cited == [], (
-        f"README.md pins engine/certainty.py to lines {cited}; a line number goes stale "
+        f"README_FULL.md pins engine/certainty.py to lines {cited}; a line number goes stale "
         "on the next import. Cite the symbol `HARD_REJECT_REASONS` instead"
     )
     # The assignment the README points at must still exist, found by symbol.
