@@ -37,7 +37,9 @@ def _body(resp: Any) -> bytes | None:
         content = resp.content
     except Exception:  # noqa: BLE001 - a fake or streamed response: use Python
         return None
-    return content if isinstance(content, bytes | bytearray) else None
+    if isinstance(content, bytes):
+        return content
+    return bytes(content) if isinstance(content, bytearray) else None
 
 
 def decode(function: str, resp: Any) -> tuple[Any, bool, list[str], list[str], list] | None:
@@ -53,9 +55,7 @@ def decode(function: str, resp: Any) -> tuple[Any, bool, list[str], list[str], l
     if body is None:
         return None
     try:
-        return getattr(_native, function)(
-            body if isinstance(body, bytes) else bytes(body)
-        )
+        return getattr(_native, function)(body)
     except Exception as exc:  # noqa: BLE001 - never a new failure mode
         logger.warning("native %s failed, using the Python path: %s", function, exc)
         return None
