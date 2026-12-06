@@ -328,7 +328,7 @@ def _mutations(payload: Any, rng_values: list[Any]) -> list[Any]:
     return out
 
 
-_PROBES = [None, True, 0, -1, 1.5, "1.5", "", [], {}, 10**30]
+_PROBES: list[object] = [None, True, 0, -1, 1.5, "1.5", "", [], {}, 10**30]
 
 
 @pytest.mark.parametrize(
