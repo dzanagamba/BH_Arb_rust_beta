@@ -24,6 +24,9 @@ cp .env.example .env
 # Optional, for the Rust post-scrape core (the default engine when built;
 # needs Rust 1.85+). Without it the server quietly uses the Python pipeline.
 cargo build --release --locked --bin bh-arb-rust
+# Optional, the native response decoder for MBet and Mozzartbet (same Rust
+# toolchain; maturin is fetched by pip). Without it the adapters parse in Python.
+.venv/bin/pip install ./parsers
 ./start.sh        # runs in the foreground and opens the dashboard
 
 # from a second terminal:
@@ -165,6 +168,7 @@ git pull
 .venv/bin/pip install -r requirements.lock      # or: uv pip install -p .venv/bin/python -r requirements.lock
 .venv/bin/python -m playwright install chromium # needed when the Playwright pin changed
 cargo build --release --locked --bin bh-arb-rust # needed when the Rust core changed (Rust 1.85+)
+.venv/bin/pip install ./parsers                  # needed when parsers/ changed (optional decoder)
 ./start.sh
 curl -fsS http://127.0.0.1:8000/api/health
 ```

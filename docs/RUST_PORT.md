@@ -682,6 +682,51 @@ cp /tmp/opencode/bh-arb-real/post-scrape-input.json /tmp/opencode/bh-arb-shadow-
   --rust target/release/bh-arb-rust
 ```
 
+## Native response decoder (`parsers/`)
+
+A second, separate crate builds `bh_arb_parse`, a Python extension the
+adapters call on the scrape side. For one response body it decodes the JSON,
+runs the accept side of the book's strict wire schema, computes the structural
+drift shape and counts unknown keys; the decode, check and shape run without
+the GIL. It covers MBet's `events_cached` pages and Mozzartbet's `betOffer2`
+pages and `getBettingOdds` batches. It changes no request: it reads the same
+bytes after the same fetch.
+
+Python stays the oracle. The extension answers either exactly what the Python
+path would return or `None`, and on `None` the adapter runs its Python path
+unchanged, which produces any error. It declines (and Python decides) a
+payload it rejects or cannot read exactly: a schema it does not accept, a
+non-ASCII object key, a repeated key, a float of zero, an integer wider than
+64 bits, anything that is not UTF-8 JSON. `scrapers/native.py` is the seam;
+`BH_ARB_PARSER=python` pins the Python path, and without the built extension
+nothing changes.
+
+```bash
+pip install ./parsers                       # builds with maturin (Rust 1.85+)
+python -m pytest -o addopts="" tests/test_native_parse.py
+cd parsers && cargo clippy --release -- -D warnings && cargo fmt --check
+```
+
+`tests/test_native_parse.py` (skipped without the extension) pins the two
+paths: field lists against the pydantic models, the adapter's odds-entry
+reads against the decoder's projection, the shape and decode against Python
+on fixtures and on generated JSON (hypothesis), floats bit for bit, every
+single-value mutation of the captured payloads (the decoder never accepts
+what Python rejects, and its unknown-key counts match), the same `Match`
+objects from both paths, and the same drift baseline file.
+
+Measured offline on 2026-12-06 (this cloud host, best of five):
+
+| Response | Python decode | Native decode |
+| --- | ---: | ---: |
+| MBet page, 10.4 MB, 100 events | 251 ms | 77 ms |
+| Mozzartbet odds batch, 1.2 MB, 50 events | 32 ms | 12 ms |
+
+The MBet parse after decoding (35 ms a page) is unchanged. Mozzartbet's
+scrape time is its sequential request chain, not parsing: about 0.4 s of its
+30 s comes back. The per-request timing in the scan cost report
+(`docs/SCAN_COST.md`, `timing`) measures the real effect on the next scan.
+
 ## False-merge replay
 
 Python remains the sanctioned oracle. The Rust counterpart applies the same

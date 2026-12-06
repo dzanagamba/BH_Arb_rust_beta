@@ -52,6 +52,18 @@ class BookCost:
     list_pages_read: int | None = None
     list_items: int | None = None
     missing: list[str] = field(default_factory=list)
+    # Where the book's wall time went (per-request timing). Seconds summed over
+    # every attempt: waiting for the book's rate-limit slot, the HTTP exchange
+    # itself (send to body read), waiting for the shared parse worker, and the
+    # parse work on it. Requests and parses overlap, so these do not add up to
+    # ``wall_seconds``; they say which of the four a slow book is waiting on.
+    limiter_wait_seconds: float = 0.0
+    request_seconds: float = 0.0
+    max_request_seconds: float = 0.0
+    timed_requests: int = 0
+    parse_wait_seconds: float = 0.0
+    parse_seconds: float = 0.0
+    parses: int = 0
 
 
 _current: ContextVar[BookCost | None] = ContextVar("bh_book_cost", default=None)
@@ -128,6 +140,43 @@ def record_request(response_bytes: int | None = None) -> None:
     cost.bytes_seen = True
 
 
+def record_request_timing(limiter_wait: float, exchange: float) -> None:
+    """Add one attempt's rate-limit wait and HTTP exchange time to the active book."""
+    cost = _current.get()
+    if cost is None:
+        return
+    exchange = max(0.0, exchange)
+    cost.limiter_wait_seconds += max(0.0, limiter_wait)
+    cost.request_seconds += exchange
+    cost.max_request_seconds = max(cost.max_request_seconds, exchange)
+    cost.timed_requests += 1
+
+
+def record_parse_timing(wait: float, run: float) -> None:
+    """Add one offloaded parse's queue wait and run time to the active book."""
+    cost = _current.get()
+    if cost is None:
+        return
+    cost.parse_wait_seconds += max(0.0, wait)
+    cost.parse_seconds += max(0.0, run)
+    cost.parses += 1
+
+
+def _timing(cost: BookCost) -> dict[str, Any] | None:
+    """The book's timing split, or ``None`` when nothing was timed."""
+    if not cost.timed_requests and not cost.parses:
+        return None
+    return {
+        "limiter_wait_seconds": round(cost.limiter_wait_seconds, 3),
+        "request_seconds": round(cost.request_seconds, 3),
+        "max_request_seconds": round(cost.max_request_seconds, 3),
+        "timed_requests": cost.timed_requests,
+        "parse_wait_seconds": round(cost.parse_wait_seconds, 3),
+        "parse_seconds": round(cost.parse_seconds, 3),
+        "parses": cost.parses,
+    }
+
+
 def response_bytes(response: Any) -> int | None:
     """Body size of an httpx response, or ``None`` when it is not readable."""
     try:
@@ -185,6 +234,7 @@ def finish_book(
         "list_items": cost.list_items,
         "missing": cost.missing,
         "note": cost.note,
+        "timing": _timing(cost),
         "started_at": cost.started_at.isoformat(timespec="seconds"),
     }
 

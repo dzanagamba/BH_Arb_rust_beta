@@ -28,7 +28,7 @@ from typing import Any
 
 import httpx
 
-from scrapers.cost import record_request, response_bytes
+from scrapers.cost import record_request, record_request_timing, response_bytes
 from scrapers.errors import (
     EmptyBodyError,
     ScrapeError,
@@ -160,11 +160,14 @@ async def retry_call(
                 )
 
         try:
-            if limiter is None:
+            if limiter is not None:
+                await limiter.acquire()
+            sent_at = now()
+            try:
                 response = await send()
-            else:
-                async with limiter:
-                    response = await send()
+            finally:
+                if account:
+                    record_request_timing(sent_at - attempt_started, now() - sent_at)
         except ScrapeError:
             _record_attempt()
             raise

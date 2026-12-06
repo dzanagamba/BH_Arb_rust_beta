@@ -24,6 +24,7 @@ the active book through a context variable:
 | `matches`, `markets` | Rows the book returned, used for the cost/coverage ratio. |
 | `parse_skipped` | Listings the parser dropped because they raised while parsing (M10-16); a share above 5 % adds one scan note. |
 | `list_pages`, `list_pages_read`, `list_items` | A paginated list walk's declared pages, pages read and unique items (SR11-7), when the adapter reports one (today only Mozzartbet's `betOffer2` walk); `null` otherwise. |
+| `timing` | Where the book's wall time went, summed over every attempt and parse: `limiter_wait_seconds` (waiting for the book's rate-limit slot), `request_seconds` and `max_request_seconds` (the HTTP exchange from send to body read), `timed_requests`, `parse_wait_seconds` (queued behind other books on the shared parse worker), `parse_seconds` and `parses` (the offloaded decode/validate/parse work). Requests and parses overlap, so the parts do not add up to `wall_seconds`. `null` when nothing was timed and in records written before 2026-12-06. The CLI prints them per scan under "Where the time went". Timing only reads the clock; it adds no request. |
 | `missing` | Explicit reasons for every `null` measurement. |
 | `note`, `started_at` | The book's scrape note and the wrapper's start time (the start feeds `elapsed_seconds`). |
 

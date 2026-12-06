@@ -1,0 +1,29 @@
+[package]
+name = "bh-arb-parse"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Native response decoding for BH_Arb's scrapers (Python extension)"
+publish = false
+
+[lib]
+name = "bh_arb_parse"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# maturin turns this on for the Python extension; `cargo test` leaves it off so
+# the unit tests link against libpython normally.
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pyo3 = "0.30"
+mimalloc = { version = "0.1", default-features = false }
+# sonic-rs keeps object entries in document order (a repeated key included,
+# which the decoder declines) and keeps an integer literal apart from a float
+# literal, as json.loads keeps int and float. Its float parsing is correctly
+# rounded; tests/test_native_parse.py checks it against Python's float().
+sonic-rs = "0.5"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
