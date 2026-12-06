@@ -82,6 +82,12 @@ pub struct MarketCapability {
     pub push: bool,
     #[serde(default)]
     pub settlement_from_sport_family: Option<String>,
+    /// One listing may quote this type in several markets with the same label
+    /// (a multi-line family whose labels carry the line). Python's
+    /// `engine.arbitrage.REPEATED_LABEL_MARKETS`; every other type quoting a
+    /// label twice is dropped for that listing.
+    #[serde(default)]
+    pub repeated_labels: bool,
 }
 
 fn default_deep_link_ttl() -> i64 {

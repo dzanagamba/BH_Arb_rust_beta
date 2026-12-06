@@ -1034,8 +1034,14 @@ def _premier_odds_shape(row: Any) -> bool:
     return isinstance(row[7], int | float) and not isinstance(row[7], bool)
 
 
+def premier_odds_section(rows: Any) -> bool:
+    """Whether a delta section is the dogTipK odds table (SR4-13).
 
-
+    The one test both sides use: ``validate_premier_sync`` validates exactly the
+    sections this accepts, and the parser reads odds only from them, so no row
+    reaches the parser without having passed the strict odds schema.
+    """
+    return isinstance(rows, list) and any(_premier_odds_shape(row) for row in rows)
 
 
 def validate_premier_sync(
@@ -1082,7 +1088,7 @@ def validate_premier_sync(
                 adapter = premier_adapters.get(index)
                 if adapter is not None:
                     adapter.validate_python(rows, strict=True)
-            elif any(_premier_odds_shape(row) for row in rows):
+            elif premier_odds_section(rows):
                 # SR4-13: the delta has several tables and omits empty sections,
                 # so identify the odds table by shape and validate all of it.
                 # One malformed row in a recognised odds section still drifts.

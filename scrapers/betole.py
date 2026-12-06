@@ -15,7 +15,7 @@ from engine.market_registry import MarketSpec, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
-from scrapers.base import offload
+from scrapers.base import gather_or_cancel, offload
 from scrapers.common import not_json_error, parse_dt, response_json, spec_resolver
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
@@ -213,13 +213,33 @@ def _decode_desk(response: Any, offset: int) -> list:
     return validate_betole_desk(data, book=BOOKMAKER_ID).esMatches
 
 
+def _desk_event_id(event: dict) -> str:
+    return str(event.get("id") or event.get("matchCode") or "")
+
+
+# The flags a by-ids row may carry that are newer than the desk listing's.
+_ROW_FLAGS = ("live", "blocked")
+
+
 def _matches_from(events: list[dict], offers: dict[str, dict], live: bool) -> list[Match]:
-    """Join each desk event with its full offer and parse it (SR11-2 thread)."""
+    """Join each desk event with its full offer and parse it (SR11-2 thread).
+
+    Prices come only from the event's ``by-ids`` row. An event the full-offer
+    response did not return stays unpriced (the caller counts it in the scrape
+    note); the desk's own, smaller odds map is never served in its place, which
+    would publish a partial offer as a successful scrape. The row's ``live`` and
+    ``blocked`` flags are newer than the desk's, so they win where present.
+    """
     matches: list[Match] = []
     for event in events:
-        event_id = str(event.get("id") or event.get("matchCode") or "")
-        odds = offers.get(event_id) or event.get("odds") or {}
-        match = _event_to_match({**event, "odds": odds}, live)
+        row = offers.get(_desk_event_id(event))
+        if row is None:
+            continue
+        joined = {**event, "odds": row.get("odds") or {}}
+        for flag in _ROW_FLAGS:
+            if flag in row:
+                joined[flag] = row[flag]
+        match = _event_to_match(joined, live)
         if match is not None:
             matches.append(match)
     return matches
@@ -272,14 +292,7 @@ async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
     # M10-19 item 10: the fetch_pages pattern (SR10-3). A failed batch fails
     # the book at once; the siblings are cancelled and the queued batches are
     # never requested, instead of hitting the book ~29 more times first.
-    tasks = [asyncio.ensure_future(one(chunk)) for chunk in chunks]
-    try:
-        results = await asyncio.gather(*tasks)
-    except BaseException:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        raise
+    results = await gather_or_cancel(one(chunk) for chunk in chunks)
     for result in results:
         pages.extend(result)
     logger.debug("[Betole] %s: %d full-offer rows", mode, len(pages))
@@ -287,21 +300,27 @@ async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
 
 
 async def _fetch_full_offers(client, events: list[dict], live: bool) -> dict[str, dict]:
-    """Fetch complete offers for these events, in batches.
+    """Fetch complete offers for these events, in batches: event id -> row.
 
     The desk listing carries four complete supported families per event; this
     endpoint carries the whole offer (double chance, the 1.5/3.5/4.5/5.5 totals
     and the first-half 1X2 already served by the desk). SR10-4: a failed batch
     fails the book; serving only the desk odds would publish a partial offer as a
-    successful scrape.
+    successful scrape. The rows are returned whole (``odds`` plus the event
+    flags) so the join can read the newer ``live``/``blocked`` state.
     """
     ids = [str(event.get("id")) for event in events if event.get("id") is not None]
     rows = await _fetch_offer_pages(client, ids, live)
-    return {str(row.get("id")): row.get("odds") or {} for row in rows}
+    return {str(row.get("id")): row for row in rows}
 
 
 class BetoleScraper:
     """Scraper for betole.ba — ExeFeed platform."""
+
+    def __init__(self) -> None:
+        # Read by run_scan after each scrape: events left unpriced because the
+        # full-offer response carried no row for them (a visible gap, SR10-4).
+        self.last_scrape_note: str | None = None
 
     async def fetch_and_parse(self, live: bool = False, scan_time: datetime | None = None) -> list[Match]:
         """Fetch Betole's desk listing, then each event's full offer.
@@ -309,9 +328,12 @@ class BetoleScraper:
         The desk feed mixes prematch and in-play events (`live` flag per
         event); in live mode only the in-play ones are kept. The desk listing
         itself carries only four complete supported families, so each event's
-        full offer is fetched in batches before parsing (SR7-1).
+        full offer is fetched in batches before parsing (SR7-1); an event the
+        full offer does not return is left unpriced and counted in
+        ``last_scrape_note``, never priced from the desk's odds.
         `scan_time` is accepted for uniform window API compatibility (not used — desk feed is unwindowed).
         """
+        self.last_scrape_note = None
         matches: list[Match] = []
         seen_ids: set[str] = set()
         events: list[dict] = []
@@ -352,6 +374,13 @@ class BetoleScraper:
                     break
 
             offers = await _fetch_full_offers(client, events, live)
+
+        unpriced = sum(1 for event in events if _desk_event_id(event) not in offers)
+        if unpriced:
+            self.last_scrape_note = (
+                f"{unpriced} event(s) unpriced: no row in the full-offer response"
+            )
+            logger.warning("[Betole] %s", self.last_scrape_note)
 
         # SR11-2: parsing every listing's markets runs in a worker thread.
         matches.extend(await offload(_matches_from, events, offers, live))

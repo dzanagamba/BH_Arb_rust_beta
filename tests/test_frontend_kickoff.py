@@ -40,7 +40,8 @@ def _phase(kickoff_ms, mode: str = "prematch") -> str:
         "process.stdout.write(JSON.stringify({ phase: kickoffPhase(kickoffMs, nowMs, mode) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["phase"]
 

@@ -6,7 +6,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from config.settings import price_source, reset_measured_price_sources
+from config.settings import (
+    price_source,
+    register_price_source_twin,
+    reset_measured_price_sources,
+)
 from engine.arbitrage import ArbitrageEngine
 from engine.skin_detection import (
     apply_measured_twins,
@@ -94,6 +98,33 @@ def test_a_measured_twin_is_one_price_source_and_cannot_price_an_arb():
     assert registered == [("maxbet", "wwin")]
     assert price_source("maxbet") == price_source("wwin")
     assert engine.find_surebets([group], min_profit=0.5, investment=100.0) == []
+
+
+def test_a_measured_twin_joins_a_declared_feed_instead_of_splitting_it():
+    """Invariant 8: one measured `admiralbet|wwin` twin used to move Admiralbet
+    off `nsoft` and leave MDShop on it, so the two NSoft skins could price
+    against each other (here a 1.75 % BTTS "surebet")."""
+    group = _group("mdshop", "admiralbet", (2.05, 1.85), (1.95, 2.02))
+    engine = ArbitrageEngine()
+    assert engine.find_surebets([group], min_profit=0.5, investment=100.0) == []
+
+    matrix = measure_price_agreement(
+        [_group("admiralbet", "wwin", (2.40, 1.90), (2.40, 1.90))], min_shared=2
+    )
+    assert apply_measured_twins(matrix) == [("admiralbet", "wwin")]
+
+    assert price_source("admiralbet") == price_source("mdshop") == "nsoft"
+    assert price_source("wwin") == "nsoft"
+    assert price_source("mbet") == "mbet"
+    assert engine.find_surebets([group], min_profit=0.5, investment=100.0) == []
+
+
+def test_chained_twins_merge_into_one_source():
+    """Rows sorting a|b, a|c, b|c used to leave `a` on its own source."""
+    assert register_price_source_twin("maxbet", "mbet") == "twin:maxbet|mbet"
+    assert register_price_source_twin("maxbet", "sportplus") == "twin:maxbet|mbet|sportplus"
+    assert register_price_source_twin("mbet", "sportplus") == "twin:maxbet|mbet|sportplus"
+    assert price_source("maxbet") == price_source("mbet") == price_source("sportplus")
 
 
 def test_a_declared_twin_that_measures_independent_gets_a_warning():

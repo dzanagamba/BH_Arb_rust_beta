@@ -7,7 +7,7 @@ import asyncio
 import contextvars
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TypeVar
 
@@ -179,6 +179,28 @@ async def settle(page, max_ms: int) -> ScrapeKind:
     return ScrapeKind.OK
 
 
+async def gather_or_cancel(aws: Iterable[Awaitable[_T]]) -> list[_T]:
+    """Await these concurrently; the first one that raises cancels the rest.
+
+    Results come back in argument order, as with ``asyncio.gather``. Plain
+    ``gather`` propagates the first exception but leaves the siblings running,
+    so they keep sending requests (and retries) to a book the scrape has
+    already declared failed, then fail on a closed client as "Task exception
+    was never retrieved". Here every sibling is cancelled and awaited before
+    the exception propagates, so a request still queued behind a semaphore or
+    the book's limiter never goes out (SR10-3, M10-19). The one cancel-siblings
+    loop for every adapter's concurrent requests.
+    """
+    tasks = [asyncio.ensure_future(aw) for aw in aws]
+    try:
+        return list(await asyncio.gather(*tasks))
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+
+
 async def fetch_pages(
     fetch_page: Callable[[int], Awaitable[list | None]],
     page_size: int,
@@ -202,16 +224,9 @@ async def fetch_pages(
         # costs one request instead of `batch`.
         width = 1 if page == first_page else batch
         end = min(page + width, first_page + max_pages)
-        tasks = [asyncio.ensure_future(fetch_page(i)) for i in range(page, end)]
-        try:
-            results = await asyncio.gather(*tasks)
-        except BaseException:
-            # A raising page fails the walk; its siblings must not keep hitting
-            # the book after the scrape has been declared failed.
-            for task in tasks:
-                task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            raise
+        # A raising page fails the walk; its siblings must not keep hitting
+        # the book after the scrape has been declared failed.
+        results = await gather_or_cancel(fetch_page(i) for i in range(page, end))
         for chunk in results:
             if not chunk:
                 return items

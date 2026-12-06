@@ -40,6 +40,7 @@ def _run_js(expression: str) -> dict:
         [NODE, "-e", driver],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=30,
         check=False,
     )

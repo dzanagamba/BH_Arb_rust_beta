@@ -1,10 +1,12 @@
 """Unattended scan loop.
 
-Off by default. When `AUTO_SCAN_PREMATCH_MINUTES` or `AUTO_SCAN_LIVE_MINUTES` is
-positive, the FastAPI lifespan starts one loop per feed. A loop never overlaps a
-manual scan: it asks `start_scan_if_idle` first and skips the tick when the feed
-is already busy. Exceptions are logged and the loop continues; a scheduler that
-dies on one bad scrape is worse than no scheduler.
+Off by default. The FastAPI lifespan always starts the prematch loop, which
+scans only while `AUTO_SCAN_PREMATCH_MINUTES` or the dashboard schedule is
+positive (M12-6). Live matches were removed (2026-12), so no live loop starts.
+A loop never overlaps a manual scan: it asks `start_scan_if_idle` first and
+skips the tick when the feed is already busy. Exceptions are logged and the
+loop continues; a scheduler that dies on one bad scrape is worse than no
+scheduler.
 """
 
 from __future__ import annotations
@@ -68,28 +70,34 @@ async def scan_loop(mode: str, minutes_source: Callable[[], int]) -> None:
     sleep skips that scan. The live feed keeps its `.env`-only constant.
     """
     while True:
-        minutes = minutes_source()
-        if minutes <= 0:
-            await asyncio.sleep(60)
-            continue
-        await asyncio.sleep(
-            next_delay_seconds(
-                verified_kickoffs(mode),
-                utcnow(),
-                base_minutes=minutes,
-                far_multiplier=AUTO_SCAN_FAR_MULTIPLIER if mode == "prematch" else 1,
-                near_window_hours=AUTO_SCAN_NEAR_WINDOW_HOURS,
-            )
-        )
-        if minutes_source() <= 0:
-            continue
+        # The whole turn is guarded: reading the schedule or the slate used to
+        # sit outside the `try`, so one exception there ended the loop until a
+        # restart, and the error surfaced only when shutdown awaited the task.
         try:
+            minutes = minutes_source()
+            if minutes <= 0:
+                await asyncio.sleep(60)
+                continue
+            await asyncio.sleep(
+                next_delay_seconds(
+                    verified_kickoffs(mode),
+                    utcnow(),
+                    base_minutes=minutes,
+                    far_multiplier=AUTO_SCAN_FAR_MULTIPLIER if mode == "prematch" else 1,
+                    near_window_hours=AUTO_SCAN_NEAR_WINDOW_HOURS,
+                )
+            )
+            if minutes_source() <= 0:
+                continue
             if await start_scan_if_idle(mode):
                 await run_scan(mode, True)
         except asyncio.CancelledError:
             raise
         except Exception:
             logger.exception("Scheduled %s scan failed; the loop will try again", mode)
+            # A failure before the delay sleep must not spin; waiting only ever
+            # spaces scans out, never adds one.
+            await asyncio.sleep(60)
 
 
 async def maintenance_loop(

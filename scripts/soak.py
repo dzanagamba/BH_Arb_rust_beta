@@ -250,7 +250,8 @@ def run(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--mode", default="prematch", choices=["prematch", "live"])
+    # The server refuses live (in-play matches were removed, 2026-12).
+    parser.add_argument("--mode", default="prematch", choices=["prematch"])
     parser.add_argument(
         "--cycles",
         type=int,

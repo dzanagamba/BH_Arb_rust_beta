@@ -169,7 +169,11 @@ async def api_key_guard(request, call_next) -> Response:
 
     env_key = api_module.API_KEY
     store = api_module.api_key_store
-    if not env_key and not store.has_any_keys():
+    # The store reads its file, and a key miss runs a 200k-iteration PBKDF2
+    # (~85 ms per stored key) and may rewrite the file: worker-thread work, or
+    # every concurrent request (and a running scan's loop) waits on it.
+    # `ApiKeyStore` serialises itself with its own lock.
+    if not env_key and not await asyncio.to_thread(store.has_any_keys):
         request.state.api_key_id = ""
         request.state.api_key_scopes = set(SCOPES)
         return await call_next(request)
@@ -191,8 +195,11 @@ async def api_key_guard(request, call_next) -> Response:
             headers={"Retry-After": str(window)},
         )
 
-    resolved = resolve_api_key(
-        request.headers.get(X_API_KEY_HEADER, ""), env_key=env_key, store=store
+    resolved = await asyncio.to_thread(
+        resolve_api_key,
+        request.headers.get(X_API_KEY_HEADER, ""),
+        env_key=env_key,
+        store=store,
     )
     if resolved is None:
         auth_module.auth_failures.failed(client)

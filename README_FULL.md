@@ -333,7 +333,7 @@ settings with their defaults and comments, and the engine selection is read by
 | `BH_ARB_RUST_BINARY` | `target/release/bh-arb-rust` | Path to the core when it is not built into this checkout's `target/release`. |
 | `BH_ARB_RUST_FALLBACK` | `true` | Fall back to Python when the core fails before applying output; `false` makes that failure fail the scan. |
 | `AUTO_SCAN_PREMATCH_MINUTES` | `0` | Scheduled prematch scans; `0` is off. The dashboard can override it. |
-| `AUTO_SCAN_LIVE_MINUTES` | `0` | Scheduled live scans; `0` is off. Set only here. |
+| `AUTO_SCAN_LIVE_MINUTES` | `0` | No effect since live (in-play) matches were removed (2026-12); still read, so an old `.env` loads. |
 | `SCAN_RATE_LIMIT` | `3` | Scans one client may start per minute. |
 | `SCRAPER_REQUESTS_PER_SECOND` | `5` | Request ceiling per bookmaker, retries included (`SCRAPER_BOOK_RATES` overrides it per book). |
 | `SCRAPER_BOOK_TIMEOUT_SECONDS` | `240` | Time budget for one book; a book that overruns is left out of that scan. |
@@ -392,8 +392,8 @@ OpenAPI schema is at `/openapi.json`. The main entry points:
 
 | Endpoint | What it does |
 |---|---|
-| `GET /api/results?mode=prematch\|live` | The last scan's surebets, with freshness, feed integrity and opportunity metrics. |
-| `POST /api/scan?mode=prematch\|live` | Start a scan in the background. |
+| `GET /api/results?mode=prematch` | The last scan's surebets, with freshness, feed integrity and opportunity metrics. |
+| `POST /api/scan?mode=prematch` | Start a scan in the background (`mode=live` answers 400: live matches were removed). |
 | `POST /api/verify` | Re-check one surebet against fresh odds from its own books. |
 | `POST /api/recalculate` | Re-plan stakes for another total or rounding (`exact`, `1` or `5`). |
 | `GET /api/groups`, `GET /api/groups/{group_id}` | Matched groups and the evidence for one group. |
@@ -416,8 +416,8 @@ the bookmakers, so run them when you need current data, not as a routine
 check.
 
 ```bash
-# Record one or both feeds' scan metrics to a folder (contacts books).
-python scripts/record_scan.py prematch live --out <dir>
+# Record the prematch scan's metrics to a folder (contacts books).
+python scripts/record_scan.py prematch --out <dir>
 
 # Prove a book's per-event links until every event is decided (contacts books;
 # needs the server running).
@@ -566,8 +566,8 @@ in the tab applies a mapping. The ranking and denominator rules are in
 ### Deep-link verification
 
 `scripts/verify_deeplinks.py` proves a bookmaker's per-event links with real
-browser navigations. It reads the cached scan (`cache/last_scan.json`, or
-`cache/last_live_scan.json` for live), so run a scan first:
+browser navigations. It reads the cached prematch scan (`cache/last_scan.json`),
+so run a scan first:
 
 ```bash
 python scripts/verify_deeplinks.py mozzartbet --limit 3

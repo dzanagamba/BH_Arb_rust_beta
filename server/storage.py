@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from server.sqlite_store import ClosingConnection
 from server.sqlite_store import connect as _sqlite_connect
 from server.sqlite_store import connect_readonly as _sqlite_connect_readonly
 from server.timeutil import iso_now, utcnow
@@ -303,7 +304,10 @@ class Storage:
 
     def backup(self, target: str) -> None:
         Path(target).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as source, sqlite3.connect(target) as destination:
+        with (
+            self._connect() as source,
+            sqlite3.connect(target, factory=ClosingConnection) as destination,
+        ):
             source.backup(destination)
 
 

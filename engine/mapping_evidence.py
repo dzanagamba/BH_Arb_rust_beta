@@ -41,6 +41,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from engine.fileutil import replace_file
 from engine.name_keys import raw_team_key
 from engine.timeutil import naive_utc, utcnow
 
@@ -340,7 +341,7 @@ class MappingLedger:
                     handle.flush()
                     os.fsync(handle.fileno())
                     written = os.fstat(handle.fileno())
-                os.replace(temp_path, self.path)
+                replace_file(temp_path, self.path)
                 # SR12-8: the identity of the file this save wrote, so
                 # `share_saved` can prove the path still holds it.
                 self._written = (written.st_ino, written.st_mtime_ns, written.st_size)

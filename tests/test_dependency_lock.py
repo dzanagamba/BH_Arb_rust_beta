@@ -47,9 +47,26 @@ def _lock_lines(path: Path) -> list[str]:
 
 
 def _lock_pins(path: Path) -> list[tuple[str, str]]:
+    # `name==version ; marker`: the environment marker is not part of the pin.
     return [
-        (_normalize(line.split("==", 1)[0]), line.split("==", 1)[1].strip())
+        (_normalize(line.split("==", 1)[0]), line.split("==", 1)[1].split(";", 1)[0].strip())
         for line in _lock_lines(path)
+    ]
+
+
+def test_platform_only_pins_keep_their_environment_marker():
+    """`pip freeze` drops markers, so a lock frozen on Linux pinned uvloop for
+    every platform and a Windows checkout could not install it at all."""
+    from scripts.lock_requirements import PLATFORM_MARKERS, with_markers
+
+    for path in (RUNTIME_LOCK, DEV_LOCK):
+        for line in _lock_lines(path):
+            name = _normalize(line.split("==", 1)[0])
+            if name in PLATFORM_MARKERS:
+                assert line.endswith(f" ; {PLATFORM_MARKERS[name]}"), f"{path.name}: {line}"
+    assert with_markers(["uvloop==1.0", "uvicorn==2.0"]) == [
+        f"uvloop==1.0 ; {PLATFORM_MARKERS['uvloop']}",
+        "uvicorn==2.0",
     ]
 
 

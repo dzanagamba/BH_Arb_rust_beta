@@ -29,6 +29,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from scripts import record_scan
 from server import api
 
@@ -85,7 +87,7 @@ def test_a_seeded_scan_cost_row_survives_the_script(monkeypatch):
     assert len(saved["history"]) == 2
 
 
-def test_several_modes_restore_once_and_write_one_report_each(monkeypatch, tmp_path):
+def test_a_prematch_run_restores_once_and_writes_its_report(monkeypatch, tmp_path):
     _empty_feed_state(monkeypatch)
     events: list[str] = []
 
@@ -96,17 +98,30 @@ def test_several_modes_restore_once_and_write_one_report_each(monkeypatch, tmp_p
     monkeypatch.setattr(api, "run_scan", fake_run_scan)
 
     out = tmp_path / "scan"
-    assert record_scan.main(["prematch", "live", "--out", str(out)]) == 0
+    assert record_scan.main(["prematch", "--out", str(out)]) == 0
 
-    assert events == ["restore", "prematch", "live"]
-    assert sorted(path.name for path in out.iterdir()) == [
-        "live-scan.json",
-        "prematch-scan.json",
-    ]
-    for mode in ("prematch", "live"):
-        report = json.loads(
-            (out / f"{mode}-scan.json").read_text(encoding="utf-8")
-        )
-        assert report["mode"] == mode
-        assert report["matches"] == 0
-        assert report["bookmakers"] == {}
+    assert events == ["restore", "prematch"]
+    assert sorted(path.name for path in out.iterdir()) == ["prematch-scan.json"]
+    report = json.loads((out / "prematch-scan.json").read_text(encoding="utf-8"))
+    assert report["mode"] == "prematch"
+    assert report["matches"] == 0
+    assert report["bookmakers"] == {}
+
+
+def test_the_removed_live_feed_is_refused_before_any_scan(monkeypatch, capsys):
+    """Live matches were removed (2026-12); this script calls `run_scan`
+    directly, past every server refusal, so it must refuse `live` itself or
+    it would still send in-play requests to every book."""
+    events: list[str] = []
+
+    async def fake_run_scan(mode: str) -> None:
+        events.append(mode)
+
+    monkeypatch.setattr(record_scan, "_restore_state", lambda: events.append("restore"))
+    monkeypatch.setattr(api, "run_scan", fake_run_scan)
+
+    with pytest.raises(SystemExit) as exit_info:
+        record_scan.main(["prematch", "live"])
+    assert exit_info.value.code == 2
+    assert "invalid choice: 'live'" in capsys.readouterr().err
+    assert events == []

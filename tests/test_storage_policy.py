@@ -57,6 +57,57 @@ def test_readonly_connections_do_not_create_or_write(tmp_path):
         connection.close()
 
 
+def _is_closed(connection: sqlite3.Connection) -> bool:
+    try:
+        connection.execute("SELECT 1")
+    except sqlite3.ProgrammingError:
+        return True
+    return False
+
+
+@pytest.mark.parametrize("opener", ["connect", "connect_readonly"])
+def test_the_outermost_with_block_closes_the_connection(tmp_path, opener):
+    """A `with` used to only commit; the open handle kept the file locked on
+    Windows until garbage collection. Inner `with connection:` transaction
+    blocks commit without closing, so the stores' nested pattern still works."""
+    path = tmp_path / "shared.sqlite3"
+    Storage(str(path)).initialize()
+
+    with getattr(sqlite_store, opener)(path) as connection:
+        with connection:
+            connection.execute("SELECT COUNT(*) FROM meta").fetchone()
+        assert not _is_closed(connection), "an inner transaction block must not close"
+        connection.execute("SELECT COUNT(*) FROM meta").fetchone()
+    assert _is_closed(connection)
+
+    # Nothing holds the file any more, so it can be removed (Windows refuses
+    # to delete a file another handle has open).
+    for name in ("shared.sqlite3", "shared.sqlite3-wal", "shared.sqlite3-shm"):
+        (tmp_path / name).unlink(missing_ok=True)
+    assert not path.exists()
+
+
+def test_a_write_inside_the_with_block_is_committed_before_close(tmp_path):
+    path = tmp_path / "shared.sqlite3"
+    Storage(str(path)).initialize()
+    with sqlite_store.connect(path) as connection:
+        connection.execute("INSERT OR REPLACE INTO meta(key, value) VALUES('k', 'v')")
+    with sqlite_store.connect_readonly(path) as connection:
+        row = connection.execute("SELECT value FROM meta WHERE key = 'k'").fetchone()
+    assert row is not None and row["value"] == "v"
+
+
+def test_readonly_opens_a_path_with_uri_special_characters(tmp_path):
+    # `?` is not a legal Windows file name character; `#` and `%` are, and
+    # both used to change what the unencoded URI pointed at.
+    folder = tmp_path / "odd #1 %41"
+    folder.mkdir()
+    path = folder / "shared.sqlite3"
+    Storage(str(path)).initialize()
+    with sqlite_store.connect_readonly(path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM meta").fetchone()[0] >= 0
+
+
 def test_timeutil_is_naive_utc_and_second_precision():
     now = timeutil.utcnow()
     assert now.tzinfo is None

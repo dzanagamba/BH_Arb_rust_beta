@@ -47,7 +47,9 @@ def _run(rust: Path, matches: list[dict[str, Any]], now: datetime, ledger: dict[
     completed = subprocess.run(
         [str(rust), "--root", str(REPO_ROOT)],
         input=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-        text=True,
+        # The core speaks UTF-8; text mode alone uses the locale codec, which
+        # is cp1252 on Windows and cannot encode team names.
+        encoding="utf-8",
         capture_output=True,
         cwd=REPO_ROOT,
         check=True,

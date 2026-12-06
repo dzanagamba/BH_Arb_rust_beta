@@ -30,6 +30,7 @@ from scrapers.common import (
     qualify_league,
     response_json,
 )
+from scrapers.cost import note_parse_skip
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import policy_for, transport_client
@@ -139,13 +140,67 @@ def _checked_events(data: Any, sport_id: Any, live: bool) -> list:
     return events if isinstance(events, list) else []
 
 
-def _parse_events(all_raw_events: list, live: bool) -> list[Match]:
-    """Build the matches from every sport's raw events (SR11-2 worker thread)."""
+def _event_sport(ev: dict, requested: str | None) -> str | None:
+    """The event's sport from its own ``sportId``, or ``None`` to drop it.
+
+    Sport is a hard identity gate, so it is never guessed: a missing or
+    unknown ``sportId`` is dropped, and so is one that disagrees with the sport
+    the request asked for (``requested``; ``None`` when the caller has no
+    request to compare against).
+    """
+    raw = ev.get("sportId")
+    if raw is None or isinstance(raw, bool):
+        return None
+    try:
+        sport = SPORT_MAP.get(int(raw))
+    except (TypeError, ValueError):
+        return None
+    if sport is None or (requested is not None and sport != requested):
+        return None
+    return sport
+
+
+def _parse_responses(responses: list[tuple[str, list]], live: bool) -> list[Match]:
+    """Build the matches from each requested sport's events (SR11-2 thread).
+
+    ``responses`` pairs every response's events with the sport it was
+    requested for, so an event is checked against its own request.
+    """
+    seen: set[str] = set()
+    matches: list[Match] = []
+    for requested, events in responses:
+        matches.extend(_parse_events(events, live, requested=requested, seen=seen))
+    total = sum(len(events) for _sport, events in responses)
+    logger.info(f"[Admiralbet] {len(matches)} {'live' if live else 'prematch'} matches from {total} raw events")
+    return matches
+
+
+def _parse_events(
+    all_raw_events: list,
+    live: bool,
+    *,
+    requested: str | None = None,
+    seen: set[str] | None = None,
+) -> list[Match]:
+    """Build the matches from raw events (SR11-2 worker thread).
+
+    ``requested`` is the sport the response was requested for; an event whose
+    ``sportId`` is missing, unknown or different is dropped and counted as a
+    parse skip.
+    """
     # Parse events into Match objects
-    seen = set()
+    seen = set() if seen is None else seen
     matches: list[Match] = []
     for ev in all_raw_events:
         if not isinstance(ev, dict) or not nsoft_offered(ev):
+            continue
+        sport_name = _event_sport(ev, requested)
+        if sport_name is None:
+            logger.debug(
+                "[Admiralbet] event %s dropped: sportId %r is not the requested %s",
+                ev.get("id"), ev.get("sportId"), requested,
+            )
+            note_parse_skip()
             continue
         if live:
             # Skip simulated-reality events ("SRL ...") — not real matches
@@ -164,7 +219,6 @@ def _parse_events(all_raw_events: list, live: bool) -> list[Match]:
         seen.add(code)
         league = _league_name(ev)
         kickoff = parse_dt(ev.get("dateTime") or ev.get("dateFrom") or ev.get("kickoff"))
-        sport_name = SPORT_MAP.get(int(ev.get("sportId") or 0), "football")
         source_context = {
             "sport_id": str(ev.get("sportId") or ""),
             "region_id": str(ev.get("regionId") or ""),
@@ -191,8 +245,6 @@ def _parse_events(all_raw_events: list, live: bool) -> list[Match]:
             is_live=live,
             fetched_at=utcnow(),
         ))
-
-    logger.info(f"[Admiralbet] {len(matches)} {'live' if live else 'prematch'} matches from {len(all_raw_events)} raw events")
     return matches
 
 class AdmiralbetScraper:
@@ -210,7 +262,8 @@ class AdmiralbetScraper:
             else {sports.normalize_sport(value) or value for value in sports_wanted}
         )
         mode = "live" if live else "prematch"
-        all_raw_events: list[dict] = []
+        # Each response's events with the sport that request asked for.
+        responses: list[tuple[str, list]] = []
         try:
             # Fetch each requested sport over plain HTTP. Live looks back 12h:
             # NSoft filters by kickoff, so a window starting at now drops every
@@ -244,9 +297,10 @@ class AdmiralbetScraper:
                     # SR11-2: the decode (the football body is ~31.5 MB), the
                     # fingerprint and the NSoft schema walk are pure CPU, so
                     # they run off the event loop.
-                    all_raw_events.extend(
-                        await offload(_decoded_events, resp, sport_id, live)
-                    )
+                    responses.append((
+                        sport_name,
+                        await offload(_decoded_events, resp, sport_id, live),
+                    ))
         except ScrapeError:
             raise
         except Exception as e:
@@ -258,7 +312,7 @@ class AdmiralbetScraper:
             ) from e
 
         # SR11-2: parse in a worker thread; the transport client is closed.
-        return await offload(_parse_events, all_raw_events, live)
+        return await offload(_parse_responses, responses, live)
 
     async def scrape(
         self,

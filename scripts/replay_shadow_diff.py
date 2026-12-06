@@ -25,7 +25,7 @@ from server import rust_engine  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--rust", type=Path, default=ROOT / "target" / "release" / "bh-arb-rust")
+    parser.add_argument("--rust", type=Path, default=rust_engine.default_binary("release"))
     args = parser.parse_args()
     os.environ["BH_ARB_RUST_BINARY"] = str(args.rust)
     payload = json.loads((args.directory / "post-scrape-input.json").read_text(encoding="utf-8"))

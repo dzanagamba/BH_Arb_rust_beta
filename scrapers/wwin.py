@@ -36,6 +36,7 @@ from engine.market_registry import ids_for, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers.base import gather_or_cancel
 from scrapers.common import (
     betradar_id,
     half_line,
@@ -394,8 +395,12 @@ class WWINScraper:
                 events = validate_wwin_events(data, book=BOOKMAKER_ID)
                 _remember_countries(data, countries)
                 return day_offset, bets, events
-            tasks = [fetch_one(d, b) for d in range(15) for b in bet_groups]
-            results = await asyncio.gather(*tasks)
+
+            # A refused slice fails the book at once: the siblings are
+            # cancelled, so the queued day windows are never requested.
+            results = await gather_or_cancel(
+                fetch_one(d, b) for d in range(15) for b in bet_groups
+            )
 
             # Merge by day then by event_id
             by_day: dict[int, dict[str, dict]] = {}

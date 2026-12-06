@@ -12,7 +12,8 @@ use crate::evidence::MappingLedger;
 use crate::guards::{
     apply_measured_twins_with_capabilities, compute_feed_integrity, declared_twin_warnings,
     filter_price_outliers, measure_price_agreement, priceable_groups, quarantined_books,
-    skin_summary, FeedIntegrityContext, GuardSources, MeasuredTwins, StalePricePolicy,
+    register_twin, skin_summary, FeedIntegrityContext, GuardSources, MeasuredTwins,
+    StalePricePolicy,
 };
 use crate::learner;
 use crate::matcher::MatchMatcher;
@@ -152,7 +153,20 @@ impl EffectiveSettings {
             })
             .unwrap_or_else(|| capabilities.markets.keys().cloned().collect());
         let mut measured_twins = BTreeMap::new();
-        if let Some(pairs) = value.get("measured_twins").and_then(Value::as_array) {
+        if let Some(sources) = value
+            .get("measured_price_sources")
+            .and_then(Value::as_object)
+        {
+            // The server's form: the process's effective book -> source map
+            // (`config.settings.MEASURED_PRICE_SOURCES`), used as it is.
+            for (book, source) in sources {
+                if let Some(source) = source.as_str() {
+                    measured_twins.insert(book.clone(), source.to_owned());
+                }
+            }
+        } else if let Some(pairs) = value.get("measured_twins").and_then(Value::as_array) {
+            // The parity scenarios' form: measured book pairs, registered in
+            // order through the same merge the oracle uses.
             for pair in pairs {
                 if let Some(items) = pair.as_array() {
                     if items.len() != 2 {
@@ -164,11 +178,7 @@ impl EffectiveSettings {
                     let Some(right) = items[1].as_str() else {
                         continue;
                     };
-                    let mut names = [left.to_owned(), right.to_owned()];
-                    names.sort();
-                    let source = format!("twin:{}|{}", names[0], names[1]);
-                    measured_twins.insert(left.to_owned(), source.clone());
-                    measured_twins.insert(right.to_owned(), source);
+                    register_twin(&mut measured_twins, Some(capabilities), left, right);
                 }
             }
         }
@@ -1088,6 +1098,30 @@ mod tests {
         }))
         .unwrap();
         assert!(run(input, std::path::Path::new(env!("CARGO_MANIFEST_DIR"))).is_err());
+    }
+
+    #[test]
+    fn the_server_source_map_is_used_as_sent() {
+        // The server used to send `[book, source]` pairs under
+        // `measured_twins`, which this reads as two *books*: a twin measured in
+        // an earlier scan arrived as two unrelated sources. The map form is
+        // used as it is, and the scenario pairs merge to the same result.
+        let capabilities: Capabilities =
+            serde_json::from_str(include_str!("../config/engine_capabilities.json")).unwrap();
+        let from_map = EffectiveSettings::from_value(
+            &json!({"measured_price_sources": {
+                "admiralbet": "nsoft", "mdshop": "nsoft", "wwin": "nsoft"
+            }}),
+            &capabilities,
+        )
+        .measured_twins;
+        let from_pairs = EffectiveSettings::from_value(
+            &json!({"measured_twins": [["admiralbet", "wwin"]]}),
+            &capabilities,
+        )
+        .measured_twins;
+        assert_eq!(from_map, from_pairs);
+        assert_eq!(from_map["wwin"], "nsoft");
     }
 
     fn late_clock_input(integrity_now: &str, pricing_now: &str) -> PipelineInput {

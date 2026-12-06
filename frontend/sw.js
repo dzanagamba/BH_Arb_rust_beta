@@ -28,6 +28,10 @@ self.addEventListener('notificationclick', event => {
 
 self.addEventListener('fetch', event => {
     const url = new URL(event.request.url);
+    // Another origin (Google Fonts) is the browser's to fetch: from here the
+    // request would run under this worker's CSP (`connect-src 'self'`) and fail,
+    // so the fonts would never load once the worker controls the page.
+    if (url.origin !== self.location.origin) return;
     if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
         return; // network only: the scanner's truth is never served from cache
     }

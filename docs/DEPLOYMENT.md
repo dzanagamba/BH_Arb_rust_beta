@@ -59,7 +59,7 @@ but is not replayed into the dashboard after that window.
 Settings come from the repository `.env` (systemd: `/etc/bh-arb.env`).
 `.env.example` lists the common variables (`config/settings.py` reads every
 setting, with its default), notably
-`API_KEY`, `AUTO_SCAN_PREMATCH_MINUTES`, `AUTO_SCAN_LIVE_MINUTES`,
+`API_KEY`, `AUTO_SCAN_PREMATCH_MINUTES`,
 `LOG_LEVEL`, `LOG_FORMAT`, `HEADLESS`, `PRICE_GUARD_ENABLED` and the
 post-scrape engine block (`BH_ARB_ENGINE`, `BH_ARB_RUST_BINARY`,
 `BH_ARB_RUST_FALLBACK`; see [`docs/RUST_PORT.md`](RUST_PORT.md)).
@@ -69,15 +69,16 @@ The scheduled prematch scan can back off when nothing kicks off soon:
 whole multiple of `AUTO_SCAN_PREMATCH_MINUTES` while no **verified** kickoff
 falls inside `AUTO_SCAN_NEAR_WINDOW_HOURS` (default `3`). It is opt-in, it can
 only lengthen the wait — a near kickoff, an unknown slate or a multiplier of 1
-keeps the configured interval — and the live loop is never stretched.
+keeps the configured interval.
 
 The dashboard can also set the prematch schedule without editing `.env`:
 Settings → Scanning → "Server scans upcoming matches" offers Off, 10, 15, 30
 or 60 minutes and `POST /api/config/schedule` saves it. The value overrides
 `AUTO_SCAN_PREMATCH_MINUTES` for as long as it is set, is kept in
 `cache/schedule_state.json` (restored on restart) and applies without a
-restart — the loop re-reads it every turn, and Off simply parks the loop.
-The live schedule stays `.env`-only (`AUTO_SCAN_LIVE_MINUTES`).
+restart - the loop re-reads it every turn, and Off simply parks the loop.
+Live (in-play) matches were removed (2026-12), so no live loop starts and
+`AUTO_SCAN_LIVE_MINUTES` has no effect.
 
 ### Health and metrics
 

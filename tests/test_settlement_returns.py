@@ -242,7 +242,12 @@ def test_the_slip_and_python_agree_when_a_label_omits_its_line():
         "process.stdout.write(JSON.stringify(out));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=30,
     )
     js_returns = json.loads(result.stdout)
 
@@ -268,7 +273,12 @@ def test_the_slip_and_python_agree_on_every_settlement():
         "process.stdout.write(JSON.stringify(out));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=30,
     )
     js_returns = json.loads(result.stdout)
 
@@ -297,7 +307,12 @@ def test_the_slip_plans_a_whole_line_at_its_push_return():
         "process.stdout.write(JSON.stringify({worst: plan.worst, profit: plan.profit, shortfall: plan.settlementShortfall, stakes: plan.legs.map(l => l.plannedStake)}));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=30,
     )
     plan = json.loads(result.stdout)
 

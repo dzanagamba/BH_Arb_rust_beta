@@ -96,14 +96,21 @@ def test_recalculate_serves_the_searched_split():
     assert body["realized"]["realized_profit"] > 0
 
 
-@pytest.mark.skipif(NODE is None, reason="node is not on this machine")
-def test_the_slip_and_the_api_choose_the_same_split():
-    cases = [
-        (odds, investment, mode)
-        for odds in ([1.64, 3.81, 8.22], [2.10, 2.05], [1.71, 3.7, 7.31], [1.2, 9.5, 21.0])
-        for investment in (20, 50, 100, 333)
-        for mode in ("1", "5", "exact")
-    ]
+def _node(script: str) -> str:
+    # On stdin (`node -`), not `node -e`: a case table can outgrow Windows'
+    # 32,767-character command line.
+    return subprocess.run(
+        [str(NODE), "-"],
+        input=script,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=30,
+    ).stdout
+
+
+def _js_splits(cases: list) -> list:
     script = "\n".join([
         "let stakeRounding = '1';",
         _js_function(JS, "roundStake"),
@@ -112,9 +119,58 @@ def test_the_slip_and_the_api_choose_the_same_split():
         "const out = cases.map(([odds, inv, mode]) => { stakeRounding = mode; return roundedSplit(odds, inv); });",
         "process.stdout.write(JSON.stringify(out));",
     ])
-    result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
-    )
-    js_splits = json.loads(result.stdout)
+    return json.loads(_node(script))
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on this machine")
+def test_the_slip_and_the_api_choose_the_same_split():
+    cases = [
+        (odds, investment, mode)
+        for odds in ([1.64, 3.81, 8.22], [2.10, 2.05], [1.71, 3.7, 7.31], [1.2, 9.5, 21.0])
+        for investment in (20, 50, 100, 333)
+        for mode in ("1", "5", "exact")
+    ]
+    js_splits = _js_splits(cases)
     for (odds, investment, mode), js_split in zip(cases, js_splits, strict=True):
         assert js_split == rounded_stakes(odds, float(investment), mode), (odds, investment, mode)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on this machine")
+def test_the_slip_rounds_a_cent_exactly_as_python_does():
+    """``round()`` is the oracle: a true half-cent tie goes to the even cent.
+
+    100.25 KM at 2.00/2.00 is 50.125 a leg, exactly representable, so Python
+    rounds it to 50.12; ``Math.round(v * 100) / 100`` gave 50.13. 123 KM at
+    2.85/6.99 is no tie at all: ``v * 100`` itself rounded up onto x.5 and the
+    slip showed 35.63 where /api/recalculate served 35.62.
+    """
+    cases = [
+        ([2.0, 2.0], 100.25, "exact"),
+        ([2.0, 2.0], 100.75, "exact"),
+        ([4.0, 4.0, 4.0, 4.0], 100.5, "exact"),
+        ([2.85, 6.99], 123.0, "exact"),
+    ]
+    assert rounded_stakes([2.0, 2.0], 100.25, "exact") == [50.12, 50.12]
+    assert rounded_stakes([2.85, 6.99], 123.0, "exact") == [87.38, 35.62]
+    js_splits = _js_splits(cases)
+    for (odds, investment, mode), js_split in zip(cases, js_splits, strict=True):
+        assert js_split == rounded_stakes(odds, investment, mode), (odds, investment, mode)
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on this machine")
+def test_the_slip_rounding_mirrors_round_stake_on_every_tie():
+    """The >12-leg path and the stake display use ``roundStake`` directly."""
+    values = [k / 8 for k in range(0, 4000)] + [k * 5 + 2.5 for k in range(0, 200)]
+    values += [0.125, 0.375, 1.005, 1.255, 2.675, 8.345, 1234.565, 35.625]
+    cases = [(value, mode) for value in values for mode in ("1", "5", "exact")]
+    script = "\n".join([
+        "let stakeRounding = '1';",
+        _js_function(JS, "roundStake"),
+        f"const cases = {json.dumps(cases)};",
+        "const out = cases.map(([value, mode]) => { stakeRounding = mode; return roundStake(value); });",
+        "process.stdout.write(JSON.stringify(out));",
+    ])
+    result = _node(script)
+    js_values = json.loads(result)
+    for (value, mode), js_value in zip(cases, js_values, strict=True):
+        assert js_value == round_stake(value, mode), (value, mode)

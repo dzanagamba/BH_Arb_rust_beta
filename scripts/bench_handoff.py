@@ -124,7 +124,7 @@ def file_once(binary: Path, head: dict[str, Any], matches: bytes, ledger: Path) 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
-    parser.add_argument("--rust", type=Path, default=REPO / "target/release/bh-arb-rust")
+    parser.add_argument("--rust", type=Path, default=rust_engine.default_binary("release"))
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--json-out", type=Path)
     args = parser.parse_args()

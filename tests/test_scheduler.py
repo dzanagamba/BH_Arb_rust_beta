@@ -78,6 +78,39 @@ def test_the_loop_does_nothing_when_the_feed_is_busy(monkeypatch):
     assert calls == []
 
 
+def test_a_failure_reading_the_slate_does_not_end_the_loop(monkeypatch):
+    """Reading the schedule and the verified kickoffs used to sit outside the
+    loop's `try`: one exception there stopped scheduled scans until restart."""
+    calls: list[str] = []
+    sleeps: list[float] = []
+    kickoff_reads = {"count": 0}
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    def flaky_kickoffs(mode: str) -> list[datetime]:
+        kickoff_reads["count"] += 1
+        if kickoff_reads["count"] == 1:
+            raise RuntimeError("cache row without a kickoff")
+        return []
+
+    async def fake_start(mode: str) -> bool:
+        return True
+
+    async def fake_run(mode: str, *args) -> None:
+        calls.append(mode)
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(scheduler, "verified_kickoffs", flaky_kickoffs)
+    monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
+    monkeypatch.setattr(scheduler, "run_scan", fake_run)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(scheduler.scan_loop("prematch", lambda: 1))
+    assert calls == ["prematch"]
+    assert sleeps[0] == 60, "a failed turn waits before trying again"
+
+
 class _FakeClock:
     def __init__(self) -> None:
         self.value = 1000.0

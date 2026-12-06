@@ -160,7 +160,7 @@ they are the separate manual workflow `browser.yml`.
 - **Rust core (`src/`) change:** `cargo fmt --check`,
   `cargo clippy --all-targets -- -D warnings` and
   `cargo test --locked --all-targets`, then prove the two engines equal with
-  `.venv/bin/python scripts/differential_post_scrape.py` (19/19 scenarios,
+  `.venv/bin/python scripts/differential_post_scrape.py` (22/22 scenarios,
   zero unexplained differences; Python is the oracle). `cargo test` builds
   `target/debug/bh-arb-rust`, which `tests/test_rust_engine.py` needs.
 - **Engine boundary (`server/rust_engine.py`):** `tests/test_rust_engine.py`
@@ -200,6 +200,16 @@ Setup: use `.venv/bin/python` if `python` is not on `PATH`. A fresh clone
 needs `uv venv -p 3.11 .venv && uv pip install -p .venv/bin/python -r requirements-dev.lock`
 (or `python3.11 -m venv .venv && .venv/bin/pip install -r requirements-dev.lock`).
 
+Windows (the operator's machine runs it): the venv interpreter is
+`.venv\Scripts\python.exe`, the locks install there (platform-only pins such
+as `uvloop` carry their environment marker, `scripts/lock_requirements.py`
+`PLATFORM_MARKERS`; resolve new locks on Linux), and cargo writes
+`bh-arb-rust.exe` (`server.rust_engine.default_binary()` knows). Any
+`subprocess` in text mode that talks to node, the Rust core or another
+UTF-8 program passes `encoding="utf-8"`: the default is the locale codec
+(cp1252), which garbles team names. A script piped through `node -e` hits
+the 32,767-character command line limit; feed it on stdin.
+
 ## Running a real scan
 
 Real scans and HAR/fixture captures (`scripts/capture_har.py`,
@@ -209,16 +219,19 @@ current data, not in a loop "to see what happens". (Probing a new endpoint
 is on the ask-first list.)
 
 - Scan through the app (dashboard or `POST /api/scan`) or with
-  `python scripts/record_scan.py prematch live --out <dir>`, which restores
-  the persisted state first and writes one `<mode>-scan.json` per mode.
+  `python scripts/record_scan.py prematch --out <dir>`, which restores
+  the persisted state first and writes `prematch-scan.json`. Live (in-play)
+  matches were removed (2026-12-06, `8de6753`): every API entry point and the
+  scripts that call `run_scan` directly refuse `live`; `run_scan` itself still
+  takes it only for the parity replays.
 - A scan runs the Rust core when its release binary is built and the Python
   pipeline otherwise (one info log line, no scan note). Pin
   `BH_ARB_ENGINE=python` for a scan that must run the Python pipeline —
   debugging, or comparing against the oracle by hand.
 - Check UI changes on seeded data, not a scan: fill `api.cached_surebets` /
   `api.cached_matches` and call `api.SCRAPERS.clear()`, so a Scan press
-  reaches no book. `AUTO_SCAN_PREMATCH_MINUTES` / `AUTO_SCAN_LIVE_MINUTES`
-  default to `0`, so nothing scans on its own unless a prematch schedule was
+  reaches no book. `AUTO_SCAN_PREMATCH_MINUTES` defaults to `0` (no live loop
+  starts at all), so nothing scans on its own unless a prematch schedule was
   set from the dashboard (M12-6: saved in `cache/schedule_state.json`, it
   overrides the env value).
 - If a book's counts look short, check `cache/feed_integrity.json` first:
@@ -263,6 +276,7 @@ Read what the task needs; there is no fixed reading list.
 | `scrapers/` | One adapter per book plus shared code (`base`, `common`, `transport`, `retry`, `ratelimit`, `breaker`, `browser_pool`, `registry`, `protocol`, `errors`, `cost`, `wire_schemas`, `har_fixtures`). |
 | `engine/` | Pure domain logic: names/teams/leagues, `matcher`, `certainty` (the gate), `deeplinks`, `destinations`, `market_registry`, `market_consensus`, `arbitrage`, stale/skin/feed-integrity guards, mapping learner and evidence ledger. Also the Python correctness oracle and fallback for the Rust core (`BH_ARB_ENGINE=python`). |
 | `src/`, `Cargo.toml` | The Rust post-scrape core (`bh-arb-rust`), the default engine when its release binary is built: the same pipeline as `engine/`, driven by the data registry `config/engine_capabilities.json`. Capability schema, parity commands and measured evidence: `docs/RUST_PORT.md`. |
+| `parsers/` | A second, optional Rust crate: the Python extension `bh_arb_parse` (built with maturin), which `scrapers/native.py` uses to decode MBet and Mozzartbet bodies. It never decides a failure: anything it cannot accept with certainty returns `None` and the Python path runs. `BH_ARB_PARSER=python` pins it off; `tests/test_native_parse.py` skips without it. `docs/RUST_PORT.md`. |
 | `models/schemas.py` | Shared Pydantic types (`Match`, `Market`, `MatchGroup`, `Surebet`, …). |
 | `config/` | `settings.py` (env), `bookmakers.py` (the adapter declarations), curated JSON; `config/generated/` is runtime-learned operator state. |
 | `frontend/` | Vanilla-JS PWA (`index.html`, `sw.js`, `js/app.js` (also large), `js/i18n.js`, `css/style.css`, `css/skins.css`); talks only to `/api`. `js/bharb-fill.js` is the ticket-filler bookmarklet, which runs on a bookmaker's page, not the dashboard; `scripts/build_bookmarklet.py` builds `js/bharb-fill.min.js` from it. |
@@ -272,7 +286,7 @@ Read what the task needs; there is no fixed reading list.
 
 Scan flow: `scan_loop` / `POST /api/scan` → `run_scan` → each enabled adapter's
 `scrape()` → engine selection (`server/rust_engine.py`): the Rust post-scrape
-core (`src/`, `target/release/bh-arb-rust`) when its binary is built, else the
+core (`src/`, `target/release/bh-arb-rust`, `.exe` on Windows) when its binary is built, else the
 Python pipeline — mapping learn → `MatchMatcher.group_matches` (gate per pair) →
 skin / stale / feed-integrity guards → `ArbitrageEngine.find_surebets` on
 `verified` groups → price guard (`engine.price_guard`) → canonical output the
@@ -347,6 +361,10 @@ or by test seams a copy would bypass.
 - The core writes nothing: `server/rust_engine.py` builds the input envelope,
   runs the binary and applies the canonical output; every file and SQLite
   write stays in the server (`docs/RUST_PORT.md` → "Server integration").
+- The differential scenarios carry settings in the form a scenario writes them
+  (`measured_twins` book pairs); a new server→core setting also needs a
+  scenario in the server's own form, or a format mismatch between the two is
+  invisible to the harness (it hid the `measured_price_sources` mix-up).
 
 **Scrapers**
 
@@ -360,6 +378,9 @@ or by test seams a copy would bypass.
 - `scrapers.retry.retry_call` is the one retry loop; it never retries a 4xx
   other than 408/425/429. `scrapers.base.fetch_pages` requests the first page
   alone and cancels sibling pages when one raises.
+- `scrapers.base.gather_or_cancel()` is the one way to run a book's requests
+  concurrently: the first failure cancels the siblings, so a refused book gets
+  no further requests. Plain `asyncio.gather` leaves them running.
 - `scrapers.common.parse_dt` is the one book timestamp parser
   (`parse_local_dt` wraps it for SportPlus's Sarajevo wall-clock times) and
   never truncates: a value it cannot read whole (an unknown zone such as
@@ -378,9 +399,14 @@ or by test seams a copy would bypass.
 **Server and storage**
 
 - `server/json_store.atomic_write_json()` / `read_json()` are the JSON store
-  for `cache/` and `config/generated/` files.
+  for `cache/` and `config/generated/` files. Every rename over a runtime file
+  goes through `engine.fileutil.replace_file()`, which retries Windows'
+  transient sharing holds (a reader, an antivirus) instead of failing.
 - `server/sqlite_store.connect()` / `connect_readonly()` are the only
-  connections to `cache/bh_arb.sqlite3` (WAL, `synchronous=NORMAL`).
+  connections to `cache/bh_arb.sqlite3` (WAL, `synchronous=NORMAL`). Use them
+  in a `with` block: the outermost one closes the handle (a nested
+  `with connection:` is a transaction and does not), so Windows never keeps
+  the file locked.
 - `server/csv_export.csv_cell()` neutralises formula-leading cells in every
   CSV export; call it, don't copy it.
 - `engine.timeutil` is the one clock: `utcnow()` and `naive_utc()` (the one

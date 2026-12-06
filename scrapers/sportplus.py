@@ -662,7 +662,11 @@ class SportPlusScraper:
         # are present.
         markets_by_type: dict[MarketType, dict[str, OddsValue]] = {}
 
-        market_context: dict[MarketType, dict[str, object]] = {}
+        # Where each kept quote came from: market type -> label -> (block code,
+        # block id, the block's own alias for that pick). The ticket filler
+        # finds a pick by block code and alias, so these follow the quote that
+        # won, never the block the loop happened to see last.
+        leg_sources: dict[MarketType, dict[str, tuple[str, str, str]]] = {}
         half_markets: list[Market] = []
 
         def _raw_alias(label: str, market_type: MarketType) -> str:
@@ -684,22 +688,30 @@ class SportPlusScraper:
             return label
 
         def add_market(
-            market_type: MarketType, odds: list[OddsValue], raw_market: dict
+            market_type: MarketType,
+            odds: list[OddsValue],
+            raw_market: dict,
+            aliases: dict[str, str] | None = None,
         ) -> None:
+            """Keep the best quote per label, with the block that quoted it.
+
+            ``aliases`` gives the block's own pick alias per label when it is
+            not the standard spelling (the goal-range picks "3+", "02", ...).
+            """
             by_label = markets_by_type.setdefault(market_type, {})
+            sources = leg_sources.setdefault(market_type, {})
+            code = str(raw_market.get("code") or "")
+            block_id = str(raw_market.get("id") or "")
             for odd in odds:
                 current = by_label.get(odd.label)
                 if current is None or odd.value > current.value:
                     by_label[odd.label] = odd
-            context = market_context.setdefault(market_type, {})
-            context["market_code"] = str(raw_market.get("code") or "")
-            context["market_id"] = str(raw_market.get("id") or "")
-            aliases = context.setdefault("aliases", {})
-            if isinstance(aliases, dict):
-                for odd in odds:
-                    aliases[odd.label] = _raw_alias(odd.label, market_type)
+                    alias = (aliases or {}).get(odd.label) or _raw_alias(odd.label, market_type)
+                    sources[odd.label] = (code, block_id, alias)
 
         goal_range_odds: dict[str, OddsValue] = {}
+        # The block and alias of each kept goal-range quote, by canonical label.
+        goal_range_source: dict[str, tuple[dict, str]] = {}
         range_labels = {
             "2+": "Over 1.5",
             "01": "Under 1.5",
@@ -882,6 +894,7 @@ class SportPlusScraper:
                             current = goal_range_odds.get(label)
                             if current is None or odd_val > current.value:
                                 goal_range_odds[label] = OddsValue(label=label, value=odd_val)
+                                goal_range_source[label] = (market, str(alias))
             else:
                 if market_id is not None and market_name not in {
                     "PRVO POLUVRIJEME",
@@ -908,21 +921,38 @@ class SportPlusScraper:
                 and len(actual) >= spec.min_legs
                 and actual.issubset(spec.labels)
             ):
-                add_market(market_type, [over, under], market)
+                # Each leg with its own range block and alias: "2+" and "01"
+                # sit in different blocks (802 and 800), and a directly listed
+                # market (768) keeps its legs unless a range quote beats them.
+                for leg in (over, under):
+                    block, alias = goal_range_source[leg.label]
+                    add_market(market_type, [leg], block, aliases={leg.label: alias})
 
         result: list[Market] = []
         for market_type, odds_by_label in markets_by_type.items():
-            context = market_context.get(market_type, {})
-            aliases = context.get("aliases") or {}
+            sources = leg_sources.get(market_type, {})
+            legs = [sources[label] for label in odds_by_label]
+            blocks = {(code, block_id) for code, block_id, _alias in legs}
+            if len(blocks) == 1:
+                ((market_code, market_id),) = blocks
+                source_id = market_id
+            else:
+                # The legs were quoted by different blocks: there is no one
+                # block for the ticket filler to look in, so it gets no code
+                # and refuses rather than guesses. The ids stay as provenance.
+                market_code = market_id = ""
+                source_id = ",".join(dict.fromkeys(block_id for _c, block_id, _a in legs))
             result.append(
                 Market(
                     market_type=market_type,
                     odds=list(odds_by_label.values()),
-                    source_id=str(context.get("market_id") or ""),
+                    source_id=source_id,
                     source_context={
-                        "sportplus_market_code": str(context.get("market_code") or ""),
-                        "sportplus_market_id": str(context.get("market_id") or ""),
-                        "sportplus_odd_aliases": json.dumps(aliases),
+                        "sportplus_market_code": market_code,
+                        "sportplus_market_id": market_id,
+                        "sportplus_odd_aliases": json.dumps(
+                            {label: alias for label, (_c, _i, alias) in zip(odds_by_label, legs, strict=True)}
+                        ),
                     },
                 )
             )

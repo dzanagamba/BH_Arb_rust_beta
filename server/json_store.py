@@ -19,6 +19,8 @@ import os
 import tempfile
 from typing import Any
 
+from engine.fileutil import replace_file
+
 
 def atomic_write_json(
     path: str, payload: object, prefix: str, indent: int | None = 2
@@ -52,7 +54,7 @@ def atomic_write_json(
             )
             file.flush()
             os.fsync(file.fileno())
-        os.replace(temp_path, path)
+        replace_file(temp_path, path)
     finally:
         if os.path.exists(temp_path):
             try:

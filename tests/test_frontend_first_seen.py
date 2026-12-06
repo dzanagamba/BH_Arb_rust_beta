@@ -31,7 +31,8 @@ def _run(first, found) -> dict | None:
         f"firstSeenInfo({json.dumps(first)}, {json.dumps(found)})));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)
 

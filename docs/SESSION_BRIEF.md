@@ -1,11 +1,9 @@
 # Session brief
 
-**Updated:** 2026-12-04. **Branch:** `rust_beta`, an explicit merge
-commit of `origin/main` (`3b142a9`) into the Rust branch (`e253d90`).
-**Uncommitted:** reachability dead-code sweep
-(`docs/REACHABILITY_REPORT.md`); Python, browser-path, forensics, Rust
-test-only helpers and the round-3 wire-schema fixture validators removed,
-suite green.
+**Updated:** 2026-12-06. **Branch:** `rust_beta` at `dea2a97` (live
+matches removed, native decoder `parsers/`, ledger-by-file handoff).
+**Uncommitted:** the 2026-12-06 code-review fixes (`CHANGELOG.md`
+`[Unreleased]` → "Code review fixes"); suite green on Windows.
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -55,24 +53,35 @@ rather than guesses (`AGENTS.md`, trust invariants).
   release checks), `docs/OPERATOR_GUIDE.md` timing. Code was already current:
   `scripts/find_unused.py` reports nothing real, `src/` has no orphan module.
 
-## Last measured (2026-12-04, merge)
+- **Code review (2026-12-06, operator request):** five review passes
+  (today's commits, server, scrapers, frontend, engine). Fixed: measured-twin
+  merge (invariant 8; operator-approved), the server→Rust
+  `measured_price_sources` form, Rust's duplicate-outcome parity
+  (`repeated_labels`), Windows (`.exe` core, SQLite handles, file replace,
+  lock markers, UTF-8 subprocesses), WWIN/Premier sibling cancel, Betole
+  desk-odds fallback, Admiralbet sport guess, SportPlus filler context,
+  bet settle/closing races, lift-during-scan, cache without scan time,
+  scheduler robustness, live-removal leftovers in scripts and docs, the
+  four scan-timing tests `b313c81` deleted, and nine dashboard defects.
 
-- Full suite 3,134 passed, 10 skipped (`pytest -n auto`, 55.1 s, Node on PATH
-  so the frontend tests ran).
-- Rust: 303 unit tests + 8 invariant tests; `cargo fmt --check`, `cargo clippy
+## Last measured (2026-12-06, Windows 11, Python 3.11.18, Node 22)
+
+- Full suite 3,159 passed, 10 skipped (`pytest -n auto`, 83.6 s). Before the
+  review the same machine had 19 Windows-only failures.
+- Rust: 295 unit tests + 8 invariant tests; `cargo fmt --check`, `cargo clippy
   --all-targets -- -D warnings`, debug and release `--locked` builds clean.
-- Differential 19/19 in debug and release. The merged Python oracle on the
-  operator capture replays with 0 differences; three release runs are
-  byte-identical after stripping `timings` (`e6ec94f3...`).
+- Differential 22/22 in debug and release (3 new scenarios).
 - `replay_mappings.py` and `replay_rust_mappings.py` on
-  `tests/fixtures/replay/2026-11-03 --cold --check`: `false_merges: 0`.
-- ruff, mypy, market-mapping, admissibility and fixture `--check` green.
-- `scripts/lock_requirements.py --check` is red only because a fresh
-  resolution today picks newer patch/minor releases than the committed locks
-  (PyYAML 6.0.4, certifi 2026.11.20, ...). `requirements*.lock` are identical
-  to `origin/main`'s, so CI installs the merged locks; not regenerated, since
-  that would be an unrequested dependency upgrade.
-- CI is manual-only and was not run (`gh workflow run ci.yml`).
+  `tests/fixtures/replay/2026-11-03 --cold --check`: exit 0, `false_merges: 0`.
+- ruff, mypy `--platform linux`, market-mapping, admissibility and fixture
+  `--check` green. mypy on the Windows platform reports 7 pre-existing
+  POSIX-only calls (`server/observability.py`, `scripts/bench_rust_pipeline.py`).
+- Not run: CI, Chromium tests, a real scan, `lock_requirements.py --check`.
+- `scripts/lock_requirements.py --check` was red on 2026-12-04 only because a
+  fresh resolution picks newer patch/minor releases than the committed locks.
+  The locks were not regenerated (an unrequested dependency upgrade); the
+  only change since is the generator's `uvloop` environment marker, applied
+  to both locks by the same rule.
 
 ## Open rows
 
@@ -95,8 +104,15 @@ rather than guesses (`AGENTS.md`, trust invariants).
 
 ## Next action
 
-The operator accepted the Rust core as the default engine. This branch is the
-merge of main into it and is ready to push after review. Use
+Review and commit the 2026-12-06 code-review fixes, then run CI
+(`gh workflow run ci.yml`). On Windows the release core now really runs:
+rebuild it after pulling (`cargo build --release --locked --bin bh-arb-rust`).
+Awaiting the operator (firm-rule areas, each only stricter): the price guard
+checking the 1X2 leg of a double-chance surebet, the tennis name rule's
+refusal being final, a Host allowlist against DNS rebinding in open mode,
+and the ticket filler refusing a submit button inside a form.
+
+The operator accepted the Rust core as the default engine. Use
 `BH_ARB_ENGINE=python` when a scan must run the Python pipeline (debugging, or
 comparing against it by hand). M12-7 remains the next Python feature row and
 starts with its reading step 0.

@@ -200,6 +200,26 @@ def test_a_book_that_is_no_longer_in_the_scan_is_reported(tmp_path):
     assert leg["closing_reason"] == REASON_BOOK_NOT_FOUND
 
 
+def test_a_manual_closing_that_races_the_capture_is_not_overwritten(tmp_path, monkeypatch):
+    """The capture reads the open bets, matches, then writes. A manual price
+    saved in between must survive: the write compares against what it read."""
+    store = _store(tmp_path)
+    bet = store.create(_bet_payload())
+    real_list = store.list_open_bets
+
+    def list_then_operator_saves(**kwargs):
+        bets = real_list(**kwargs)
+        store.set_closing(bet["id"], [{"outcome_label": LABEL, "closing_odds": 2.3}])
+        return bets
+
+    monkeypatch.setattr(store, "list_open_bets", list_then_operator_saves)
+    store.capture_closing([_group()], now=KICKOFF - timedelta(hours=1), mode="prematch")
+
+    leg = store.get(bet["id"])["legs"][0]
+    assert leg["closing_odds"] == 2.3
+    assert leg["closing_source"] == "manual"
+
+
 def test_manual_closing_wins_and_is_labelled(tmp_path):
     store = _store(tmp_path)
     bet = store.create(_bet_payload())

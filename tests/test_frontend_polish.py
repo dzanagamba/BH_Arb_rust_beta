@@ -34,7 +34,8 @@ def _run(functions: list[str], body: str):
         ]
     )
     done = subprocess.run(
-        [NODE, "-e", script], capture_output=True, text=True, timeout=30, check=False
+        [NODE, "-e", script],
+        capture_output=True, text=True, encoding="utf-8", timeout=30, check=False
     )
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)

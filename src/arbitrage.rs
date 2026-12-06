@@ -367,7 +367,7 @@ impl ArbitrageEngine {
             let wanted: BTreeSet<&str> = labels.iter().map(String::as_str).collect();
             let mut pinned: BookieOdds = IndexMap::new();
             for item in &group.matches {
-                for market in priced_markets(item, sport, capabilities) {
+                for market in priced_markets(item, capabilities) {
                     if !source_types
                         .iter()
                         .any(|value| value == &market.market_type)
@@ -408,7 +408,7 @@ impl ArbitrageEngine {
                     .matches
                     .iter()
                     .flat_map(|item| {
-                        priced_markets(item, sport, capabilities)
+                        priced_markets(item, capabilities)
                             .into_iter()
                             .filter(|market| {
                                 source_types
@@ -425,7 +425,6 @@ impl ArbitrageEngine {
                     &settlement,
                     &period,
                     None,
-                    sport,
                     capabilities,
                 );
                 let mut best_overall: Option<(BestCombination, Vec<String>)> = None;
@@ -479,7 +478,7 @@ impl ArbitrageEngine {
                 })
             }
             "fixed" | "total" if !spec.labels.is_empty() => {
-                let typed = typed_markets(group, market_type, sport, capabilities);
+                let typed = typed_markets(group, market_type, capabilities);
                 let (settlement, period) = dominant_identity(&typed);
                 let odds = collect_bookie_odds(
                     group,
@@ -487,7 +486,6 @@ impl ArbitrageEngine {
                     &settlement,
                     &period,
                     Some(&spec.labels),
-                    sport,
                     capabilities,
                 );
                 let filtered = if sport == "football" {
@@ -527,7 +525,7 @@ impl ArbitrageEngine {
         if labels.is_empty() {
             return None;
         }
-        let typed = typed_markets(group, market_type, sport, capabilities);
+        let typed = typed_markets(group, market_type, capabilities);
         let (settlement, period) = dominant_identity(&typed);
         let mut odds = collect_bookie_odds(
             group,
@@ -535,7 +533,6 @@ impl ArbitrageEngine {
             &settlement,
             &period,
             Some(&labels),
-            sport,
             capabilities,
         );
         if odds.len() < labels.len() {
@@ -612,7 +609,7 @@ impl ArbitrageEngine {
         let sport = capabilities
             .normalize_sport(&group.sport)
             .unwrap_or(group.sport.as_str());
-        let typed = typed_markets(group, market_type, sport, capabilities);
+        let typed = typed_markets(group, market_type, capabilities);
         let (settlement, period) = dominant_identity(&typed);
         let odds = collect_bookie_odds(
             group,
@@ -620,7 +617,6 @@ impl ArbitrageEngine {
             &settlement,
             &period,
             None,
-            sport,
             capabilities,
         );
         if odds.len() < 2 {
@@ -729,7 +725,7 @@ impl ArbitrageEngine {
             .matches
             .iter()
             .flat_map(|item| {
-                priced_markets(item, sport, capabilities)
+                priced_markets(item, capabilities)
                     .into_iter()
                     .filter(|market| {
                         source_types
@@ -746,7 +742,6 @@ impl ArbitrageEngine {
             &settlement,
             &period,
             None,
-            sport,
             capabilities,
         );
         let mut best_overall: Option<(BestCombination, Vec<String>, String)> = None;
@@ -1719,11 +1714,7 @@ fn market_period(market: &Market) -> &str {
     }
 }
 
-fn priced_markets<'a>(
-    item: &'a Match,
-    sport: &str,
-    capabilities: &Capabilities,
-) -> Vec<&'a Market> {
+fn priced_markets<'a>(item: &'a Match, capabilities: &Capabilities) -> Vec<&'a Market> {
     let markets: Vec<&Market> = item
         .markets
         .iter()
@@ -1735,30 +1726,16 @@ fn priced_markets<'a>(
         .collect();
     let mut seen: IndexMap<String, BTreeSet<String>> = IndexMap::new();
     let mut ambiguous: BTreeSet<String> = BTreeSet::new();
-    let winner_labels = capabilities
-        .sport(sport)
-        .map(|spec| spec.winner_labels.as_slice())
-        .unwrap_or(&[]);
     for market in &markets {
-        let Some(spec) = capabilities.market(&market.market_type) else {
-            continue;
-        };
-        let line_embedded =
-            matches!(spec.family.as_str(), "total" | "handicap") && spec.labels.is_empty();
-        let winner_market = spec.family == "fixed"
-            && ((!winner_labels.is_empty() && spec.labels == winner_labels)
-                || (winner_labels.is_empty()
-                    && !spec.labels.is_empty()
-                    && spec
-                        .labels
-                        .iter()
-                        .all(|label| label == "1" || label == "X" || label == "2")
-                    && spec.settlement
-                        != capabilities
-                            .sport(sport)
-                            .map(|sport_spec| sport_spec.settlement.as_str())
-                            .unwrap_or("full_time")));
-        if line_embedded || winner_market {
+        // Exactly Python's `REPEATED_LABEL_MARKETS`, carried by the registry.
+        // The old family/labels/sport heuristic also skipped asian_handicap
+        // and the half totals, so a listing quoting one outcome in two
+        // markets of those types was priced here and refused by the oracle.
+        // An unregistered type is checked, as Python checks every type.
+        if capabilities
+            .market(&market.market_type)
+            .is_some_and(|spec| spec.repeated_labels)
+        {
             continue;
         }
         let labels: BTreeSet<String> = market.odds.iter().map(|odd| odd.label.clone()).collect();
@@ -1777,14 +1754,13 @@ fn priced_markets<'a>(
 fn typed_markets<'a>(
     group: &'a MatchGroup,
     market_type: &str,
-    sport: &str,
     capabilities: &Capabilities,
 ) -> Vec<(&'a str, &'a Market)> {
     group
         .matches
         .iter()
         .flat_map(|item| {
-            priced_markets(item, sport, capabilities)
+            priced_markets(item, capabilities)
                 .into_iter()
                 .filter(|market| market.market_type == market_type)
                 .map(move |market| (item.bookmaker.as_str(), market))
@@ -1837,13 +1813,12 @@ fn collect_bookie_odds(
     settlement: &str,
     period: &str,
     labels: Option<&[String]>,
-    sport: &str,
     capabilities: &Capabilities,
 ) -> BookieOdds {
     let wanted = labels.map(|labels| labels.iter().cloned().collect::<BTreeSet<_>>());
     let mut odds: BookieOdds = IndexMap::new();
     for item in &group.matches {
-        for market in priced_markets(item, sport, capabilities) {
+        for market in priced_markets(item, capabilities) {
             if !market_types
                 .iter()
                 .any(|value| value == &market.market_type)

@@ -70,13 +70,20 @@ def test_no_live_scan_loop_starts_even_when_env_asks_for_one(monkeypatch):
         modes.append(mode)
         await asyncio.sleep(3600)
 
+    from config import settings
+
     monkeypatch.setattr(app_module, "scan_loop", fake_loop)
+    # Every copy a lifespan could read: the setting itself, the api's import
+    # and the app module's (which imported it before the removal). Patching
+    # only the api's copy could not catch a loop started from the setting.
+    monkeypatch.setattr(settings, "AUTO_SCAN_LIVE_MINUTES", 5)
     monkeypatch.setattr(api, "AUTO_SCAN_LIVE_MINUTES", 5, raising=False)
+    monkeypatch.setattr(app_module, "AUTO_SCAN_LIVE_MINUTES", 5, raising=False)
     with TestClient(app) as client:
-        assert "live" not in modes
+        assert modes == ["prematch"]
         health = client.get("/api/health")
-        if health.status_code == 200 and "scheduler" in health.json():
-            assert health.json()["scheduler"]["live_minutes"] == 0
+        assert health.status_code == 200
+        assert health.json()["scheduler"]["live_minutes"] == 0
 
 
 def test_a_leftover_live_cache_is_not_served_after_restart(monkeypatch):

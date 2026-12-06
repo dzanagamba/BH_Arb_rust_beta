@@ -50,8 +50,31 @@ DEV_HEADER = """\
 """
 
 
+#: Environment markers `pip freeze` drops. A lock frozen on Linux would pin
+#: these platform-only wheels for every platform, and `uvloop` (from
+#: `uvicorn[standard]`) does not build on Windows, so a Windows checkout could
+#: not install the lock at all. The marker is uvicorn's own.
+PLATFORM_MARKERS: dict[str, str] = {
+    "uvloop": (
+        'sys_platform != "win32" and sys_platform != "cygwin" '
+        'and platform_python_implementation != "PyPy"'
+    ),
+}
+
+
+def with_markers(lines: list[str]) -> list[str]:
+    """Re-attach the environment marker of every platform-only pin."""
+    marked: list[str] = []
+    for line in lines:
+        name = line.split("==", 1)[0].strip().lower().replace("_", "-")
+        marker = PLATFORM_MARKERS.get(name)
+        marked.append(f"{line} ; {marker}" if marker and ";" not in line else line)
+    return marked
+
+
 def _install(venv: Path, manifests: list[Path]) -> list[str]:
-    pip = venv / "bin" / "pip"
+    bin_dir = "Scripts" if sys.platform == "win32" else "bin"
+    pip = venv / bin_dir / "pip"
     args = [str(pip), "install", "--disable-pip-version-check", "-q"]
     for manifest in manifests:
         args.extend(["-r", str(manifest)])
@@ -71,7 +94,7 @@ def _install(venv: Path, manifests: list[Path]) -> list[str]:
         text=True,
         capture_output=True,
     ).stdout
-    return sorted(line for line in frozen.splitlines() if line.strip())
+    return with_markers(sorted(line for line in frozen.splitlines() if line.strip()))
 
 
 def _resolve() -> tuple[str, str]:
@@ -85,6 +108,8 @@ def _resolve() -> tuple[str, str]:
         # identical in both locks.
         runtime_pins = {line.split("==")[0].lower(): line for line in runtime}
         dev_pins = {line.split("==")[0].lower(): line for line in development}
+        # Resolve on Linux: a Windows resolution drops the Linux-only pins
+        # (uvloop) and adds Windows-only ones (colorama) to the shared lock.
         mismatched = {
             name: (pin, dev_pins.get(name))
             for name, pin in runtime_pins.items()

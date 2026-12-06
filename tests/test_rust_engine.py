@@ -27,9 +27,7 @@ NOW = datetime(2030, 1, 1, 17, 0, 0)
 
 @pytest.mark.usefixtures("identity_scan")
 def test_run_scan_can_publish_rust_output_through_the_existing_api(monkeypatch):
-    binary = ROOT / "target" / "debug" / "bh-arb-rust"
-    if not binary.exists():
-        pytest.skip("build target/debug/bh-arb-rust before the Rust integration test")
+    binary = _binary()
     monkeypatch.setenv("BH_ARB_ENGINE", "rust")
     monkeypatch.setenv("BH_ARB_RUST_BINARY", str(binary))
     monkeypatch.setenv("BH_ARB_RUST_FALLBACK", "false")
@@ -73,6 +71,15 @@ def test_run_scan_can_publish_rust_output_through_the_existing_api(monkeypatch):
 def test_binary_selection_honours_the_environment(monkeypatch):
     monkeypatch.setenv("BH_ARB_RUST_BINARY", "/tmp/example-bh-arb-rust")
     assert rust_engine.binary_path() == Path("/tmp/example-bh-arb-rust")
+
+
+def test_the_default_binary_carries_cargos_windows_suffix(monkeypatch):
+    """Cargo writes `bh-arb-rust.exe` on Windows; without the suffix the
+    default engine was never found there and every scan fell back quietly."""
+    monkeypatch.delenv("BH_ARB_RUST_BINARY", raising=False)
+    expected = "bh-arb-rust.exe" if os.name == "nt" else "bh-arb-rust"
+    assert rust_engine.binary_path() == ROOT / "target" / "release" / expected
+    assert rust_engine.default_binary("debug") == ROOT / "target" / "debug" / expected
 
 
 # ---------------------------------------------------------------------------
@@ -236,7 +243,7 @@ SCENARIOS = ROOT / "tests" / "fixtures" / "rust_parity" / "scenarios"
 
 
 def _binary() -> Path:
-    binary = ROOT / "target" / "debug" / "bh-arb-rust"
+    binary = rust_engine.default_binary("debug")
     if not binary.exists():
         pytest.skip("build target/debug/bh-arb-rust before the Rust integration test")
     return binary
@@ -745,6 +752,79 @@ def test_learning_rust_scan_writes_the_ledger_and_leaves_no_temp(rust_scan, monk
     assert isinstance(json.loads(ledger.read_text(encoding="utf-8")), dict)
     assert _ledger_temps(ledger) == []
     assert "Rust engine" not in " ".join(api.scan_status.errors)
+
+
+def test_a_ledger_that_cannot_be_replaced_loses_only_this_scans_learning(monkeypatch):
+    """The rest of the product is already applied when the ledger is written;
+    a failed rename must not fail the scan halfway, nor leave the temp file."""
+    from engine import fileutil, matcher
+
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+    snapshot = rust_engine.Snapshot(ledger_stamp=rust_engine.ledger_stamp())
+    learned = rust_engine._ledger_temp(str(ledger))
+
+    def held(source, target):
+        raise PermissionError(13, "held by another process")
+
+    monkeypatch.setattr(fileutil, "replace_file", held)
+    status = api.ScanStatus()
+    rust_engine._apply_ledger(None, snapshot, status, ledger_file=learned)
+
+    assert any("learning was not saved" in note for note in status.notes)
+    assert _ledger_temps(ledger) == []
+    assert json.loads(ledger.read_text(encoding="utf-8")) == {"schema": 1, "claims": {}}
+
+
+def test_a_render_failure_leaves_no_ledger_temp(monkeypatch, tmp_path):
+    """The temp file is created before the envelope is rendered."""
+    ledger = tmp_path / "generated" / "mapping_evidence.json"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+
+    def broken_render(self):
+        raise RuntimeError("render failed")
+
+    monkeypatch.setattr(rust_engine.Prepared, "render", broken_render)
+    with pytest.raises(RuntimeError, match="render failed"):
+        rust_engine.run_pipeline(_by_file(_learning_envelope(), ledger))
+    assert _ledger_temps(ledger) == []
+
+
+def test_a_cancelled_scan_leaves_no_ledger_temp_behind(monkeypatch, tmp_path):
+    """Cancelling the awaiting scan does not stop the worker; when the core
+    finishes later, its learned-ledger temp file is discarded, not left in
+    config/generated/ for the operator to clean up."""
+    import threading
+
+    ledger = tmp_path / "generated" / "mapping_evidence.json"
+    ledger.parent.mkdir(parents=True)
+    started = threading.Event()
+    release = threading.Event()
+
+    def slow_core(payload):
+        temp = rust_engine._ledger_temp(str(ledger))
+        started.set()
+        release.wait(10)
+        return {"schema": 1, "ledger_file": temp}
+
+    monkeypatch.setattr(rust_engine, "run_pipeline", slow_core)
+
+    async def scenario():
+        task = asyncio.create_task(rust_engine.run_pipeline_in_thread({}))
+        while not started.is_set():
+            await asyncio.sleep(0.01)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert len(_ledger_temps(ledger)) == 1, "the worker is still running"
+        release.set()
+
+    # asyncio.run joins the default executor on exit, so the worker has
+    # finished (and cleaned up) when it returns.
+    asyncio.run(scenario())
+    assert _ledger_temps(ledger) == []
 
 
 def test_a_binary_without_the_ledger_file_handoff_is_refused(monkeypatch, tmp_path):

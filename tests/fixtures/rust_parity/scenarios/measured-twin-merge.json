@@ -1,0 +1,80 @@
+{
+  "matches": [
+    {
+      "away_team": "Merged Feed Away",
+      "betradar_id": "br:merged-feed",
+      "bookmaker": "mdshop",
+      "deep_link_verified": true,
+      "event_id": "merged-feed-mdshop",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Merged Feed Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 2.05
+            },
+            {
+              "label": "NG",
+              "value": 1.85
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mdshop/merged-feed-mdshop"
+    },
+    {
+      "away_team": "Merged Feed Away",
+      "betradar_id": "br:merged-feed",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "merged-feed-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Merged Feed Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Twin League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.95
+            },
+            {
+              "label": "NG",
+              "value": 2.02
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/merged-feed-wwin"
+    }
+  ],
+  "mode": "prematch",
+  "name": "measured-twin-merge",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "measured_twins": [
+      [
+        "admiralbet",
+        "wwin"
+      ]
+    ],
+    "price_guard": true
+  }
+}

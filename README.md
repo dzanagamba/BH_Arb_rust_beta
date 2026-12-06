@@ -199,7 +199,7 @@ scripts → (everything)
 | Any code | `python -m pytest tests/test_<touched>.py` + `ruff check .` |
 | Broad/risky | Full suite `pytest -n auto` (once at end) |
 | Matcher/normalizer/gate | `replay_mappings.py --cold --check` (must show `false_merges: 0`) |
-| Rust core (`src/`) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --locked --all-targets`, then `differential_post_scrape.py` (19/19, zero unexplained) |
+| Rust core (`src/`) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --locked --all-targets`, then `differential_post_scrape.py` (22/22, zero unexplained) |
 | Engine boundary | `test_rust_engine.py` + `test_engine_capabilities.py` |
 
 ---
@@ -236,7 +236,7 @@ scripts → (everything)
 ./start.sh              # or .venv/bin/python main.py
 
 # Record scan to JSON (restores persisted state first)
-python scripts/record_scan.py prematch live --out ./my_scans
+python scripts/record_scan.py prematch --out ./my_scans
 
 # Verify deep links (needs a scan first)
 python scripts/verify_deeplinks.py mozzartbet --limit 3

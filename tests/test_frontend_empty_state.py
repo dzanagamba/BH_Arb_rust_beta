@@ -59,6 +59,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import textwrap
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -747,9 +748,11 @@ def test_the_six_states_the_brief_names_are_the_ones_the_table_distinguishes():
 _NODE_DRIVER = textwrap.dedent(
     r"""
     const fs = require('fs');
-    // `node -e` puts the first extra argument at argv[1], not argv[2].
-    const table = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-    const inputs = JSON.parse(process.argv[2]);
+    // The driver arrives on stdin (`node -`), so argv[1] is '-': the reason
+    // table is argv[2] and the inputs file argv[3]. Both travel as files so a
+    // real payload never meets Windows' 32,767-character command-line limit.
+    const table = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+    const inputs = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
     let noSurebetReasons = table;
     const language = 'en';
     function tr(text, vars) {
@@ -817,14 +820,18 @@ def _driver_source(js: str = JS) -> str:
 
 def _run_node(source: str, payload) -> str:
     assert NODE, "node disappeared between the skipif and this call"
-    completed = subprocess.run(
-        [NODE, "-e", source, str(REASON_TABLE), json.dumps(payload)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=120,
-        check=False,
-    )
+    with tempfile.TemporaryDirectory() as tmp:
+        inputs = Path(tmp) / "inputs.json"
+        inputs.write_text(json.dumps(payload), encoding="utf-8")
+        completed = subprocess.run(
+            [NODE, "-", str(REASON_TABLE), str(inputs)],
+            input=source,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=120,
+            check=False,
+        )
     assert completed.returncode == 0, f"the node driver failed:\n{completed.stderr}"
     return completed.stdout
 

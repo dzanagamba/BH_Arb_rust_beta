@@ -165,7 +165,9 @@ def _run_rust(rust: Path, payload: dict[str, Any], output: Path) -> None:
         subprocess.run(
             [str(rust), "--root", str(REPO_ROOT)],
             input=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-            text=True,
+            # The core reads UTF-8; text mode alone uses the locale codec,
+            # which is cp1252 on Windows and cannot encode team names.
+            encoding="utf-8",
             stdout=handle,
             cwd=REPO_ROOT,
             check=True,

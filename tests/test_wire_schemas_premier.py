@@ -116,12 +116,13 @@ def _scrape(
     full: list | None = None,
     rows: Any = None,
     raw: bytes | None = None,
+    delta: list | None = None,
 ):
     """Run the real ``scrape()`` against a mocked PrSync endpoint."""
     from scrapers.premier_kladionica import PremierKladionicaScraper
 
     full_sections = full if full is not None else _full_sync(capture, live=live)
-    delta_sections = _delta_sync(capture, rows)
+    delta_sections = delta if delta is not None else _delta_sync(capture, rows)
 
     def side_effect(request: httpx.Request) -> httpx.Response:
         if raw is not None:
@@ -276,3 +277,44 @@ def test_an_auxiliary_section_alone_is_left_unmodelled():
     sections = validate_premier_sync([[[dog_var]]], kind="delta")
 
     assert sections == [[dog_var]]
+
+
+def _markets(matches) -> list[tuple[str, dict[str, float]]]:
+    return [
+        (m.market_type.value, {o.label: o.value for o in m.odds})
+        for match in matches
+        for m in match.markets
+    ]
+
+
+def test_a_priced_looking_row_outside_the_odds_table_is_never_read():
+    """D5: odds come only from the section the schema validated as the odds table.
+
+    The parser used to read any delta row with nine columns and a number in
+    column 5, so a row of an unvalidated table (dogVar, dogLiveScore) that
+    happened to look priced reached ``_build_markets``, where a higher price
+    replaces the real one. The parser now uses the validator's own test.
+    """
+    from scrapers.wire_schemas import premier_odds_section
+
+    capture = _capture()
+    names = {row[1]: row[2] for row in capture["lookup"]["set_tip"]}
+    # An on-offer outcome of the 1X2 block, which the scrape emits.
+    real = next(
+        row for row in capture["bets"]
+        if len(row) == 9 and row[6] == 1 and names.get(row[2]) == "UTAKMICA"
+    )
+    stray = real[:]
+    stray[5] = 50.0  # far above the real price, so a reader would keep it
+    stray[7] = ""  # not the dogTipK shape: column 7 is no result number
+    assert not premier_odds_section([stray])
+    baseline = _markets(_scrape(capture))
+    assert any(real[5] in odds.values() for kind, odds in baseline if kind == "1x2")
+
+    delta = _delta_sync(capture)
+    delta[1] = [stray]  # its own section, next to the odds table
+    validated = validate_premier_sync([delta], kind="delta")
+    assert validated[1] == [stray]  # left unmodelled, as before
+
+    assert _markets(_scrape(capture, delta=delta)) == baseline
+    assert all(50.0 not in odds.values() for _type, odds in baseline)

@@ -113,6 +113,27 @@ def test_the_route_refuses_a_current_fault_and_unknown_books(feed):
     assert feed == []
 
 
+def test_the_route_refuses_while_a_scan_runs(feed, monkeypatch):
+    """The finishing scan rewrites the scorecard from its own snapshot, so a
+    lift accepted mid-scan would be lost while the route said "ok"."""
+    monkeypatch.setattr(api.scan_status, "is_scanning", True)
+    client = TestClient(app)
+
+    response = client.post("/api/feed-integrity/prematch/mbet/lift")
+
+    assert response.status_code == 409
+    assert "scan is running" in response.json()["detail"]
+    assert api._feed_integrity["prematch"]["mbet"]["state"] != "healthy"
+    assert feed == []
+
+
+def test_the_route_refuses_the_removed_live_feed(feed):
+    client = TestClient(app)
+    response = client.post("/api/feed-integrity/live/mbet/lift")
+    assert response.status_code == 400
+    assert response.json()["detail"] == api.LIVE_REMOVED_DETAIL
+
+
 def test_the_route_needs_the_admin_scope(feed, tmp_path, monkeypatch):
     store = ApiKeyStore(str(tmp_path / "api_keys.json"))
     token, _ = store.create("dashboard", ["read", "scan"])

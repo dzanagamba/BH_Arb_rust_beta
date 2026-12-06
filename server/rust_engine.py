@@ -9,11 +9,13 @@ correctness oracle and the fallback, and ``BH_ARB_ENGINE=python`` pins it.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -44,12 +46,21 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # fallback. `BH_ARB_ENGINE` selects by name ("rust" or "python").
 DEFAULT_ENGINE = "rust"
 
+#: Cargo's file name for the core: Windows builds `bh-arb-rust.exe`, and a
+#: suffix-less path is not a file there, so the default engine was never found.
+BINARY_NAME = "bh-arb-rust.exe" if os.name == "nt" else "bh-arb-rust"
+
+
+def default_binary(profile: str = "release") -> Path:
+    """Where `cargo build` (``debug``) or `cargo build --release` puts the core."""
+    return REPO_ROOT / "target" / profile / BINARY_NAME
+
 
 def binary_path() -> Path:
     configured = os.getenv("BH_ARB_RUST_BINARY", "").strip()
     if configured:
         return Path(configured).expanduser()
-    return REPO_ROOT / "target" / "release" / "bh-arb-rust"
+    return default_binary("release")
 
 
 def available() -> bool:
@@ -214,10 +225,11 @@ def build_payload(
             "stale_unchanged_scans": api.STALE_PRICE_UNCHANGED_SCANS,
             "closing_capture_cutoff_minutes": api.CLOSING_CAPTURE_CUTOFF_MINUTES,
             "candidate_queue_max": api.CANDIDATE_QUEUE_MAX,
-            "measured_twins": [
-                [book, source]
-                for book, source in sorted(settings.MEASURED_PRICE_SOURCES.items())
-            ],
+            # The effective book -> source map, used by the core as it is. It
+            # used to go as `measured_twins` [book, source] pairs, which the
+            # core reads as two *books*: a twin measured in an earlier scan
+            # reached Rust as two unrelated sources.
+            "measured_price_sources": dict(sorted(settings.MEASURED_PRICE_SOURCES.items())),
         },
         "state": state,
         "unmapped_markets_before": unmapped_before[0],
@@ -384,6 +396,10 @@ def run_pipeline(payload: Prepared | dict[str, Any], *, timeout: float = 300.0) 
             payload.payload["ledger_out"] = ledger_out
         try:
             data = payload.render()
+        except BaseException:
+            # The temp file already exists; nothing will ever write or apply it.
+            _unlink_quietly(ledger_out)
+            raise
         finally:
             payload.payload.pop("ledger_out", None)
     else:
@@ -423,6 +439,36 @@ def run_pipeline(payload: Prepared | dict[str, Any], *, timeout: float = 300.0) 
         # Learning did not run: the core wrote nothing and the temp is empty.
         _unlink_quietly(ledger_out)
     return output
+
+
+async def run_pipeline_in_thread(payload: Prepared | dict[str, Any]) -> dict[str, Any]:
+    """``run_pipeline`` in a worker thread that cleans up after a cancelled caller.
+
+    Cancelling the awaiting scan (a server shutdown mid-scan) does not stop the
+    worker: the core still finishes and writes a full learned ledger into its
+    temp file next to the operator's ledger, which nothing would ever apply or
+    remove. Whichever side finishes second discards it.
+    """
+    lock = threading.Lock()
+    state: dict[str, Any] = {"abandoned": False, "output": None}
+
+    def work() -> dict[str, Any]:
+        output = run_pipeline(payload)
+        with lock:
+            if state["abandoned"]:
+                discard_ledger_file(output)
+            else:
+                state["output"] = output
+        return output
+
+    try:
+        return await asyncio.to_thread(work)
+    except asyncio.CancelledError:
+        with lock:
+            state["abandoned"] = True
+            finished = state["output"]
+        discard_ledger_file(finished)
+        raise
 
 
 def capture_output(mode: str) -> dict[str, Any]:
@@ -634,6 +680,7 @@ def _apply_ledger(
     never parsed or re-encoded in Python.
     """
     from engine import matcher
+    from engine.fileutil import replace_file
     from server.json_store import atomic_write_json
 
     by_file = isinstance(ledger_file, str) and bool(ledger_file)
@@ -647,15 +694,28 @@ def _apply_ledger(
         logger.warning(message)
         status.notes.append(message)
         return
-    if by_file:
-        os.replace(ledger_file, matcher.MAPPING_EVIDENCE_FILE)
-        return
-    atomic_write_json(
-        matcher.MAPPING_EVIDENCE_FILE,
-        ledger,
-        "mapping_evidence",
-        indent=None,
-    )
+    try:
+        if by_file:
+            replace_file(ledger_file, matcher.MAPPING_EVIDENCE_FILE)
+            return
+        atomic_write_json(
+            matcher.MAPPING_EVIDENCE_FILE,
+            ledger,
+            "mapping_evidence",
+            indent=None,
+        )
+    except OSError as exc:
+        # The rest of the product is already applied; raising here used to
+        # fail the scan with half its result published. Lose this scan's
+        # learning instead (re-learned next scan), as the branch above does.
+        if by_file:
+            _unlink_quietly(ledger_file)
+        message = (
+            f"Mapping ledger could not be written ({type(exc).__name__}); "
+            "this scan's learning was not saved"
+        )
+        logger.warning("%s: %s", message, exc)
+        status.notes.append(message)
 
 
 def _apply_bets(proposed: list[Any], snapshot: Snapshot) -> None:

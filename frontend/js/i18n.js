@@ -654,6 +654,18 @@ window.I18N = {
         "Every 60 min": "Svakih 60 min",
         "Runs on the server, also with this page closed. Each scan reads every enabled bookmaker (about 150 requests on 2026-11-21).": "Radi na serveru, i kada je ova stranica zatvorena. Svako skeniranje čita sve uključene knjige (oko 150 zahtjeva 21.11.2026).",
         "Schedule saved.": "Raspored sačuvan.",
-        "Could not save the schedule: {error}": "Raspored nije sačuvan: {error}"
+        "Could not save the schedule: {error}": "Raspored nije sačuvan: {error}",
+        "Enabled — applies on the next scan": "Uključeno — važi od sljedećeg skeniranja",
+        "Disabled — applies on the next scan": "Isključeno — važi od sljedećeg skeniranja",
+        "check the book's limit policy": "provjerite politiku limita knjige",
+        "Could not load group evidence.": "Nije moguće učitati dokaze grupa.",
+        "The API did not return a group page.": "API nije vratio stranicu grupa.",
+        "{start}–{end} of {total}": "{start}–{end} od {total}",
+        "0 groups": "0 grupa",
+        "verified": "potvrđeno",
+        "suggested": "predloženo",
+        "rejected": "odbijeno",
+        "{entry} — ledger {ledger}; proposal only": "{entry} — ledger {ledger}; samo prijedlog",
+        "ledger {ledger}": "ledger {ledger}"
     }
 };

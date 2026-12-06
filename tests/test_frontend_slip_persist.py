@@ -46,7 +46,8 @@ def _serialize(state: dict, now_ms: int = NOW_MS) -> str:
         "process.stdout.write(JSON.stringify({ text: serializeSlipState(state, nowMs) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["text"]
 
@@ -60,7 +61,8 @@ def _parse(text: str | None, now_ms: int = NOW_MS) -> dict:
         "process.stdout.write(JSON.stringify({ state: parseSlipState(text, nowMs) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["state"]
 

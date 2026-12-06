@@ -148,6 +148,27 @@ def test_a_valid_cache_is_still_restored(cache_files):
     assert api.scan_status.total_matches == 1
 
 
+@pytest.mark.parametrize("scan_time", [None, "", "not-a-time", 12345])
+def test_a_cache_whose_age_cannot_be_read_is_refused(cache_files, scan_time):
+    """The 30-minute replay guard needs the scan time; without it the cache
+    used to be restored with no age limit at all."""
+    api.cached_surebets[:] = []
+    api.cached_matches[:] = []
+    payload = {
+        "surebets": [{"id": "sb-old"}],
+        "matches": [{"bookmaker": "mbet"}],
+        "match_groups": [],
+    }
+    if scan_time is not None:
+        payload["scan_time"] = scan_time
+    _write_cache(cache_files["prematch"], payload)
+
+    api._load_cache()
+
+    assert api.cached_surebets == []
+    assert api.cached_matches == []
+
+
 # ─── item 3: the per-client windows are capped ─────────────────────────────
 
 

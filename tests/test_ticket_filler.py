@@ -32,6 +32,24 @@ NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not on this machine")
 
 
+def _node(script: str) -> str:
+    """Run ``script`` with node and return its UTF-8 stdout.
+
+    The script goes in on stdin (``node -``), not as ``node -e`` text: with the
+    minified filler inlined it is longer than Windows' 32,767-character command
+    line. ``node -`` evaluates stdin exactly as ``-e`` evaluates its argument.
+    """
+    return subprocess.run(
+        [str(NODE), "-"],
+        input=script,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+        timeout=30,
+    ).stdout
+
+
 def _forbid() -> re.Pattern[str]:
     match = re.search(r"const FORBID = /(.+)/i;", SOURCE)
     assert match, "FORBID guard not found"
@@ -109,10 +127,7 @@ globalThis.document = {{
 setTimeout(() => process.stdout.write(JSON.stringify({
   banners, prompts, last: globalThis.__bharbLastFill || null })), 300);
 """
-    result = subprocess.run(
-        [str(NODE), "-e", driver], capture_output=True, text=True, check=True, timeout=30
-    )
-    return json.loads(result.stdout)
+    return json.loads(_node(driver))
 
 
 def _encode(leg: dict) -> str:
@@ -122,9 +137,7 @@ def _encode(leg: dict) -> str:
         js_function(APP, "encodeFillLeg"),
         f"process.stdout.write(encodeFillLeg({json.dumps(leg)}));",
     ])
-    return subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
-    ).stdout
+    return _node(script)
 
 
 LEG = {
@@ -186,9 +199,7 @@ def test_fill_leg_adds_the_slip_stake_and_odds():
         "  takenOdds: 2.05, plannedStake: 12.345 };",
         "process.stdout.write(JSON.stringify([fillLegFor({ id: 's1' }, leg), fillLegFor({ id: 's1' }, { destination: {} })]));",
     ])
-    out = json.loads(subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
-    ).stdout)
+    out = json.loads(_node(script))
     assert out[0] == {"book": "wwin", "label": "1", "odds": 2.05, "stake": 12.35, "surebet_id": "s1"}
     assert out[1] is None
 
@@ -206,9 +217,7 @@ def test_fill_button_respects_stale_feed_placed_legs_and_stake_support():
             "  destination: { fill: { url: 'https://x', stake_supported: " + json.dumps(stake_supported) + ", leg: {} } } };",
             "process.stdout.write(fillButtonHtml({ id: 's1' }, leg));",
         ])
-        return subprocess.run(
-            [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
-        ).stdout
+        return _node(script)
 
     fresh = run(False, False, True)
     assert 'data-action="fill-ticket"' in fresh and "disabled" not in fresh

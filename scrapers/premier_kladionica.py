@@ -35,7 +35,6 @@ markets (handicaps, halves, HT/FT, correct score, corners, cards, "NAČIN
 PROLAZA", player markets, combos) are excluded.
 """
 
-import asyncio
 import json
 import logging
 from datetime import UTC, datetime
@@ -47,12 +46,12 @@ from engine.market_registry import record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
-from scrapers.base import offload
+from scrapers.base import gather_or_cancel, offload
 from scrapers.common import half_ou_markets, not_json_error, response_json, spec_resolver
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
-from scrapers.wire_schemas import validate_premier_sync
+from scrapers.wire_schemas import premier_odds_section, validate_premier_sync
 
 logger = logging.getLogger(__name__)
 
@@ -209,9 +208,11 @@ class PremierKladionicaScraper:
             # delta sync for odds — concurrent batches (P1-5)
             ver = sections[0][0][4] if sections and sections[0] else 0
             chunk_ids_list = [",".join(str(e["id"]) for e in events[start:start + ODDS_CHUNK]) for start in range(0, len(events), ODDS_CHUNK)]
-            async def _fetch_chunk(chunk_ids: str) -> list:
-                return await self._delta_sync(client, chunk_ids, ver)
-            deltas = await asyncio.gather(*[_fetch_chunk(cid) for cid in chunk_ids_list])
+            # A failed chunk fails the book at once and cancels its siblings,
+            # so their retries never reach the book (SR10-3).
+            deltas = await gather_or_cancel(
+                self._delta_sync(client, chunk_ids, ver) for chunk_ids in chunk_ids_list
+            )
             return await offload(
                 self._matches_from_deltas,
                 events,
@@ -327,7 +328,10 @@ class PremierKladionicaScraper:
         odds_by_event: dict[int, list[list]] = {}
         for delta in deltas:
             for sec in delta:
-                if not isinstance(sec, list):
+                # Only the sections the wire schema recognised as the odds table
+                # (and so validated row by row); another table's row that merely
+                # looks priced (dogVar, dogLiveScore) is never read as odds.
+                if not premier_odds_section(sec):
                     continue
                 for row in sec:
                     if isinstance(row, list) and len(row) >= 9 and isinstance(row[5], int | float):

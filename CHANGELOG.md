@@ -7,6 +7,38 @@ Settings → Server.
 
 ## [Unreleased]
 
+- Code review fixes (2026-12-06):
+  - **Fewer false surebets.** A price-source twin measured between one NSoft
+    skin and another book used to split MDShop and Admiralbet into two
+    sources, so they could price against each other; a measured twin now
+    only ever merges sources. The Rust core also received measured twins in
+    the wrong form, and priced a listing that quoted one Asian-handicap or
+    half-total outcome twice (Python refused it); both engines now agree.
+  - **Windows.** The Rust core was never found on Windows (`.exe`), so every
+    scan quietly ran the Python pipeline; it now runs once built. The
+    dependency locks install on Windows (`uvloop` is Linux/macOS only), and
+    runtime files are no longer left locked or half-replaced when a reader or
+    an antivirus holds them.
+  - **Books.** WWIN and Premier stop sending requests as soon as one fails;
+    Betole leaves an event unpriced (with a scan note) instead of pricing it
+    from its smaller desk offer; Admiralbet drops an event with no sport
+    instead of calling it football; SportPlus Over/Under 1.5 and 3.5 no
+    longer hand the ticket filler another market's code (the filler refuses
+    them; 2.5 still fills).
+  - **Bets and recovery.** Only an open bet can be settled (409 otherwise;
+    reopen it first), a closing price saved while a scan runs is no longer
+    overwritten, and "Lift recovery" is refused while a scan runs instead of
+    being silently undone. A cached result without a readable scan time is
+    no longer restored at startup.
+  - **Dashboard.** Surebets from a scheduled scan alert again; the arrow keys
+    move the list only when it has focus; the review queue stops asking for
+    the API key every 30 s; Google Fonts load again with the service worker
+    active; "Re-check odds" cannot be double-clicked; stopping the server no
+    longer switches auto-rescan off; more of the dashboard is translated; a
+    half-cent stake now rounds exactly as the server does.
+- Live (in-play) matches were removed: only upcoming matches are scanned,
+  priced and shown. The Live tab is gone, `mode=live` answers 400 and
+  `AUTO_SCAN_LIVE_MINUTES` has no effect.
 - Rust scans spend about 3.6 s less per scan outside the core on a large
   mapping ledger (8.6 s → 5.0 s for handoff plus core on a 92 MB benchmark
   envelope). The core now reads the mapping ledger from its file and writes

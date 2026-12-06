@@ -25,6 +25,32 @@ except ImportError:  # pragma: no cover
     _native = None
 
 
+def _panic_type(module: Any) -> type[BaseException] | None:
+    """The extension's ``PanicException`` when the module exports it."""
+    panic = getattr(module, "PanicException", None)
+    if isinstance(panic, type) and issubclass(panic, BaseException):
+        return panic
+    return None
+
+
+_PANIC = _panic_type(_native)
+
+
+def _is_panic(exc: BaseException) -> bool:
+    """Whether ``exc`` is a Rust panic surfaced by pyo3.
+
+    pyo3 raises a panic as ``pyo3_runtime.PanicException``, which subclasses
+    ``BaseException``, so ``except Exception`` misses it. The type is used when
+    the extension exports it; otherwise it is recognised by pyo3's fixed
+    module and class name. KeyboardInterrupt, SystemExit and CancelledError
+    are never a panic.
+    """
+    if _PANIC is not None and isinstance(exc, _PANIC):
+        return True
+    cls = type(exc)
+    return cls.__name__ == "PanicException" and cls.__module__ == "pyo3_runtime"
+
+
 def enabled() -> bool:
     """Whether the native decoder is installed and not pinned off."""
     if _native is None:
@@ -58,6 +84,14 @@ def decode(function: str, resp: Any) -> tuple[Any, bool, list[str], list[str], l
         return getattr(_native, function)(body)
     except Exception as exc:  # noqa: BLE001 - never a new failure mode
         logger.warning("native %s failed, using the Python path: %s", function, exc)
+        return None
+    except BaseException as exc:
+        # A Rust panic is a BaseException (pyo3_runtime.PanicException); it is
+        # a native failure like any other. Everything else (interrupt, exit,
+        # task cancellation) propagates untouched.
+        if not _is_panic(exc):
+            raise
+        logger.warning("native %s panicked, using the Python path: %s", function, exc)
         return None
 
 

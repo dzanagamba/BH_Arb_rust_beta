@@ -26,6 +26,10 @@ let allSurebets = [];               // full list from the server
 let filteredSurebets = [];          // after client-side filtering
 let selectedSurebetId = null;       // the surebet open in the bet slip
 let resultsRequestSeq = 0;          // guards /api/results against a late payload
+let evidenceRequestSeq = 0;         // guards /api/groups the same way
+let candidatesRequestSeq = 0;       // guards /api/candidates the same way
+let evidenceSearchTimer = null;     // debounces the evidence search box
+const EVIDENCE_SEARCH_DEBOUNCE_MS = 250;
 let allowAutoSelect = true;         // false during a pure repaint (language change)
 let statusPollFailures = 0;         // consecutive failed /api/status reads
 // A scan can block the event loop for over a minute. Warn early, but keep
@@ -454,6 +458,15 @@ function sportLabel(sport) {
     return tr(SPORT_LABELS[sport] || sport);
 }
 
+// A group's gate status as the evidence tab shows it. Literal tr() calls, so the
+// catalog coverage test sees every word; an unexpected code stays as sent.
+function groupStatusLabel(status) {
+    if (status === 'verified') return tr('verified');
+    if (status === 'suggested') return tr('suggested');
+    if (status === 'rejected') return tr('rejected');
+    return status ? String(status) : tr('unknown');
+}
+
 // What each outcome label means, in words a bettor types into a ticket.
 // M10-6: a basketball moneyline settles including overtime; a hockey line
 // settles on regulation time. Choosing the other market at the book is a real
@@ -589,7 +602,9 @@ function handleDataInput(event) {
     } else if (element.id === 'other-search' || element.id === 'other-profit') {
         renderOtherSports();
     } else if (element.id === 'evidence-search') {
-        loadEvidence(true);
+        // One read when the typing pauses, not one per keystroke.
+        clearTimeout(evidenceSearchTimer);
+        evidenceSearchTimer = setTimeout(() => loadEvidence(true), EVIDENCE_SEARCH_DEBOUNCE_MS);
     } else if (element.id === 'filter-language') {
         setLanguage(element.value);
     } else if (element.id === 'filter-investment') {
@@ -781,13 +796,24 @@ function handleGlobalKeydown(event) {
         else if (document.body.classList.contains('slip-open')) closeSlip();
         return;
     }
-    const typing = event.target.closest('input, select, textarea');
-    if (typing || activeTab !== 'surebets' || !filteredSurebets.length) return;
+    // Nothing moves the list behind an open dialog: switching rows there would
+    // steal its focus and re-check the odds of a slip nobody is looking at.
+    const drawer = document.getElementById('settings-drawer');
+    if (drawer && !drawer.hidden) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target;
+    const typing = target.closest('input, select, textarea, [contenteditable="true"]');
+    if (typing || target.closest('[role="dialog"]')) return;
+    if (activeTab !== 'surebets' || !filteredSurebets.length) return;
     // j/k are the documented shortcuts; the arrow keys are what a screen-reader
     // user expects of a listbox, so both move the same active row (M9-11).
     const forward = event.key === 'j' || event.key === 'ArrowDown';
     const backward = event.key === 'k' || event.key === 'ArrowUp';
     if (!forward && !backward) return;
+    // Arrows only from the list itself: anywhere else (a slip button, a link)
+    // they scroll the page as usual and must not switch the open slip.
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+    if (arrow && !target.closest('#results-grid')) return;
     event.preventDefault();
     const index = filteredSurebets.findIndex(sb => sb.id === selectedSurebetId);
     const step = forward ? 1 : -1;
@@ -977,7 +1003,7 @@ function initBookmakerChips() {
             chip.textContent = cfg.name || capitalize(id);
             chip.dataset.book = id;
             chip.dataset.riskProfile = cfg.risk_profile || 'unknown';
-            chip.title = `${riskProfileLabel(cfg.risk_profile)} — ${cfg.limit_risk || 'check the book\'s limit policy'}`;
+            chip.title = `${riskProfileLabel(cfg.risk_profile)} — ${cfg.limit_risk || tr("check the book's limit policy")}`;
             chip.setAttribute('aria-pressed', String(cfg.enabled !== false));
             chip.addEventListener('click', () => toggleBookmakerAPI(chip, id));
             container.appendChild(chip);
@@ -1021,7 +1047,7 @@ async function toggleExperimentalMarket(box) {
         const data = await res.json();
         if (data.status === 'ok') {
             box.checked = data.enabled;
-            showToast(`${data.enabled ? 'Enabled' : 'Disabled'} — applies on the next scan`);
+            showToast(tr(data.enabled ? 'Enabled — applies on the next scan' : 'Disabled — applies on the next scan'));
         } else {
             box.checked = !box.checked;
         }
@@ -1121,13 +1147,19 @@ function stopPolling() {
     }
 }
 
-function setAutoRescan(minutes) {
-    const value = [0, 2, 5, 10].includes(Number(minutes)) ? Number(minutes) : 0;
-    try { localStorage.setItem('autoRescanMinutes', String(value)); } catch (e) { /* ignore */ }
+// Stops the running countdown without touching the saved choice, so stopping
+// the server does not switch auto-rescan off for the next start.
+function clearAutoRescanTimer() {
     if (autoRescanTimer) {
         clearInterval(autoRescanTimer);
         autoRescanTimer = null;
     }
+}
+
+function setAutoRescan(minutes) {
+    const value = [0, 2, 5, 10].includes(Number(minutes)) ? Number(minutes) : 0;
+    try { localStorage.setItem('autoRescanMinutes', String(value)); } catch (e) { /* ignore */ }
+    clearAutoRescanTimer();
     const countdownEl = document.getElementById('autorescan-countdown');
     if (!value) {
         if (countdownEl) countdownEl.hidden = true;
@@ -1149,12 +1181,22 @@ function setAutoRescan(minutes) {
     }, 1000);
 }
 
+// setInterval keeps firing while a slow /api/status read is still out, so one
+// read at a time: overlapping answers re-ran the completion (a second toast,
+// banner and results reload) or set the status back to "scanning".
+let statusPollInFlight = false;
+
 async function pollStatus() {
+    if (statusPollInFlight) return;
+    statusPollInFlight = true;
     const pollMode = activeScanMode || currentMode;
     try {
         const res = await apiFetch(`/api/status?mode=${pollMode}`);
         if (!res.ok) throw new Error(tr('request failed ({status})', { status: res.status }));
         const status = await res.json();
+        // Polling stopped while this read was out (the scan completed, the
+        // server was stopped): a late answer must change nothing.
+        if (!pollingInterval) return;
         const recovered = statusPollFailures > 0;
         statusPollFailures = 0;
         if (recovered) hideError();
@@ -1165,6 +1207,7 @@ async function pollStatus() {
             await onScanComplete(status);
         }
     } catch (e) {
+        if (!pollingInterval) return;
         statusPollFailures += 1;
         console.warn('Status poll failed:', e);
         // Warn once, but keep polling: the scan may be running behind a long
@@ -1187,6 +1230,8 @@ async function pollStatus() {
             showError(tr('Could not read the server status.'));
             setStatus('done', tr('Could not read the server status.'), () => tr('Could not read the server status.'));
         }
+    } finally {
+        statusPollInFlight = false;
     }
 }
 
@@ -2031,10 +2076,26 @@ function closeSlip() {
 }
 
 // ─── Bet slip ─────────────────────────────────────────────────────────────────
+// Mirrors engine/pricing_invariant.round_stake, which is Python's round(): the
+// exact binary value goes to the nearest step and a true tie (exactly halfway)
+// to the even neighbour. Math.round sends every tie up and `v * 100` rounds
+// before it does, so 100.25 KM at 2.00/2.00 split 50.13 here and 50.12 in
+// /api/recalculate. Self-contained: the tests lift this function alone.
 function roundStake(value) {
-    if (stakeRounding === '1') return Math.round(value);
-    if (stakeRounding === '5') return Math.round(value / 5) * 5;
-    return Math.round(value * 100) / 100;
+    const halfEven = (x) => {
+        const floor = Math.floor(x);
+        const rest = x - floor; // exact for every finite double
+        if (rest !== 0.5) return rest < 0.5 ? floor : floor + 1;
+        return floor % 2 === 0 ? floor : floor + 1;
+    };
+    if (stakeRounding === '1') return halfEven(value);
+    if (stakeRounding === '5') return halfEven(value / 5) * 5;
+    // round(value, 2). toFixed rounds the exact binary value to the cent but
+    // sends a tie up; a tie is a value whose eighths are odd (k + ½ cent),
+    // and only those need the even cent.
+    const eighths = value * 8;
+    if (Number.isInteger(eighths) && eighths % 2 !== 0) return halfEven(value * 100) / 100;
+    return Number(value.toFixed(2));
 }
 
 /**
@@ -2050,7 +2111,7 @@ function roundedSplit(odds, investment) {
     if (!odds.length || !(margin > 0)) return [];
     const exact = odds.map(o => investment * (1 / o) / margin);
     const step = stakeRounding === '5' ? 5 : stakeRounding === '1' ? 1 : 0;
-    if (!step) return exact.map(v => Math.round(v * 100) / 100);
+    if (!step) return exact.map(v => roundStake(v));
     if (odds.length > 12) return exact.map(v => Math.max(step, roundStake(v)));
     const choices = exact.map(v => {
         const low = Math.max(step, Math.floor(v / step) * step);
@@ -2582,7 +2643,7 @@ function renderSlip() {
         ${evidence ? `<div class="slip-evidence"><h3>${escapeHtml(tr('Why these are the same match'))}</h3><ul>${evidence}</ul></div>` : ''}
 
         <div class="slip-actions">
-            <button type="button" class="btn btn-secondary" data-action="verify-surebet" data-slip-id="${escapeHtml(sb.id)}">${escapeHtml(tr('Re-check odds'))}</button>
+            <button type="button" class="btn btn-secondary" data-action="verify-surebet" data-slip-id="${escapeHtml(sb.id)}"${verifyState[sb.id]?.state === 'checking' ? ' disabled aria-disabled="true"' : ''}>${escapeHtml(tr('Re-check odds'))}</button>
             <button type="button" class="btn btn-secondary" data-action="check-links" data-slip-id="${escapeHtml(sb.id)}"${linkCheckState[sb.id]?.state === 'checking' ? ' disabled aria-disabled="true"' : ''}>${escapeHtml(linkCheckState[sb.id]?.state === 'checking' ? tr('Checking links…') : tr('Check links'))}</button>
             <button type="button" class="btn btn-secondary" data-action="log-bet" data-slip-id="${escapeHtml(sb.id)}">${escapeHtml(tr('Log bet'))}</button>
             <button type="button" class="btn btn-secondary" data-action="copy-surebet" data-slip-id="${escapeHtml(sb.id)}"${staleFeed() ? ' disabled aria-disabled="true" data-stale-blocked="true"' : ''}>${escapeHtml(tr('Copy slip'))}</button>
@@ -2760,6 +2821,8 @@ function unmarkPlaced(id, label) {
 async function verifySurebet(id) {
     const sb = allSurebets.find(s => s.id === id);
     if (!sb) return;
+    // One re-check at a time: a second click would re-scrape the same books.
+    if (verifyState[id]?.state === 'checking') return;
     verifyState[id] = { state: 'checking', at: new Date() };
     refreshRowBadge(id);
     if (id === selectedSurebetId) renderSlip();
@@ -3301,19 +3364,22 @@ async function loadEvidence(reset = false) {
     if (status) query += `&status=${encodeURIComponent(status)}`;
     if (sport) query += `&sport=${encodeURIComponent(sport)}`;
     if (search) query += `&search=${encodeURIComponent(search)}`;
+    // Only the newest request may paint: an older search answering late must
+    // not replace the page for what the box says now.
+    const token = ++evidenceRequestSeq;
 
     try {
         const response = await apiFetch(`/api/groups?${query}`);
         if (!response.ok) throw new Error(`groups responded ${response.status}`);
         const payload = await response.json();
-        if (requestedMode !== currentMode) return;
+        if (requestedMode !== currentMode || token !== evidenceRequestSeq) return;
         evidenceTotal = Number(payload.total) || 0;
         evidenceOffset = Number(payload.offset) || 0;
         renderEvidenceList(payload);
     } catch (error) {
-        if (requestedMode !== currentMode) return;
+        if (requestedMode !== currentMode || token !== evidenceRequestSeq) return;
         console.error('Group evidence load failed:', error);
-        list.innerHTML = '<div class="empty-state"><h2 class="empty-state-title">Could not load group evidence.</h2><p class="empty-state-desc">The API did not return a group page.</p></div>';
+        list.innerHTML = `<div class="empty-state"><h2 class="empty-state-title">${escapeHtml(tr('Could not load group evidence.'))}</h2><p class="empty-state-desc">${escapeHtml(tr('The API did not return a group page.'))}</p></div>`;
         setText('evidence-page', '—');
     }
 }
@@ -3325,7 +3391,9 @@ function renderEvidenceList(payload) {
     const total = Number(payload.total) || 0;
     const offset = Number(payload.offset) || 0;
     const count = Number(payload.count) || groups.length;
-    setText('evidence-page', total ? `${offset + 1}–${offset + count} of ${total}` : '0 groups');
+    setText('evidence-page', total
+        ? tr('{start}–{end} of {total}', { start: offset + 1, end: offset + count, total })
+        : tr('0 groups'));
     if (!groups.length) {
         list.innerHTML = `<div class="empty-state"><h2 class="empty-state-title">${escapeHtml(tr('No matching groups.'))}</h2><p class="empty-state-desc">${escapeHtml(tr('Change the filters or run a scan for this feed.'))}</p></div>`;
         return;
@@ -3335,8 +3403,8 @@ function renderEvidenceList(payload) {
         const reasons = (group.reasons || []).slice(0, 4).map(reason => reasonLabel(reason)).join(', ');
         return `<button type="button" class="evidence-row" data-action="evidence-open" data-group-id="${escapeHtml(group.group_id)}">
             <span class="evidence-row-title">${escapeHtml(group.canonical_match || tr('unknown fixture'))}</span>
-            <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(tr(group.status || 'unknown'))}</span>
-            <span class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(String(group.sport || 'football'))} · ${escapeHtml(bookmakers || tr('no books'))}</span>
+            <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(groupStatusLabel(group.status))}</span>
+            <span class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(sportLabel(group.sport || 'football'))} · ${escapeHtml(bookmakers || tr('no books'))}</span>
             <span class="evidence-row-meta">${escapeHtml(reasons || tr('no gate reasons'))}</span>
         </button>`;
     }).join('');
@@ -3459,9 +3527,9 @@ function renderEvidenceDetail(group) {
         <div class="evidence-detail-head">
             <button type="button" class="btn btn-small btn-secondary" data-action="evidence-close">← ${escapeHtml(tr('All groups'))}</button>
             <h3>${escapeHtml(group.canonical_match || tr('unknown fixture'))}</h3>
-            <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(tr(group.status || 'unknown'))}</span>
+            <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(groupStatusLabel(group.status))}</span>
         </div>
-        <div class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(String(group.sport || 'football'))} · ${escapeHtml(group.kickoff || tr('kickoff unknown'))}</div>
+        <div class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(sportLabel(group.sport || 'football'))} · ${escapeHtml(group.kickoff || tr('kickoff unknown'))}</div>
         <h3>${escapeHtml(tr('Bookmakers'))}</h3>
         <ul>${books || `<li>${escapeHtml(tr('none'))}</li>`}</ul>
         <h3>${escapeHtml(tr('Gate evidence'))}</h3>
@@ -3507,19 +3575,6 @@ async function apiFetch(url, options = {}, promptText = 'This SureBet deployment
         response = await send();
     } else {
         candidateApiKeyDeclined = true;
-    }
-    return response;
-}
-
-async function candidateListFetch(url) {
-    const send = () => fetch(url, { headers: candidateActionHeaders() });
-    let response = await send();
-    if (response.status === 401 && !candidateApiKey) {
-        const entered = window.prompt(tr('This SureBet deployment requires an API key to read the review queue.'));
-        if (entered && entered.trim()) {
-            candidateApiKey = entered.trim();
-            response = await send();
-        }
     }
     return response;
 }
@@ -3637,6 +3692,9 @@ async function sweepLinks() {
 
 async function loadCandidates() {
     const requestedMode = currentMode;
+    // The 30 s refresh, a scan's completion and a tab switch can overlap: only
+    // the newest answer paints.
+    const token = ++candidatesRequestSeq;
     try {
         // Only the pairs a mapping can clear. A full scan queues thousands, and
         // most are refused for a league gap, a kickoff no decision moves or a
@@ -3645,12 +3703,18 @@ async function loadCandidates() {
         // league mappings (N2-3); the server still reports the full `total`, the
         // alias-only `actionable_total` and the closeable `closeable_total` so
         // the tab can say exactly what it is not showing.
-        const response = await candidateListFetch(
-            `/api/candidates?closeable_only=true&limit=${CANDIDATE_PAGE_SIZE}&offset=0&mode=${requestedMode}`
+        // The shared apiFetch: this tab re-reads every 30 s, so a cancelled key
+        // prompt must stay cancelled and an entered key must be kept for the
+        // session, or each refresh would re-ask (and count against the server's
+        // API-key lockout).
+        const response = await apiFetch(
+            `/api/candidates?closeable_only=true&limit=${CANDIDATE_PAGE_SIZE}&offset=0&mode=${requestedMode}`,
+            {},
+            'This SureBet deployment requires an API key to read the review queue.'
         );
         if (response.ok === false) throw new Error(tr('Candidate request failed ({status})', { status: response.status }));
         const data = await response.json();
-        if (requestedMode !== currentMode) return;
+        if (requestedMode !== currentMode || token !== candidatesRequestSeq) return;
         renderCandidates(
             Array.isArray(data.candidates) ? data.candidates : [],
             Number(data.total) || 0,
@@ -3665,7 +3729,7 @@ async function loadCandidates() {
         );
     } catch (error) {
         console.error('Candidates load failed:', error);
-        if (requestedMode !== currentMode) return;
+        if (requestedMode !== currentMode || token !== candidatesRequestSeq) return;
         renderCandidatesMessage(tr('Could not load candidates.'));
     }
 }
@@ -3767,16 +3831,16 @@ function renderCandidates(candidates, total, closeableTotal, blockerCounts = {},
                 const ledger = proposal.ledger_status && proposal.ledger_status !== 'absent'
                     ? `${tr(proposal.ledger_status)} ${(Number(proposal.ledger_confidence) * 100).toFixed(0)}%`
                     : tr('absent from ledger');
-                return `<li class="candidate-proposal" title="${escapeHtml(`${proposal.entry} — ledger ${ledger}; proposal only`)}">`
+                return `<li class="candidate-proposal" title="${escapeHtml(tr('{entry} — ledger {ledger}; proposal only', { entry: proposal.entry || '', ledger }))}">`
                     + `<span class="candidate-proposal-kind">${escapeHtml(kind)}</span> `
                     + `<span class="mono">${escapeHtml(proposal.entry || '')}</span> `
-                    + `<span class="candidate-proposal-ledger">ledger ${escapeHtml(ledger)}</span></li>`;
+                    + `<span class="candidate-proposal-ledger">${escapeHtml(tr('ledger {ledger}', { ledger }))}</span></li>`;
             }).join('')
             : '';
         const remediationBlock = candidateRemediation
             ? `<div class="candidate-remediation" data-action="${escapeHtml(actionKey)}">
                     <p class="candidate-remediation-head"><span class="candidate-remediation-action">${escapeHtml(actionLabel)}</span> <span class="candidate-proposal-only">${escapeHtml(tr('proposal only — nothing is applied'))}</span></p>
-                    ${proposalItems ? `<ul class="candidate-proposals" aria-label="Proposed mappings">${proposalItems}</ul>` : ''}
+                    ${proposalItems ? `<ul class="candidate-proposals" aria-label="${escapeHtml(tr('Proposed mappings'))}">${proposalItems}</ul>` : ''}
                 </div>`
             : '';
         return `
@@ -3787,8 +3851,8 @@ function renderCandidates(candidates, total, closeableTotal, blockerCounts = {},
                         <span class="name-score" data-score="${nameScore >= 85 ? 'high' : nameScore >= 65 ? 'mid' : 'low'}" title="${escapeHtml(tr('How alike the least-alike name pair is'))}">${escapeHtml(tr('{score}% alike', { score: nameScore }))}</span>
                     </div>
                     <div class="candidate-meta">${league} · ${kickoff} · ${bookmakers}</div>
-                    <ul class="candidate-positions" aria-label="How the two bookmakers spell each team">${positionItems}</ul>
-                    <ul class="candidate-reasons" aria-label="Why the certainty gate refused">${reasonItems}</ul>
+                    <ul class="candidate-positions" aria-label="${escapeHtml(tr('How the two bookmakers spell each team'))}">${positionItems}</ul>
+                    <ul class="candidate-reasons" aria-label="${escapeHtml(tr('Why the certainty gate refused'))}">${reasonItems}</ul>
                     ${remediationBlock}
                     <p class="candidate-approval-note">${escapeHtml(readOnlyNote)}</p>
                 </div>
@@ -4232,7 +4296,7 @@ async function shutdownServer() {
     }
     // Stop polling so the dead server does not fill the console with errors.
     stopPolling();
-    setAutoRescan(0);
+    clearAutoRescanTimer();
     clearInterval(diagnosticsTimer);
     toggleSettings(false);
     document.getElementById('stopped-screen').hidden = false;
@@ -4429,7 +4493,10 @@ async function syncWithServerScan() {
         }
         const served = parseKickoff(status.last_scan_time)?.getTime?.();
         const shown = parseKickoff(resultsSnapshot?.last_scan_time)?.getTime?.();
-        if (served && served !== shown) await loadResults(true);
+        // Not silent once a list is on screen: a scan this page did not start
+        // (scheduled, or another tab) must still alert its new surebets once.
+        // The known-signature set keeps an already-seen surebet quiet.
+        if (served && served !== shown) await loadResults(!resultsSnapshot);
     } catch (e) {
         console.warn('Scan sync failed:', e);
     }
@@ -4486,7 +4553,7 @@ function renderRemediation(data) {
             const action = tr(REMEDIATION_LABELS[row.action] || row.action || 'unknown');
             const rawReasons = Array.isArray(row.reasons) ? row.reasons : [];
             const reasons = rawReasons.map(code => reasonLabel(code)).join(', ')
-                || 'no reason recorded';
+                || tr('no reason recorded');
             const share = (Number(row.share || 0) * 100).toFixed(1);
             return `<li class="remediation-group" data-action="${escapeHtml(String(row.action || 'none'))}" title="${escapeHtml(rawReasons.join(', '))}">`
                 + `<span class="remediation-count mono">${Number(row.count) || 0}</span>`

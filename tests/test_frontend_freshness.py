@@ -69,10 +69,16 @@ def test_stale_copy_actions_are_disabled_but_recheck_is_not():
 
     recheck = JS[JS.index('data-action="verify-surebet"'):]
     recheck = recheck[: recheck.index("</button>")]
-    assert "disabled" not in recheck, (
+    # A stale feed never disables it: verify is the only path that
+    # re-establishes a leg's current price. The one exception is a re-check
+    # already running, so a second click cannot re-scrape the same books.
+    running_only = "${verifyState[sb.id]?.state === 'checking' ? ' disabled aria-disabled=\"true\"' : ''}"
+    assert recheck.count("disabled") == running_only.count("disabled"), (
         "verify must stay enabled: it is the only path that re-establishes a "
         "leg's current price"
     )
+    assert running_only in recheck
+    assert "staleFeed()" not in recheck
     assert "data-stale-blocked" not in recheck
 
 
@@ -108,5 +114,6 @@ def test_staleness_is_recomputed_from_the_scan_time():
         check=True,
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     assert json.loads(completed.stdout) == [False, True, True]

@@ -97,6 +97,229 @@ def test_admiralbet_a_failed_sport_fails_the_book(monkeypatch):
     asyncio.run(scenario())
 
 
+# ─── Sport is a hard identity gate: Admiralbet never guesses it ─────────────
+
+
+def _admiralbet_event(capture: dict[str, Any], sport_id: Any) -> dict[str, Any]:
+    event = {
+        "id": 6917979,
+        "name": "Home FC - Away FC",
+        "dateTime": "2030-01-01T18:00:00",
+        "competitionName": "Test League",
+        "regionName": "Test Region",
+        "isInOffer": True,
+        "bets": capture["bets"],
+    }
+    if sport_id is not None:
+        event["sportId"] = sport_id
+    return event
+
+
+def _admiralbet_scrape(monkeypatch, events_by_sport: dict[int, list[dict]], wanted: list[str]):
+    """Run the real scrape; each sportId=N request answers ``events_by_sport[N]``."""
+    from contextlib import asynccontextmanager
+
+    from scrapers import cost
+
+    _install_quiet_policy(monkeypatch, "admiralbet")
+
+    @asynccontextmanager
+    async def fake_transport(book, mode):
+        yield object()
+
+    async def fake_fetch_with_retry(client, url, headers=None, **kwargs):
+        sport_id = int(url.split("sportId=")[1].split("&")[0])
+        return _FakeResponse({"events": events_by_sport.get(sport_id, [])})
+
+    monkeypatch.setattr(admiralbet_module, "transport_client", fake_transport)
+    monkeypatch.setattr(admiralbet_module, "fetch_with_retry", fake_fetch_with_retry)
+
+    async def scenario():
+        token = cost.begin_book("admiralbet", "prematch")
+        try:
+            matches = await admiralbet_module.AdmiralbetScraper().scrape(sports_wanted=wanted)
+            return matches, cost.current_parse_skipped()
+        finally:
+            cost._current.reset(token)
+
+    return asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "sport_id", [None, 99, 2], ids=["missing", "unknown", "basketball-in-football"]
+)
+def test_admiralbet_drops_an_event_whose_sport_is_not_the_requested_one(monkeypatch, sport_id):
+    """D4: a missing, unknown or different ``sportId`` is dropped, never football.
+
+    The football request's event used to be labelled football whatever its
+    ``sportId`` said (``.get(..., "football")``). The drop is counted as a
+    parse skip, so a feed that stops sending the field shows up in the scan.
+    """
+    capture = _capture("admiralbet")
+
+    matches, skipped = _admiralbet_scrape(
+        monkeypatch, {1: [_admiralbet_event(capture, sport_id)]}, ["football"]
+    )
+
+    assert matches == []
+    assert skipped == 1
+
+
+def test_admiralbet_keeps_an_event_that_matches_its_request(monkeypatch):
+    capture = _capture("admiralbet")
+
+    matches, skipped = _admiralbet_scrape(
+        monkeypatch, {1: [_admiralbet_event(capture, 1)]}, ["football"]
+    )
+
+    assert [match.sport for match in matches] == ["football"]
+    assert skipped == 0
+
+
+def test_admiralbet_checks_each_event_against_its_own_request(monkeypatch):
+    """A football event in the basketball response is not priced as basketball."""
+    capture = _capture("admiralbet")
+    football = _admiralbet_event(capture, 1)
+    stray = {**_admiralbet_event(capture, 1), "id": 6917980}
+
+    matches, skipped = _admiralbet_scrape(
+        monkeypatch, {1: [football], 2: [stray]}, ["football", "basketball"]
+    )
+
+    assert [(match.event_id, match.sport) for match in matches] == [("6917979", "football")]
+    assert skipped == 1
+
+
+# ─── D2: a failed request cancels its siblings (the fetch_pages rule) ───────
+
+
+def test_gather_or_cancel_cancels_the_siblings_of_a_failure():
+    from scrapers.base import gather_or_cancel
+
+    finished: list[int] = []
+
+    async def ok(index: int) -> int:
+        await asyncio.sleep(0.02)
+        finished.append(index)
+        return index
+
+    async def refused() -> int:
+        await asyncio.sleep(0)
+        raise RuntimeError("refused")
+
+    async def scenario() -> None:
+        with pytest.raises(RuntimeError):
+            await gather_or_cancel([ok(1), refused(), ok(2)])
+        # Time for a sibling left running to finish: none may.
+        await asyncio.sleep(0.1)
+
+    asyncio.run(scenario())
+    assert finished == []
+    assert asyncio.run(gather_or_cancel(ok(i) for i in range(3))) == [0, 1, 2]
+
+
+def test_wwin_a_refused_day_window_cancels_the_queued_windows(monkeypatch):
+    """D2: plain ``gather`` kept the other ~59 day/bet windows going.
+
+    They went on hitting a book that had just refused the scan, each with its
+    retries, and then failed on a closed client ("Task exception was never
+    retrieved"). Now the first refusal cancels the rest.
+    """
+    from contextlib import asynccontextmanager
+    from datetime import UTC, datetime
+
+    from scrapers import wwin as wwin_module
+
+    requested: list[tuple[str, str]] = []
+
+    class _EmptyBody:
+        content = b""
+        headers: dict[str, str] = {}
+
+    @asynccontextmanager
+    async def fake_transport(book, mode):
+        assert book == "wwin"
+        yield object()
+
+    async def fake_fetch(client, url, params=None, headers=None, **kwargs):
+        requested.append((params["tfrom"], params["bets"]))
+        if len(requested) == 1:
+            raise errors.ScrapeError(errors.ScrapeKind.BLOCKED, "wwin refused")
+        await asyncio.sleep(0.01)
+        return _EmptyBody()
+
+    monkeypatch.setattr(wwin_module, "transport_client", fake_transport)
+    monkeypatch.setattr(wwin_module, "fetch_with_retry", fake_fetch)
+
+    async def scenario() -> None:
+        with pytest.raises(errors.ScrapeError):
+            await wwin_module.WWINScraper().scrape(
+                scan_time=datetime(2026, 11, 8, 12, 0, tzinfo=UTC)
+            )
+        # Long enough for every queued window to have gone out before the fix.
+        await asyncio.sleep(0.3)
+
+    asyncio.run(scenario())
+
+    windows = 15 * len(range(0, len(wwin_module._request_market_ids("prematch")), 2))
+    assert windows > 20
+    # The first wave of six (the adapter's semaphore) plus at most the one
+    # window the failed request's released slot let through.
+    assert len(requested) <= 7
+
+
+def test_premier_a_failed_odds_chunk_cancels_its_siblings(monkeypatch):
+    """D2: one failed delta chunk stops the others before they reach the book.
+
+    The fake limiter lets one chunk out at a time, as the book's rate limiter
+    does; plain ``gather`` sent every queued chunk after the failure.
+    """
+    from contextlib import asynccontextmanager
+
+    from scrapers import premier_kladionica as premier_module
+
+    chunks = 8
+    events = [
+        {"id": index, "home": "H", "away": "A", "league": "L", "kickoff_ms": None, "status": 0}
+        for index in range(premier_module.ODDS_CHUNK * chunks)
+    ]
+    sent: list[str] = []
+
+    @asynccontextmanager
+    async def fake_transport(book, mode):
+        assert book == "premier_kladionica"
+        yield object()
+
+    async def fake_full_sync(self, client):
+        return [[[0, 0, 0, 0, 7]]]
+
+    def fake_index(self, sections, live, scan_time, only_ids):
+        return events, {}, {}, {}
+
+    async def scenario() -> None:
+        limiter = asyncio.Semaphore(1)
+
+        async def fake_delta(self, client, dog_ids, client_ver):
+            async with limiter:
+                sent.append(dog_ids)
+                if len(sent) == 1:
+                    raise errors.ScrapeError(errors.ScrapeKind.BLOCKED, "premier refused")
+                await asyncio.sleep(0.01)
+            return []
+
+        monkeypatch.setattr(premier_module.PremierKladionicaScraper, "_delta_sync", fake_delta)
+        with pytest.raises(errors.ScrapeError):
+            await premier_module.PremierKladionicaScraper().scrape()
+        await asyncio.sleep(0.3)
+
+    monkeypatch.setattr(premier_module, "transport_client", fake_transport)
+    monkeypatch.setattr(premier_module.PremierKladionicaScraper, "_full_sync", fake_full_sync)
+    monkeypatch.setattr(premier_module.PremierKladionicaScraper, "_index_sync", fake_index)
+
+    asyncio.run(scenario())
+
+    # The failed chunk plus at most the one its released slot let through.
+    assert 1 <= len(sent) <= 2 < chunks
 
 
 # ─── SR12-6: the Mozzart portal's offset walk fails the same way ────────────

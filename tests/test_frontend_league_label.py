@@ -32,7 +32,8 @@ def _label(league: str, listings: dict, books: list[str]) -> str:
         "process.stdout.write(JSON.stringify({ value: out }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     value = json.loads(result.stdout)["value"]
     assert isinstance(value, str)

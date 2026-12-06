@@ -125,66 +125,80 @@ class BetStore:
             return []
         return [json.loads(row["payload"]) for row in rows]
 
-    def settle(self, bet_id: str, results: list[dict[str, Any]]) -> dict[str, Any] | None:
+    def settle(
+        self, bet_id: str, results: list[dict[str, Any]]
+    ) -> dict[str, Any] | None | Literal[False]:
         """Settle every leg and compute the realized profit.
 
         A leg's `result` is ``won``, ``half_won``, ``half_lost``, ``lost`` or
         ``void`` (M10-10: a quarter line settles in halves). A void leg returns
         its accepted stake; a missing result leaves the bet open. Accepted
         odds/stake are used when present, otherwise the planned values.
+
+        Only an ``open`` bet settles (``False`` otherwise): a cancelled bet
+        settled directly re-entered every total, and a settled one is
+        corrected through ``reopen``. The read and the write are one
+        ``BEGIN IMMEDIATE`` transaction, so a cancel or a closing capture that
+        lands in between can neither be overwritten nor raced.
         """
         with self._connect() as connection:
-            row = self._row(connection, bet_id)
-            if row is None:
-                return None
-            payload = json.loads(row["payload"])
-            by_label = {item.get("outcome_label"): item for item in results}
-            legs = payload.get("legs") or []
-            if not legs or any(leg.get("outcome_label") not in by_label for leg in legs):
-                return payload
-            payout = 0.0
-            staked = 0.0
-            for leg in legs:
-                result = by_label[leg["outcome_label"]]
-                accepted_stake = leg.get("accepted_stake")
-                accepted_odds = leg.get("accepted_odds")
-                # Zero accepted stake or odds is the explicit "not placed"
-                # sentinel; it must not fall back to the planned values and
-                # book a full loss at odds 0.
-                if accepted_stake == 0 or accepted_odds == 0:
-                    stake = 0.0
-                    odds = 0.0
-                else:
-                    stake = float(
-                        accepted_stake
-                        if accepted_stake is not None
-                        else (leg.get("stake") or 0)
-                    )
-                    odds = float(
-                        accepted_odds
-                        if accepted_odds is not None
-                        else (leg.get("odds") or 0)
-                    )
-                staked += stake
-                payout += leg_payout(str(result.get("result") or ""), stake, odds)
-                leg["result"] = result.get("result")
-            profit = round(payout - staked, 2)
-            now = iso_now()
-            payload.update(
-                {
-                    "status": "settled",
-                    "settled_at": now,
-                    "profit": profit,
-                    "staked": round(staked, 2),
-                    "payout": round(payout, 2),
-                    "legs": legs,
-                }
-            )
             with connection:
-                connection.execute(
-                    "UPDATE bets SET status='settled', settled_at=?, profit=?, payload=? WHERE id=?",
-                    (now, profit, json.dumps(payload, sort_keys=True), bet_id),
+                connection.execute("BEGIN IMMEDIATE")
+                return self._settle_locked(connection, bet_id, results)
+
+    def _settle_locked(
+        self, connection: sqlite3.Connection, bet_id: str, results: list[dict[str, Any]]
+    ) -> dict[str, Any] | None | Literal[False]:
+        """The body of ``settle`` inside its write transaction."""
+        row = self._row(connection, bet_id)
+        if row is None:
+            return None
+        if row["status"] != "open":
+            return False
+        payload = json.loads(row["payload"])
+        by_label = {item.get("outcome_label"): item for item in results}
+        legs = payload.get("legs") or []
+        if not legs or any(leg.get("outcome_label") not in by_label for leg in legs):
+            return payload
+        payout = 0.0
+        staked = 0.0
+        for leg in legs:
+            result = by_label[leg["outcome_label"]]
+            accepted_stake = leg.get("accepted_stake")
+            accepted_odds = leg.get("accepted_odds")
+            # Zero accepted stake or odds is the explicit "not placed"
+            # sentinel; it must not fall back to the planned values and
+            # book a full loss at odds 0.
+            if accepted_stake == 0 or accepted_odds == 0:
+                stake = 0.0
+                odds = 0.0
+            else:
+                stake = float(
+                    accepted_stake if accepted_stake is not None else (leg.get("stake") or 0)
                 )
+                odds = float(
+                    accepted_odds if accepted_odds is not None else (leg.get("odds") or 0)
+                )
+            staked += stake
+            payout += leg_payout(str(result.get("result") or ""), stake, odds)
+            leg["result"] = result.get("result")
+        profit = round(payout - staked, 2)
+        now = iso_now()
+        payload.update(
+            {
+                "status": "settled",
+                "settled_at": now,
+                "profit": profit,
+                "staked": round(staked, 2),
+                "payout": round(payout, 2),
+                "legs": legs,
+            }
+        )
+        connection.execute(
+            "UPDATE bets SET status='settled', settled_at=?, profit=?, payload=? "
+            "WHERE id=? AND status='open'",
+            (now, profit, json.dumps(payload, sort_keys=True), bet_id),
+        )
         return payload
 
     def cancel(self, bet_id: str) -> dict[str, Any] | None | Literal[False]:
@@ -279,11 +293,14 @@ class BetStore:
         """Capture closing lines for open bets from one scan's verified groups.
 
         The pure matching lives in ``engine.closing_line``. Only changed payloads
-        are written, and only rows still ``open`` are updated, so a settle that
-        raced the scan cannot be overwritten.
+        are written, and only rows still ``open`` and still exactly as read are
+        updated (the compare-and-swap the Rust apply uses), so neither a settle
+        nor a manual closing price that raced the scan can be overwritten.
         """
+        open_bets = self.list_open_bets()
+        originals = {str(bet.get("id") or ""): bet for bet in open_bets}
         updates, stats = capture_closing_lines(
-            self.list_open_bets(),
+            open_bets,
             groups,
             now=now,
             mode=mode,
@@ -293,7 +310,19 @@ class BetStore:
         if updates:
             with self._connect() as connection:
                 with connection:
+                    connection.execute("BEGIN IMMEDIATE")
                     for bet_id, payload in updates.items():
+                        row = connection.execute(
+                            "SELECT payload FROM bets WHERE id=? AND status='open'", (bet_id,)
+                        ).fetchone()
+                        if row is None:
+                            continue
+                        try:
+                            current = json.loads(row["payload"])
+                        except (TypeError, ValueError):
+                            continue
+                        if current != originals.get(bet_id):
+                            continue
                         connection.execute(
                             "UPDATE bets SET payload=? WHERE id=? AND status='open'",
                             (json.dumps(payload, sort_keys=True), bet_id),

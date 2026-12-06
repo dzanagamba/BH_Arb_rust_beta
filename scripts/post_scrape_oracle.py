@@ -273,7 +273,13 @@ def _run(scenario: dict[str, Any], cache: Path, generated: Path) -> dict[str, An
         api.CLOSING_CAPTURE_CUTOFF_MINUTES = int(settings["closing_capture_cutoff_minutes"])
     if "candidate_queue_max" in settings:
         api.CANDIDATE_QUEUE_MAX = int(settings["candidate_queue_max"])
-    if "measured_twins" in settings:
+    if "measured_price_sources" in settings:
+        # The server's form: the effective book -> source map, as it is.
+        config_settings.MEASURED_PRICE_SOURCES.clear()
+        config_settings.MEASURED_PRICE_SOURCES.update(
+            {str(book): str(source) for book, source in settings["measured_price_sources"].items()}
+        )
+    elif "measured_twins" in settings:
         config_settings.MEASURED_PRICE_SOURCES.clear()
         for left, right in settings["measured_twins"]:
             config_settings.register_price_source_twin(str(left), str(right))

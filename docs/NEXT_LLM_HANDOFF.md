@@ -182,7 +182,7 @@ If any of these fail before you touched anything, stop and write that down in
 | `config/engine_capabilities.json` | The Rust core's data registry: books, price sources, market families, thresholds. `tests/test_engine_capabilities.py` pins every copied value to its Python constant. | Changing anything the core reads. |
 | `src/`, `Cargo.toml` | The Rust post-scrape core, the default engine when `target/release/bh-arb-rust` is built. The same semantics as `engine/`, never branching on book or market names. | Post-scrape logic. |
 | `server/rust_engine.py` | The engine boundary: builds the input envelope, runs the binary, decodes and applies the output; `BH_ARB_ENGINE` / fallback. | Engine selection, apply, parity. |
-| `scripts/differential_post_scrape.py` | Runs both engines over the committed parity scenarios and diffs the domain output (19/19, Python the oracle). | After any `engine/` or `src/` semantics change. |
+| `scripts/differential_post_scrape.py` | Runs both engines over the committed parity scenarios and diffs the domain output (22/22, Python the oracle). | After any `engine/` or `src/` semantics change. |
 | `models/schemas.py` | `Match`, `Market`, `OddsValue`, `MatchGroup`, `Surebet`. | Always useful. |
 | `scrapers/errors.py` | `ScrapeKind` (ok, transport, timeout, blocked, …) and `ScrapeError`. | Any scraper change. |
 | `scrapers/retry.py` | The one retry loop. | Any HTTP change. |

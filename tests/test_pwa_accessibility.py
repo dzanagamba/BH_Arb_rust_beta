@@ -247,7 +247,7 @@ const cleared = { first: grids[0].attrs['aria-activedescendant'] || null, second
 console.log(JSON.stringify({ first, second, cleared }));
 """
     result = subprocess.run(
-        [NODE, "-e", script], capture_output=True, text=True, check=True
+        [NODE, "-e", script], capture_output=True, text=True, encoding="utf-8", check=True
     )
     payload = json.loads(result.stdout)
 
@@ -289,7 +289,7 @@ console.log(JSON.stringify({ afterForward, afterBackward, prevented,
     middleUntouched: middleEvent.prevented === undefined }));
 """
     result = subprocess.run(
-        [NODE, "-e", script], capture_output=True, text=True, check=True
+        [NODE, "-e", script], capture_output=True, text=True, encoding="utf-8", check=True
     )
     payload = json.loads(result.stdout)
 

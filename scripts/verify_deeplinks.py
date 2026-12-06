@@ -73,7 +73,9 @@ __all__ = [
 ]
 
 def _load_cached_matches(mode: str) -> list[dict]:
-    path = os.path.join(CACHE_DIR, "last_live_scan.json" if mode == "live" else "last_scan.json")
+    # Only prematch remains (live matches were removed, 2026-12); a leftover
+    # live cache must not drive browser checks against the books.
+    path = os.path.join(CACHE_DIR, "last_scan.json")
     try:
         with open(path, encoding="utf-8") as file:
             return json.load(file).get("matches", [])
@@ -84,7 +86,7 @@ def _load_cached_matches(mode: str) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("bookmakers", nargs="*", help="bookmaker ids (default: every declared one)")
-    parser.add_argument("--mode", default="prematch", choices=("prematch", "live"))
+    parser.add_argument("--mode", default="prematch", choices=("prematch",))
     parser.add_argument("--limit", type=int, default=3, help="max events per bookmaker")
     parser.add_argument(
         "--offset",

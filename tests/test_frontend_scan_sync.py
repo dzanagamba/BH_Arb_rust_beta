@@ -22,18 +22,21 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not on this machine")
 
 
-def _run(status: dict, shown_scan_time: str | None, polling: bool = False) -> dict:
+def _run(
+    status: dict, shown_scan_time: str | None, polling: bool = False, snapshot: bool = True
+) -> dict:
+    shown = f"{{ last_scan_time: {json.dumps(shown_scan_time)} }}" if snapshot else "null"
     script = "\n".join([
         f"let pollingInterval = {json.dumps(polling)};",
         "let currentMode = 'prematch';",
         "let activeScanMode = null;",
-        f"let resultsSnapshot = {{ last_scan_time: {json.dumps(shown_scan_time)} }};",
-        "const calls = { loads: 0, polls: 0, progress: 0, fetches: 0 };",
+        f"let resultsSnapshot = {shown};",
+        "const calls = { loads: 0, polls: 0, progress: 0, fetches: 0, silent: null };",
         "const button = { disabled: false };",
         "const document = { getElementById: () => button };",
         f"const STATUS = {json.dumps(status)};",
         "async function apiFetch(url) { calls.fetches += 1; return { ok: true, json: async () => STATUS }; }",
-        "async function loadResults() { calls.loads += 1; }",
+        "async function loadResults(silent) { calls.loads += 1; calls.silent = silent; }",
         "function startPolling() { calls.polls += 1; pollingInterval = 1; }",
         "function showScanProgress() { calls.progress += 1; }",
         "function setScanButtonLabel() {}",
@@ -44,7 +47,8 @@ def _run(status: dict, shown_scan_time: str | None, polling: bool = False) -> di
         "syncWithServerScan().then(() => process.stdout.write(JSON.stringify({ ...calls, disabled: button.disabled, activeScanMode })));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)
 
@@ -53,6 +57,19 @@ def test_a_newer_finished_scan_reloads_the_results():
     out = _run({"is_scanning": False, "last_scan_time": "2026-11-12T10:05:00"}, "2026-11-12T09:35:00")
     assert out["loads"] == 1
     assert out["polls"] == 0
+
+
+def test_a_scan_this_page_did_not_start_still_alerts_its_new_surebets():
+    # A silent reload would mark the scan's surebets as already seen, so a
+    # scheduled scan (or one from another tab) could never chime.
+    out = _run({"is_scanning": False, "last_scan_time": "2026-11-12T10:05:00"}, "2026-11-12T09:35:00")
+    assert out["silent"] is False
+
+
+def test_the_first_list_after_load_stays_silent():
+    out = _run({"is_scanning": False, "last_scan_time": "2026-11-12T10:05:00"}, None, snapshot=False)
+    assert out["loads"] == 1
+    assert out["silent"] is True
 
 
 def test_the_same_scan_does_not_reload():
@@ -104,7 +121,8 @@ def _reload_state(before: list[dict], after: list[dict]) -> dict:
         "process.stdout.write(JSON.stringify({ selectedSurebetId, verifyState, linkCheckState, slipState }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)
 

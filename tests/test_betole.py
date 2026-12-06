@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
 
@@ -89,3 +90,84 @@ def test_a_failed_batch_cancels_the_remaining_batches(monkeypatch):
     # queued batches were cancelled before their request went out; before
     # the fix this was 30.
     assert len(requested) <= betole.BULK_CONCURRENCY + 1
+
+
+# ─── D3: prices come only from the full-offer (by-ids) row ──────────────────
+
+
+class _Body:
+    def __init__(self, payload) -> None:
+        self.content = json.dumps(payload).encode("utf-8")
+
+
+def _row(event_id: int, odds: dict, **flags) -> dict:
+    return {"id": event_id, "odds": odds, **flags}
+
+
+def _scrape(monkeypatch, desk_events: list[dict], rows: list[dict], *, scraper=None):
+    """Run the real scrape: one desk page, then the by-ids rows that exist."""
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def fake_transport(book, mode):
+        assert book == "betole"
+        yield object()
+
+    async def fake_fetch(client, url, headers=None, params=None, **kwargs):
+        if url == betole.API_URL:
+            return _Body({"esMatches": desk_events})
+        assert url == betole.BULK_URL
+        wanted = set(params["matchIdsToken"].split(","))
+        return _Body([row for row in rows if str(row["id"]) in wanted])
+
+    monkeypatch.setattr(betole, "transport_client", fake_transport)
+    monkeypatch.setattr(betole, "fetch_with_retry", fake_fetch)
+    scraper = scraper or betole.BetoleScraper()
+    return asyncio.run(scraper.scrape()), scraper
+
+
+FULL_ODDS = {**_event()["odds"], "7": 1.3, "8": 1.25, "9": 1.8}
+
+
+def test_an_event_the_full_offer_omits_is_not_priced_from_the_desk(monkeypatch):
+    """The desk's smaller odds map is never served in place of the full offer."""
+    priced = _event(id=1001)
+    omitted = _event(id=1002, home="Omitted", away="Event")
+
+    matches, scraper = _scrape(monkeypatch, [priced, omitted], [_row(1001, FULL_ODDS)])
+
+    assert [match.event_id for match in matches] == ["1001"]
+    assert "double_chance" in {m.market_type.value for m in matches[0].markets}
+    assert scraper.last_scrape_note == (
+        "1 event(s) unpriced: no row in the full-offer response"
+    )
+
+
+def test_an_empty_full_offer_row_is_not_filled_from_the_desk(monkeypatch):
+    """An empty ``odds`` map in the row is the book's answer, not a gap to fill."""
+    matches, scraper = _scrape(monkeypatch, [_event(id=1001)], [_row(1001, {})])
+
+    assert matches == []
+    assert scraper.last_scrape_note is None
+
+
+@pytest.mark.parametrize("flags", [{"live": True}, {"blocked": True}])
+def test_the_full_offer_rows_newer_flags_win(monkeypatch, flags):
+    """An event that went in-play or was blocked since the desk page is dropped."""
+    matches, _scraper = _scrape(
+        monkeypatch, [_event(id=1001)], [_row(1001, FULL_ODDS, **flags)]
+    )
+
+    assert matches == []
+
+
+def test_the_scrape_note_is_reset_by_the_next_scrape(monkeypatch):
+    _matches, scraper = _scrape(monkeypatch, [_event(id=1001)], [])
+    assert scraper.last_scrape_note is not None
+
+    matches, scraper = _scrape(
+        monkeypatch, [_event(id=1001)], [_row(1001, FULL_ODDS)], scraper=scraper
+    )
+
+    assert [match.event_id for match in matches] == ["1001"]
+    assert scraper.last_scrape_note is None

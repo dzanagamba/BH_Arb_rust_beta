@@ -2855,10 +2855,15 @@ async def _rust_post_scrape(
                 not_observed=_setup_only_failures(scrape_state),
                 unmapped_before=unmapped_before,
             )
-            output = await asyncio.to_thread(rust_engine.run_pipeline, payload)
+            output = await rust_engine.run_pipeline_in_thread(payload)
             # Decoding is inside the fallback boundary: an output that does not
             # validate into the server's types is a core failure, applied nowhere.
             product = await asyncio.to_thread(rust_engine.decode_output, mode, output)
+        except asyncio.CancelledError:
+            # Cancelled (a shutdown mid-scan): this output is applied nowhere,
+            # so its learned-ledger temp file must not stay in config/generated/.
+            rust_engine.discard_ledger_file(output)
+            raise
         except Exception as exc:  # noqa: BLE001 — no Rust output has been applied yet
             rust_engine.discard_ledger_file(output)
             logger.error("Rust post-scrape core failed: %s", exc, exc_info=True)
@@ -4064,18 +4069,22 @@ def _load_cache() -> None:
                 )
                 continue
             scan_time = data.get("scan_time")
-            # TTL: discard cache older than 30 minutes (stale cache replay guard)
-            if scan_time:
-                try:
-                    parsed = datetime.fromisoformat(scan_time)
-                    # Naive or aware: one clock, one conversion (M10-19 item 8).
-                    age = (utcnow() - _naive_utc(parsed)).total_seconds()
-                    if age > 1800:
-                        logger.info(f"Cache {mode} expired ({age/60:.0f}min old) — discarding")
-                        continue
-                    status.last_scan_time = parsed
-                except ValueError:
-                    pass
+            # TTL: discard cache older than 30 minutes (stale cache replay guard).
+            # A cache whose age cannot be read is refused too: it used to be
+            # restored with no age limit at all, however old its prices were.
+            try:
+                parsed = datetime.fromisoformat(str(scan_time)) if scan_time else None
+            except ValueError:
+                parsed = None
+            if parsed is None:
+                logger.info(f"Cache {mode} has no readable scan_time — discarding")
+                continue
+            # Naive or aware: one clock, one conversion (M10-19 item 8).
+            age = (utcnow() - _naive_utc(parsed)).total_seconds()
+            if age > 1800:
+                logger.info(f"Cache {mode} expired ({age/60:.0f}min old) — discarding")
+                continue
+            status.last_scan_time = parsed
             surebets_cache[:] = stored_surebets
             matches_cache[:] = stored_matches
             # A restored cache is re-stamped with any link proof that is still
@@ -4712,8 +4721,11 @@ async def get_mapping_coverage(mode: ScanMode = "prematch") -> dict[str, Any]:
     state = _state_for(mode)
     matches_cache = state.matches
     report_cache = state.report
-    ledger = load_ledger()
-    return build_coverage(
+    # The ledger parse (~1.7 s on the operator's file after a change) and the
+    # coverage walk used to run on the event loop and freeze every request.
+    ledger = await asyncio.to_thread(load_ledger)
+    return await asyncio.to_thread(
+        build_coverage,
         ledger,
         matches_cache,
         report_cache,
@@ -4811,9 +4823,18 @@ async def lift_feed_recovery(
     """
     if mode not in ("prematch", "live"):
         raise HTTPException(status_code=404, detail=f"Unknown mode: {mode}")
+    _refuse_live(mode)
     entry = (_feed_integrity.get(mode) or {}).get(bookmaker_id)
     if bookmaker_id not in BOOKMAKERS or entry is None:
         raise HTTPException(status_code=404, detail=f"Unknown bookmaker: {bookmaker_id}")
+    # A running scan replaces the whole scorecard when it finishes (the Rust
+    # apply and the Python integrity stage both write it from their own
+    # snapshot), so a lift accepted now would be silently undone.
+    if _lock_for(mode).locked() or _state_for(mode).status.is_scanning:
+        raise HTTPException(
+            status_code=409,
+            detail="A scan is running; lift the recovery after it finishes",
+        )
     lifted = lift_recovery(entry, utcnow())
     if lifted is None:
         raise HTTPException(
@@ -5173,7 +5194,9 @@ async def verify_surebet(
     # with a declared per-event route would be refused as `link_unverified`.
     _apply_deep_link_verifications(fresh_matches, req.mode)
     # M9-3: CPU and ledger I/O, off the event loop exactly as run_scan does.
-    matcher = MatchMatcher()
+    # Construction loads the alias files and the shared evidence ledger (a
+    # ~1.7 s parse after the ledger file changed), so it goes to the worker too.
+    matcher = await asyncio.to_thread(MatchMatcher)
     groups = await asyncio.to_thread(matcher.group_matches, fresh_matches)
     group = views.find_surebet_group(groups, target)
     # SR11-4: the fuzzy grouping can refuse a leg pair when the scan's group had
@@ -5822,19 +5845,22 @@ async def create_bet(
     payload["legs"] = [
         {**leg, "result": leg.get("result") or ""} for leg in payload["legs"]
     ]
-    return _require_bet_store().create(payload)
+    # Every bet-store call is SQLite with a 30 s busy timeout (a maintenance
+    # VACUUM holds the file): worker-thread work, never the event loop's.
+    return await asyncio.to_thread(_require_bet_store().create, payload)
 
 
 @router.get("/bets")
 async def get_bets(days: int = Query(30, ge=0, le=3650), limit: int = 200) -> dict[str, Any]:
     """Read the bet log window; settled and open bets are both returned."""
-    return {"bets": _require_bet_store().list_bets(days=max(1, days), limit=limit)}
+    store = _require_bet_store()
+    return {"bets": await asyncio.to_thread(store.list_bets, days=max(1, days), limit=limit)}
 
 
 @router.get("/bets/summary")
 async def get_bet_summary(days: int = Query(30, ge=0, le=3650)) -> dict[str, Any]:
     """Bankroll, ROI, CLV and closing-capture denominators."""
-    summary = _require_bet_store().summary(days=max(1, days))
+    summary = await asyncio.to_thread(_require_bet_store().summary, days=max(1, days))
     summary["last_capture"] = {
         "prematch": _closing_capture.get("prematch") or {},
         "live": _closing_capture.get("live") or {},
@@ -5845,7 +5871,7 @@ async def get_bet_summary(days: int = Query(30, ge=0, le=3650)) -> dict[str, Any
 @router.get("/bets/export.csv")
 async def export_bets_csv(days: int = Query(30, ge=0, le=3650)) -> PlainTextResponse:
     """CSV round-trip export of the bet log."""
-    csv_text = _require_bet_store().export_csv(days=max(1, days))
+    csv_text = await asyncio.to_thread(_require_bet_store().export_csv, days=max(1, days))
     return PlainTextResponse(
         csv_text,
         media_type="text/csv; charset=utf-8",
@@ -5860,11 +5886,15 @@ async def settle_bet(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any] | None:
     """Settle every leg; the realized P/L is computed from accepted amounts."""
-    result = _require_bet_store().settle(
-        bet_id, [leg.model_dump() for leg in req.legs]
+    result = await asyncio.to_thread(
+        _require_bet_store().settle, bet_id, [leg.model_dump() for leg in req.legs]
     )
     if result is None:
         raise HTTPException(status_code=404, detail="Bet not found")
+    if result is False:
+        raise HTTPException(
+            status_code=409, detail="Only an open bet can be settled; reopen it first"
+        )
     return result
 
 
@@ -5874,7 +5904,7 @@ async def cancel_bet(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any] | Literal[False] | None:
     """Cancel a bet logged by mistake; it stays in the log, in no total."""
-    result = _require_bet_store().cancel(bet_id)
+    result = await asyncio.to_thread(_require_bet_store().cancel, bet_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Bet not found")
     if result is False:
@@ -5888,7 +5918,7 @@ async def reopen_bet(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any] | Literal[False] | None:
     """Reopen a settled or cancelled bet to correct a result; nothing is lost."""
-    result = _require_bet_store().reopen(bet_id)
+    result = await asyncio.to_thread(_require_bet_store().reopen, bet_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Bet not found")
     if result is False:
@@ -5905,8 +5935,8 @@ async def set_bet_closing(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any] | None:
     """Record closing prices for CLV without changing the bet's state."""
-    result = _require_bet_store().set_closing(
-        bet_id, [leg.model_dump() for leg in req.legs]
+    result = await asyncio.to_thread(
+        _require_bet_store().set_closing, bet_id, [leg.model_dump() for leg in req.legs]
     )
     if result is None:
         raise HTTPException(status_code=404, detail="Bet not found")

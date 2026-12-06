@@ -7,6 +7,9 @@ from tests.js_helpers import (
     dotted_name as _dotted_name,
 )
 from tests.js_helpers import (
+    js_function as _js_function,
+)
+from tests.js_helpers import (
     string_literals as _string_literals,
 )
 
@@ -165,10 +168,21 @@ def test_candidate_queue_is_read_as_a_bounded_page():
 
 
 def test_candidate_queue_read_requires_the_api_key_when_configured():
-    assert "candidateListFetch" in JS
-    assert "candidateActionHeaders()" in JS
-    read_call = JS[JS.index("async function candidateListFetch"):JS.index("async function loadCandidates")]
-    assert "401" in read_call
+    # The queue re-reads every 30 s, so it goes through the shared apiFetch:
+    # a cancelled prompt stays cancelled for background reads and an entered
+    # key is kept for the session. A private helper used to re-ask on every
+    # refresh, and each keyless read counted against the server's lockout.
+    assert "candidateListFetch" not in JS
+    load = _js_function(JS, "loadCandidates")
+    assert "await apiFetch(" in load
+    assert "fetch(" not in load.replace("apiFetch(", "")
+    # Sliced by hand: the `options = {}` default would end js_function early.
+    shared = JS[JS.index("async function apiFetch("):]
+    shared = shared[: shared.index("\n}\n")]
+    assert "401" in shared
+    assert "candidateApiKeyDeclined && !options.method" in shared
+    assert "sessionStorage.setItem('apiKey'" in shared
+    assert "candidateActionHeaders(" in shared
 
 
 def test_candidate_card_shows_both_spellings_and_is_read_only():

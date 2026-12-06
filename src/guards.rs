@@ -257,23 +257,77 @@ fn apply_measured_twins_inner(
         ) else {
             continue;
         };
-        let left_source = measured_twins.get(left).cloned().unwrap_or_else(|| {
-            capabilities.map_or_else(|| left.to_owned(), |caps| caps.price_source(left))
-        });
-        let right_source = measured_twins.get(right).cloned().unwrap_or_else(|| {
-            capabilities.map_or_else(|| right.to_owned(), |caps| caps.price_source(right))
-        });
-        if left_source == right_source {
-            continue;
+        if register_twin(measured_twins, capabilities, left, right) {
+            registered.push((left.to_owned(), right.to_owned()));
         }
-        let mut names = [left.to_owned(), right.to_owned()];
-        names.sort();
-        let source = format!("twin:{}|{}", names[0], names[1]);
-        measured_twins.insert(left.to_owned(), source.clone());
-        measured_twins.insert(right.to_owned(), source);
-        registered.push((left.to_owned(), right.to_owned()));
     }
     registered
+}
+
+/// A book's source before this registration: measured, else declared, else itself.
+fn current_source(
+    measured_twins: &MeasuredTwins,
+    capabilities: Option<&Capabilities>,
+    book: &str,
+) -> String {
+    measured_twins.get(book).cloned().unwrap_or_else(|| {
+        capabilities.map_or_else(|| book.to_owned(), |caps| caps.price_source(book))
+    })
+}
+
+/// Make two books one price source; `false` when they already were one.
+///
+/// Mirrors `config.settings.register_price_source_twin` exactly: a measurement
+/// may only merge sources, never split one (invariant 8). Every book already
+/// sharing either side's current source joins the merged source, which is the
+/// smallest declared id among the members, else `twin:` and their sorted names
+/// (the historical `twin:left|right` for a plain pair).
+pub fn register_twin(
+    measured_twins: &mut MeasuredTwins,
+    capabilities: Option<&Capabilities>,
+    left: &str,
+    right: &str,
+) -> bool {
+    let left_source = current_source(measured_twins, capabilities, left);
+    let right_source = current_source(measured_twins, capabilities, right);
+    if left_source == right_source {
+        return false;
+    }
+    let mut books: BTreeSet<String> = measured_twins.keys().cloned().collect();
+    if let Some(caps) = capabilities {
+        books.extend(caps.books.keys().cloned());
+    }
+    books.insert(left.to_owned());
+    books.insert(right.to_owned());
+    let members: Vec<String> = books
+        .into_iter()
+        .filter(|book| {
+            let source = current_source(measured_twins, capabilities, book);
+            source == left_source || source == right_source
+        })
+        .collect();
+    // A declared id is a book's registry source that is not its own name.
+    let declared: BTreeSet<String> = capabilities
+        .map(|caps| {
+            members
+                .iter()
+                .filter_map(|book| {
+                    caps.books
+                        .get(book)
+                        .filter(|entry| entry.price_source != *book)
+                        .map(|entry| entry.price_source.clone())
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let source = declared
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| format!("twin:{}", members.join("|")));
+    for book in members {
+        measured_twins.insert(book, source.clone());
+    }
+    true
 }
 
 pub fn skin_summary(matrix: &Value) -> Value {
@@ -2155,6 +2209,38 @@ mod tests {
         assert!(
             apply_measured_twins_with_capabilities(&declared, &capabilities, &mut twins).is_empty()
         );
+    }
+
+    #[test]
+    fn a_measured_twin_joins_a_declared_feed_instead_of_splitting_it() {
+        // Invariant 8: one measured `admiralbet|wwin` twin used to move
+        // Admiralbet off `nsoft` and leave MDShop on it, so the two NSoft
+        // skins could price against each other.
+        let capabilities = capabilities();
+        let mut twins = MeasuredTwins::new();
+        assert!(register_twin(
+            &mut twins,
+            Some(&capabilities),
+            "admiralbet",
+            "wwin"
+        ));
+        let resolved = sources(&capabilities, &twins);
+        assert_eq!(resolved.price_source("admiralbet"), "nsoft");
+        assert_eq!(resolved.price_source("mdshop"), "nsoft");
+        assert_eq!(resolved.price_source("wwin"), "nsoft");
+        assert_eq!(resolved.price_source("mbet"), "mbet");
+    }
+
+    #[test]
+    fn chained_twins_merge_into_one_source() {
+        let mut twins = MeasuredTwins::new();
+        assert!(register_twin(&mut twins, None, "a", "b"));
+        assert_eq!(twins["a"], "twin:a|b");
+        assert!(register_twin(&mut twins, None, "a", "c"));
+        assert!(!register_twin(&mut twins, None, "b", "c"));
+        for book in ["a", "b", "c"] {
+            assert_eq!(twins[book], "twin:a|b|c", "{book}");
+        }
     }
 
     #[test]

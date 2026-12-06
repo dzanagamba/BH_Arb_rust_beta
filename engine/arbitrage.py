@@ -167,6 +167,23 @@ _PRICED_MEMO: contextvars.ContextVar[dict[int, tuple[Match, list[Market]]] | Non
 )
 
 
+#: Market types one listing may legitimately quote in several markets with the
+#: same label: the multi-line non-football families repeat a type for each line
+#: ("total" at 211.5, 212.5, ...) and their labels carry the line, so a repeated
+#: label is the same bet and the engine takes the best price. Every other type
+#: quoting a label twice is two bets under one name and is dropped for that
+#: listing. `config/engine_capabilities.json` carries this set as
+#: `repeated_labels` for the Rust core (tests/test_engine_capabilities.py).
+REPEATED_LABEL_MARKETS: frozenset[MarketType] = frozenset(
+    {
+        MarketType.MONEYLINE,
+        MarketType.MONEYLINE_3WAY,
+        MarketType.HANDICAP,
+        MarketType.TOTAL,
+    }
+)
+
+
 def _priced_markets(match: Match) -> list[Market]:
     """The markets a listing may be priced from (memoised within one pass)."""
     memo = _PRICED_MEMO.get()
@@ -206,16 +223,7 @@ def _compute_priced_markets(match: Match) -> list[Market]:
     seen: dict[MarketType, set[str]] = {}
     ambiguous: set[MarketType] = set()
     for market in markets:
-        # The multi-line non-football families legitimately repeat a type for
-        # each line ("total" at 211.5, 212.5, ...). Their labels carry the line,
-        # so a repeated label is the same bet and the engine takes the best
-        # price; the football collision this guard exists for cannot occur.
-        if market.market_type in (
-            MarketType.MONEYLINE,
-            MarketType.MONEYLINE_3WAY,
-            MarketType.HANDICAP,
-            MarketType.TOTAL,
-        ):
+        if market.market_type in REPEATED_LABEL_MARKETS:
             continue
         labels = {odd.label for odd in market.odds}
         quoted = seen.setdefault(market.market_type, set())

@@ -158,8 +158,11 @@ its "price row" is a `{pick_code: price}` **map**, not an object with a price
 field. Two envelopes wrap that map:
 
 - `BetoleDeskPage` — the desk listing, `{"esMatches": [event, ...]}`; each event
-  carries its own `odds` map, which is the per-event fallback when a successful
-  full-offer batch omits that event. `validate_betole_desk()` runs in
+  carries its own `odds` map, which is **never** priced: an event a successful
+  full-offer batch omits stays unpriced and is counted in the adapter's
+  `last_scrape_note` (2026-12-06; it used to be priced from the desk's smaller
+  map, a partial offer published as a full one). The by-ids row's `live` and
+  `blocked` flags, being newer, override the desk's. `validate_betole_desk()` runs in
   `_decode_desk` on each page of the pagination loop, immediately after
   `response.json()`.
 - `BetoleOfferRow` — one row of the batched full offer (`matches/by-ids`),

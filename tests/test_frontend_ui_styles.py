@@ -90,7 +90,10 @@ def test_switching_sets_the_attribute_saves_it_and_marks_the_tile():
             "process.stdout.write(JSON.stringify(out));",
         ]
     )
-    done = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    done = subprocess.run(
+        [NODE, "-e", script],
+        capture_output=True, text=True, encoding="utf-8", timeout=30, check=False
+    )
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == [
         ["cards", "cards", "cards", ["false", "true"]],

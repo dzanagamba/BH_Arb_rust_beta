@@ -1,7 +1,10 @@
 """Run one or more real scans and record their per-sport metrics as dated evidence.
 
     python scripts/record_scan.py prematch --out docs/evidence/2026-11-11-scan
-    python scripts/record_scan.py prematch live --out docs/evidence/2026-11-11-scan
+
+Live (in-play) matches were removed from the app (2026-12), so ``prematch`` is
+the only mode; ``run_scan`` itself still takes ``live`` for the parity replays,
+which is why the refusal lives here and not there.
 
 The scan uses the configured feeds and the same ``run_scan`` path as the
 dashboard. Persisted runtime state is restored first, exactly as the app's
@@ -84,8 +87,8 @@ def main(argv: list[str] | None = None) -> int:
         "modes",
         nargs="+",
         metavar="mode",
-        choices=("prematch", "live"),
-        help="one or more feeds to scan in this invocation",
+        choices=("prematch",),
+        help="the feed to scan (live matches were removed; only prematch remains)",
     )
     parser.add_argument(
         "--out",

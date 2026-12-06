@@ -48,7 +48,8 @@ def _run(bet: dict) -> str:
         "process.stdout.write(JSON.stringify({ html: betRowHtml(bet) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["html"]
 
@@ -149,7 +150,8 @@ def _settle(legs: list[dict]):
         "process.stdout.write(JSON.stringify({ body: settlementBody(legs) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["body"]
 
@@ -272,7 +274,8 @@ def _summary_cells(summary: dict) -> list[dict]:
         "process.stdout.write(JSON.stringify({ cells: betSummaryCells(summary) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["cells"]
 
@@ -285,7 +288,8 @@ def _window(value: str | None) -> int:
         "process.stdout.write(JSON.stringify({ days: betsWindowDays() }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["days"]
 
@@ -352,7 +356,8 @@ def _exposure(bets: list[dict]) -> list[dict]:
         "process.stdout.write(JSON.stringify({ exposure: openExposure(bets) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)["exposure"]
 

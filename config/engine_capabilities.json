@@ -321,7 +321,8 @@
         "2"
       ],
       "settlement": "full_time_incl_ot",
-      "period": "full_time"
+      "period": "full_time",
+      "repeated_labels": true
     },
     "moneyline_3way": {
       "family": "fixed",
@@ -331,21 +332,24 @@
         "2"
       ],
       "settlement": "regulation",
-      "period": "full_time"
+      "period": "full_time",
+      "repeated_labels": true
     },
     "handicap": {
       "family": "handicap",
       "labels": [],
       "settlement": "regulation",
       "period": "full_time",
-      "push": true
+      "push": true,
+      "repeated_labels": true
     },
     "total": {
       "family": "total",
       "labels": [],
       "settlement": "regulation",
       "period": "full_time",
-      "push": true
+      "push": true,
+      "repeated_labels": true
     }
   }
 }

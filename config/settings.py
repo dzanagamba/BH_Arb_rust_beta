@@ -159,10 +159,37 @@ MEASURED_PRICE_SOURCES: dict[str, str] = {}
 
 
 def register_price_source_twin(left: str, right: str) -> str:
-    """Make two books one price source and return the source id."""
-    source = f"twin:{'|'.join(sorted((left, right)))}"
-    MEASURED_PRICE_SOURCES[left] = source
-    MEASURED_PRICE_SOURCES[right] = source
+    """Make two books one price source and return the source id.
+
+    A measurement may only ever merge sources, never split one (invariant 8):
+    every book already sharing either side's current source joins the merged
+    source. Overwriting just the measured pair used to move a declared skin
+    off its feed (a measured ``admiralbet|wwin`` left MDShop on ``nsoft`` and
+    Admiralbet on a new id, so the two NSoft skins priced against each other),
+    and a later twin could split an earlier one the same way.
+
+    The merged id is the smallest declared id among the members (``nsoft``),
+    else ``twin:`` and the members' sorted names, which for a plain pair is
+    the historical ``twin:left|right``. ``src/guards.rs`` ``register_twin``
+    mirrors this exactly.
+    """
+    left_source, right_source = price_source(left), price_source(right)
+    if left_source == right_source:
+        return left_source
+    books = set(BOOKMAKERS) | set(PRICE_SOURCES) | set(MEASURED_PRICE_SOURCES) | {left, right}
+    members = sorted(
+        book for book in books if price_source(book) in (left_source, right_source)
+    )
+    declared = sorted(
+        {
+            PRICE_SOURCES[book]
+            for book in members
+            if book in PRICE_SOURCES and PRICE_SOURCES[book] != book
+        }
+    )
+    source = declared[0] if declared else "twin:" + "|".join(members)
+    for book in members:
+        MEASURED_PRICE_SOURCES[book] = source
     return source
 
 

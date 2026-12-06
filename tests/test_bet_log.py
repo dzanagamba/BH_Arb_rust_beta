@@ -240,6 +240,44 @@ def _api_client(tmp_path, monkeypatch) -> tuple[TestClient, BetStore]:
     return TestClient(app), store
 
 
+_BOTH_LEGS = [
+    {"outcome_label": "GG", "result": "won"},
+    {"outcome_label": "NG", "result": "lost"},
+]
+
+
+def test_only_an_open_bet_can_be_settled(tmp_path):
+    """A cancelled bet settled directly re-entered every total; a settled one
+    is corrected through reopen, never by settling it again."""
+    store = BetStore(str(tmp_path / "bets.sqlite3"))
+    store.initialize()
+    cancelled = store.create(_payload())
+    store.cancel(cancelled["id"])
+    settled = store.create(_payload())
+    store.settle(settled["id"], _BOTH_LEGS)
+
+    assert store.settle(cancelled["id"], _BOTH_LEGS) is False
+    assert store.get(cancelled["id"])["status"] == "cancelled"
+    assert store.settle(settled["id"], [
+        {"outcome_label": "GG", "result": "lost"},
+        {"outcome_label": "NG", "result": "won"},
+    ]) is False
+    assert store.get(settled["id"])["profit"] == 6.0
+    assert store.summary(days=30)["settled_bets"] == 1
+
+
+def test_the_settle_route_answers_409_for_a_bet_that_is_not_open(tmp_path, monkeypatch):
+    client, store = _api_client(tmp_path, monkeypatch)
+    created = store.create(_payload())
+    store.cancel(created["id"])
+
+    response = client.post(f"/api/bets/{created['id']}/settle", json={"legs": _BOTH_LEGS})
+
+    assert response.status_code == 409
+    assert "reopen" in response.json()["detail"]
+    assert client.post("/api/bets/nope/settle", json={"legs": _BOTH_LEGS}).status_code == 404
+
+
 def _bad_leg(**overrides) -> dict:
     leg = {
         "bookmaker": "mbet",

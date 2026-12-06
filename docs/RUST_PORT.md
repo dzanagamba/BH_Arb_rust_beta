@@ -47,8 +47,18 @@ fresh.
 price sources, sports, sport aliases, market families, outcome labels, lines and
 settlement rules are data. The engine code implements generic semantics
 (`fixed`, `total`, `handicap`, `cross_partition`); it does not branch on current
-bookmaker or market names. Existing per-book registries, mappings, deep-link
+bookmaker or market names. A market's `repeated_labels: true` (Python's
+`engine.arbitrage.REPEATED_LABEL_MARKETS`) lets one listing quote that type in
+several markets with the same label; every other type quoting a label twice is
+dropped for that listing. Existing per-book registries, mappings, deep-link
 proofs and destination records remain inputs.
+
+The `settings` envelope carries the process's measured price sources as
+`measured_price_sources` (`{book: source}`, `config.settings.MEASURED_PRICE_SOURCES`),
+used as sent. The parity scenarios may instead give `measured_twins` as book
+pairs; both engines register those through the same merge
+(`config.settings.register_price_source_twin` / `src/guards.rs`
+`register_twin`).
 
 ## Differential oracle
 
@@ -79,7 +89,9 @@ The committed scenarios under `tests/fixtures/rust_parity/scenarios/` cover:
   declarations;
 - accepted, stale and quarantined ledger claims plus same-scan learning;
 - frozen source timestamps, unchanged-price/peer movement, measured price-source
-  twins, feed-integrity quarantine/recovery and price-guard drops;
+  twins (including a twin that joins a declared feed, in both envelope forms),
+  feed-integrity quarantine/recovery and price-guard drops;
+- one listing quoting the same outcome in two markets of one type;
 - half-cent, quarter-line and whole-line-push stake rounding;
 - closing-line updates, review-candidate remediation and known false-merge
   vetoes.
@@ -104,6 +116,17 @@ After the 2026-12-04 merge of `origin/main` (`3b142a9`) the committed corpus is
 half-time total markets, so the capability registry's eleven books and
 `second_half_ou` are exercised, and the merged Python oracle on the operator
 capture replays with **0 differences**.
+
+2026-12-06 (code review): three scenarios were added, so the corpus is
+**22/22**, zero differences in debug and release (measured on Windows).
+`duplicate-outcome-markets` pins a parity defect: Rust skipped the
+"same outcome quoted twice in one listing" check for `asian_handicap` and the
+half totals and priced a 2.26 % surebet the oracle refuses; the skip set is now
+the registry's `repeated_labels` (Python's `REPEATED_LABEL_MARKETS`).
+`measured-twin-merge` and `measured-price-source-map` pin the measured-twin
+merge (a twin may only merge price sources, never split a declared feed) and
+the server's `measured_price_sources` map form; with the pre-fix map both
+engines priced a 1.75 % BTTS "surebet" between the two NSoft skins.
 
 The one-scan shadow replay on the same date compared 10,174 real listings,
 1,707 groups, 18 surebets, 7,503 ledger claims and a capped 2,000-card review
@@ -861,7 +884,10 @@ BH_ARB_ENGINE=python ./start.sh                    # pin the Python engine
 ```
 
 - With `BH_ARB_ENGINE` unset (the default) a scan runs the Rust core when
-  `target/release/bh-arb-rust` (or `BH_ARB_RUST_BINARY`) exists. When it does
+  `target/release/bh-arb-rust` (`bh-arb-rust.exe` on Windows; or
+  `BH_ARB_RUST_BINARY`) exists. Before 2026-12-06 the default path had no
+  `.exe`, so on Windows the core was never found and every scan quietly ran
+  Python. When it does
   not, the scan uses the Python pipeline and logs one info line
   (`Rust post-scrape core is unavailable at …; using the Python pipeline`): no
   scan note and no error, so a fresh clone without cargo scans as before.

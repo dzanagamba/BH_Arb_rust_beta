@@ -1,0 +1,129 @@
+{
+  "matches": [
+    {
+      "away_team": "Duplicate Away",
+      "betradar_id": "br:duplicate",
+      "bookmaker": "mdshop",
+      "deep_link_verified": true,
+      "event_id": "duplicate-mdshop",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Duplicate Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 2.15
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.62
+            }
+          ]
+        },
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.83
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.91
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.4
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.55
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.7
+            },
+            {
+              "label": "Under 1.5",
+              "value": 2.1
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mdshop/duplicate-mdshop"
+    },
+    {
+      "away_team": "Duplicate Away",
+      "betradar_id": "br:duplicate",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "duplicate-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Duplicate Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "asian_handicap",
+          "odds": [
+            {
+              "label": "1 -0.5",
+              "value": 1.8
+            },
+            {
+              "label": "2 0.5",
+              "value": 1.95
+            }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 1.75
+            },
+            {
+              "label": "Under 1.5",
+              "value": 2.05
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/duplicate-mbet"
+    }
+  ],
+  "mode": "prematch",
+  "name": "duplicate-outcome-markets",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

@@ -28,9 +28,11 @@ JS = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not on this machine")
 
-# sha256 of `roundedSplit` as shipped before this row (2026-11-16).
+# sha256 of `roundedSplit` as shipped. Pinned 2026-11-16 (M10-13); re-pinned
+# 2026-12-06 when its cent split moved to `roundStake` so it rounds as
+# Python's round() does (tests/test_stake_rounding.py proves the equality).
 ROUNDED_SPLIT_SHA256 = (
-    "afece6e023985745f3a1fb6673a68081f698ab942cc2d5e8737b72c91d13c7c8"
+    "94f0dcb0148c049456b6ddf73e71f2eb9043b6797c3d3459ae236779ea2a0edb"
 )
 
 
@@ -47,7 +49,8 @@ def _run(odds, limits, investment) -> dict:
         "process.stdout.write(JSON.stringify({ total, split: total == null ? null : roundedSplit(odds, total) }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     return json.loads(result.stdout)
 
@@ -122,7 +125,8 @@ def test_a_free_balance_caps_the_fit_below_the_advisory_limit():
         "process.stdout.write(JSON.stringify({ limit, total }));",
     ])
     result = subprocess.run(
-        [str(NODE), "-e", script], capture_output=True, text=True, check=True, timeout=30
+        [str(NODE), "-e", script],
+        capture_output=True, text=True, encoding="utf-8", check=True, timeout=30
     )
     out = json.loads(result.stdout)
 

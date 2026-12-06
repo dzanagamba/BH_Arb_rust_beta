@@ -59,6 +59,17 @@ def test_thresholds_match_the_python_constants():
         assert thresholds[name] == value, f"{name}: Rust {thresholds[name]!r} != Python {value!r}"
 
 
+def test_repeated_label_markets_match_the_python_pricing_set():
+    """Rust used to derive this from family/labels/sport and also skipped the
+    duplicate-outcome check for asian_handicap and the half totals, so it
+    priced a listing that quoted one outcome in two markets of one type."""
+    from engine.arbitrage import REPEATED_LABEL_MARKETS
+
+    markets = _capabilities()["markets"]
+    flagged = {name for name, spec in markets.items() if spec.get("repeated_labels") is True}
+    assert flagged == {market.value for market in REPEATED_LABEL_MARKETS}
+
+
 def test_books_and_price_sources_match_the_python_declarations(monkeypatch):
     monkeypatch.setattr(settings, "MEASURED_PRICE_SOURCES", {})
     books = _capabilities()["books"]

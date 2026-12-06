@@ -751,6 +751,86 @@ def measured_twins() -> dict[str, Any]:
     return scenario("measured-price-source-twins", "prematch", matches)
 
 
+def measured_twin_merge() -> dict[str, Any]:
+    """A measured twin with one book of a declared feed merges into that feed.
+
+    `admiralbet|wwin` measured as twins used to move Admiralbet off `nsoft` and
+    leave MDShop on it, so MDShop GG + WWIN NG priced a 1.75 % BTTS "surebet"
+    across what is one NSoft feed. Both engines must now refuse it.
+    """
+    matches = [
+        listing(
+            book,
+            "Merged Feed Home",
+            "Merged Feed Away",
+            "Twin League",
+            [market("btts", ["GG", "NG"], values)],
+            event=f"merged-feed-{book}",
+            betradar="br:merged-feed",
+        )
+        for book, values in (("mdshop", [2.05, 1.85]), ("wwin", [1.95, 2.02]))
+    ]
+    return scenario(
+        "measured-twin-merge",
+        "prematch",
+        matches,
+        settings={"measured_twins": [["admiralbet", "wwin"]]},
+    )
+
+
+def measured_source_map() -> dict[str, Any]:
+    """The server's form: the effective book -> source map, used as sent.
+
+    The server used to send `[book, source]` pairs, which the core read as two
+    books, so a twin measured in an earlier scan reached Rust as two sources.
+    """
+    payload = measured_twin_merge()
+    payload["name"] = "measured-price-source-map"
+    payload["settings"] = {
+        **{k: v for k, v in payload["settings"].items() if k != "measured_twins"},
+        "measured_price_sources": {"admiralbet": "nsoft", "mdshop": "nsoft", "wwin": "nsoft"},
+    }
+    return payload
+
+
+def duplicate_outcome_markets() -> dict[str, Any]:
+    """One listing quoting one outcome in two markets of one type is not priced.
+
+    Python drops the type for that listing (two bets under one name); Rust used
+    to skip the check for asian_handicap and the half totals and priced
+    mdshop 2.15 + mbet 1.95 as a 2.26 % surebet.
+    """
+    matches = [
+        listing(
+            "mdshop",
+            "Duplicate Home",
+            "Duplicate Away",
+            "Test League",
+            [
+                market("asian_handicap", ["1 -0.5", "2 0.5"], [2.15, 1.62]),
+                market("asian_handicap", ["1 -0.5", "2 0.5"], [1.83, 1.91]),
+                market("first_half_ou", ["Over 1.5", "Under 1.5"], [2.40, 1.55], period="first_half"),
+                market("first_half_ou", ["Over 1.5", "Under 1.5"], [1.70, 2.10], period="first_half"),
+            ],
+            event="duplicate-mdshop",
+            betradar="br:duplicate",
+        ),
+        listing(
+            "mbet",
+            "Duplicate Home",
+            "Duplicate Away",
+            "Test League",
+            [
+                market("asian_handicap", ["1 -0.5", "2 0.5"], [1.80, 1.95]),
+                market("first_half_ou", ["Over 1.5", "Under 1.5"], [1.75, 2.05], period="first_half"),
+            ],
+            event="duplicate-mbet",
+            betradar="br:duplicate",
+        ),
+    ]
+    return scenario("duplicate-outcome-markets", "prematch", matches)
+
+
 def integrity_recovery() -> dict[str, Any]:
     matches: list[dict[str, Any]] = []
     for book in ("mbet", "wwin", "maxbet", "sportplus"):
@@ -866,6 +946,9 @@ def main() -> None:
         pairing_trend_continuity(),
         stale_peer_movement(),
         measured_twins(),
+        measured_twin_merge(),
+        measured_source_map(),
+        duplicate_outcome_markets(),
         integrity_recovery(),
         live(),
         late_phase_clocks(),
