@@ -95,7 +95,42 @@ def render_table(report: dict) -> str:
     ]
     if missing:
         lines.append("Not measurable: " + " | ".join(missing))
+    lines.extend(render_timing(report))
     return "\n".join(lines)
+
+
+def render_timing(report: dict) -> list[str]:
+    """Where each book's time went, per scan, for books that recorded it."""
+    rows = [
+        (book, entry["timing"])
+        for book, entry in report["per_book"].items()
+        if entry.get("timing")
+    ]
+    if not rows:
+        return []
+    lines = [
+        "",
+        "Where the time went (seconds per scan, summed over requests; "
+        "requests and parses overlap)",
+        f"{'book':<20} {'wall_s':>8} {'limit_s':>8} {'http_s':>8} "
+        f"{'max_req':>8} {'req':>5} {'pwait_s':>8} {'parse_s':>8} {'parses':>6}",
+    ]
+    for book, timing in rows:
+        scans = max(1, int(timing["scans"]))
+        wall = report["per_book"][book]["wall_seconds"] / max(
+            1, report["per_book"][book]["scans"]
+        )
+        lines.append(
+            f"{book:<20} {wall:>8.2f} "
+            f"{timing['limiter_wait_seconds'] / scans:>8.2f} "
+            f"{timing['request_seconds'] / scans:>8.2f} "
+            f"{timing['max_request_seconds']:>8.2f} "
+            f"{timing['timed_requests'] / scans:>5.0f} "
+            f"{timing['parse_wait_seconds'] / scans:>8.2f} "
+            f"{timing['parse_seconds'] / scans:>8.2f} "
+            f"{timing['parses'] / scans:>6.0f}"
+        )
+    return lines
 
 
 def main(argv: list[str] | None = None) -> int:

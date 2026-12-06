@@ -50,6 +50,7 @@ msgpack==1.2.4
 mypy==2.4.1
 mypy_extensions==1.2.0
 opentelemetry-api==1.45.2
+orjson==3.13.0
 packageurl-python==0.17.6
 packaging==26.3
 pathspec==1.1.1

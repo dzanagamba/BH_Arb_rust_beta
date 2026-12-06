@@ -31,16 +31,18 @@ from datetime import datetime
 from typing import Any
 
 from engine.market_registry import lookup_type, record_unmapped, registered_spec
-from engine.structural_drift import observe
+from engine.structural_drift import observe, observe_shape
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers import native
 from scrapers.base import offload
-from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt
+from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, response_json
 from scrapers.cost import record_list_walk
 from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import policy_for, transport_client
 from scrapers.wire_schemas import (
+    record_unknown_keys,
     validate_mozzart_ba_catalog,
     validate_mozzart_ba_list,
     validate_mozzart_ba_odds,
@@ -609,8 +611,14 @@ def _synthesize_event(match: dict, kodds: dict, meta: dict) -> dict | None:
 
 def _decode_list_page(resp: Any, offset: int) -> dict:
     """One ``betOffer2`` page: JSON, fingerprint, wire schema (SR11-2)."""
+    fast = native.decode("mozzart_list_page", resp)
+    if fast is not None:
+        page_fast, informative, points, optional, unknown = fast
+        observe_shape(BOOKMAKER_ID, "betoffer2", informative, points, optional)
+        record_unknown_keys(unknown, book=BOOKMAKER_ID)
+        return page_fast
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, f"betOffer2 offset {offset}", exc) from exc
     observe(BOOKMAKER_ID, "betoffer2", payload)
@@ -621,7 +629,7 @@ def _decode_list_page(resp: Any, offset: int) -> dict:
 def _decode_catalog(resp: Any) -> dict:
     """The ``getAllGames`` catalog: JSON, fingerprint, wire schema."""
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, "getAllGames catalog", exc) from exc
     observe(BOOKMAKER_ID, "allgames", payload)
@@ -636,8 +644,14 @@ def _decode_odds_batch(resp: Any, endpoint: str) -> list:
     batches differ (the batches carry ``gameCounts``), so each keeps its own
     structural baseline.
     """
+    fast = native.decode("mozzart_odds_batch", resp)
+    if fast is not None:
+        rows, informative, points, optional, unknown = fast
+        observe_shape(BOOKMAKER_ID, endpoint, informative, points, optional)
+        record_unknown_keys(unknown, book=BOOKMAKER_ID)
+        return rows
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, f"getBettingOdds {endpoint}", exc) from exc
     observe(BOOKMAKER_ID, endpoint, payload)

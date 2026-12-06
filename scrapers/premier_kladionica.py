@@ -48,7 +48,7 @@ from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import offload
-from scrapers.common import half_ou_markets, not_json_error, spec_resolver
+from scrapers.common import half_ou_markets, not_json_error, response_json, spec_resolver
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
@@ -170,7 +170,7 @@ def _decode_sync(response: Any, kind: str) -> list:
     Pure CPU on the body, run by ``_sync_call`` in a worker thread.
     """
     try:
-        data = response.json()
+        data = response_json(response)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, "sync response", exc) from exc
     # SR4-3h: PrSync is positional, so the schema checks the envelope shape and

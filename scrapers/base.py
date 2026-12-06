@@ -5,7 +5,6 @@ measurement and the pagination helper.
 
 import asyncio
 import contextvars
-import functools
 import logging
 import time
 from collections.abc import Awaitable, Callable
@@ -16,7 +15,7 @@ from playwright.async_api import Browser, BrowserContext, Playwright, async_play
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 from config.settings import HEADLESS, USER_AGENT
-from scrapers.cost import record_browser_seconds, record_request
+from scrapers.cost import record_browser_seconds, record_parse_timing, record_request
 from scrapers.errors import ScrapeKind
 
 logger = logging.getLogger(__name__)
@@ -140,9 +139,24 @@ async def offload(fn: Callable[..., _T], /, *args: Any) -> _T:
     """
     loop = asyncio.get_running_loop()
     context = contextvars.copy_context()
-    return await loop.run_in_executor(
-        _PARSE_POOL, functools.partial(context.run, fn, *args)
-    )
+    submitted = time.perf_counter()
+    started: list[float] = []
+
+    def timed() -> _T:
+        started.append(time.perf_counter())
+        return context.run(fn, *args)
+
+    try:
+        return await loop.run_in_executor(_PARSE_POOL, timed)
+    finally:
+        # Recorded on the loop, not in the worker: the book's cost record is
+        # only ever written from its own task. A parse that never started
+        # (cancelled while queued) counts as wait only.
+        finished = time.perf_counter()
+        if started:
+            record_parse_timing(started[0] - submitted, finished - started[0])
+        else:
+            record_parse_timing(finished - submitted, 0.0)
 
 
 async def settle(page, max_ms: int) -> ScrapeKind:

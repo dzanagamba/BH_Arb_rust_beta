@@ -52,6 +52,7 @@ from scrapers.common import (
     not_json_error,
     parse_dt,
     qualify_league,
+    response_json,
     spec_resolver,
 )
 from scrapers.errors import ScrapeError, ScrapeKind
@@ -255,7 +256,7 @@ class EvlbetScraper:
             headers=self.headers,
         )
         try:
-            body = response.json()
+            body = response_json(response)
         except ValueError as exc:
             raise not_json_error(BOOKMAKER_ID, f"offer {bet_type} page at {offset}", exc) from exc
         observe(BOOKMAKER_ID, "offer", body)

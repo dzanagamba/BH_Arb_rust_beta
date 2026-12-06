@@ -41,7 +41,8 @@ is read over plain HTTP; no schema below sits behind a browser session.
    omits on some rows (a suspended pick, SR4-10) is optional with a documented
    default; keep the rename signal with a page-level guard over the whole
    response.
-4. Validate immediately after `response.json()` and raise
+4. Validate immediately after decoding the body (`scrapers.common.response_json`,
+   which reads the same bytes as `response.json()` with a faster parser) and raise
    `ScrapeError(ScrapeKind.SCHEMA_DRIFT)`. The adapter re-raises `ScrapeError`,
    so the book drops out of the scan (fail closed) instead of returning zero
    legs as if the feed were merely empty. A non-JSON body is the same kind.

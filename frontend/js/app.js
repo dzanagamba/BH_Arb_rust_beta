@@ -15,7 +15,7 @@
 'use strict';
 
 // ─── State ────────────────────────────────────────────────────────────────────
-let currentMode = 'prematch';       // 'prematch' (upcoming) | 'live' (in-play)
+let currentMode = 'prematch';       // always 'prematch' (upcoming): live matches were removed
 let activeScanMode = null;          // mode of the currently running scan
 let activeTab = 'surebets';         // 'surebets' | 'other' | 'review' | 'history' | 'bets' | 'evidence'
 let otherSportFilter = 'all';       // sport id or 'all' for the Other sports tab
@@ -638,7 +638,9 @@ function handleDataChange(event) {
 function restoreMode() {
     try {
         const saved = localStorage.getItem('currentMode');
-        if (saved === 'live' || saved === 'prematch') currentMode = saved;
+        // Live (in-play) matches were removed; a saved 'live' falls back to upcoming.
+        if (saved === 'live') localStorage.setItem('currentMode', 'prematch');
+        currentMode = 'prematch';
     } catch (e) { /* localStorage unavailable */ }
     updateModeToggleUI();
 }
@@ -795,7 +797,7 @@ function handleGlobalKeydown(event) {
 }
 
 function switchMode(mode) {
-    if (mode !== 'prematch' && mode !== 'live') return;
+    if (mode !== 'prematch') return; // live matches were removed
     if (mode === currentMode) return;
     currentMode = mode;
     try { localStorage.setItem('currentMode', mode); } catch (e) { /* ignore */ }
@@ -4600,13 +4602,11 @@ function renderBookHealth(data) {
 // UX2-9: what the server's own schedule is, in words. Zero or missing = off.
 function serverScheduleText(scheduler) {
     const prematch = Number(scheduler && scheduler.prematch_minutes) || 0;
-    const live = Number(scheduler && scheduler.live_minutes) || 0;
-    if (prematch <= 0 && live <= 0) {
+    if (prematch <= 0) {
         return tr('Server schedule: off. With this page closed nothing scans and no alert is sent. To change that, set AUTO_SCAN_PREMATCH_MINUTES in .env and restart.');
     }
-    const part = minutes => (minutes > 0 ? tr('every {minutes} min', { minutes }) : tr('off'));
-    return tr('Server schedule: upcoming {prematch}, live {live}. It runs with this page closed.',
-        { prematch: part(prematch), live: part(live) });
+    return tr('Server schedule: upcoming {prematch}. It runs with this page closed.',
+        { prematch: tr('every {minutes} min', { minutes: prematch }) });
 }
 
 // M12-6: set the server's own prematch schedule from here. The loop reads the
@@ -4811,12 +4811,11 @@ async function loadHealth() {
         const pairing = Number.isFinite(missRate)
             ? tr('Pairing {rate}% miss', { rate: (missRate * 100).toFixed(2) })
             : tr('Pairing —');
-        const coverageFlags = (Number(data.coverage_budget?.prematch?.flag_count) || 0)
-            + (Number(data.coverage_budget?.live?.flag_count) || 0);
-        bar.innerHTML = escapeHtml(tr('Health — Prematch {prematch} | Live {live} | TTL {ttl}s | {pairing}', { prematch: `${fmtAge(data.prematch?.last_scan_age_sec)} [${fmtPer(data.prematch?.per_bookie)}]`, live: `${fmtAge(data.live?.last_scan_age_sec)} [${fmtPer(data.live?.per_bookie)}]`, ttl: data.odds_ttl_sec, pairing }));
-        const titles = [...(data.prematch?.errors||[]), ...(data.live?.errors||[])];
+        const coverageFlags = Number(data.coverage_budget?.prematch?.flag_count) || 0;
+        bar.innerHTML = escapeHtml(tr('Health — Prematch {prematch} | TTL {ttl}s | {pairing}', { prematch: `${fmtAge(data.prematch?.last_scan_age_sec)} [${fmtPer(data.prematch?.per_bookie)}]`, ttl: data.odds_ttl_sec, pairing }));
+        const titles = [...(data.prematch?.errors||[])];
         if (coverageFlags) titles.push(tr('Coverage {count} flag(s)', { count: coverageFlags }));
-        for (const mode of ['prematch', 'live']) {
+        for (const mode of ['prematch']) {
             for (const flag of (data.coverage_budget?.[mode]?.flags || [])) {
                 titles.push(`${mode} ${flag.bookmaker}/${flag.sport}/${flag.market}: ${flag.kind} ${flag.observed}/${flag.baseline}`);
             }

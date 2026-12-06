@@ -570,6 +570,9 @@ def test_mbet_decodes_and_parses_off_the_event_loop(monkeypatch):
     import scrapers.mbet as mbet_module
 
     _install_quiet_policy(monkeypatch, "mbet")
+    # This pins the Python validator's thread; the native decoder runs in the
+    # same `_decode_page` call (tests/test_native_parse.py).
+    monkeypatch.setenv("BH_ARB_PARSER", "python")
     capture = _capture("mbet")
     page = {"events": [_offset_page_event(capture, i) for i in range(3)]}
     threads: dict[str, bool] = {}

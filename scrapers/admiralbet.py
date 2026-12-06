@@ -28,6 +28,7 @@ from scrapers.common import (
     parse_nsoft_live_bets,
     prefixed_betradar_id,
     qualify_league,
+    response_json,
 )
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
@@ -111,7 +112,7 @@ def _parse_bets(
 def _decoded_events(resp: Any, sport_id: Any, live: bool) -> list:
     """Decode one sport's response body, then check it (SR11-2 thread)."""
     try:
-        data = resp.json()
+        data = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, "response", exc) from exc
     return _checked_events(data, sport_id, live)

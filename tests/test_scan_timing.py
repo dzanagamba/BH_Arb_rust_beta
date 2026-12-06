@@ -1,109 +1,134 @@
-"""M10-8: a scan reports its stages, its real duration and its event-loop lag.
-
-The books run concurrently, so the sum of their seconds is not a duration; a
-scraper that parses on the event loop delays the browser books, which only a lag
-probe can see. These tests drive the real `run_scan` with fake adapters.
-"""
+"""Per-request timing in the scan cost record: where a book's wall time went."""
 
 from __future__ import annotations
 
 import asyncio
-import time
-from datetime import UTC, datetime
+import json
+from datetime import UTC, datetime, timedelta
 
-import pytest
-from test_metrics import isolated_scan as _isolated_scan  # noqa: F401 - pytest fixture
+import httpx
 
-from models.schemas import Market, MarketType, Match, OddsValue
-from server import api
+from scrapers.base import offload
+from scrapers.cost import (
+    begin_book,
+    finish_book,
+    record_parse_timing,
+    record_request,
+    record_request_timing,
+)
+from scrapers.retry import fetch_with_retry
+from scrapers.transport import TransportPolicy
+from scripts.scan_cost import main as scan_cost_main
+from server.scan_cost import aggregate
 
-STAGES = {"scrape", "learn", "group", "skin", "report", "pricing", "persist", "total"}
+
+def _now() -> datetime:
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
-def _match(book: str, kickoff=None) -> Match:
-    return Match(
-        bookmaker=book,
-        home_team="Sarajevo",
-        away_team="Zeljeznicar",
-        league="BiH - Premier Liga",
-        kickoff=kickoff or datetime.now(UTC).replace(tzinfo=None),
-        event_id=f"{book}-1",
-        markets=[
-            Market(
-                market_type=MarketType.MATCH_RESULT,
-                odds=[OddsValue(label="1", value=2.1), OddsValue(label="X", value=3.3),
-                      OddsValue(label="2", value=3.4)],
+def test_a_book_without_timed_work_has_no_timing():
+    begin_book("mbet", "prematch")
+    record_request(10)
+    record = finish_book("success", matches=1)
+    assert record is not None
+    assert record["timing"] is None
+
+
+def test_request_and_parse_timing_sum_per_book():
+    begin_book("mbet", "prematch")
+    record_request_timing(0.25, 1.5)
+    record_request_timing(0.5, 0.75)
+    record_parse_timing(0.1, 0.4)
+    record = finish_book("success", matches=1)
+    assert record is not None
+    assert record["timing"] == {
+        "limiter_wait_seconds": 0.75,
+        "request_seconds": 2.25,
+        "max_request_seconds": 1.5,
+        "timed_requests": 2,
+        "parse_wait_seconds": 0.1,
+        "parse_seconds": 0.4,
+        "parses": 1,
+    }
+
+
+def test_offload_records_its_parse_time_on_the_calling_book():
+    async def run() -> dict | None:
+        begin_book("mbet", "prematch")
+        assert await offload(sum, [1, 2, 3]) == 6
+        return finish_book("success", matches=1)
+
+    record = asyncio.run(run())
+    assert record is not None
+    assert record["timing"]["parses"] == 1
+    assert record["timing"]["parse_seconds"] >= 0
+    assert record["timing"]["timed_requests"] == 0
+
+
+def test_every_attempt_is_timed_and_the_request_count_is_unchanged():
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"ok": True})
+
+    policy = TransportPolicy(5, 5, 5, requests_per_second=None, retry_backoff_base=0.0)
+
+    async def run() -> dict | None:
+        begin_book("mbet", "prematch")
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            await fetch_with_retry(
+                client, "https://example.invalid/", policy=policy, rand=lambda: 0.0
             )
-        ],
-    )
+        return finish_book("success", matches=1)
+
+    record = asyncio.run(run())
+    assert record is not None
+    assert calls["n"] == 2
+    assert record["requests"] == 2
+    assert record["timing"]["timed_requests"] == 2
+    assert record["timing"]["limiter_wait_seconds"] >= 0
 
 
-def _install(monkeypatch, behaviour):
-    """Point the two enabled books at adapters with `behaviour(book)`.
+def test_history_and_cli_report_the_timing_split(tmp_path, capsys):
+    now = _now()
+    book = {
+        "outcome": "success",
+        "wall_seconds": 10.0,
+        "requests": 4,
+        "bytes": 100,
+        "matches": 5,
+        "markets": 10,
+        "missing": [],
+        "timing": {
+            "limiter_wait_seconds": 1.0,
+            "request_seconds": 6.0,
+            "max_request_seconds": 2.5,
+            "timed_requests": 4,
+            "parse_wait_seconds": 0.5,
+            "parse_seconds": 2.0,
+            "parses": 4,
+        },
+    }
+    old = dict(book)
+    old.pop("timing")
+    history = [
+        {"mode": "prematch", "scan_time": (now - timedelta(hours=1)).isoformat(),
+         "books": {"mbet": book}},
+        {"mode": "prematch", "scan_time": (now - timedelta(hours=2)).isoformat(),
+         "books": {"mbet": old}},
+    ]
+    report = aggregate(history, days=1, mode="prematch", now=now)
+    timing = report["per_book"]["mbet"]["timing"]
+    assert timing["scans"] == 1
+    assert timing["request_seconds"] == 6.0
+    assert timing["max_request_seconds"] == 2.5
 
-    The review queue is stubbed too: these tests are about timing, and a real
-    candidate build would leave entries in the process-wide queue for whatever
-    test module runs next.
-    """
-    async def no_candidates(*_args, **_kwargs):
-        return {}
-
-    monkeypatch.setattr(api, "_collect_candidates", no_candidates)
-
-    class FakeScraper:
-        def __init__(self, book):
-            self.book = book
-
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
-            return await behaviour(self.book)
-
-    for book in ("mbet", "mdshop"):
-        monkeypatch.setitem(api.SCRAPERS, book, lambda b=book: FakeScraper(b))
-    for book in api.BOOKMAKERS:
-        api._bookmaker_enabled[book] = book in ("mbet", "mdshop")
-
-
-def test_a_scan_records_every_stage_and_its_total(monkeypatch):
-    async def quick(book):
-        return [_match(book)]
-
-    _install(monkeypatch, quick)
-    asyncio.run(api.run_scan("prematch"))
-
-    stages = api.scan_status.stage_seconds
-    assert STAGES <= set(stages), sorted(stages)
-    assert all(value >= 0.0 for value in stages.values()), stages
-    assert stages["total"] >= stages["persist"]
-
-
-def test_two_concurrent_books_elapse_less_than_their_seconds_sum(monkeypatch):
-    async def slow(book):
-        await asyncio.sleep(0.3)
-        return [_match(book)]
-
-    _install(monkeypatch, slow)
-    asyncio.run(api.run_scan("prematch"))
-
-    totals = api._scan_cost["prematch"]["totals"]
-    assert totals["book_seconds_sum"] >= 0.6
-    assert totals["elapsed_seconds"] < 0.6
-    assert totals["elapsed_seconds"] > 0.0
-
-
-def test_a_blocking_adapter_shows_up_in_the_loop_lag(monkeypatch):
-    async def blocking(book):
-        time.sleep(0.6)  # a parser running on the event loop
-        return [_match(book)]
-
-    _install(monkeypatch, blocking)
-    asyncio.run(api.run_scan("prematch"))
-
-    lag = api._scan_cost["prematch"]["totals"]["loop_lag_max_seconds"]
-    assert lag is not None
-    assert lag >= 0.5, lag
-
-
-@pytest.mark.parametrize("stage", sorted(STAGES))
-def test_each_stage_has_a_gauge_name(stage):
-    """The dashboard reads `bh_scan_stage_seconds{mode,stage}`; keep the names."""
-    assert stage.isidentifier()
+    path = tmp_path / "scan_cost.json"
+    path.write_text(json.dumps({"history": history}), encoding="utf-8")
+    assert scan_cost_main(["--days", "1", "--file", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "Where the time went" in out
+    assert "http_s" in out

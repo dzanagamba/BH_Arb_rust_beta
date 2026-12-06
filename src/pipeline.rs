@@ -64,6 +64,16 @@ pub struct PipelineInput {
     /// it absent, and no domain decision reads it.
     #[serde(default)]
     pub parse_ms: Option<f64>,
+    /// Read the mapping ledger from this file instead of
+    /// `state.mapping_evidence` (the CLI does the read).  A missing file is an
+    /// absent ledger; an unreadable or malformed one fails the run, so the
+    /// caller's Python fallback decides what it means.
+    #[serde(default)]
+    pub ledger_file: Option<String>,
+    /// Write the learned ledger to this file (compact JSON, fsynced) instead of
+    /// returning it inline.  The caller owns the file and its atomic rename.
+    #[serde(default)]
+    pub ledger_out: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,6 +91,20 @@ pub struct PipelineOutput {
     pub status: Value,
     pub learning: Value,
     pub ledger: Option<Value>,
+    /// Set by the CLI when it wrote the learned ledger to the caller's
+    /// `ledger_out` file instead of returning it inline.  Absent otherwise, so
+    /// the inline contract (and every parity harness) is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ledger_file: Option<String>,
+    /// `"file"` when the input named a `ledger_file`: the caller's proof that
+    /// this binary read the ledger from the file (a binary that predates the
+    /// handoff ignores the field and would run with no ledger at all).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ledger_source: Option<String>,
+    /// True when learning ran, i.e. `ledger` is the freshly learned ledger
+    /// rather than the input echoed back.  Not on the wire.
+    #[serde(skip)]
+    pub ledger_learned: bool,
     pub feed_integrity: Value,
     pub stale_price_state: Value,
     pub coverage_budget: Value,
@@ -405,6 +429,38 @@ fn mark_phase(timings: &mut Map<String, Value>, mark: &mut Instant, name: &str) 
     *mark = at;
 }
 
+/// Read the persisted mapping ledger the caller named.  A missing file is an
+/// absent ledger (Python's `read_json` returns `None` for it too).  Anything
+/// else that stops the read, including JSON the strict parser refuses, fails
+/// the run instead of silently learning over an empty ledger: the caller's
+/// fallback then reads the file with its own rules.
+fn read_ledger_file(path: &std::path::Path) -> Result<Option<Value>, String> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("read ledger {}: {error}", path.display())),
+    };
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(|error| format!("parse ledger {}: {error}", path.display()))
+}
+
+/// Write the learned ledger as compact JSON and fsync it.  The file is the
+/// caller's temporary file next to the real ledger; the caller renames it into
+/// place only after its own compare-and-swap check.
+fn write_ledger_file(path: &std::path::Path, value: &Value) -> Result<(), String> {
+    let file = std::fs::File::create(path)
+        .map_err(|error| format!("create ledger {}: {error}", path.display()))?;
+    let mut writer = std::io::BufWriter::with_capacity(1 << 20, file);
+    serde_json::to_writer(&mut writer, value)
+        .map_err(|error| format!("write ledger {}: {error}", path.display()))?;
+    let file = writer
+        .into_inner()
+        .map_err(|error| format!("write ledger {}: {error}", path.display()))?;
+    file.sync_all()
+        .map_err(|error| format!("sync ledger {}: {error}", path.display()))
+}
+
 /// A phase clock: frozen when the envelope carries one, wall clock otherwise.
 fn phase_clock(value: Option<&str>, label: &str) -> Result<f64, String> {
     match value {
@@ -432,12 +488,32 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
         deeplinks,
         config_overrides,
         parse_ms,
+        ledger_file,
+        ledger_out,
     } = input;
     if schema != 1 {
         return Err("unsupported pipeline input schema".to_owned());
     }
     if mode != "prematch" && mode != "live" {
         return Err("mode must be prematch or live".to_owned());
+    }
+    // File handoff: reading the ledger is input parsing, like `stdin.parse`,
+    // so it is timed as `ledger.read` outside `total`.
+    let mut state = state;
+    let mut ledger_read_ms = None;
+    if let Some(path) = ledger_file.as_deref() {
+        let read_started = Instant::now();
+        let ledger = read_ledger_file(std::path::Path::new(path))?;
+        if !state.is_object() {
+            state = Value::Object(Map::new());
+        }
+        if let Value::Object(map) = &mut state {
+            match ledger {
+                Some(ledger) => map.insert("mapping_evidence".to_owned(), ledger),
+                None => map.remove("mapping_evidence"),
+            };
+        }
+        ledger_read_ms = Some(read_started.elapsed().as_secs_f64() * 1000.0);
     }
     let started = Instant::now();
     let mut mark = started;
@@ -446,6 +522,9 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
     // the same map so the phase table is not silently missing it.
     if let Some(parse_ms) = parse_ms {
         timings.insert("stdin.parse".to_owned(), json!(parse_ms));
+    }
+    if let Some(read_ms) = ledger_read_ms {
+        timings.insert("ledger.read".to_owned(), json!(read_ms));
     }
     let now = parse_timestamp(&now_text).ok_or_else(|| "invalid now timestamp".to_owned())?;
     let now_iso = format_naive_iso(now);
@@ -926,7 +1005,7 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
     // return expression.  Both are real work on a large ledger and trend, so
     // they now have clocks of their own instead of hiding behind `total`.
     let ledger_started = Instant::now();
-    let ledger_output = if learning_ran {
+    let mut ledger_output = if learning_ran {
         Some(ledger.to_value_at(now))
     } else {
         None
@@ -935,6 +1014,22 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
         "ledger".to_owned(),
         json!(ledger_started.elapsed().as_secs_f64() * 1000.0),
     );
+    // File handoff: the learned ledger goes to the caller's file and never
+    // crosses the pipe; an unlearned scan echoes nothing (the caller already
+    // has the file it named).
+    let mut ledger_file_written = None;
+    if let Some(path) = ledger_out.as_deref() {
+        ledger_value = None;
+        if let Some(value) = ledger_output.take() {
+            let write_started = Instant::now();
+            write_ledger_file(std::path::Path::new(path), &value)?;
+            timings.insert(
+                "ledger.write".to_owned(),
+                json!(write_started.elapsed().as_secs_f64() * 1000.0),
+            );
+            ledger_file_written = Some(path.to_owned());
+        }
+    }
     let pairing_trend_started = Instant::now();
     let pairing_trend_value = serde_json::to_value(&diagnostics.pairing_trend)
         .map_err(|error| format!("pairing trend serialization: {error}"))?;
@@ -959,7 +1054,10 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
         candidate_totals: candidate_result.totals,
         status,
         learning,
+        ledger_learned: learning_ran,
         ledger: ledger_output.or(ledger_value),
+        ledger_file: ledger_file_written,
+        ledger_source: ledger_file.as_ref().map(|_| "file".to_owned()),
         feed_integrity: Value::Object(feed_integrity),
         stale_price_state: Value::Object(stale_state),
         coverage_budget: diagnostics.coverage_budget_value(),

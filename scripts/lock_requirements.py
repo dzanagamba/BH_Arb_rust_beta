@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the resolved dependency locks from the requirement manifests.
 
-`requirements.txt` pins the eight direct runtime packages; `requirements.lock`
+`requirements.txt` pins the direct runtime packages; `requirements.lock`
 pins the whole runtime set those resolve to, transitives included. A checkout,
 CI installs and the SBOM all use the lock, so a build cannot silently pick
 up a different `starlette` than the one that was tested.

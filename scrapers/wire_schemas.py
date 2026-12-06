@@ -19,7 +19,7 @@ books follow, one per session:
    coercion.  ``extra="allow"`` means an added field does not break a book.
 2. Keep an explicit allow-list of the keys the parser consumes.  Any other key
    is counted in ``bh_wire_unknown_keys_total`` and logged, never fatal.
-3. Validate immediately after ``response.json()`` and raise
+3. Validate immediately after decoding the body (``response_json``) and raise
    ``ScrapeError(ScrapeKind.SCHEMA_DRIFT)`` on failure.  The adapter already
    re-raises ``ScrapeError``, so the book drops out of the scan (fail closed)
    instead of contributing zero legs as if the feed were merely empty.
@@ -184,6 +184,18 @@ def _record_unknown_keys(counts: Counter[str], *, book: str) -> None:
     logger.info(
         "[%s] unknown wire keys (kept, not fatal): %s", book, dict(counts)
     )
+
+
+def record_unknown_keys(pairs: Any, *, book: str) -> None:
+    """Publish ``(level.key, count)`` pairs counted elsewhere (the native decoder).
+
+    The same metric and log line as the Python validators, in the order the
+    pairs were counted.
+    """
+    counts: Counter[str] = Counter()
+    for path, count in pairs:
+        counts[str(path)] += int(count)
+    _record_unknown_keys(counts, book=book)
 
 
 def _drift_message(label: str, exc: ValidationError) -> str:

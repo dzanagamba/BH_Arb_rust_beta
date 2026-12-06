@@ -229,6 +229,21 @@ alert_manager: AlertManager = configured_alert_manager()
 # FastAPI (422 on anything else) instead of silently falling back to prematch.
 ScanMode = Literal["prematch", "live"]
 
+# Live (in-play) matches were removed from the app (2026-12): no endpoint,
+# scheduler or dashboard control starts a live scan, checks live links or
+# serves a live cache any more. Only prematch (upcoming) matches are scraped,
+# priced and shown. The engine still takes a `mode` so the prematch path is
+# unchanged; "live" is refused at every entry point with this message.
+LIVE_REMOVED_DETAIL = (
+    "Live (in-play) matches were removed; only prematch matches are scanned"
+)
+
+
+def _refuse_live(mode: str) -> None:
+    """Refuse a request that names the removed live feed (HTTP 400)."""
+    if mode == "live":
+        raise HTTPException(status_code=400, detail=LIVE_REMOVED_DETAIL)
+
 
 def _require_api_key(
     request: Request,
@@ -2827,6 +2842,7 @@ async def _rust_post_scrape(
     status = scrape_state.status
     async with _rust_post_scrape_lock():
         clock.mark("rust_wait")
+        output: dict[str, Any] | None = None
         try:
             # Payload construction dumps every listing; it belongs off the loop.
             payload, snapshot = await asyncio.to_thread(
@@ -2844,6 +2860,7 @@ async def _rust_post_scrape(
             # validate into the server's types is a core failure, applied nowhere.
             product = await asyncio.to_thread(rust_engine.decode_output, mode, output)
         except Exception as exc:  # noqa: BLE001 — no Rust output has been applied yet
+            rust_engine.discard_ledger_file(output)
             logger.error("Rust post-scrape core failed: %s", exc, exc_info=True)
             raise _RustCoreFailure(str(exc)) from exc
         clock.mark("rust")
@@ -4016,11 +4033,11 @@ def _load_cache() -> None:
     _load_feed_integrity()
     _load_coverage_budget()
     _load_scan_cost()
+    # Only the prematch cache is restored: live matches were removed, so a
+    # leftover live cache file is never served again.
     for mode, cache_file, state_fields in (
         ("prematch", _PREMATCH_CACHE_FILE,
          (scan_status, cached_surebets, cached_matches, cached_match_groups_report)),
-        ("live", _LIVE_CACHE_FILE,
-         (live_status, cached_live_surebets, cached_live_matches, cached_live_match_groups_report)),
     ):
         status, surebets_cache, matches_cache, report_cache = state_fields
         try:
@@ -4212,6 +4229,10 @@ async def start_scan_if_idle(mode: str) -> bool:
     set under the per-mode lock, so a manual trigger and a scheduler tick cannot
     both claim the same feed.
     """
+    if mode == "live":
+        # Live matches were removed; a stale caller (old scheduler config,
+        # old dashboard) can never start an in-play scan.
+        return False
     status = _state_for(mode).status
     mode_lock = _lock_for(mode)
     if maintenance_running() or mode_lock.locked() or status.is_scanning:
@@ -4231,9 +4252,10 @@ async def trigger_scan(
     run_mode: str = "advisory",
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any]:
-    """Trigger a scan (mode=prematch|live). Every scan is advisory."""
-    if mode not in ("prematch", "live"):
-        raise HTTPException(status_code=400, detail="mode must be 'prematch' or 'live'")
+    """Trigger a prematch scan. Every scan is advisory; live was removed."""
+    _refuse_live(mode)
+    if mode != "prematch":
+        raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     if run_mode != "advisory":
         # M11-7: the two non-advisory runs are gone; an old client still names one.
         raise HTTPException(
@@ -4522,7 +4544,8 @@ async def health() -> dict[str, Any]:
         "scheduler": {
             "prematch_minutes": prematch_schedule_minutes(),
             "prematch_source": "dashboard" if _schedule_override is not None else "env",
-            "live_minutes": AUTO_SCAN_LIVE_MINUTES,
+            # Live matches were removed: no live loop runs whatever .env says.
+            "live_minutes": 0,
             # SR2-6: one circuit breaker per (mode, book). `state` is closed,
             # open or half_open; an open breaker skips the book on scheduled
             # scans until `cooldown_remaining_seconds` reaches zero, then one
@@ -5067,9 +5090,10 @@ async def verify_surebet(
     on a proven link is verified here too, and only `verified` groups are ever
     priced.
     """
-    if req.mode not in ("prematch", "live"):
-        raise HTTPException(status_code=400, detail="mode must be 'prematch' or 'live'")
-    is_live = req.mode == "live"
+    _refuse_live(req.mode)
+    if req.mode != "prematch":
+        raise HTTPException(status_code=400, detail="mode must be 'prematch'")
+    is_live = False
     surebets_cache = _state_for(req.mode).surebets
     target = next((s for s in surebets_cache if s.get("id") == req.surebet_id), None)
     if not target:
@@ -5311,8 +5335,9 @@ async def check_surebet_links(
     """
     from server.leg_link_check import build_targets, report_for, skip_reason
 
-    if mode not in ("prematch", "live"):
-        raise HTTPException(status_code=400, detail="mode must be 'prematch' or 'live'")
+    _refuse_live(mode)
+    if mode != "prematch":
+        raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     target = next(
         (s for s in _state_for(mode).surebets if str(s.get("id") or "") == surebet_id),
         None,
@@ -5482,8 +5507,9 @@ async def verify_links(
     bookmaker = bookmaker.strip()
     if bookmaker not in BOOKMAKERS:
         raise HTTPException(status_code=404, detail=f"Unknown bookmaker: {bookmaker}")
-    if mode not in ("prematch", "live"):
-        raise HTTPException(status_code=400, detail="mode must be 'prematch' or 'live'")
+    _refuse_live(mode)
+    if mode != "prematch":
+        raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     if limit < 1:
         raise HTTPException(status_code=400, detail="limit must be at least 1")
     if offset < 0:
