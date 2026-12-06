@@ -100,16 +100,18 @@ def test_every_tab_exposes_its_state_and_panel():
         assert f'data-tab="{tab}"' in HTML
         tabs += 1
     assert tabs == 6
-    # Six view tabs plus the two feed-mode tabs in the top bar.
-    assert HTML.count('role="tab"') == 8
-    assert HTML.count("aria-selected=") >= 8
-    assert HTML.count("aria-controls=") >= 9
+    # Six view tabs plus the one feed-mode tab (Upcoming) in the top bar; the
+    # Live tab was removed with live matches.
+    assert HTML.count('role="tab"') == 7
+    assert HTML.count("aria-selected=") >= 7
+    assert HTML.count("aria-controls=") >= 8
     assert HTML.count('role="tabpanel"') == 6
 
 
 def test_the_feed_mode_tabs_control_their_panel_with_a_roving_tabindex():
     """The top-bar tabs had aria-selected but no aria-controls or roving tabindex."""
-    for mode, tabindex in (("prematch", "0"), ("live", "-1")):
+    assert 'id="mode-live"' not in HTML, "live matches were removed"
+    for mode, tabindex in (("prematch", "0"),):
         tag = re.search(rf'<button[^>]*id="mode-{mode}"[^>]*>', HTML, re.S)
         assert tag is not None, mode
         assert 'aria-controls="surebets-panel"' in tag.group(0), mode

@@ -21,7 +21,6 @@ from fastapi.staticfiles import StaticFiles
 
 from config.settings import (
     APP_VERSION,
-    AUTO_SCAN_LIVE_MINUTES,
     CORS_ORIGINS,
     MAINTENANCE_ENABLED,
 )
@@ -71,15 +70,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     tasks: list[asyncio.Task] = []
     # M12-6: the prematch loop always runs, reading its interval through the
     # api each turn, so the dashboard can switch it on and off without a
-    # restart. The live loop keeps its `.env`-only constant and starts only
-    # when it is positive ("no faster live polling without a push feed").
+    # restart. Live (in-play) matches were removed, so no live loop starts,
+    # whatever AUTO_SCAN_LIVE_MINUTES says.
     tasks.append(
         asyncio.create_task(scan_loop("prematch", api_module.prematch_schedule_minutes))
     )
-    if AUTO_SCAN_LIVE_MINUTES > 0:
-        tasks.append(
-            asyncio.create_task(scan_loop("live", lambda: AUTO_SCAN_LIVE_MINUTES))
-        )
     if MAINTENANCE_ENABLED:
         tasks.append(asyncio.create_task(maintenance_loop()))
     try:

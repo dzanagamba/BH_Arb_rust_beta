@@ -108,7 +108,7 @@ ALLOWED_TAGS = {"strong", "em", "br"}
 # operator already reads, and every other tab reads it too, so it is pinned
 # rather than trusted.
 HEALTH_BAR_LINE = (
-    "tr('Health — Prematch {prematch} | Live {live} | TTL {ttl}s | {pairing}'"
+    "tr('Health — Prematch {prematch} | TTL {ttl}s | {pairing}'"
 )
 
 client = TestClient(app)
