@@ -13,12 +13,30 @@ import json
 import logging
 import os
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+_orjson: Any
+try:  # orjson parses the core's output ~40 % faster; stdlib json is the fallback.
+    import orjson as _orjson
+except ImportError:  # pragma: no cover - exercised only without the wheel
+    _orjson = None
+
+
+def _loads(data: bytes) -> Any:
+    """Parse the core's stdout.
+
+    serde_json writes strict JSON (no NaN, no integers past 64 bits), which is
+    exactly what orjson accepts, so both parsers return the same values.
+    """
+    if _orjson is not None:
+        return _orjson.loads(data)
+    return json.loads(data)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -113,7 +131,16 @@ def build_payload(
     unmapped_before: tuple[dict[str, int], dict[str, int]],
     integrity_now: datetime | None = None,
     pricing_now: datetime | None = None,
+    ledger_by_file: bool = False,
 ) -> Prepared:
+    """Build the Rust envelope.
+
+    With ``ledger_by_file`` the mapping ledger (the largest part of both the
+    envelope and the product) never crosses the pipe: the core reads the file
+    itself and writes the learned ledger to a temporary file that
+    `_apply_ledger` renames into place. Without it the ledger is inlined, which
+    keeps a captured envelope self-contained for the parity harnesses.
+    """
     from config import settings
     from engine import market_registry, matcher
     from server import api
@@ -130,7 +157,9 @@ def build_payload(
             if isinstance(entries, dict)
         }
     state: dict[str, Any] = {
-        "mapping_evidence": read_json(matcher.MAPPING_EVIDENCE_FILE),
+        "mapping_evidence": None
+        if ledger_by_file
+        else read_json(matcher.MAPPING_EVIDENCE_FILE),
         "deep_link_verifications": deep_links or None,
         "feed_integrity": api._feed_integrity,
         "stale_price_state": {
@@ -210,6 +239,8 @@ def build_payload(
         payload["integrity_now"] = integrity_now.isoformat()
     if pricing_now is not None:
         payload["pricing_now"] = pricing_now.isoformat()
+    if ledger_by_file:
+        payload["ledger_file"] = os.path.abspath(matcher.MAPPING_EVIDENCE_FILE)
     return Prepared(payload=payload, matches_json=_matches_json(matches))
 
 
@@ -261,6 +292,7 @@ def prepare(
         unmapped_before=unmapped_before,
         integrity_now=integrity_now,
         pricing_now=pricing_now,
+        ledger_by_file=True,
     )
     bets = {
         str(bet.get("id")): bet
@@ -313,31 +345,83 @@ def decode_output(mode: str, output: dict[str, Any]) -> Product:
     )
 
 
+def _ledger_temp(ledger_file: str) -> str:
+    """A temporary file next to the ledger for the core to write into.
+
+    Same directory and the same prefix `atomic_write_json` uses, so the
+    `os.replace` in `_apply_ledger` is a same-filesystem rename.
+    """
+    directory = os.path.dirname(ledger_file) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, path = tempfile.mkstemp(prefix=".mapping_evidence.", suffix=".tmp", dir=directory)
+    os.close(fd)
+    return path
+
+
+def _unlink_quietly(path: Any) -> None:
+    if not isinstance(path, str) or not path:
+        return
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    except OSError as exc:  # pragma: no cover - permissions/locking edge
+        logger.warning("Could not remove Rust ledger temp file %s: %s", path, exc)
+
+
+def discard_ledger_file(output: dict[str, Any] | None) -> None:
+    """Remove a learned-ledger temp file that will not be applied."""
+    if isinstance(output, dict):
+        _unlink_quietly(output.get("ledger_file"))
+
+
 def run_pipeline(payload: Prepared | dict[str, Any], *, timeout: float = 300.0) -> dict[str, Any]:
     binary = binary_path()
-    data = (
-        payload.render()
-        if isinstance(payload, Prepared)
-        else json.dumps(
-            payload, ensure_ascii=False, separators=(",", ":")
-        ).encode("utf-8")
-    )
-    completed = subprocess.run(
-        [str(binary), "--root", str(REPO_ROOT)],
-        input=data,
-        capture_output=True,
-        cwd=REPO_ROOT,
-        timeout=timeout,
-        check=False,
-    )
-    if completed.returncode != 0:
-        raise RuntimeError(
-            "Rust post-scrape core exited "
-            f"{completed.returncode}: {completed.stderr[-2000:].decode('utf-8', 'replace')}"
+    ledger_out: str | None = None
+    if isinstance(payload, Prepared):
+        if payload.payload.get("ledger_file"):
+            ledger_out = _ledger_temp(str(payload.payload["ledger_file"]))
+            payload.payload["ledger_out"] = ledger_out
+        try:
+            data = payload.render()
+        finally:
+            payload.payload.pop("ledger_out", None)
+    else:
+        data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    try:
+        completed = subprocess.run(
+            [str(binary), "--root", str(REPO_ROOT)],
+            input=data,
+            capture_output=True,
+            cwd=REPO_ROOT,
+            timeout=timeout,
+            check=False,
         )
-    output = json.loads(completed.stdout)
-    if output.get("schema") != 1:
-        raise RuntimeError("Rust post-scrape core returned an unsupported schema")
+        del data
+        if completed.returncode != 0:
+            raise RuntimeError(
+                "Rust post-scrape core exited "
+                f"{completed.returncode}: {completed.stderr[-2000:].decode('utf-8', 'replace')}"
+            )
+        output = _loads(completed.stdout)
+        if output.get("schema") != 1:
+            raise RuntimeError("Rust post-scrape core returned an unsupported schema")
+        if ledger_out is not None:
+            # A binary built before the file handoff ignores `ledger_file` and
+            # runs with no ledger at all; its product must never be applied.
+            if output.get("ledger_source") != "file" or output.get("ledger") is not None:
+                raise RuntimeError(
+                    "Rust post-scrape core does not support the ledger file handoff; "
+                    "rebuild it (cargo build --release --locked --bin bh-arb-rust)"
+                )
+            if output.get("ledger_file") not in (None, ledger_out):
+                raise RuntimeError("Rust post-scrape core wrote the ledger to an unexpected path")
+    except BaseException:
+        _unlink_quietly(ledger_out)
+        raise
+    if ledger_out is not None and output.get("ledger_file") != ledger_out:
+        # Learning did not run: the core wrote nothing and the temp is empty.
+        _unlink_quietly(ledger_out)
     return output
 
 
@@ -430,6 +514,21 @@ def apply_payload(
     snapshot. The caller serialises snapshot -> run -> apply across modes
     (`server.api._rust_post_scrape_lock`).
     """
+    try:
+        return _apply_payload(mode, output, product=product, snapshot=snapshot)
+    finally:
+        # A learned ledger that was not renamed into place (no learning
+        # report, a racing writer, or an apply error) must not be left behind.
+        discard_ledger_file(output)
+
+
+def _apply_payload(
+    mode: str,
+    output: dict[str, Any],
+    *,
+    product: Product | None,
+    snapshot: Snapshot | None,
+) -> datetime:
     from server import api
 
     if product is None:
@@ -496,7 +595,12 @@ def apply_payload(
     if learning:
         # Learning ran (Python leaves the report untouched when it does not).
         api.last_learning_report = learning
-        _apply_ledger(output.get("ledger"), snapshot, state.status)
+        _apply_ledger(
+            output.get("ledger"),
+            snapshot,
+            state.status,
+            ledger_file=output.get("ledger_file"),
+        )
 
     # Python owns the deep-link store: prune this mode's expired proofs from
     # the live store under its lock (a proof recorded during the run stays),
@@ -514,7 +618,9 @@ def apply_payload(
     return finished
 
 
-def _apply_ledger(ledger: Any, snapshot: Snapshot, status: Any) -> None:
+def _apply_ledger(
+    ledger: Any, snapshot: Snapshot, status: Any, *, ledger_file: Any = None
+) -> None:
     """Write the learned ledger only over the version Rust learned from.
 
     Another writer (the other feed's Python fallback, maintenance, an operator
@@ -522,11 +628,16 @@ def _apply_ledger(ledger: Any, snapshot: Snapshot, status: Any) -> None:
     would revert it, so the write is skipped and the scan says so: this
     scan's learning is lost (it is re-learned next scan), never someone
     else's. Fail safe in the direction of fewer mappings.
+
+    ``ledger_file`` is the core's fsynced temporary file (the file handoff);
+    it replaces the ledger by rename under the same check, so the ledger is
+    never parsed or re-encoded in Python.
     """
     from engine import matcher
     from server.json_store import atomic_write_json
 
-    if not isinstance(ledger, dict):
+    by_file = isinstance(ledger_file, str) and bool(ledger_file)
+    if not by_file and not isinstance(ledger, dict):
         return
     if ledger_stamp() != snapshot.ledger_stamp:
         message = (
@@ -535,6 +646,9 @@ def _apply_ledger(ledger: Any, snapshot: Snapshot, status: Any) -> None:
         )
         logger.warning(message)
         status.notes.append(message)
+        return
+    if by_file:
+        os.replace(ledger_file, matcher.MAPPING_EVIDENCE_FILE)
         return
     atomic_write_json(
         matcher.MAPPING_EVIDENCE_FILE,

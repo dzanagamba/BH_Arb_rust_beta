@@ -727,6 +727,109 @@ scrape time is its sequential request chain, not parsing: about 0.4 s of its
 30 s comes back. The per-request timing in the scan cost report
 (`docs/SCAN_COST.md`, `timing`) measures the real effect on the next scan.
 
+
+## Handoff cost: the ledger moves by file
+
+The server's Rust scan pays for more than the core.  Python encodes the
+envelope, pipes it, parses the product and writes the ledger back, and on a
+large ledger that costs more than the core itself.  `scripts/bench_handoff.py`
+times those steps the way `server/rust_engine.py` takes them.  No operator
+cache is committed, so `scripts/build_synthetic_corpus.py` builds the corpus
+from the committed replay fixture: 80 disjoint slates (6,320 listings) run
+through 16 scans with state fed back, ending at a 92 MB envelope with 16,002
+ledger claims.  The real corpus above had 115 MB and 19,488 claims.
+
+The mapping ledger was about 64 % of the envelope (59 MB) and 53 % of the
+product (62 MB).  It crossed the boundary four times per scan: Python parsed
+the file, encoded it into the envelope, parsed it back from the product and
+wrote it again.
+
+What changed:
+
+- **Ledger by file.** `prepare` now sends `ledger_file` (the ledger's path)
+  instead of `state.mapping_evidence`, and `run_pipeline` adds `ledger_out`,
+  a temporary file next to the ledger.  The core reads the file (a missing
+  file means no ledger, as `read_json` treats it).  When learning runs, the
+  core writes the learned ledger to `ledger_out` and fsyncs it.
+  `_apply_ledger` renames that file into place with `os.replace`, under the
+  unchanged compare-and-swap on the ledger's stamp.  If another writer saved
+  the ledger in the meantime, the rename is skipped and the scan notes it, as
+  before.  Python never parses or encodes the ledger.  An unused temp file is
+  removed on every path: no learning, a lost race, a core failure, a decode
+  failure or an apply error.
+- **Fail closed on the new inputs.** A ledger file the strict parser refuses
+  (for example `NaN`, which Python's `json` accepts) fails the core, and the
+  scan takes the Python fallback; the core never learns over an empty ledger.
+  A binary built before this change ignores `ledger_file` and would run with
+  no ledger.  It returns no `ledger_source: "file"`, so `run_pipeline` refuses
+  its product and says to rebuild the binary.
+- **`orjson` parses the product.** serde_json writes strict JSON (no NaN, no
+  integers past 64 bits), so `orjson.loads` returns the same values as
+  `json.loads`, about 40 % faster on the remaining 55 MB.  Encoding stays on
+  stdlib `json`: `orjson.dumps` would turn a NaN setting into `null` where
+  today it fails the core, and the encode is small once the ledger is gone.
+- **The inline contract is unchanged.** `build_payload` still inlines the
+  ledger by default, so the shadow capture and every parity harness keep a
+  self-contained envelope.  The two new output keys (`ledger_file`,
+  `ledger_source`) appear only when the input named a `ledger_file`.
+  New `timings` keys: `ledger.read` (outside `total`, like `stdin.parse`) and
+  `ledger.write`.
+
+Medians of 9 runs plus a warmup, alternating paths, on a 4-core cloud VM.
+`inline` is the old path and `file` the new one, with the same binary:
+
+| step | inline (ms) | file (ms) |
+|---|---:|---:|
+| Python reads the ledger | 948.6 | 0.0 |
+| Python encodes the envelope (match JSON pre-encoded on both paths) | 738.0 | 111.5 |
+| subprocess (spawn, Rust parse, core, write) | 4,773.6 | 4,432.5 |
+| — Rust stdin parse | 869.4 | 244.9 |
+| — Rust ledger file read | — | 458.1 |
+| — Rust stdout write | 402.5 | 166.0 |
+| — Rust ledger file write | — | 284.2 |
+| — core (`total` minus `ledger.write`) | 2,971.0 | 2,994.1 |
+| Python parses the product | 1,576.0 | 439.9 |
+| Python writes the ledger | 620.0 | 27.2 |
+| **total** | **8,623.2** | **4,969.2** |
+| envelope / product size | 92.2 / 117.7 MB | 33.4 / 55.1 MB |
+
+The handoff plus core falls by 3.65 s (42 %); the handoff alone (total
+minus the core) falls from 5.65 s to 1.98 s.  An earlier pass on the same
+corpus read 7,916.7 → 4,724.9 ms.  On the Rust side the ledger costs the same
+whether it comes from stdin or a file; all of the saving is Python work that
+no longer happens.
+
+Options measured and not taken:
+
+- **MessagePack.** On the product without the ledger, `msgpack.unpackb`
+  (329 ms) is no faster than `orjson.loads` (330 ms).  Python object creation
+  dominates, not the parser.  Changing the wire format would cost a second
+  serde path and the readable envelope the harnesses diff, for no gain.
+- **A persistent worker process.** Spawning the binary costs 2.7 ms and its
+  config load 2 ms on this VM (more on Windows, still milliseconds) against a
+  multi-second run.  A worker that also kept state between scans
+  would have to prove its cache matches the files and stores other writers
+  change, which is the race `_apply_ledger` guards against today.
+- **A PyO3 module.** It would save the pipe copy (a few hundred ms at most),
+  but the product still has to become Python objects.  It would also add a
+  maturin build to every operator install, including Windows, and an
+  in-process crash would take the server down instead of falling back to
+  Python.
+
+Next steps worth measuring: the product's `matches` array (29 MB) becomes
+Python dicts only to be served and cached as JSON again, so keeping it as raw
+JSON bytes would remove most of the remaining parse.  The core's `ledger`
+phase (≈450 ms) builds an intermediate `Value` that a direct serializer could
+skip, the option phase 5 left out.
+
+Reproduce:
+
+```bash
+cargo build --release --locked --bin bh-arb-rust
+.venv/bin/python scripts/build_synthetic_corpus.py --out /tmp/bh-arb-synth --copies 80 --scans 16
+.venv/bin/python scripts/bench_handoff.py /tmp/bh-arb-synth/post-scrape-input.json --runs 9
+```
+
 ## False-merge replay
 
 Python remains the sanctioned oracle. The Rust counterpart applies the same
@@ -748,7 +851,9 @@ missing-declaration and unchanged-threshold invariants.
 
 Python owns all file and SQLite writes. `server/rust_engine.py` snapshots the
 post-scrape input, invokes the binary and applies its canonical output to the
-existing API state.
+existing API state. The one file the core touches is a temporary ledger file
+Python names and then renames into place (see "Handoff cost" above). The
+core reads the mapping ledger from its file itself.
 
 ```bash
 cargo build --release --locked --bin bh-arb-rust   # then just ./start.sh

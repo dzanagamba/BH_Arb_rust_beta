@@ -2842,6 +2842,7 @@ async def _rust_post_scrape(
     status = scrape_state.status
     async with _rust_post_scrape_lock():
         clock.mark("rust_wait")
+        output: dict[str, Any] | None = None
         try:
             # Payload construction dumps every listing; it belongs off the loop.
             payload, snapshot = await asyncio.to_thread(
@@ -2859,6 +2860,7 @@ async def _rust_post_scrape(
             # validate into the server's types is a core failure, applied nowhere.
             product = await asyncio.to_thread(rust_engine.decode_output, mode, output)
         except Exception as exc:  # noqa: BLE001 — no Rust output has been applied yet
+            rust_engine.discard_ledger_file(output)
             logger.error("Rust post-scrape core failed: %s", exc, exc_info=True)
             raise _RustCoreFailure(str(exc)) from exc
         clock.mark("rust")

@@ -5,4 +5,5 @@ pydantic==2.13.4
 rapidfuzz==3.14.5
 httpx==0.28.1
 python-dotenv==1.2.2
+orjson==3.13.0  # parses the Rust core's output (server/rust_engine.py); stdlib json is the fallback
 tzdata==2026.5  # time-zone database for zoneinfo (absent on Windows)
