@@ -84,6 +84,48 @@ def _finalize(entry: dict[str, Any]) -> None:
     )
 
 
+# Per-request timing keys a book record may carry under ``timing``. Summed
+# over the window; ``max_request_seconds`` keeps the window's maximum instead.
+TIMING_SUM_KEYS = (
+    "limiter_wait_seconds",
+    "request_seconds",
+    "timed_requests",
+    "parse_wait_seconds",
+    "parse_seconds",
+    "parses",
+)
+
+
+def _add_timing(bucket: dict[str, Any], record: dict[str, Any]) -> None:
+    """Fold one record's timing split into the bucket (older records have none)."""
+    timing = record.get("timing")
+    if not isinstance(timing, dict):
+        return
+    target = bucket.get("timing")
+    if target is None:
+        target = {key: 0.0 for key in TIMING_SUM_KEYS}
+        target["max_request_seconds"] = 0.0
+        target["scans"] = 0
+        bucket["timing"] = target
+    target["scans"] += 1
+    for key in TIMING_SUM_KEYS:
+        target[key] += float(timing.get(key) or 0.0)
+    target["max_request_seconds"] = max(
+        target["max_request_seconds"], float(timing.get("max_request_seconds") or 0.0)
+    )
+
+
+def _round_timing(bucket: dict[str, Any]) -> None:
+    timing = bucket.get("timing")
+    if timing is None:
+        return
+    for key, value in timing.items():
+        if key in ("timed_requests", "parses", "scans"):
+            timing[key] = int(value)
+        else:
+            timing[key] = round(float(value), 3)
+
+
 def _empty_bucket() -> dict[str, Any]:
     return {
         "scans": 0,
@@ -102,6 +144,7 @@ def _empty_bucket() -> dict[str, Any]:
         "matches": 0,
         "markets": 0,
         "missing": [],
+        "timing": None,
     }
 
 
@@ -170,12 +213,14 @@ def aggregate(
             _add(bucket, record, "bytes", "bytes_measured")
             bucket["matches"] += int(record.get("matches") or 0)
             bucket["markets"] += int(record.get("markets") or 0)
+            _add_timing(bucket, record)
             for reason in record.get("missing") or []:
                 if reason not in bucket["missing"]:
                     bucket["missing"].append(str(reason))
 
     for bucket in per_book.values():
         _finalize(bucket)
+        _round_timing(bucket)
 
     totals = _empty_bucket()
     for bucket in per_book.values():
