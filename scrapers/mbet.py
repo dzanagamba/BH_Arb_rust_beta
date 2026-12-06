@@ -19,7 +19,13 @@ from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import fetch_pages, offload
-from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, spec_resolver
+from scrapers.common import (
+    half_ou_from_ranges,
+    not_json_error,
+    parse_dt,
+    response_json,
+    spec_resolver,
+)
 from scrapers.cost import note_parse_skip
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
@@ -588,7 +594,7 @@ def _decode_page(resp: Any, offset: int) -> list:
     the unmapped counters) is locked.
     """
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error("mbet", f"page at offset {offset}", exc) from exc
     # SR4-3e: validate the envelope and every event's odds map before the

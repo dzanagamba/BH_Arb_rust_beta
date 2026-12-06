@@ -16,7 +16,7 @@ from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import offload
-from scrapers.common import not_json_error, parse_dt, spec_resolver
+from scrapers.common import not_json_error, parse_dt, response_json, spec_resolver
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
@@ -191,7 +191,7 @@ def _desk_candidate(event: dict, live: bool) -> bool:
 def _decode_offers(response: Any) -> list[dict]:
     """One full-offer batch: JSON, fingerprint, schema (SR11-2 worker thread)."""
     try:
-        payload = response.json()
+        payload = response_json(response)
     except ValueError as exc:
         raise not_json_error("betole", "full-offer batch", exc) from exc
     # SR4-3d: validate the raw rows before they can reach the parser.
@@ -203,7 +203,7 @@ def _decode_offers(response: Any) -> list[dict]:
 def _decode_desk(response: Any, offset: int) -> list:
     """One desk page: JSON, fingerprint, schema (SR11-2 worker thread)."""
     try:
-        data = response.json()
+        data = response_json(response)
     except ValueError as exc:
         raise not_json_error("betole", f"desk page at offset {offset}", exc) from exc
     # SR4-4: alert on a raw-shape change; alert only.

@@ -35,7 +35,7 @@ from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import offload
-from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt
+from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, response_json
 from scrapers.cost import record_list_walk
 from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
@@ -610,7 +610,7 @@ def _synthesize_event(match: dict, kodds: dict, meta: dict) -> dict | None:
 def _decode_list_page(resp: Any, offset: int) -> dict:
     """One ``betOffer2`` page: JSON, fingerprint, wire schema (SR11-2)."""
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, f"betOffer2 offset {offset}", exc) from exc
     observe(BOOKMAKER_ID, "betoffer2", payload)
@@ -621,7 +621,7 @@ def _decode_list_page(resp: Any, offset: int) -> dict:
 def _decode_catalog(resp: Any) -> dict:
     """The ``getAllGames`` catalog: JSON, fingerprint, wire schema."""
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, "getAllGames catalog", exc) from exc
     observe(BOOKMAKER_ID, "allgames", payload)
@@ -637,7 +637,7 @@ def _decode_odds_batch(resp: Any, endpoint: str) -> list:
     structural baseline.
     """
     try:
-        payload = resp.json()
+        payload = response_json(resp)
     except ValueError as exc:
         raise not_json_error(BOOKMAKER_ID, f"getBettingOdds {endpoint}", exc) from exc
     observe(BOOKMAKER_ID, endpoint, payload)

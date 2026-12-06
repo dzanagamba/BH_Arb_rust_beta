@@ -8,12 +8,15 @@ outcome normalization and datetime parsing consistent across bookmakers.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
+
+import pydantic_core
 
 from engine.ah_labels import ah_label as ah_label
 from engine.ah_labels import ah_line_fmt as ah_line_fmt
@@ -200,6 +203,37 @@ def not_json_error(bookmaker: str, what: str, exc: Exception) -> ScrapeError:
     from scrapers.errors import ScrapeError, ScrapeKind
 
     return ScrapeError(ScrapeKind.SCHEMA_DRIFT, f"{bookmaker} {what} is not JSON: {exc}")
+
+
+def loads_json(body: bytes | bytearray | str) -> Any:
+    """Decode a JSON body: pydantic-core's parser first, the stdlib as referee.
+
+    ``pydantic_core.from_json`` (jiter, already installed with pydantic) parses
+    a book's payload 1.3-1.5x faster than ``json.loads``
+    (``scripts/bench_wire_decode.py``) and keeps every value exact, integers
+    wider than 64 bits included. (orjson is faster still, but silently turns
+    such an integer into a float, so it was not used.) On anything it refuses
+    (a byte-order mark, a UTF-16 body, plain garbage) the stdlib decodes it
+    instead, so the result, and the ``ValueError`` an adapter turns into
+    ``not_json_error``, are exactly what ``json.loads`` gives.
+    """
+    try:
+        return pydantic_core.from_json(body)
+    except ValueError:
+        return json.loads(body)
+
+
+def response_json(response: Any) -> Any:
+    """``response.json()``, decoded with :func:`loads_json`.
+
+    httpx's ``Response.json()`` is ``json.loads(response.content)``; this
+    reads the same bytes. A response object without a byte body (a test
+    double that only implements ``json()``) keeps its own ``json()``.
+    """
+    body = getattr(response, "content", None)
+    if isinstance(body, (bytes, bytearray)):
+        return loads_json(body)
+    return response.json()
 
 
 def betradar_id(*values: object) -> str:

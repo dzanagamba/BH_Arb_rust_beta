@@ -44,6 +44,7 @@ from scrapers.common import (
     not_json_error,
     parse_dt,
     qualify_league,
+    response_json,
 )
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
@@ -460,7 +461,7 @@ class MaxBetScraper:
                     client, f"{MATCHES_API}?{urlencode(params)}", headers=self.headers
                 )
                 try:
-                    events = response.json()
+                    events = response_json(response)
                 except ValueError as exc:
                     raise not_json_error(BOOKMAKER_ID, "matches response", exc) from exc
                 # SR4-3j: the bare event list and every match's odds[] are

@@ -53,6 +53,7 @@ from scrapers.common import (
     not_json_error,
     parse_dt,
     qualify_league,
+    response_json,
     spec_resolver,
 )
 from scrapers.errors import ScrapeError, ScrapeKind
@@ -297,11 +298,11 @@ class FormulaScraper:
                 client, EVENTS_API, params=event_params, headers=self.headers
             )
         try:
-            meta_body = meta_resp.json()
+            meta_body = response_json(meta_resp)
         except ValueError as exc:
             raise not_json_error(BOOKMAKER_ID, "meta response", exc) from exc
         try:
-            events_body = events_resp.json()
+            events_body = response_json(events_resp)
         except ValueError as exc:
             raise not_json_error(BOOKMAKER_ID, "events response", exc) from exc
         observe(BOOKMAKER_ID, "meta", meta_body)
