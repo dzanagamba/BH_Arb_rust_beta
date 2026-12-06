@@ -29,6 +29,7 @@ from scrapers.common import (
     parse_nsoft_live_bets,
     parse_teams_from_name,
     prefixed_betradar_id,
+    response_json,
 )
 from scrapers.cost import note_parse_skip
 from scrapers.errors import ScrapeError, classify_exception
@@ -168,7 +169,7 @@ class MDShopScraper:
         # coerce it. A renamed price field or a string price is
         # schema drift, and the book drops out as a whole.
         try:
-            data = response.json()
+            data = response_json(response)
         except ValueError as exc:
             raise not_json_error(BOOKMAKER_ID, "response", exc) from exc
         # SR4-4: alert if the raw shape moves outside the fields

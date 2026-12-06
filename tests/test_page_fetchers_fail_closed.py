@@ -39,10 +39,12 @@ def _install_quiet_policy(monkeypatch, book: str, mode: str = "prematch") -> Non
 class _FakeResponse:
     status_code = 200
     headers: dict[str, str] = {}
-    content = b"{}"
 
     def __init__(self, payload: Any) -> None:
         self._payload = payload
+        # The adapters decode ``content`` (scrapers.common.response_json), so
+        # the body bytes must be the payload, as on a real response.
+        self.content = json.dumps(payload).encode("utf-8")
 
     def json(self) -> Any:
         return self._payload

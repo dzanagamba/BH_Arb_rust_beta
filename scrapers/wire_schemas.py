@@ -19,7 +19,7 @@ books follow, one per session:
    coercion.  ``extra="allow"`` means an added field does not break a book.
 2. Keep an explicit allow-list of the keys the parser consumes.  Any other key
    is counted in ``bh_wire_unknown_keys_total`` and logged, never fatal.
-3. Validate immediately after ``response.json()`` and raise
+3. Validate immediately after decoding the body (``response_json``) and raise
    ``ScrapeError(ScrapeKind.SCHEMA_DRIFT)`` on failure.  The adapter already
    re-raises ``ScrapeError``, so the book drops out of the scan (fail closed)
    instead of contributing zero legs as if the feed were merely empty.

@@ -28,7 +28,6 @@ Live:
 """
 
 import asyncio
-import json
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -41,6 +40,7 @@ from scrapers.common import (
     betradar_id,
     half_line,
     half_ou_markets,
+    loads_json,
     not_json_error,
     qualify_league,
     spec_resolver,
@@ -75,7 +75,7 @@ def _json_body(resp: Any, label: str) -> Any | None:
         logger.info("[%s] %s answered an empty body (no rows)", BOOKMAKER_ID, label)
         return None
     try:
-        return json.loads(body)
+        return loads_json(body)
     except ValueError as exc:
         content_type = str(resp.headers.get("content-type") or "").lower()
         if "text/html" in content_type or body.lstrip().startswith(b"<"):

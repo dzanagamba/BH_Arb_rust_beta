@@ -22,9 +22,11 @@ from scrapers.base import offload
 from scrapers.common import (
     betradar_id,
     half_ou_markets,
+    loads_json,
     normalize_outcome,
     parse_local_dt,
     qualify_league,
+    response_json,
     spec_resolver,
 )
 from scrapers.cost import note_parse_skip
@@ -302,7 +304,7 @@ class SportPlusScraper:
 
         # Response may be double-serialized
         try:
-            data = resp.json()
+            data = response_json(resp)
         except ValueError as exc:
             raise ScrapeError(
                 ScrapeKind.SCHEMA_DRIFT,
@@ -311,7 +313,7 @@ class SportPlusScraper:
             ) from exc
         if isinstance(data, str):
             try:
-                data = json.loads(data)
+                data = loads_json(data)
             except ValueError as exc:
                 raise ScrapeError(
                     ScrapeKind.SCHEMA_DRIFT,
@@ -355,7 +357,7 @@ class SportPlusScraper:
                 )
 
                 try:
-                    data = resp.json()
+                    data = response_json(resp)
                 except ValueError as exc:
                     raise ScrapeError(
                         ScrapeKind.SCHEMA_DRIFT,
@@ -364,7 +366,7 @@ class SportPlusScraper:
                     ) from exc
                 if isinstance(data, str):
                     try:
-                        data = json.loads(data)
+                        data = loads_json(data)
                     except ValueError as exc:
                         raise ScrapeError(
                             ScrapeKind.SCHEMA_DRIFT,
