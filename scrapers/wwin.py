@@ -196,7 +196,8 @@ def _build_markets_from_bets(bets: list, mode: str = "prematch") -> list[Market]
 
     def read_odds(bet: dict) -> list[OddsValue]:
         odds: list[OddsValue] = []
-        for o in bet.get("odds", []) or []:
+        raw = bet.get("odds")
+        for o in raw if isinstance(raw, list) else []:
             if not isinstance(o, dict):
                 continue
             label = str(o.get("t") or "")
