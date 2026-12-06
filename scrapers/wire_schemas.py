@@ -186,6 +186,18 @@ def _record_unknown_keys(counts: Counter[str], *, book: str) -> None:
     )
 
 
+def record_unknown_keys(pairs: Any, *, book: str) -> None:
+    """Publish ``(level.key, count)`` pairs counted elsewhere (the native decoder).
+
+    The same metric and log line as the Python validators, in the order the
+    pairs were counted.
+    """
+    counts: Counter[str] = Counter()
+    for path, count in pairs:
+        counts[str(path)] += int(count)
+    _record_unknown_keys(counts, book=book)
+
+
 def _drift_message(label: str, exc: ValidationError) -> str:
     first = exc.errors()[0]
     location = ".".join(str(part) for part in first.get("loc", ()))

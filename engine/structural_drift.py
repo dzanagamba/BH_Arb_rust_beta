@@ -381,7 +381,31 @@ def observe(
     if not _informative(payload):
         return "empty"
     required, optional = _structure(payload)
-    points = _entries(required)
+    return observe_shape(
+        book, endpoint, True, _entries(required), optional, path=path
+    )
+
+
+def observe_shape(
+    book: str,
+    endpoint: str,
+    informative: bool,
+    points: set[str] | list[str],
+    optional: set[str] | list[str],
+    *,
+    path: Path | None = None,
+) -> str:
+    """``observe`` for a shape computed elsewhere (the native decoder).
+
+    ``points`` and ``optional`` are what ``_entries(_structure(payload))``
+    and ``_structure(payload)[1]`` return for the payload; ``informative`` is
+    ``_informative(payload)``. Everything after the walk is shared with
+    ``observe``, so both paths keep one baseline and one alarm.
+    """
+    if not informative:
+        return "empty"
+    points = set(points)
+    optional = set(optional)
     current = _digest(points)
     state_path = Path(path) if path is not None else DEFAULT_PATH
     key = f"{book}|{endpoint}"
@@ -469,5 +493,6 @@ __all__ = [
     "begin_scan",
     "fingerprint",
     "observe",
+    "observe_shape",
     "structural_paths",
 ]

@@ -15,6 +15,7 @@ env/
 
 # Rust build artifacts
 /target/
+/parsers/target/
 
 # Environment variables
 .env

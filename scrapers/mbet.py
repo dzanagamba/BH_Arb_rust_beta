@@ -15,16 +15,17 @@ from typing import Any
 
 from engine import sports
 from engine.market_registry import lookup_type, record_unmapped
-from engine.structural_drift import observe
+from engine.structural_drift import observe, observe_shape
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers import native
 from scrapers.base import fetch_pages, offload
 from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, spec_resolver
 from scrapers.cost import note_parse_skip
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
-from scrapers.wire_schemas import validate_mbet_response
+from scrapers.wire_schemas import record_unknown_keys, validate_mbet_response
 
 logger = logging.getLogger(__name__)
 
@@ -587,6 +588,15 @@ def _decode_page(resp: Any, offset: int) -> list:
     ``scrapers.base.offload``; the shared state it touches (the drift baselines and
     the unmapped counters) is locked.
     """
+    fast = native.decode("mbet_page", resp)
+    if fast is not None:
+        # The native decoder accepted the page: the same shape check, unknown
+        # keys and validated events the Python path below produces (each odds
+        # entry keeps only the keys this adapter reads).
+        events, informative, points, optional, unknown = fast
+        observe_shape(BOOKMAKER_ID, "events", informative, points, optional)
+        record_unknown_keys(unknown, book=BOOKMAKER_ID)
+        return events
     try:
         payload = resp.json()
     except ValueError as exc:
