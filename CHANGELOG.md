@@ -7,6 +7,16 @@ Settings → Server.
 
 ## [Unreleased]
 
+- Rust scans spend about 3.6 s less per scan outside the core on a large
+  mapping ledger (8.6 s → 5.0 s for handoff plus core on a 92 MB benchmark
+  envelope). The core now reads the mapping ledger from its file and writes
+  the learned one to a temporary file that the server renames into place,
+  under the same "another writer won" check. Python no longer parses or
+  re-encodes the ledger, and the core's output is parsed with `orjson`
+  (a new runtime dependency). **Rebuild the binary after pulling**
+  (`cargo build --release --locked --bin bh-arb-rust`): an older binary is
+  refused with a scan error and the scan uses the Python pipeline until it
+  is rebuilt.
 - The repository `README.md` is now a tour of how the code fits together: the
   big picture, the scan flow, the conventions worth knowing and where to start.
   The full operator guide — install, betting session, settings, security,

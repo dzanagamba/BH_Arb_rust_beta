@@ -590,3 +590,178 @@ def test_shadow_capture_hook_lives_in_the_tooling_and_feeds_the_core(rust_scan, 
     assert len(payload["matches"]) == len(_rows("review-candidate-diagnostics"))
     output = rust_engine.run_pipeline({**payload, "now": NOW.isoformat()})
     assert len(output["candidates"]) == len(api.pending_candidates)
+
+
+# ---------------------------------------------------------------------------
+# Ledger file handoff: the ledger never crosses the pipe
+# ---------------------------------------------------------------------------
+
+
+def _learning_envelope() -> dict[str, Any]:
+    from scripts.differential_post_scrape import _rust_input
+
+    scenario = json.loads((SCENARIOS / "certified-learning.json").read_text(encoding="utf-8"))
+    return _rust_input(scenario)
+
+
+def _by_file(envelope: dict[str, Any], ledger: Path) -> rust_engine.Prepared:
+    head = {key: value for key, value in envelope.items() if key != "matches"}
+    head["state"] = {
+        key: value
+        for key, value in (head.get("state") or {}).items()
+        if key != "mapping_evidence"
+    }
+    head["ledger_file"] = str(ledger)
+    return rust_engine.Prepared(
+        payload=head,
+        matches_json=json.dumps(envelope["matches"]).encode("utf-8"),
+    )
+
+
+def _ledger_temps(ledger: Path) -> list[Path]:
+    return sorted(ledger.parent.glob(".mapping_evidence.*.tmp"))
+
+
+def _without(output: dict[str, Any], *keys: str) -> dict[str, Any]:
+    return {key: value for key, value in output.items() if key not in {"timings", *keys}}
+
+
+def test_ledger_file_handoff_matches_the_inline_ledger(monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    envelope = _learning_envelope()
+    # Seed a non-empty ledger from one learning run, as a running server has.
+    seeded = rust_engine.run_pipeline(copy.deepcopy(envelope))["ledger"]
+    assert seeded and seeded.get("claims")
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text(json.dumps(seeded), encoding="utf-8")
+
+    inline = copy.deepcopy(envelope)
+    inline["state"] = {**(inline.get("state") or {}), "mapping_evidence": seeded}
+    expected = rust_engine.run_pipeline(inline)
+
+    snapshot = rust_engine.Snapshot(ledger_stamp=rust_engine.ledger_stamp())
+    output = rust_engine.run_pipeline(_by_file(envelope, ledger))
+    assert output["ledger"] is None
+    written = Path(output["ledger_file"])
+    assert written.parent == ledger.parent and written.is_file()
+    assert json.loads(written.read_text(encoding="utf-8")) == expected["ledger"]
+    # Everything else in the product is identical to the inline run.
+    assert output["ledger_source"] == "file" and "ledger_source" not in expected
+    assert _without(output, "ledger", "ledger_file", "ledger_source") == _without(
+        expected, "ledger"
+    )
+
+    status = api.ScanStatus()
+    rust_engine._apply_ledger(None, snapshot, status, ledger_file=output["ledger_file"])
+    assert json.loads(ledger.read_text(encoding="utf-8")) == expected["ledger"]
+    assert _ledger_temps(ledger) == []
+    assert status.notes == []
+
+
+def test_ledger_file_is_discarded_when_another_writer_won(monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+    snapshot = rust_engine.Snapshot(ledger_stamp=rust_engine.ledger_stamp())
+    output = rust_engine.run_pipeline(_by_file(_learning_envelope(), ledger))
+    assert Path(output["ledger_file"]).is_file()
+
+    ledger.write_text('{"schema": 1, "claims": {}, "newer": true}', encoding="utf-8")
+    status = api.ScanStatus()
+    rust_engine._apply_ledger(None, snapshot, status, ledger_file=output["ledger_file"])
+    assert json.loads(ledger.read_text(encoding="utf-8"))["newer"] is True
+    assert any("learning was not saved" in note for note in status.notes)
+    rust_engine.discard_ledger_file(output)
+    assert _ledger_temps(ledger) == []
+
+
+def test_ledger_file_handoff_without_learning_leaves_no_file(monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+    envelope = _learning_envelope()
+    envelope["settings"] = {**envelope["settings"], "auto_learn": False}
+    output = rust_engine.run_pipeline(_by_file(envelope, ledger))
+    # The inline contract echoes the input ledger; the file handoff echoes nothing.
+    assert output["ledger"] is None
+    assert "ledger_file" not in output
+    assert _ledger_temps(ledger) == []
+
+
+def test_ledger_file_handoff_treats_a_missing_file_as_no_ledger(monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.unlink(missing_ok=True)
+    envelope = _learning_envelope()
+    expected = rust_engine.run_pipeline(copy.deepcopy(envelope))
+    output = rust_engine.run_pipeline(_by_file(envelope, ledger))
+    assert json.loads(Path(output["ledger_file"]).read_text(encoding="utf-8")) == expected["ledger"]
+    assert _without(output, "ledger", "ledger_file", "ledger_source") == _without(
+        expected, "ledger"
+    )
+    rust_engine.discard_ledger_file(output)
+
+
+def test_malformed_ledger_file_fails_the_core_and_cleans_up(monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(_binary()))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    # Python's json accepts NaN; the strict core refuses it, so the scan must
+    # fall back to Python rather than learn over an empty ledger.
+    ledger.write_text('{"schema": 1, "claims": {}, "x": NaN}', encoding="utf-8")
+    with pytest.raises(RuntimeError, match="parse ledger"):
+        rust_engine.run_pipeline(_by_file(_learning_envelope(), ledger))
+    assert _ledger_temps(ledger) == []
+    assert "NaN" in ledger.read_text(encoding="utf-8")
+
+
+def test_learning_rust_scan_writes_the_ledger_and_leaves_no_temp(rust_scan, monkeypatch):
+    from engine import matcher
+
+    monkeypatch.setattr(api, "utcnow", lambda: NOW)
+    monkeypatch.setattr(api, "AUTO_LEARN_MAPPINGS", True)
+    monkeypatch.setattr(api, "MIN_LEARN_MATCHES", 0)
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.unlink(missing_ok=True)
+    rust_scan({"prematch": _rows("all-football-markets")})
+
+    asyncio.run(api.run_scan("prematch"))
+
+    assert api.last_learning_report
+    assert isinstance(json.loads(ledger.read_text(encoding="utf-8")), dict)
+    assert _ledger_temps(ledger) == []
+    assert "Rust engine" not in " ".join(api.scan_status.errors)
+
+
+def test_a_binary_without_the_ledger_file_handoff_is_refused(monkeypatch, tmp_path):
+    """A stale binary ignores `ledger_file` and would run with no ledger."""
+    from engine import matcher
+
+    monkeypatch.setenv("BH_ARB_RUST_BINARY", str(tmp_path / "stale-bh-arb-rust"))
+    ledger = Path(matcher.MAPPING_EVIDENCE_FILE)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text('{"schema": 1, "claims": {}}', encoding="utf-8")
+    stale_product = {"schema": 1, "learning": {"pairs": 1}, "ledger": {"schema": 1, "claims": {}}}
+
+    def stale_binary(*args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, json.dumps(stale_product).encode(), b"")
+
+    monkeypatch.setattr(rust_engine.subprocess, "run", stale_binary)
+    with pytest.raises(RuntimeError, match="does not support the ledger file handoff"):
+        rust_engine.run_pipeline(_by_file(_learning_envelope(), ledger))
+    assert _ledger_temps(ledger) == []
+    assert json.loads(ledger.read_text(encoding="utf-8")) == {"schema": 1, "claims": {}}
