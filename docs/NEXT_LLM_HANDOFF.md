@@ -74,19 +74,13 @@ These are in `AGENTS.md` ("Trust invariants", "Scraper rules"). In plain words:
    feed ("skins", e.g. MDShop and Admiralbet on NSoft) count as one source.
 5. If a book cannot be read, it is **missing** from the scan. Never fill it with
    old, guessed or partial data ("fail closed").
-6. Changes to scraping may only **reduce** traffic (fewer or slower requests),
-   never increase it.
-7. No stealth tricks, proxies or TLS impersonation. (One
-   narrow, approved exception lives in `scrapers/base.launch_browser()`; do not
-   extend it.)
-8. A real scan (it contacts the bookmakers) no longer needs the operator's OK
+6. A real scan (it contacts the bookmakers) no longer needs the operator's OK
    (lifted 2026-11-17): run one when a row's measurement needs current data,
    and no more than the work needs. HAR and fixture captures need no OK either
-   (2026-11-20); probing a URL the adapters do not already call still needs
-   the operator. See `AGENTS.md` → "Running a real scan".
-9. Do not commit or push unless the operator asks. Leave changes in the working
+   (2026-11-20). See `AGENTS.md` → "Running a real scan".
+7. Do not commit or push unless the operator asks. Leave changes in the working
    tree.
-10. Do not delete files in `config/generated/` or `cache/` to make a test pass.
+8. Do not delete files in `config/generated/` or `cache/` to make a test pass.
 
 ## 3. Setup (do this first, every new machine)
 
@@ -405,8 +399,6 @@ Read both before you write an adapter test; the full row is in
   moved away from the oracle. The core reads its thresholds and book/market
   facts from `config/engine_capabilities.json`, which
   `tests/test_engine_capabilities.py` pins to the Python constants.
-- The browser "stealth" flags in `launch_browser()` are an approved exception
-  (SR0-1). Leave them; add nothing similar anywhere.
 - Formula and EVLBet read football prematch only, and a live scan skips them
   and Mozzartbet by declaration (`live_coverage=False`, accepted
   limitations). Do not widen either without a captured payload and an

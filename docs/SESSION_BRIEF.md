@@ -120,8 +120,10 @@ rather than guesses (`AGENTS.md`, trust invariants).
 ## Standing decisions
 
 - CI is manual-only. Full suite: `python -m pytest -n auto`.
-- New-URL/parameter probes and guard/trust changes stay ask-first; HAR and
-  fixture captures need no approval.
+- Guard/trust changes stay ask-first; HAR and fixture captures need no
+  approval.
+- The "no evasion", "reliability work never adds traffic" and "ask before
+  probing a new URL" rules were removed (operator, 2026-12-11).
 - The no-captcha rule was removed (operator, 2026-11-26); nothing solves a
   captcha, and a challenged book is reported `blocked`.
 - The 46 MB SR12-6 corpus stays untracked unless the operator says otherwise.

@@ -2682,8 +2682,7 @@ async def _scrape_book(state: "_ScrapeState", bookie_id: str, config: dict) -> l
                 # One call with the uniform scan clock. Every adapter
                 # takes all three keywords (scrapers/protocol.BookAdapter,
                 # pinned by tests/test_adapter_protocol.py); the old
-                # TypeError-message fallback could scrape a book twice
-                # (M9-3: reliability changes never add traffic).
+                # TypeError-message fallback could scrape a book twice (M9-3).
                 matches = await scraper.scrape(
                     live=state.is_live,
                     scan_time=state.scan_started_at,

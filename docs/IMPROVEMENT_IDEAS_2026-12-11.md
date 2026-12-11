@@ -7,8 +7,9 @@ Betole down with HTTP 503). Every idea aims at one thing: help the operator
 find real football surebets and act on them before the price moves.
 
 **Tags.** *Safe*: touches no firm rule in `AGENTS.md`. *Approval*: touches a
-firm rule, a guard, market identity or request volume, or probes a new
-URL/parameter; the risk is stated. Effort is S (hours), M (a day or two),
+firm rule, a guard or market identity; the risk is stated. (When written,
+*Approval* also covered request volume and new URL probes; the operator
+removed those rules on 2026-12-11.) Effort is S (hours), M (a day or two),
 L (several days).
 
 **Evidence.** Figures marked ✔ were checked directly in code or the cache in

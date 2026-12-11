@@ -27,7 +27,7 @@ suggest next, prefer work that:
 2. **Reads more of the offer** from payloads the adapters already fetch
    (more lines and markets per book, from captured evidence).
 3. **Shortens the time from scan to placed bet:** faster scrapes and
-   re-checks without extra requests, a clearer slip, alerts that reach the
+   re-checks, a clearer slip, alerts that reach the
    operator, links and ticket fills that land on the right pick.
 4. **Keeps the operator informed:** why a surebet is missing, how old each
    price is, which book failed and why.
@@ -38,8 +38,8 @@ can trust beats a longer one they have to double-check.
 This file holds two kinds of rules:
 
 - **Firm rules:** "Trust invariants", "Scraper rules", "Operator state and
-  records" and "Authentication". They prevent false arbitrage results, unsafe
-  bookmaker traffic and lost operator state. Don't weaken them.
+  records" and "Authentication". They prevent false arbitrage results, stale or
+  guessed prices and lost operator state. Don't weaken them.
 - **Working guidance:** everything else. Use judgment, scaled to the size
   and risk of the change.
 
@@ -80,24 +80,13 @@ Other files cite these by number; keep the numbering.
   filled with stale or guessed prices. A page fetcher raises a classified
   `ScrapeError` instead of returning `None` (which silently truncates); an
   unreadable timestamp leaves `kickoff=None`, which the gate refuses as
-  `kickoff_missing`.
-- **Reliability work never adds traffic.** Retries, limiters and breakers only
-  reduce or space out requests. An optional follow-up request may stop after
+  `kickoff_missing`. An optional follow-up request may stop after
   a few consecutive failures (Mozzartbet's odds batches, `ODDS_FAILURE_LIMIT`):
   the events it would have priced stay unpriced, and the adapter says so in
-  `last_scrape_note`, which `run_scan` turns into a scan note.
+  `last_scrape_note`, which `run_scan` turns into a scan note. A book that is
+  challenged is reported `blocked` and drops out.
 - **Evidence before mapping.** A new book, market or timestamp format is added
   from a captured payload (`docs/BOOK_ADAPTER.md`), never from a guess.
-- **No evasion.** No stealth, fingerprint masking, TLS impersonation
-  (`curl_cffi`), proxy rotation or account-limit evasion.
-  One operator-scoped exception (SR0-1, 2026-11-08): `launch_browser()` in
-  `scrapers/base.py` keeps `--disable-blink-features=AutomationControlled` and
-  the init script that hides `navigator.webdriver` and supplies
-  `navigator.plugins`, `navigator.languages` and `window.chrome`. Nothing
-  beyond those markers, and nowhere else; only the operator can revisit it.
-  No scraper uses a browser today (the deep-link verifier, the leg-link check
-  and fixture capture still call `launch_browser()`). A book that is
-  challenged is reported `blocked` and drops out.
 
 ## Operator state and records
 
@@ -152,8 +141,6 @@ bootstrap key and no stored key record the API is open by documented design
 
 - A roadmap row with `Gate: operator` (band C; an OK in chat is enough).
   `Deferred` and `Waived` rows stay that way until the operator says otherwise.
-- Probing a bookmaker URL, parameter or endpoint the adapters don't already
-  call.
 - Changing a firm rule, including the certainty gate, a guard (skin,
   stale-price, feed-integrity, price guard) and sport, settlement or
   price-source identity.
@@ -245,8 +232,7 @@ the 32,767-character command line limit; feed it on stdin.
 Real scans and HAR/fixture captures (`scripts/capture_har.py`,
 `scripts/capture_market_fixtures.py`) need no per-run approval. Every scan
 sends real requests to all enabled books, so run one when the work needs
-current data, not in a loop "to see what happens". (Probing a new endpoint
-is on the ask-first list.)
+current data, not in a loop "to see what happens".
 
 - Scan through the app (dashboard or `POST /api/scan`) or with
   `python scripts/record_scan.py prematch --out <dir>`, which restores

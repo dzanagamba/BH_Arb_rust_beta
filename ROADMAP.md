@@ -25,9 +25,8 @@ the operator asks; if blocked, say so and stop.
 **Bands.** *A* — no operator input. *B* — decided by the planner (below) or
 by an operator request quoted in the row; treat it like A. *C* — `Gate:
 operator`: needs the operator's OK first (an OK in chat is enough). A normal real scan or a HAR/fixture
-capture is not band C (operator, 2026-11-17 and 2026-11-20); a probe of a URL
-or parameter the adapters do not call, a trust or guard change, and legal
-wording are. When A and B are done and nothing in C is approved, say so in
+capture is not band C (operator, 2026-11-17 and 2026-11-20); a trust or
+guard change and legal wording are. When A and B are done and nothing in C is approved, say so in
 the brief and stop; do not invent work.
 
 **Delegated planner decisions (operator, 2026-11-16):** "fable should decide
@@ -35,7 +34,7 @@ also on medium risk operations, if it thinks its smart it should also rework
 Gate: operator gates". A row carrying
 `Decision (planner Fable, <date>, delegated by operator 2026-11-16): …` (with
 risk and rollback) has its written decision. The delegation does **not**
-cover band C (probes, legal wording, trust and guard changes, N2-4, P1-6).
+cover band C (legal wording, trust and guard changes, N2-4, P1-6).
 
 **Row format.** `Status` · `Band` · `Gate` (`—` = none) · `Depends` · `Size`
 (S ≈ one session, M ≈ two, L ≈ three or more) · `Files` (what it may touch),
@@ -2698,8 +2697,8 @@ evidence file (§1) and paste the before/after table into the log.
 
 None is queued. To have one built, write one line here (for example
 `Build "phone pass", <date>`) and the planner turns it into a row. Every idea
-keeps every trust invariant: no login, no placement, no evasion, identity
-gates unchanged.
+keeps every trust invariant: no login, no placement, no account-limit
+evasion, identity gates unchanged.
 
 | Idea | Why it helps | Effort | Why it is not a row yet |
 |---|---|---|---|
@@ -2748,7 +2747,6 @@ pulled price off the board. Rejected from it: see below.
 | Option | Reason | Brief |
 |--------|--------|-------|
 | Adopt Scrapy, Crawlee or Crawl4AI | Own adapters and trust gates; borrow patterns only | `research/04_http_reliability_research.md`, `research/05_browser_automation_research.md` |
-| `curl_cffi`, playwright-stealth, camoufox, nodriver, undetected-chromedriver, proxy rotation | Evasion; trust invariant 9 | `research/04_http_reliability_research.md`, `research/05_browser_automation_research.md` |
 | `hishel` HTTP caching for prices | Prices must be fresh | `research/04_http_reliability_research.md` |
 | `backoff` | Archived | `research/04_http_reliability_research.md` |
 | `aiobreaker` / `pybreaker` | Abandoned / sync-only | `research/04_http_reliability_research.md` |
