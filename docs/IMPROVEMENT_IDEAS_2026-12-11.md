@@ -47,6 +47,11 @@ Done so far, each with tests:
 | F3 (part) | Done: one `slipPlan(sb)` for the five `planStakes(placementOrder(...))` copies; the health bar uses `formatAgo`. No module split |
 | F4 | Done: `scrapers/nsoft.py` shared by MDShop and Admiralbet; fixtures parse byte-identically |
 
+| B4 | Done in both engines: every crossing DC partition and half-total line is served (per-board guards, distinct ids); differential scenario `multiple-crossings-b4` (23/23) |
+| D5 | Done: server-stamped `consensus_odds` per leg (`engine/market_consensus.leg_consensus_odds`, both engines; differential normaliser drops the server stamp); slip badge at ≥1.5× consensus |
+| E3 | Done: Formula/MaxBet/EVLBet/WWIN decode+parse via `scrapers.base.offload` (plain bytes only, same requests/errors); sync entry points kept |
+| F8, E5 | Done: Diagnostics load only on its tab, 30 s polling pauses while hidden with catch-up on return; browser auto-rescan suppressed while the server schedule is on (`/api/health` already served it) |
+
 Everything else in the tables below is still open, in the suggested order.
 
 ## The scan these ideas were measured on

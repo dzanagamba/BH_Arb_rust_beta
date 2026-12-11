@@ -112,6 +112,11 @@ def _normalise(value: Any, path: tuple[str, ...] = ()) -> Any:
             for key in ("duration_seconds", "cache_bytes", "scan_id", "rss_bytes"):
                 result.pop(key, None)
         result.pop("per_bookie", None) if not path else None
+        # D5: ``consensus_odds`` is stamped by the server after pricing, for
+        # both engines alike (``server.api``); the raw core carries null and
+        # the oracle's ``run_scan`` carries the stamped value. Like
+        # ``first_seen_at`` it is display-only and outside this boundary.
+        result.pop("consensus_odds", None)
         return result
     if isinstance(value, list):
         return [_normalise(item, path) for item in value]

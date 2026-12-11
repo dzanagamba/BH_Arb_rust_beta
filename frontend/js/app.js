@@ -56,6 +56,7 @@ let stakeRounding = '1';            // 'exact' | '1' | '5' — whole KM by defau
 let soundMuted = true;
 let audioContext = null;
 let autoRescanTimer = null;
+let desiredAutoRescanMinutes = 0;     // E5: the browser-tab choice, kept while the server schedule supersedes it
 let knownSurebetSignatures = new Set();
 // UX2-5: a new surebet at or above this profit chimes and notifies (prefs).
 let alertThreshold = 3;
@@ -594,9 +595,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (settingsDrawer) {
         settingsDrawer.addEventListener('keydown', event => trapDrawerFocus(event, settingsDrawer));
     }
-    // Health and review-queue refresh share one 30-second cadence.
+    // Health and the scan sync share one 30-second cadence; the review queue
+    // rides it only while its tab is open (F8).
     refreshDiagnostics();
     diagnosticsTimer = setInterval(refreshDiagnostics, 30000);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     // Ages on screen ("re-checked 12s ago") tick once a second.
     setInterval(tickAges, 1000);
 });
@@ -1122,15 +1125,49 @@ function clearAutoRescanTimer() {
     }
 }
 
+// E5: whether the server's own schedule is on, from the health payload's
+// `scheduler.prematch_minutes` (0 or missing = off). Pure, so the node test
+// drives it without a DOM.
+function serverScheduleOn(scheduler) {
+    return (Number(scheduler && scheduler.prematch_minutes) || 0) > 0;
+}
+
 function setAutoRescan(minutes) {
     const value = [0, 2, 5, 10].includes(Number(minutes)) ? Number(minutes) : 0;
     try { localStorage.setItem('autoRescanMinutes', String(value)); } catch (e) { /* ignore */ }
+    desiredAutoRescanMinutes = value;
+    // A fresh choice restarts the countdown at once; the health poll's
+    // re-apply below never resets a running one.
     clearAutoRescanTimer();
+    applyAutoRescanTimer();
+}
+
+// E5: one scheduler. While the server schedule is on, the browser-tab timer
+// does not run (every open tab scanning on its own is pure duplicate work);
+// the saved choice is kept and revives when the server schedule goes off.
+// Re-applied on every health read, so a schedule change in either settings
+// select takes effect without a reload.
+function applyAutoRescanTimer() {
     const countdownEl = document.getElementById('autorescan-countdown');
-    if (!value) {
+    if (!desiredAutoRescanMinutes) {
+        clearAutoRescanTimer();
         if (countdownEl) countdownEl.hidden = true;
         return;
     }
+    if (serverScheduleOn(healthSnapshot && healthSnapshot.scheduler)) {
+        clearAutoRescanTimer();
+        if (countdownEl) {
+            countdownEl.hidden = false;
+            countdownEl.textContent = serverScheduleText(healthSnapshot.scheduler);
+        }
+        return;
+    }
+    if (!autoRescanTimer) startAutoRescanTimer(desiredAutoRescanMinutes);
+}
+
+function startAutoRescanTimer(value) {
+    clearAutoRescanTimer();
+    const countdownEl = document.getElementById('autorescan-countdown');
     let remaining = value * 60;
     autoRescanTimer = setInterval(() => {
         remaining -= 1;
@@ -1966,6 +2003,18 @@ function legChangedHtml(leg) {
     return `<span class="leg-age leg-changed" title="${escapeHtml(parsed.toLocaleString())}">${trWithMarkup('price last changed {ago}', { ago })}</span>`;
 }
 
+// D5: warn when a leg's price stands far above the other books' de-vigged
+// consensus — the shape of a book error the book may void. Display only:
+// 1.5x the consensus fair odds is far beyond ordinary book-to-book spread
+// (a few percent on the same outcome) yet catches gross errors such as the
+// 4.10 against a ≈2.30 market that prompted this. A low price never warns.
+function legConsensusHtml(leg) {
+    const consensus = leg && Number(leg.consensus_odds) > 0 ? Number(leg.consensus_odds) : null;
+    const odds = leg && Number(leg.odds) > 0 ? Number(leg.odds) : null;
+    if (!consensus || !odds || odds < 1.5 * consensus) return '';
+    return ` <span class="leg-drift leg-drift-bad">${escapeHtml(tr('market ≈ {odds}: likely error', { odds: consensus.toFixed(2) }))}</span>`;
+}
+
 function reachSummary(sb) {
     const stakes = sb && Array.isArray(sb.stakes) ? sb.stakes : [];
     const opened = stakes.filter(legReachesMatch).length;
@@ -2408,8 +2457,8 @@ function currentStakes(sb, check) {
     return sb.stakes.map(stake => {
         const moved = drift[stake.outcome_label];
         if (moved && moved.changed && moved.new_odds != null && moved.new_bookmaker === stake.bookmaker) {
-            // The scan's "price last changed" belongs to the old price (B1).
-            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds, price_changed_at: null };
+            // The scan's "price last changed" (B1) and consensus (D5) belong to the old price.
+            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds, price_changed_at: null, consensus_odds: null };
         }
         return stake;
     });
@@ -2589,7 +2638,7 @@ function renderSlip() {
                 </div>
                 <div class="leg-bet">
                     <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type))}</span>${stakeNote}</div>
-                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now()) + legChangedHtml(leg)}</div>
+                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now()) + legChangedHtml(leg) + legConsensusHtml(leg)}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Stake'))}</span>
                         <button type="button" class="leg-v mono stake-copy" title="${escapeHtml(tr('Copy stake'))}" ${copyAttributes(stakeText, tr('Stake copied'))}>${stakeText} KM</button>
                     </div>
@@ -4530,8 +4579,25 @@ function capitalize(str) {
 }
 
 async function refreshDiagnostics() {
-    // The review queue rides the same cadence as the health poll.
-    await Promise.all([loadHealth(), loadCandidates(), syncWithServerScan()]);
+    // F8: no network work while the page is hidden (the tick is a no-op;
+    // becoming visible catches up at once, see handleVisibilityChange), and
+    // the review queue is read only while its tab is open -- switchTab loads
+    // it on arrival. Health and the scan sync ride every visible tick.
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const jobs = [loadHealth(), syncWithServerScan()];
+    if (activeTab === 'review') jobs.push(loadCandidates());
+    await Promise.all(jobs);
+}
+
+// F8: returning to the tab refreshes immediately instead of waiting out the
+// rest of the 30-second tick -- a scheduled scan's results and alerts land
+// as soon as the operator looks. After a server shutdown the stopped screen
+// stays put: the diagnostics interval is already cleared there.
+function handleVisibilityChange() {
+    if (document.hidden) return;
+    const stopped = document.getElementById('stopped-screen');
+    if (stopped && !stopped.hidden) return;
+    refreshDiagnostics();
 }
 
 /**
@@ -4925,6 +4991,10 @@ async function loadHealth() {
                 scheduleSelect.value = effective;
             }
         }
+        // E5: the effective server schedule decides whether this tab's own
+        // auto-rescan timer may run; re-applied here so either select's change
+        // takes effect on the next health read.
+        applyAutoRescanTimer();
         // M12-3: the alert channel's state, as text (the transport names are
         // server data), and the test button only when a transport exists.
         const alertsText = document.getElementById('alerts-status');

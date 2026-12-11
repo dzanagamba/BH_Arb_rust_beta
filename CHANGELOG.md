@@ -7,6 +7,19 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **More of each scan reaches you (2026-12-11):**
+  - Every crossing double-chance partition and half-total line is served as
+    its own surebet, not only the best one per group (B4).
+  - A leg priced at least 1.5× the other books' de-vigged consensus shows a
+    "market ≈ …: likely error" badge on the slip, before you place a bet a
+    book may void (D5).
+  - The dashboard loads Diagnostics only while its tab is open, pauses its
+    30-second polling while the page is hidden (and catches up on return),
+    and the browser-tab auto-rescan stands down while the server schedule
+    is on (F8/E5).
+  - Formula, MaxBet, EVLBet and WWIN now parse on the shared worker instead
+    of the event loop, so one book's parsing no longer stalls the others
+    (E3).
 - **Cleanup (2026-12-11):**
   - Live (in-play) mode is removed everywhere, not just refused: the
     dashboard's Upcoming/Live toggle, the History "Feed" column, the live

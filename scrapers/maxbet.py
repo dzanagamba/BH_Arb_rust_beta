@@ -29,6 +29,7 @@ game already scored in carries status 1), and is dropped like any inactive odd.
 
 import logging
 from datetime import UTC, datetime
+from typing import Any
 from urllib.parse import urlencode
 
 from engine import sports
@@ -42,14 +43,15 @@ from engine.market_registry import (
 from engine.structural_drift import observe
 from engine.timeutil import naive_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers.base import offload
 from scrapers.common import (
     betradar_id,
     half_line,
     half_ou_markets,
+    loads_json,
     not_json_error,
     parse_dt,
     qualify_league,
-    response_json,
 )
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
@@ -321,6 +323,83 @@ def _teams(event: dict) -> tuple[str, str]:
     return "", ""
 
 
+def _plain_body(resp: Any) -> Any:
+    """A fetched body's plain data for the parse worker: its bytes, never the response."""
+    body = getattr(resp, "content", None)
+    if isinstance(body, (bytes, bytearray)):
+        return body
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise not_json_error(BOOKMAKER_ID, "matches response", exc) from exc
+
+
+def _build_matches(events: list) -> list[Match]:
+    """Validated events as matches (E3 worker thread)."""
+    requested_sport_id = FOOTBALL_SPORT_ID
+    fetched_at = utcnow()
+    seen: set[str] = set()
+    matches: list[Match] = []
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        if event.get("eventType") != "Match" or event.get("antepost"):
+            continue
+        if event.get("sportId") != requested_sport_id or event.get("status") != PREMATCH_STATUS:
+            continue
+        event_id = str(event.get("id") or "")
+        if not event_id or event_id in seen:
+            continue
+        home, away = _teams(event)
+        if not home or not away:
+            continue
+        markets = parse_maxbet_odds(event.get("odds") or [], mode="prematch")
+        markets += parse_maxbet_half_totals(event.get("odds") or [])
+        if not markets:
+            continue
+        seen.add(event_id)
+        external = event.get("externalIds") or {}
+        matches.append(Match(
+            bookmaker=BOOKMAKER_ID,
+            sport=sports.FOOTBALL,
+            home_team=home,
+            away_team=away,
+            # League names carry the country in English ("Germany DFB
+            # Pokal"); `country` stays empty on purpose, because the
+            # matcher compares it as text and the other books name
+            # countries in Bosnian.
+            league=qualify_league(
+                str(event.get("leagueName") or ""), str(event.get("categoryName") or "")
+            ),
+            kickoff=parse_dt(event.get("startDate")),
+            markets=markets,
+            url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
+            match_code=str(external.get("shortCode") or ""),
+            event_id=event_id,
+            betradar_id=betradar_id(external.get("betradarUnified")),
+            deep_link_verified=False,
+            fetched_at=fetched_at,
+        ))
+    return matches
+
+
+def _decode_and_parse(body: Any, sport: str) -> list[Match]:
+    """One matches body: JSON, fingerprint, wire schema, matches (E3 worker thread)."""
+    if isinstance(body, (bytes, bytearray, str)):
+        try:
+            events = loads_json(body)
+        except ValueError as exc:
+            raise not_json_error(BOOKMAKER_ID, "matches response", exc) from exc
+    else:
+        events = body
+    # SR4-3j: the bare event list and every match's odds[] are
+    # validated before the parser reads them; a drifted feed
+    # drops the book instead of reading as an empty list.
+    observe(BOOKMAKER_ID, f"matches:{sport}", events)
+    events = validate_maxbet_events(events, book=BOOKMAKER_ID)
+    return _build_matches(events)
+
+
 class MaxBetScraper:
     """MaxBet scraper using the sportsbook's public REST API."""
 
@@ -355,66 +434,17 @@ class MaxBetScraper:
                 response = await fetch_with_retry(
                     client, f"{MATCHES_API}?{urlencode(params)}", headers=self.headers
                 )
-                try:
-                    events = response_json(response)
-                except ValueError as exc:
-                    raise not_json_error(BOOKMAKER_ID, "matches response", exc) from exc
-                # SR4-3j: the bare event list and every match's odds[] are
-                # validated before the parser reads them; a drifted feed
-                # drops the book instead of reading as an empty list.
-                observe(BOOKMAKER_ID, f"matches:{sport}", events)
-                events = validate_maxbet_events(events, book=BOOKMAKER_ID)
-                all_matches.extend(self.parse_events(events))
+                # E3: decode, fingerprint, validate and parse off the event loop.
+                all_matches.extend(
+                    await offload(_decode_and_parse, _plain_body(response), sport)
+                )
 
         logger.info(f"[MaxBet] prematch: {len(all_matches)} matches")
         return all_matches
 
     def parse_events(self, events: list) -> list[Match]:
-        requested_sport_id = FOOTBALL_SPORT_ID
-        fetched_at = utcnow()
-        seen: set[str] = set()
-        matches: list[Match] = []
-        for event in events:
-            if not isinstance(event, dict):
-                continue
-            if event.get("eventType") != "Match" or event.get("antepost"):
-                continue
-            if event.get("sportId") != requested_sport_id or event.get("status") != PREMATCH_STATUS:
-                continue
-            event_id = str(event.get("id") or "")
-            if not event_id or event_id in seen:
-                continue
-            home, away = _teams(event)
-            if not home or not away:
-                continue
-            markets = parse_maxbet_odds(event.get("odds") or [], mode="prematch")
-            markets += parse_maxbet_half_totals(event.get("odds") or [])
-            if not markets:
-                continue
-            seen.add(event_id)
-            external = event.get("externalIds") or {}
-            matches.append(Match(
-                bookmaker=BOOKMAKER_ID,
-                sport=sports.FOOTBALL,
-                home_team=home,
-                away_team=away,
-                # League names carry the country in English ("Germany DFB
-                # Pokal"); `country` stays empty on purpose, because the
-                # matcher compares it as text and the other books name
-                # countries in Bosnian.
-                league=qualify_league(
-                    str(event.get("leagueName") or ""), str(event.get("categoryName") or "")
-                ),
-                kickoff=parse_dt(event.get("startDate")),
-                markets=markets,
-                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
-                match_code=str(external.get("shortCode") or ""),
-                event_id=event_id,
-                betradar_id=betradar_id(external.get("betradarUnified")),
-                deep_link_verified=False,
-                fetched_at=fetched_at,
-            ))
-        return matches
+        """Sync entry point (tests call it directly); the scrape uses the worker."""
+        return _build_matches(events)
 
     async def scrape(
         self,

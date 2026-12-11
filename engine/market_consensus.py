@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import statistics
 from collections import defaultdict
+from collections.abc import Sequence
+from typing import Any
 
 from config.settings import price_source
 from models.schemas import Market, MarketType
@@ -75,6 +77,137 @@ def devigged(market: Market) -> dict[str, float] | None:
         return None
     total = sum(1 / value for value in odds.values())
     return {label: (1 / value) / total * winners for label, value in odds.items()}
+
+
+def _market_key(market: Market) -> tuple[MarketType, str, str, str]:
+    """The comparison identity ``find_outliers`` keys by: type, settlement,
+    period and (for half-time totals) the exact line."""
+    return (
+        market.market_type,
+        market.settlement or "full_time",
+        market.period or "full_time",
+        market_line(market),
+    )
+
+
+def _leg_field(leg: Any, name: str) -> Any:
+    """One stake field, whether the leg is a ``SurebetStake`` or a dict.
+
+    The server stamps consensus onto the Python surebets (objects) and onto
+    the Rust canonical surebets (dicts) through this one helper, so both
+    shapes read the same way.
+    """
+    if isinstance(leg, dict):
+        return leg.get(name)
+    return getattr(leg, name, None)
+
+
+def leg_consensus_odds(matches: Sequence[Any], leg: Any) -> float | None:
+    """De-vigged consensus fair odds for one leg from the OTHER books (D5).
+
+    ``matches`` are one surebet's group listings (``Match`` objects, in the
+    orientation the leg's label was priced in) and ``leg`` is the stake: its
+    book, outcome label and, when attached, the source market's type,
+    settlement, period and price identify the exact market. Each other
+    price source (``config.settings.price_source``, so a skin counts with
+    its feed, never twice) contributes its devigged probability for the
+    label from its complete market of the same identity; the consensus is
+    the reciprocal of the median probability. Returns None with fewer than
+    two other sources, when the leg's source market cannot be identified
+    uniquely, or when no complete market matches — a median of one other
+    book is no reference, the same rule ``find_outliers`` already keeps.
+
+    Display only (D5): nothing that prices, pairs or guards reads the
+    result, and the caller stamps it after pricing, never before.
+    """
+    bookmaker = _leg_field(leg, "bookmaker") or ""
+    label = _leg_field(leg, "outcome_label") or ""
+    if not bookmaker or not label:
+        return None
+    own_source = price_source(bookmaker)
+
+    candidates = [
+        market
+        for match in matches
+        if match.bookmaker == bookmaker
+        for market in match.markets
+        if any(odd.label == label for odd in market.odds)
+    ]
+    if not candidates:
+        return None
+    # Narrow by what the leg itself knows about its source market (the
+    # destination stamp sets type/settlement/period); a field the leg does
+    # not know never narrows, and a narrowing that empties the set is
+    # ignored rather than inventing a market.
+    for field in ("settlement", "period"):
+        wanted = _leg_field(leg, field) or ""
+        if wanted:
+            narrowed = [m for m in candidates if (getattr(m, field) or "") == wanted]
+            if narrowed:
+                candidates = narrowed
+    market_type = _leg_field(leg, "market_type")
+    if market_type:
+        wanted_type = str(getattr(market_type, "value", market_type))
+        narrowed = [m for m in candidates if m.market_type.value == wanted_type]
+        if narrowed:
+            candidates = narrowed
+    leg_odds = _leg_field(leg, "odds")
+    if leg_odds is not None:
+        try:
+            wanted_odds = float(leg_odds)
+        except (TypeError, ValueError):
+            wanted_odds = None
+        if wanted_odds is not None:
+            narrowed = [
+                m
+                for m in candidates
+                if any(
+                    odd.label == label and abs(odd.value - wanted_odds) < 1e-9
+                    for odd in m.odds
+                )
+            ]
+            if narrowed:
+                candidates = narrowed
+    keys = {_market_key(market) for market in candidates}
+    if len(keys) != 1:
+        return None
+    key = keys.pop()
+
+    per_source: dict[str, float] = {}
+    for match in matches:
+        source = price_source(match.bookmaker)
+        if source == own_source or source in per_source:
+            continue
+        for market in match.markets:
+            if _market_key(market) != key:
+                continue
+            probs = devigged(market)
+            if probs is not None and label in probs:
+                per_source[source] = probs[label]
+                break
+    if len(per_source) < 2:
+        return None
+    return round(1.0 / statistics.median(per_source.values()), 4)
+
+
+def attach_leg_consensus(surebet: Any, matches: Sequence[Any]) -> int:
+    """Stamp ``consensus_odds`` on every stake of one surebet; return the count set.
+
+    Accepts a ``Surebet`` (object legs) or a Rust canonical surebet (dict
+    legs) — the server stamps both engines' output through here after
+    pricing. A leg with no consensus gets None, never a guessed price.
+    """
+    stakes = surebet.get("stakes") if isinstance(surebet, dict) else getattr(surebet, "stakes", None)
+    stamped = 0
+    for stake in stakes or []:
+        value = leg_consensus_odds(matches, stake)
+        if isinstance(stake, dict):
+            stake["consensus_odds"] = value
+        else:
+            stake.consensus_odds = value
+        if value is not None:
+            stamped += 1
+    return stamped
 
 
 def find_outliers(groups, threshold: float = 0.10) -> tuple[list[dict], int]:

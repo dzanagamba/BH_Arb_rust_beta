@@ -331,6 +331,13 @@ class SurebetStake(BaseModel):
     source_updated_at: datetime | None = None
     # The exact leg price's own ``OddsValue.price_changed_at`` (display only).
     price_changed_at: datetime | None = None
+    # D5: the other price sources' de-vigged consensus fair odds for this
+    # market/outcome (``engine.market_consensus.leg_consensus_odds``), stamped
+    # server-side after pricing so both engines serve it. Display only: no
+    # guard, gate or pricing pass reads it. None when fewer than two other
+    # sources priced the complete market, and in Rust canonical output (the
+    # core carries null; the server stamps the applied dicts).
+    consensus_odds: float | None = None
     destination: LegDestination | None = None
     # SR11-1: the winning listing's own event id, so `/api/verify` can ask that
     # book for this one event instead of re-scraping its whole feed. Empty when

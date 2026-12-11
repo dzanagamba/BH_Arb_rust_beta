@@ -1,8 +1,8 @@
 # Session brief
 
 **Updated:** 2026-12-11. **Branch:** `cleanup` (from `rust_beta` at
-`9502124`). **Uncommitted:** the cleanup pass below (about 235 files,
--18k lines).
+`9502124`; cleanup pass committed at `90c850c`). **Uncommitted:** the
+B4/D5/E3/F8 batch below (21 files).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -90,13 +90,18 @@ rather than guesses (`AGENTS.md`, trust invariants).
   scheduler robustness, live-removal leftovers in scripts and docs, the
   four scan-timing tests `b313c81` deleted, and nine dashboard defects.
 
-## Last measured (2026-12-11, WSL, after the cleanup pass)
+## Last measured (2026-12-11, WSL, after the B4/D5/E3/F8 batch)
 
-- Full suite `pytest -n auto` exit 0 (3,062 passed, 9 skipped), ruff and mypy
-  clean; fixture, market-mapping, admissibility and bookmarklet `--check` green.
-- Rust: cargo fmt/clippy clean, `cargo test` 284 + 8, release build.
-- Differential 22/22; both false-merge replays exit 0, `false_merges: 0`.
-- Not run: CI, Chromium tests, a real scan.
+- Full suite `pytest -n auto`: 3,089 passed, 9 skipped (3,098 tests, 0
+  failures, junitxml), ruff and mypy (363 files) clean; fixture,
+  market-mapping, admissibility and bookmarklet `--check` green.
+- Rust: cargo fmt/clippy clean, `cargo test` 284 + 8.
+- Differential 23/23 (new `multiple-crossings-b4`); both false-merge replays
+  exit 0, `false_merges: 0`. One integration fix beyond the four agents: the
+  D5 stamp crashed on dict-shaped surebets outside its try block (getattr
+  fallback); the differential normaliser drops the server-stamped
+  `consensus_odds`, and Rust stakes carry the field as null.
+- Not run: CI, Chromium tests, a real scan. Uncommitted (21 files).
 
 ## Earlier (2026-12-11, football-only purge)
 
@@ -155,8 +160,10 @@ The operator approved every idea in `docs/IMPROVEMENT_IDEAS_2026-12-11.md`,
 approval items included (C1, C2, F6, full F1 live removal, B5 draw no bet,
 D7/E7 URL probes). Its "Progress" table is the live status. Done 2026-12-11:
 D1, C3, C4, D2, A1–A4, D3, D4, D8, D9, C1, C2, E2, F6, E4/E6 (committed),
-then E1, A5 and B1 (uncommitted). Next batch: B4, B5, D5, D7, E3, E7, then
-F-series cleanup. Run CI (`gh workflow run ci.yml`) after committing.
+then E1, A5 and B1 (uncommitted). Done since: B4, D5, E3, F8/E5 (this batch,
+uncommitted; differential 23/23, full suite green). Next batch: B5, D7, E7
+(each needs a capture/probe first), then the rest of the F-series. Run CI
+(`gh workflow run ci.yml`) after committing.
 
 Measured 2026-12-11 after the third batch (WSL): full suite `pytest -n auto`
 exit 0 (79 s), ruff and mypy clean, cargo fmt/clippy/test (285 + 8) clean,

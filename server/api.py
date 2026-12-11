@@ -106,10 +106,12 @@ from engine.feed_integrity import (
 )
 from engine.mapping_evidence import MappingLedger, share_saved
 from engine.mapping_learner import learn
+from engine.market_consensus import attach_leg_consensus
 from engine.market_registry import unmapped_by_book, unmapped_in_family, unmapped_markets
-from engine.matcher import MatchMatcher
+from engine.matcher import MatchMatcher, swap_match_teams_and_odds
 from engine.opportunity_metrics import (
     ScanMetrics,
+    event_identity,
     lifetime_distribution,
     near_misses,
     summarize_scan,
@@ -2864,6 +2866,10 @@ async def _rust_post_scrape(
             logger.error("Rust post-scrape core failed: %s", exc, exc_info=True)
             raise _RustCoreFailure(str(exc)) from exc
         clock.mark("rust")
+        # D5: stamp the legs' consensus on the canonical dicts before the
+        # alerts and `apply_payload`'s cache persist read them, matching
+        # what the Python pipeline stamps in `_finalize_stage`.
+        _stamp_rust_leg_consensus(list(output.get("surebets") or []), all_matches)
         # D4: the surebet message is queued before `apply_payload` writes the
         # scan caches, so the alert does not wait on the large persist.
         _notify_surebet_alerts(mode, list(output.get("surebets") or []))
@@ -3248,6 +3254,87 @@ def _stamp_first_seen(mode: str, surebets: list[Surebet], now: datetime) -> None
         surebet.first_seen_at = first
 
 
+def _stamp_leg_consensus(surebets: list[Surebet], groups: list[MatchGroup]) -> None:
+    """Stamp each leg's other-books consensus odds (D5, display only).
+
+    Runs in ``_finalize_stage`` after pricing, on the Python pipeline's
+    objects, keyed by the same ``event_identity`` the price guard uses; a
+    surebet whose key names no group falls back to a unique canonical-name
+    match, and anything else keeps ``consensus_odds=None``. A stamp failure
+    is a warning, never a failed scan: the field feeds no decision.
+    """
+    by_key: dict[str, MatchGroup] = {}
+    by_name: dict[tuple[str, str], list[MatchGroup]] = {}
+    for grp in groups:
+        by_key.setdefault(event_identity(grp), grp)
+        by_name.setdefault((grp.canonical_home, grp.canonical_away), []).append(grp)
+    for surebet in surebets:
+        group: MatchGroup | None = by_key.get(getattr(surebet, "event_key", "") or "")
+        if group is None:
+            candidates = by_name.get(
+                (getattr(surebet, "home_team", ""), getattr(surebet, "away_team", "")), []
+            )
+            group = candidates[0] if len(candidates) == 1 else None
+        if group is None:
+            continue
+        try:
+            attach_leg_consensus(surebet, group.matches)
+        except Exception as exc:  # noqa: BLE001 — a display stamp never fails a scan
+            logger.warning("Leg consensus stamp failed: %s", exc)
+
+
+def _stamp_rust_leg_consensus(surebets_payload: list[Any], all_matches: list[Match]) -> None:
+    """Stamp consensus onto Rust canonical surebet dicts (D5, display only).
+
+    The Rust output carries no groups with markets (``groups`` is the match
+    report), so each surebet's listings are matched back to the scraped
+    ``Match`` objects it was priced from: by book, kickoff and the book's
+    own spelling, with the matcher's swap applied when the listing is the
+    swapped orientation. An ambiguous book listing is skipped, never
+    guessed. Runs on the output dicts before ``apply_payload`` persists
+    them, so both engines serve the field identically.
+    """
+    by_book_kickoff: dict[tuple[str, str], list[Match]] = {}
+    by_book: dict[str, list[Match]] = {}
+    for match in all_matches:
+        kickoff = match.kickoff.isoformat() if match.kickoff else ""
+        by_book_kickoff.setdefault((match.bookmaker, kickoff), []).append(match)
+        by_book.setdefault(match.bookmaker, []).append(match)
+
+    def listed_as(match: Match) -> tuple[str, str]:
+        return (
+            match.home_team_source or match.home_team,
+            match.away_team_source or match.away_team,
+        )
+
+    for surebet in surebets_payload:
+        if not isinstance(surebet, dict):
+            continue
+        matches: list[Match] = []
+        for book, listing in (surebet.get("listings") or {}).items():
+            if not isinstance(listing, dict):
+                continue
+            pool = by_book_kickoff.get((book, str(listing.get("kickoff") or "")), [])
+            if not pool:
+                pool = by_book.get(book, [])
+            wanted = (str(listing.get("home") or ""), str(listing.get("away") or ""))
+            direct = [match for match in pool if listed_as(match) == wanted]
+            if len(direct) == 1:
+                matches.append(direct[0])
+                continue
+            if len(direct) > 1:
+                continue
+            swapped = [match for match in pool if listed_as(match) == (wanted[1], wanted[0])]
+            if len(swapped) == 1:
+                matches.append(swap_match_teams_and_odds(swapped[0]))
+        if not matches:
+            continue
+        try:
+            attach_leg_consensus(surebet, matches)
+        except Exception as exc:  # noqa: BLE001 — a display stamp never fails a scan
+            logger.warning("Rust leg consensus stamp failed: %s", exc)
+
+
 @dataclass
 class _ScanProduct:
     """What the pricing half produced, as `_finalize_stage` reads it (M10-9)."""
@@ -3292,6 +3379,9 @@ async def _finalize_stage(
         product.scan_finished_at,
     )
     _stamp_first_seen(mode, product.surebets, product.scan_finished_at)
+    # D5: stamp the legs' other-books consensus (display only) before the
+    # alerts and the cache persist read these surebets.
+    _stamp_leg_consensus(product.surebets, product.groups)
     clock.mark("closing")
     # D4: queue the surebet message before the large cache persist below.
     _notify_surebet_alerts(mode, product.surebets)

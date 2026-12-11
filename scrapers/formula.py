@@ -48,12 +48,13 @@ from engine.market_registry import has_source_id, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
+from scrapers.base import offload
 from scrapers.common import (
     betradar_id,
+    loads_json,
     not_json_error,
     parse_dt,
     qualify_league,
-    response_json,
     spec_resolver,
 )
 from scrapers.errors import ScrapeError, ScrapeKind
@@ -245,6 +246,106 @@ def _teams(competitors: list[dict[str, Any]]) -> tuple[str, str]:
     return home[0], away[0]
 
 
+def _plain_body(resp: Any, what: str) -> Any:
+    """A fetched body's plain data for the parse worker: its bytes, never the response."""
+    body = getattr(resp, "content", None)
+    if isinstance(body, (bytes, bytearray)):
+        return body
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise not_json_error(BOOKMAKER_ID, what, exc) from exc
+
+
+def _payload(body: Any, what: str) -> Any:
+    """Decode a plain body (bytes/str) in the worker; already-decoded data passes through."""
+    if isinstance(body, (bytes, bytearray, str)):
+        try:
+            return loads_json(body)
+        except ValueError as exc:
+            raise not_json_error(BOOKMAKER_ID, what, exc) from exc
+    return body
+
+
+def _build_matches(
+    events: list[dict[str, Any]],
+    catalogue: dict[str, dict[str, dict[str, Any]]],
+    scan_time: datetime | None = None,
+) -> tuple[list[Match], str | None]:
+    """Validated events as matches, plus the skip note (E3 worker thread)."""
+    categories = catalogue.get("categories") or {}
+    tournaments = catalogue.get("tournaments") or {}
+    now = scan_time or utcnow()
+    fetched_at = utcnow()
+    skipped: Counter[str] = Counter()
+    seen: set[str] = set()
+    matches: list[Match] = []
+    for event in events:
+        if event.get("sportId") != FOOTBALL_SPORT_ID or event.get("active") not in (1, True):
+            continue
+        event_id = str(event.get("id") or "")
+        if not event_id or event_id in seen:
+            continue
+        home, away = _teams(event.get("competitors") or [])
+        if not home or not away:
+            skipped["teams"] += 1
+            continue
+        tournament = tournaments.get(str(event.get("tournamentId")))
+        category = categories.get(str(event.get("categoryId")))
+        if tournament is None or category is None:
+            # Fail closed: a listing without its league cannot be placed.
+            skipped["catalogue"] += 1
+            continue
+        kickoff = parse_dt(event.get("startsAt"))
+        if kickoff is not None and kickoff <= now:
+            continue
+        markets = parse_formula_markets(event.get("markets") or [])
+        if not markets:
+            continue
+        seen.add(event_id)
+        matches.append(Match(
+            bookmaker=BOOKMAKER_ID,
+            sport=sports.FOOTBALL,
+            home_team=home,
+            away_team=away,
+            league=qualify_league(str(tournament.get("name") or ""),
+                                  str(category.get("name") or "")),
+            kickoff=kickoff,
+            markets=markets,
+            url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
+            match_code=str(event.get("displayId") or ""),
+            event_id=event_id,
+            betradar_id=betradar_id(event.get("rootEventId")),
+            deep_link_verified=False,
+            fetched_at=fetched_at,
+        ))
+    note: str | None = None
+    if skipped:
+        parts = []
+        if skipped["catalogue"]:
+            parts.append(f"{skipped['catalogue']} events missing from the meta catalogue")
+        if skipped["teams"]:
+            parts.append(f"{skipped['teams']} events without one home and one away competitor")
+        note = "Formula: " + "; ".join(parts) + " (not priced)"
+        logger.warning("[Formula] %s", note)
+    return matches, note
+
+
+def _decode_and_parse(
+    meta_body: Any, events_body: Any, scan_time: datetime | None
+) -> tuple[list[Match], str | None]:
+    """Both bodies: JSON, fingerprint, wire schemas, matches (E3 worker thread)."""
+    meta_payload = _payload(meta_body, "meta response")
+    events_payload = _payload(events_body, "events response")
+    observe(BOOKMAKER_ID, "meta", meta_payload)
+    observe(BOOKMAKER_ID, "events", events_payload)
+    catalogue = validate_formula_meta(meta_payload, book=BOOKMAKER_ID)
+    events = validate_formula_events(decode_events(events_payload.get("data")
+                                                   if isinstance(events_payload, dict) else None),
+                                      book=BOOKMAKER_ID)
+    return _build_matches(events, catalogue, scan_time)
+
+
 class FormulaScraper:
     """Formula.ba football prematch from the NSoft sports-sm distribution API."""
 
@@ -297,21 +398,15 @@ class FormulaScraper:
             events_resp = await fetch_with_retry(
                 client, EVENTS_API, params=event_params, headers=self.headers
             )
-        try:
-            meta_body = response_json(meta_resp)
-        except ValueError as exc:
-            raise not_json_error(BOOKMAKER_ID, "meta response", exc) from exc
-        try:
-            events_body = response_json(events_resp)
-        except ValueError as exc:
-            raise not_json_error(BOOKMAKER_ID, "events response", exc) from exc
-        observe(BOOKMAKER_ID, "meta", meta_body)
-        observe(BOOKMAKER_ID, "events", events_body)
-        catalogue = validate_formula_meta(meta_body, book=BOOKMAKER_ID)
-        events = validate_formula_events(decode_events(events_body.get("data")
-                                                       if isinstance(events_body, dict) else None),
-                                         book=BOOKMAKER_ID)
-        matches = self.parse_events(events, catalogue, scan_time=scan_time)
+        # E3: decode, fingerprint, validate and parse off the event loop.
+        matches, note = await offload(
+            _decode_and_parse,
+            _plain_body(meta_resp, "meta response"),
+            _plain_body(events_resp, "events response"),
+            scan_time,
+        )
+        if note is not None:
+            self.last_scrape_note = note
         logger.info("[Formula] prematch: %d matches", len(matches))
         return matches
 
@@ -321,60 +416,10 @@ class FormulaScraper:
         catalogue: dict[str, dict[str, dict[str, Any]]],
         scan_time: datetime | None = None,
     ) -> list[Match]:
-        categories = catalogue.get("categories") or {}
-        tournaments = catalogue.get("tournaments") or {}
-        now = scan_time or utcnow()
-        fetched_at = utcnow()
-        skipped: Counter[str] = Counter()
-        seen: set[str] = set()
-        matches: list[Match] = []
-        for event in events:
-            if event.get("sportId") != FOOTBALL_SPORT_ID or event.get("active") not in (1, True):
-                continue
-            event_id = str(event.get("id") or "")
-            if not event_id or event_id in seen:
-                continue
-            home, away = _teams(event.get("competitors") or [])
-            if not home or not away:
-                skipped["teams"] += 1
-                continue
-            tournament = tournaments.get(str(event.get("tournamentId")))
-            category = categories.get(str(event.get("categoryId")))
-            if tournament is None or category is None:
-                # Fail closed: a listing without its league cannot be placed.
-                skipped["catalogue"] += 1
-                continue
-            kickoff = parse_dt(event.get("startsAt"))
-            if kickoff is not None and kickoff <= now:
-                continue
-            markets = parse_formula_markets(event.get("markets") or [])
-            if not markets:
-                continue
-            seen.add(event_id)
-            matches.append(Match(
-                bookmaker=BOOKMAKER_ID,
-                sport=sports.FOOTBALL,
-                home_team=home,
-                away_team=away,
-                league=qualify_league(str(tournament.get("name") or ""),
-                                      str(category.get("name") or "")),
-                kickoff=kickoff,
-                markets=markets,
-                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
-                match_code=str(event.get("displayId") or ""),
-                event_id=event_id,
-                betradar_id=betradar_id(event.get("rootEventId")),
-                deep_link_verified=False,
-                fetched_at=fetched_at,
-            ))
-        if skipped:
-            parts = []
-            if skipped["catalogue"]:
-                parts.append(f"{skipped['catalogue']} events missing from the meta catalogue")
-            if skipped["teams"]:
-                parts.append(f"{skipped['teams']} events without one home and one away competitor")
-            self.last_scrape_note = "Formula: " + "; ".join(parts) + " (not priced)"
-            logger.warning("[Formula] %s", self.last_scrape_note)
+        """Sync entry point (tests call it directly); the scrape uses the worker."""
+        matches, note = _build_matches(events, catalogue, scan_time)
+        if note is not None:
+            self.last_scrape_note = note
         return matches
 
     async def scrape(

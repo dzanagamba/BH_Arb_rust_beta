@@ -48,13 +48,13 @@ from engine.market_registry import has_source_id, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
-from scrapers.base import fetch_pages, gather_or_cancel
+from scrapers.base import fetch_pages, gather_or_cancel, offload
 from scrapers.common import (
     betradar_id,
+    loads_json,
     not_json_error,
     parse_dt,
     qualify_league,
-    response_json,
     spec_resolver,
 )
 from scrapers.errors import ScrapeError, ScrapeKind
@@ -233,6 +233,114 @@ def _identity(event: dict[str, Any]) -> tuple[Any, ...]:
     return (event.get("TeamHome"), event.get("TeamAway"), event.get("MatchStartTime"))
 
 
+def _plain_body(resp: Any, bet_type: str, offset: int) -> Any:
+    """A fetched body's plain data for the parse worker: its bytes, never the response."""
+    body = getattr(resp, "content", None)
+    if isinstance(body, (bytes, bytearray)):
+        return body
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise not_json_error(BOOKMAKER_ID, f"offer {bet_type} page at {offset}", exc) from exc
+
+
+def _decode_page(body: Any, bet_type: str, offset: int) -> dict[str, Any]:
+    """One offer page: JSON, fingerprint, wire schema (E3 worker thread)."""
+    if isinstance(body, (bytes, bytearray, str)):
+        try:
+            payload = loads_json(body)
+        except ValueError as exc:
+            raise not_json_error(BOOKMAKER_ID, f"offer {bet_type} page at {offset}", exc) from exc
+    else:
+        payload = body
+    observe(BOOKMAKER_ID, "offer", payload)
+    return validate_evlbet_page(payload, book=BOOKMAKER_ID)
+
+
+def _build_matches(
+    passes: dict[str, list[dict[str, Any]]],
+    scan_time: datetime | None = None,
+) -> tuple[list[Match], str | None]:
+    """Merge the passes by ``BetxId`` into matches, plus the skip note (E3 worker thread)."""
+    now = scan_time or utcnow()
+    fetched_at = utcnow()
+    skipped: Counter[str] = Counter()
+    events: dict[int, dict[str, Any]] = {}
+    offers: dict[int, list[dict[str, Any]]] = {}
+    conflicted: set[int] = set()
+    for bet_type, _required in PASSES:
+        for event in passes.get(bet_type) or []:
+            key = event.get("BetxId")
+            if not isinstance(key, int) or key in conflicted:
+                continue
+            seen = events.get(key)
+            if seen is None:
+                events[key] = event
+                basic = event.get("BasicOffer")
+                offers[key] = [basic] if isinstance(basic, dict) else []
+            elif _identity(seen) != _identity(event):
+                # The same key naming two fixtures is refused outright.
+                conflicted.add(key)
+                continue
+            offers[key].extend(
+                offer for offer in event.get("Offers") or []
+                if isinstance(offer, dict) and str(offer.get("BetTypeKey")) == bet_type
+            )
+
+    matches: list[Match] = []
+    for key, event in events.items():
+        if key in conflicted:
+            skipped["conflict"] += 1
+            continue
+        if (
+            event.get("SportId") != FOOTBALL_SPORT_ID
+            or event.get("EventType") != 1
+            or event.get("IsBlocked") is not False
+            or event.get("Forbidden")
+        ):
+            continue
+        home, away = team_name(event.get("TeamHome")), team_name(event.get("TeamAway"))
+        if not home or not away:
+            skipped["teams"] += 1
+            continue
+        kickoff = parse_dt(event.get("MatchStartTime"))
+        if kickoff is not None and kickoff <= now:
+            continue
+        markets = parse_evlbet_markets(offers.get(key) or [])
+        if not markets:
+            continue
+        tracker = (
+            betradar_id(event.get("TrackerId")) if event.get("TrackerSportId") == 1 else ""
+        )
+        event_id = str(key)
+        matches.append(Match(
+            bookmaker=BOOKMAKER_ID,
+            sport=sports.FOOTBALL,
+            home_team=home,
+            away_team=away,
+            league=qualify_league(str(event.get("LeagueName") or ""),
+                                  str(event.get("CategoryName") or "")),
+            kickoff=kickoff,
+            markets=markets,
+            url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
+            match_code=str(event.get("EventCode") or ""),
+            event_id=event_id,
+            betradar_id=tracker,
+            deep_link_verified=False,
+            fetched_at=fetched_at,
+        ))
+    note: str | None = None
+    if skipped:
+        parts = []
+        if skipped["conflict"]:
+            parts.append(f"{skipped['conflict']} events whose passes disagree on teams or kickoff")
+        if skipped["teams"]:
+            parts.append(f"{skipped['teams']} events without both team names")
+        note = "EVLBet: " + "; ".join(parts) + " (not priced)"
+        logger.warning("[EVLBet] %s", note)
+    return matches, note
+
+
 class EvlbetScraper:
     """EVLBet football prematch from SportsOfferApi v3."""
 
@@ -260,12 +368,9 @@ class EvlbetScraper:
             client, OFFER_API, params=self._params(bet_type, offset, scan_time),
             headers=self.headers,
         )
-        try:
-            body = response_json(response)
-        except ValueError as exc:
-            raise not_json_error(BOOKMAKER_ID, f"offer {bet_type} page at {offset}", exc) from exc
-        observe(BOOKMAKER_ID, "offer", body)
-        return validate_evlbet_page(body, book=BOOKMAKER_ID)
+        # E3: decode, fingerprint and validate off the event loop. The passes
+        # still fetch concurrently; their decodes queue on the one parse worker.
+        return await offload(_decode_page, _plain_body(response, bet_type, offset), bet_type, offset)
 
     async def _pass(
         self,
@@ -340,7 +445,10 @@ class EvlbetScraper:
         # The note lists failed passes in PASSES order, not completion order.
         order = {bet_type: index for index, (bet_type, _required) in enumerate(PASSES)}
         failed.sort(key=lambda entry: order[entry.split(" ", 1)[0]])
-        matches = self.parse_passes(passes, scan_time=scan_time)
+        # E3: merging the passes and parsing every listing's markets off the loop.
+        matches, parse_note = await offload(_build_matches, passes, scan_time)
+        if parse_note is not None:
+            self.last_scrape_note = parse_note
         if failed:
             note = "EVLBet: market pass " + ", ".join(failed) + " failed; those markets not priced"
             self.last_scrape_note = (
@@ -354,82 +462,10 @@ class EvlbetScraper:
         passes: dict[str, list[dict[str, Any]]],
         scan_time: datetime | None = None,
     ) -> list[Match]:
-        """Merge the passes by ``BetxId`` into one listing per event."""
-        now = scan_time or utcnow()
-        fetched_at = utcnow()
-        skipped: Counter[str] = Counter()
-        events: dict[int, dict[str, Any]] = {}
-        offers: dict[int, list[dict[str, Any]]] = {}
-        conflicted: set[int] = set()
-        for bet_type, _required in PASSES:
-            for event in passes.get(bet_type) or []:
-                key = event.get("BetxId")
-                if not isinstance(key, int) or key in conflicted:
-                    continue
-                seen = events.get(key)
-                if seen is None:
-                    events[key] = event
-                    basic = event.get("BasicOffer")
-                    offers[key] = [basic] if isinstance(basic, dict) else []
-                elif _identity(seen) != _identity(event):
-                    # The same key naming two fixtures is refused outright.
-                    conflicted.add(key)
-                    continue
-                offers[key].extend(
-                    offer for offer in event.get("Offers") or []
-                    if isinstance(offer, dict) and str(offer.get("BetTypeKey")) == bet_type
-                )
-
-        matches: list[Match] = []
-        for key, event in events.items():
-            if key in conflicted:
-                skipped["conflict"] += 1
-                continue
-            if (
-                event.get("SportId") != FOOTBALL_SPORT_ID
-                or event.get("EventType") != 1
-                or event.get("IsBlocked") is not False
-                or event.get("Forbidden")
-            ):
-                continue
-            home, away = team_name(event.get("TeamHome")), team_name(event.get("TeamAway"))
-            if not home or not away:
-                skipped["teams"] += 1
-                continue
-            kickoff = parse_dt(event.get("MatchStartTime"))
-            if kickoff is not None and kickoff <= now:
-                continue
-            markets = parse_evlbet_markets(offers.get(key) or [])
-            if not markets:
-                continue
-            tracker = (
-                betradar_id(event.get("TrackerId")) if event.get("TrackerSportId") == 1 else ""
-            )
-            event_id = str(key)
-            matches.append(Match(
-                bookmaker=BOOKMAKER_ID,
-                sport=sports.FOOTBALL,
-                home_team=home,
-                away_team=away,
-                league=qualify_league(str(event.get("LeagueName") or ""),
-                                      str(event.get("CategoryName") or "")),
-                kickoff=kickoff,
-                markets=markets,
-                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
-                match_code=str(event.get("EventCode") or ""),
-                event_id=event_id,
-                betradar_id=tracker,
-                deep_link_verified=False,
-                fetched_at=fetched_at,
-            ))
-        if skipped:
-            parts = []
-            if skipped["conflict"]:
-                parts.append(f"{skipped['conflict']} events whose passes disagree on teams or kickoff")
-            if skipped["teams"]:
-                parts.append(f"{skipped['teams']} events without both team names")
-            self.last_scrape_note = "EVLBet: " + "; ".join(parts) + " (not priced)"
-            logger.warning("[EVLBet] %s", self.last_scrape_note)
+        """Sync entry point (tests call it directly); the scrape uses the worker."""
+        matches, note = _build_matches(passes, scan_time)
+        if note is not None:
+            self.last_scrape_note = note
         return matches
 
     async def scrape(
