@@ -1,0 +1,37 @@
+{
+ "book": "sportplus",
+ "event_id": "3348277",
+ "kickoff_cache": "2026-12-11T19:00:00",
+ "home": "Excelsior",
+ "away": "RFC Liege",
+ "attempts": [
+  {
+   "label": "path_offer_id",
+   "error": "ScrapeError: https://www.sportplus.ba/api/v1/prematch/offer/3348277: HTTP 404 (not retried)"
+  },
+  {
+   "book": "sportplus",
+   "label": "matchId",
+   "url": "https://www.sportplus.ba/api/v1/prematch/offer?matchId=3348277",
+   "status": 200,
+   "bytes": 27248947,
+   "event_id": "3348277",
+   "contains_id": true,
+   "contains_id_int": true,
+   "shape": "matches n=1849 first=['3350959', '3351273', '3351276']",
+   "hit": true
+  },
+  {
+   "book": "sportplus",
+   "label": "id",
+   "url": "https://www.sportplus.ba/api/v1/prematch/offer?id=3348277",
+   "status": 200,
+   "bytes": 27248947,
+   "event_id": "3348277",
+   "contains_id": true,
+   "contains_id_int": true,
+   "shape": "matches n=1849 first=['3350959', '3351273', '3351276']",
+   "hit": true
+  }
+ ]
+}

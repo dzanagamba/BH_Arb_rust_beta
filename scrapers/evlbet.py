@@ -39,14 +39,14 @@ import logging
 import math
 import re
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from engine import sports
 from engine.deeplinks import build_event_url
 from engine.market_registry import has_source_id, record_unmapped
 from engine.structural_drift import observe
-from engine.timeutil import utcnow
+from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import fetch_pages, gather_or_cancel, offload
 from scrapers.common import (
@@ -77,6 +77,10 @@ MAX_PAGES = 40
 WALK_SHORTFALL = 0.02
 # The feed's own far-future bound (the page sends the same value).
 _DATE_TO = "2035-02-13T23:00:00.000Z"
+# E7: a refresh walks UTC day windows (``DateFrom``/``DateTo`` are parameters
+# the scrape already sends) for this many days before giving up — the same
+# fourteen days every other book's prematch window reaches.
+REFRESH_DAY_WINDOWS = 14
 
 BET_TYPE_1X2 = "12005"
 BET_TYPE_DC = "12008"
@@ -349,23 +353,37 @@ class EvlbetScraper:
         self.last_scrape_note: str | None = None
 
     @staticmethod
-    def _params(bet_type: str, offset: int, scan_time: datetime | None) -> dict[str, Any]:
+    def _params(
+        bet_type: str,
+        offset: int,
+        scan_time: datetime | None,
+        *,
+        date_from: datetime | None = None,
+        date_to: str | None = None,
+    ) -> dict[str, Any]:
         now = scan_time or utcnow()
         return {
             "Offset": offset,
             "Limit": PAGE_SIZE,
             # Naive UTC, as the page sends it (milliseconds and Z).
-            "DateFrom": now.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "DateFrom": (date_from or now).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
             "SportIds": FOOTBALL_SPORT_ID,
-            "DateTo": _DATE_TO,
+            "DateTo": date_to or _DATE_TO,
             "BetTypeKey": bet_type,
         }
 
     async def _page(
-        self, client: Any, bet_type: str, offset: int, scan_time: datetime | None
+        self,
+        client: Any,
+        bet_type: str,
+        offset: int,
+        scan_time: datetime | None,
+        *,
+        params: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         response = await fetch_with_retry(
-            client, OFFER_API, params=self._params(bet_type, offset, scan_time),
+            client, OFFER_API,
+            params=params if params is not None else self._params(bet_type, offset, scan_time),
             headers=self.headers,
         )
         # E3: decode, fingerprint and validate off the event loop. The passes
@@ -403,6 +421,48 @@ class EvlbetScraper:
                 f"evlbet {bet_type} list stopped at {len(events)} of {total} events",
             )
         return events
+
+    async def _pass_window(
+        self,
+        client: Any,
+        bet_type: str,
+        scan_time: datetime | None,
+        date_from: datetime,
+        date_to: datetime,
+        wanted: set[str],
+        first_page_read: asyncio.Event | None = None,
+    ) -> list[dict[str, Any]]:
+        """One pass's events for ``wanted`` inside one day window (E7).
+
+        Pages are read in order until every wanted event is in hand or the
+        window's ``Count`` is exhausted; only the wanted events are kept, so
+        the merge sees exactly what a filtered scrape would build for them.
+        """
+        date_to_str = date_to.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        found: list[dict[str, Any]] = []
+        found_ids: set[str] = set()
+        offset = 0
+        while offset < MAX_PAGES * PAGE_SIZE:
+            page = await self._page(
+                client, bet_type, offset, scan_time,
+                params=self._params(
+                    bet_type, offset, scan_time, date_from=date_from, date_to=date_to_str
+                ),
+            )
+            if first_page_read is not None:
+                first_page_read.set()
+                first_page_read = None
+            total = int(page.get("Count") or 0)
+            events = page_events(page)
+            for event in events:
+                key = str(event.get("BetxId"))
+                if key in wanted and key not in found_ids:
+                    found.append(event)
+                    found_ids.add(key)
+            if wanted <= found_ids or not events or offset + PAGE_SIZE >= total:
+                break
+            offset += PAGE_SIZE
+        return found
 
     async def fetch_and_parse(
         self,
@@ -467,6 +527,98 @@ class EvlbetScraper:
         if note is not None:
             self.last_scrape_note = note
         return matches
+
+    async def refresh_events(
+        self, event_ids: list[str], *, scan_time: datetime
+    ) -> list[Match]:
+        """Re-read just these events (E7): walk day windows, one page at a time.
+
+        The offer endpoint has no proven event filter — ``EventIds``/
+        ``EventId``/``MatchIds`` are silently ignored (measured 2026-12-11,
+        ``docs/evidence/2026-12-11-event-recheck/evlbet/``) — so the refresh
+        narrows the ``DateFrom``/``DateTo`` window the scrape already sends to
+        one UTC day at a time, reading each pass's pages only until the event
+        is in hand: three requests for a same-day leg whose day fits page 0,
+        instead of every pass's full walk. Same params, headers, decode and
+        merge as ``scrape()``, including its pass semantics: the 12008 pass is
+        required (its failure fails the book), a failed optional pass leaves
+        its markets unpriced with a note. An event no window holds, or the
+        merge cannot price, raises ``PARSE_ERROR`` — never cached odds.
+        """
+        self.last_scrape_note = None
+        ids = [str(event_id) for event_id in event_ids if str(event_id)]
+        if not ids:
+            return []
+        wanted = set(ids)
+        failed: list[str] = []
+        passes: dict[str, list[dict[str, Any]]] = {}
+        now = aware_utc(scan_time).replace(tzinfo=None)
+        day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
+            for day in range(REFRESH_DAY_WINDOWS):
+                failed = []
+                date_from = day0 + timedelta(days=day)
+                date_to = date_from + timedelta(days=1)
+                required_first_page = asyncio.Event()
+
+                async def run(
+                    bet_type: str,
+                    required: bool,
+                    _date_from: datetime = date_from,
+                    _date_to: datetime = date_to,
+                    _first_page: asyncio.Event = required_first_page,
+                    _failed: list[str] = failed,
+                ) -> list[dict[str, Any]]:
+                    if required:
+                        return await self._pass_window(
+                            client, bet_type, scan_time, _date_from, _date_to, wanted,
+                            _first_page,
+                        )
+                    await _first_page.wait()
+                    try:
+                        return await self._pass_window(
+                            client, bet_type, scan_time, _date_from, _date_to, wanted
+                        )
+                    except ScrapeError as exc:
+                        logger.warning("[EVLBet] %s pass failed: %s", bet_type, exc)
+                        _failed.append(f"{bet_type} ({exc.kind})")
+                        return []
+
+                results = await gather_or_cancel(
+                    run(bet_type, required) for bet_type, required in PASSES
+                )
+                passes = {
+                    bet_type: events
+                    for (bet_type, _required), events in zip(PASSES, results, strict=True)
+                    if events or bet_type == BET_TYPE_DC
+                }
+                required_ids = {str(e.get("BetxId")) for e in passes.get(BET_TYPE_DC, [])}
+                if wanted <= required_ids:
+                    break
+            else:
+                raise ScrapeError(
+                    ScrapeKind.PARSE_ERROR,
+                    f"evlbet refresh: event(s) {sorted(wanted)} in no day window",
+                )
+
+        matches, parse_note = await offload(_build_matches, passes, scan_time)
+        if parse_note is not None:
+            self.last_scrape_note = parse_note
+        if failed:
+            note = "EVLBet: market pass " + ", ".join(failed) + " failed; those markets not priced"
+            self.last_scrape_note = (
+                f"{self.last_scrape_note}; {note}" if self.last_scrape_note else note
+            )
+        refreshed = [m for m in matches if m.event_id in wanted]
+        missing = [event_id for event_id in ids if event_id not in {m.event_id for m in refreshed}]
+        if missing:
+            raise ScrapeError(
+                ScrapeKind.PARSE_ERROR,
+                f"evlbet refresh: event(s) {missing} not priced in the scoped windows",
+            )
+        logger.info("[EVLBet] %d of %d events refreshed", len(refreshed), len(ids))
+        return refreshed
 
     async def scrape(
         self,

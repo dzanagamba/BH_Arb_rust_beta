@@ -1,0 +1,12 @@
+{
+ "book": "formula",
+ "label": "filter_id",
+ "url": "https://sports-sm-distribution-api.de-2.nsoftcdn.com/api/v1/events?deliveryPlatformId=3&dataFormat=%7B%22default%22%3A%22object%22%2C%22events%22%3A%22array%22%2C%22outcomes%22%3A%22array%22%7D&language=%7B%22default%22%3A%22hr%22%2C%22events%22%3A%22hr%22%2C%22sport%22%3A%22hr%22%2C%22category%22%3A%22hr%22%2C%22tournament%22%3A%22hr%22%2C%22team%22%3A%22hr%22%2C%22market%22%3A%22hr%22%7D&timezone=Europe%2FSarajevo&company=%7B%7D&companyUuid=95408b8e-1a6c-43ae-b32b-157848cc670a&filter%5BsportId%5D=18&filter%5Bfrom%5D=2026-12-11T12%3A36%3A10&sort=categoryPosition%2CcategoryName%2CtournamentPosition%2CtournamentName%2CstartsAt&offerTemplate=WEB_OVERVIEW&shortProps=1&filter%5Bid%5D=3820035",
+ "status": 200,
+ "bytes": 2125799,
+ "event_id": "3820035",
+ "contains_id": true,
+ "contains_id_int": true,
+ "shape": "decoded n=659 first=['3846450', '3846477', '3846480']",
+ "hit": true
+}

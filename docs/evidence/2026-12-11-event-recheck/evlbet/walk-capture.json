@@ -1,0 +1,24 @@
+{
+ "book": "evlbet",
+ "event_id": "108089236",
+ "kickoff_cache": "2026-12-11T17:00:00",
+ "captured_at_utc": "2026-12-11 12:38:28.570808",
+ "passes": {
+  "12008": {
+   "page0_n": 100,
+   "count_field": 1363,
+   "hit_on_page0": 0
+  },
+  "12151": {
+   "page0_n": 100,
+   "count_field": 1363,
+   "hit_on_page0": 0
+  },
+  "12016": {
+   "page0_n": 100,
+   "count_field": 1363,
+   "hit_on_page0": 0
+  }
+ },
+ "parsed_matches_from_page0_passes": 0
+}

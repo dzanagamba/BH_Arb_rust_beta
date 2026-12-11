@@ -46,7 +46,7 @@ from engine import sports
 from engine.deeplinks import build_event_url
 from engine.market_registry import has_source_id, record_unmapped
 from engine.structural_drift import observe
-from engine.timeutil import utcnow
+from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import offload
 from scrapers.common import (
@@ -75,6 +75,9 @@ FOOTBALL_SPORT_ID = 18
 # from one hour before the scan, so a clock difference never hides an upcoming
 # game, and drops every event whose kickoff has already passed itself.
 _TIMEZONE = "Europe/Sarajevo"
+# E7: a refresh walks Sarajevo day windows (``filter[from]``/``filter[to]`` are
+# parameters the scrape already sends) for this many days before giving up.
+REFRESH_DAY_WINDOWS = 14
 
 API_HEADERS = {
     "User-Agent": (
@@ -331,6 +334,17 @@ def _build_matches(
     return matches, note
 
 
+def _window_ids(events_body: Any) -> set[str]:
+    """The event ids in one events body (E7 worker thread).
+
+    Decodes through the response's own ``_mapping`` exactly like a scrape, so
+    a drifted shape raises here instead of reading as "event absent".
+    """
+    payload = _payload(events_body, "events response")
+    data = payload.get("data") if isinstance(payload, dict) else None
+    return {str(event.get("id")) for event in decode_events(data)}
+
+
 def _decode_and_parse(
     meta_body: Any, events_body: Any, scan_time: datetime | None
 ) -> tuple[list[Match], str | None]:
@@ -420,6 +434,70 @@ class FormulaScraper:
         matches, note = _build_matches(events, catalogue, scan_time)
         if note is not None:
             self.last_scrape_note = note
+        return matches
+
+    async def refresh_events(
+        self, event_ids: list[str], *, scan_time: datetime
+    ) -> list[Match]:
+        """Re-read just these events (E7): walk day windows after one meta read.
+
+        The events endpoint has no proven id filter — ``filter[id]`` and
+        ``filter[eventId]`` are silently ignored (measured 2026-12-11,
+        ``docs/evidence/2026-12-11-event-recheck/formula/``) — so the refresh
+        narrows the ``filter[from]`` window the scrape already sends to one
+        Sarajevo day at a time (``filter[to]`` bounds it; the meta catalogue
+        already carries ``filter[to]``) and stops at the first day holding
+        every requested event. The meta read is the scrape's own, unscoped:
+        a listing without its league cannot be placed, so the catalogue is
+        never narrowed. Same params, headers, decode and parser as
+        ``scrape()``; identity comes from the payload. Any request or schema
+        failure raises ``ScrapeError``; an event no window holds, or the
+        parser cannot price, raises ``PARSE_ERROR`` — never cached odds.
+        """
+        self.last_scrape_note = None
+        ids = [str(event_id) for event_id in event_ids if str(event_id)]
+        if not ids:
+            return []
+        wanted = set(ids)
+        meta_params, event_params = self._params(scan_time)
+        # Sarajevo day boundaries, aligned with the scrape's ``since`` above.
+        local = (aware_utc(scan_time) - timedelta(hours=1)).astimezone(ZoneInfo(_TIMEZONE))
+        day0 = local.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        matches: list[Match] = []
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
+            meta_resp = await fetch_with_retry(
+                client, META_API, params=meta_params, headers=self.headers
+            )
+            meta_body = _plain_body(meta_resp, "meta response")
+            for day in range(REFRESH_DAY_WINDOWS):
+                window_from = day0 + timedelta(days=day)
+                window_params = {
+                    **event_params,
+                    "filter[from]": window_from.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "filter[to]": (window_from + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S"),
+                }
+                events_resp = await fetch_with_retry(
+                    client, EVENTS_API, params=window_params, headers=self.headers
+                )
+                events_body = _plain_body(events_resp, "events response")
+                present = await offload(_window_ids, events_body)
+                if not wanted <= present:
+                    continue
+                window_matches, note = await offload(
+                    _decode_and_parse, meta_body, events_body, scan_time
+                )
+                if note is not None:
+                    self.last_scrape_note = note
+                matches = [m for m in window_matches if m.event_id in wanted]
+                break
+        missing = [event_id for event_id in ids if event_id not in {m.event_id for m in matches}]
+        if missing:
+            raise ScrapeError(
+                ScrapeKind.PARSE_ERROR,
+                f"formula refresh: event(s) {missing} not priced in the scoped windows",
+            )
+        logger.info("[Formula] %d of %d events refreshed", len(matches), len(ids))
         return matches
 
     async def scrape(

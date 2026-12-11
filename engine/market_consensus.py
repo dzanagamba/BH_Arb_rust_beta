@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from config.settings import price_source
+from engine.ah_labels import ah_label, parse_ah_label
 from models.schemas import Market, MarketType
 
 _COMPLETE: dict[MarketType, tuple[frozenset[str], int]] = {
@@ -41,18 +42,35 @@ HALF_OU_LINES = ("0.5", "1.5", "2.5")
 
 
 def market_line(market: Market) -> str:
-    """The line a half-time total market is quoted at, else ``""``.
+    """The line a line-embedded market is quoted at, else ``""``.
 
-    A half-time market is complete only as one exact Over/Under pair of one
-    supported line; anything else (a lone side, two lines in one market) has no
-    line and is never compared or counted as complete.
+    A half-time total is complete only as one exact Over/Under pair of one
+    supported line; an Asian handicap (draw no bet included, B5) only as one
+    exact complementary pair ("1 -0.5"/"2 +0.5", "1 0"/"2 0"). Anything else
+    (a lone side, two lines in one market) has no line and is never compared
+    or counted as complete. The AH line is the signed HOME line, normalised
+    the way the arbitrage engine keys it ("0", never "-0").
     """
-    if market.market_type not in HALF_OU_TYPES:
-        return ""
     labels = {item.label for item in market.odds}
-    for line in HALF_OU_LINES:
-        if labels == {f"Over {line}", f"Under {line}"}:
-            return line
+    if market.market_type in HALF_OU_TYPES:
+        for line in HALF_OU_LINES:
+            if labels == {f"Over {line}", f"Under {line}"}:
+                return line
+        return ""
+    if market.market_type is MarketType.ASIAN_HANDICAP:
+        if len(labels) != 2:
+            return ""
+        parsed = [parse_ah_label(label) for label in labels]
+        if any(item is None for item in parsed):
+            return ""
+        sides = {item[0] for item in parsed if item is not None}
+        home_lines = {
+            item[1] if item[0] == "1" else -item[1] for item in parsed if item is not None
+        }
+        if sides != {"1", "2"} or len(home_lines) != 1:
+            return ""
+        home_line = home_lines.pop()
+        return "0" if home_line == 0 else f"{home_line:g}"
     return ""
 
 
@@ -63,6 +81,12 @@ def market_complete_spec(market: Market) -> tuple[frozenset[str], int] | None:
         if not line:
             return None
         return frozenset({f"Over {line}", f"Under {line}"}), 1
+    if market.market_type is MarketType.ASIAN_HANDICAP:
+        line = market_line(market)
+        if not line and line != "0":
+            return None
+        home = float(line)
+        return frozenset({ah_label("1", home), ah_label("2", -home)}), 1
     return _COMPLETE.get(market.market_type)
 
 

@@ -76,12 +76,26 @@ parse failure rather than return partial or cached odds. The surebet leg's
 the method — or an older cached surebet without the id — keeps the full scrape,
 so adding one never changes another book's verify.
 
-Three books implement it. Betole uses one `matches/by-ids` request. Premier
+Ten books implement it. Betole uses one `matches/by-ids` request. Premier
 Kladionica's delta rows carry odds only, so its `refresh_events` still reads
 the full sync for identity and then asks a single delta chunk for the one id —
 two requests instead of one per 150 events. Mozzartbet (SR11-3) walks the
 `betOffer2` list only until every requested event is found, then reads the
 catalog, the discovery probe and one `getBettingOdds` batch for those events.
+
+The E7 books (2026-12-11, `docs/evidence/2026-12-11-event-recheck/`) split in
+two. MaxBet's list endpoint carries a proven `matchId` filter, so its refresh
+is one scoped request. MBet, WWIN, EVLBet, Formula, MDShop and Admiralbet
+have no proven id filter — the obvious parameter names are silently ignored —
+so their refresh walks the windows or pages their scrape already sends
+(`offset` pages, `tfrom`/`tto` day windows, `DateFrom`/`DateTo` or
+`dateFrom`/`dateTo` days, `filter[from]`/`filter[to]` days) and stops as soon
+as the event is in hand, the Mozzartbet pattern. Their missing-event path is
+stricter than Betole's: an event no window holds, or the parser cannot price,
+raises `ScrapeError(PARSE_ERROR)` rather than returning an empty list. Either
+way the verify reports the book missing and the verdict unknown — never
+cached odds. SportPlus is the one book with no refresh: its scrape is already
+a single request and no scoped read could be proven.
 
 ## Tests an adapter must add
 

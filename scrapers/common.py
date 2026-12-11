@@ -356,6 +356,10 @@ def normalize_outcome(label: str, market_type: MarketType) -> str:
 
     if market_type == MarketType.ASIAN_HANDICAP:
         # Canonical labels are "1 ±line" / "2 ∓line" — built by the scrapers.
+        # A bare side ("1"/"2") is the level-ball line: draw no bet / AH 0,
+        # whose only line a DNB block carries is the implicit 0 (B5).
+        if raw in ("1", "2"):
+            return f"{raw} 0"
         return raw
 
     if market_type == MarketType.BTTS:
@@ -382,8 +386,10 @@ def normalize_outcome(label: str, market_type: MarketType) -> str:
 #   - 136 is the "Ide dalje" ADVANCE/qualification market (2-way '1'/'2'),
 #     present ONLY on knockout games — it must NEVER be treated as 1X2 or DC.
 #   - 148/149 are half-time 1X2s ('1','X','2' on every match) — excluded.
-#   - 140 = HT/FT, 153/154/174 = DNB/handicap-style 2-way, 166 = result incl.
+#   - 140 = HT/FT, 153 = win to nil, 174 = double win, 166 = first goal incl.
 #     "bez golova", 143/144/161/162 = half-time total variants — all excluded.
+#   - 154 = "Draw No Bet" (outcomes 1/2, no line): read as AH 0 (B5, captured
+#     2026-12-11, docs/evidence/2026-12-11-dnb/).
 # ---------------------------------------------------------------------------
 
 NSOFT_BET_TYPE_MAP: dict[int, MarketType] = {
@@ -512,7 +518,15 @@ def parse_nsoft_bets(
             expected_labels = set(spec.labels)
             required_line = spec.line
             required_legs = spec.min_legs
-            if required_line is not None and (
+            # A DNB block (AH line 0) carries no threshold at all: sbv absent
+            # is its captured shape, while any published non-zero threshold
+            # is a different line and stays refused (B5).
+            dnb_without_line = (
+                market_type is MarketType.ASIAN_HANDICAP
+                and required_line == 0.0
+                and sbv_val is None
+            )
+            if required_line is not None and not dnb_without_line and (
                 sbv_val is None or abs(required_line - sbv_val) > 1e-9
             ):
                 continue

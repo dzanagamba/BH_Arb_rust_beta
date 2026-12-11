@@ -1873,6 +1873,102 @@ function renderScanTiming() {
     setText('kpi-mode-sub', scanTimingText(pricesValidSeconds(fresh, nowMs), Boolean(fresh?.stale), next, nowMs));
 }
 
+// D6: display-only grouping of the surebet list by match. The identity is the
+// payload's own `event_key` (N0-4: a Betradar id, or canonical teams + league
+// + kickoff minute); an old payload without one falls back to the served
+// teams + kickoff, and a surebet with neither never merges with anything.
+function surebetMatchKey(sb) {
+    if (!sb) return '';
+    const eventKey = String(sb.event_key || '').trim();
+    if (eventKey) return `event:${eventKey}`;
+    const kickoff = String(sb.kickoff || '').trim();
+    if (!kickoff || !sb.home_team || !sb.away_team) return `id:${String(sb.id || '')}`;
+    const norm = value => String(value || '').trim().toLowerCase();
+    return `teams:${norm(sb.sport || 'football')}|${norm(sb.home_team)}|${norm(sb.away_team)}|${kickoff}`;
+}
+
+// D6: cluster the already filtered+sorted rows by match. Stable by first
+// appearance: a group's slot is where its first row was in the active sort,
+// rows keep that sort inside the group, and every surebet appears exactly
+// once — grouping hides and reorders nothing beyond keeping a match's rows
+// together. Pure: the input list and its objects are not mutated.
+function groupSurebetsByMatch(surebets) {
+    const groups = [];
+    const byKey = new Map();
+    (Array.isArray(surebets) ? surebets : []).forEach((sb, index) => {
+        const key = surebetMatchKey(sb);
+        const lookup = key && !key.startsWith('id:') ? key : `none:${index}`;
+        let group = byKey.get(lookup);
+        if (!group) {
+            group = { key, items: [] };
+            byKey.set(lookup, group);
+            groups.push(group);
+        }
+        group.items.push(sb);
+    });
+    return groups;
+}
+
+// D6: one mispricing used by several surebets of the same match (the same
+// book, pick, line and price on both sides of a 1X2 / double-chance pair).
+// Scoped to the match: the same price on another match is a coincidence, not
+// the same leg. The market is deliberately not part of the key — sharing
+// across markets is the point. Pure, like groupSurebetsByMatch.
+function sharedLegIndex(surebets) {
+    const byLeg = new Map();
+    (Array.isArray(surebets) ? surebets : []).forEach((sb, index) => {
+        const matchKey = surebetMatchKey(sb);
+        const scope = matchKey && !matchKey.startsWith('id:') ? matchKey : `none:${index}`;
+        (sb.stakes || []).forEach(stake => {
+            const legKey = [scope, stake.bookmaker, stake.outcome_label,
+                stake.line || '', stake.settlement || '', stake.period || '', stake.odds].join('|');
+            let entry = byLeg.get(legKey);
+            if (!entry) {
+                entry = {
+                    key: legKey, matchKey, bookmaker: stake.bookmaker,
+                    outcome_label: stake.outcome_label, odds: stake.odds, ids: [],
+                };
+                byLeg.set(legKey, entry);
+            }
+            if (!entry.ids.includes(sb.id)) entry.ids.push(sb.id);
+        });
+    });
+    return [...byLeg.values()].filter(entry => entry.ids.length > 1);
+}
+
+// D6: the header above a match's rows: the match, how many surebets stand on
+// it, and each shared leg with the ways it can be used ("same leg SportPlus 2
+// @ 2.30: 1X2 5.21% or DC 4.05%"). Display only.
+function buildSurebetGroupHeader(group, sharedLegs) {
+    const first = group.items[0];
+    const header = document.createElement('div');
+    header.className = 'sb-group-header';
+    header.setAttribute('role', 'group');
+    const kickoff = parseKickoff(first.kickoff);
+    const when = kickoff ? formatKickoff(kickoff) : '';
+    const sharedHtml = (sharedLegs || [])
+        .filter(entry => entry.matchKey === group.key)
+        .map(entry => {
+            const ways = entry.ids
+                .map(id => group.items.find(item => item.id === id))
+                .filter(Boolean)
+                .map(sb => `${marketLabel(sb.market_type)} ${Number(sb.profit_percent).toFixed(2)}%`)
+                .join(` ${tr('or')} `);
+            const text = tr('same leg {book} {pick} @ {odds}: {ways}', {
+                book: escapeHtml(bookName(entry.bookmaker)),
+                pick: escapeHtml(entry.outcome_label),
+                odds: Number(entry.odds).toFixed(2),
+                ways: escapeHtml(ways),
+            });
+            return `<span class="sb-group-shared">${text}</span>`;
+        }).join('');
+    header.innerHTML = `<span class="sb-group-teams">${escapeHtml(formatTeamName(first.home_team))} – ${escapeHtml(formatTeamName(first.away_team))}</span>`
+        + (when ? `<span class="sb-group-when">${escapeHtml(when)}</span>` : '')
+        + `<span class="sb-group-count">${escapeHtml(tr('{count} surebets on this match', { count: group.items.length }))}</span>`
+        + sharedHtml;
+    return header;
+}
+
 function renderSurebets(surebets) {
     const grid = document.getElementById('results-grid');
     setText('surebets-count', surebets.length);
@@ -1898,7 +1994,13 @@ function renderSurebets(surebets) {
     document.getElementById('empty-state').hidden = true;
     document.getElementById('no-results').hidden = true;
 
-    surebets.forEach(sb => grid.appendChild(buildSurebetRow(sb)));
+    // D6: cluster by match under a header where a match has several surebets.
+    // Presentation only: every surebet is appended exactly once below.
+    const shared = sharedLegIndex(surebets);
+    groupSurebetsByMatch(surebets).forEach(group => {
+        if (group.items.length > 1) grid.appendChild(buildSurebetGroupHeader(group, shared));
+        group.items.forEach(sb => grid.appendChild(buildSurebetRow(sb)));
+    });
     const selectionVisible = selectedSurebetId && surebets.some(sb => sb.id === selectedSurebetId);
     if (!selectionVisible) {
         // The selected row was filtered out or replaced by a new scan. Close the

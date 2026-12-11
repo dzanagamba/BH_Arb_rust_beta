@@ -1,0 +1,12 @@
+{
+ "book": "sportplus",
+ "label": "id",
+ "url": "https://www.sportplus.ba/api/v1/prematch/offer?id=3348277",
+ "status": 200,
+ "bytes": 27248947,
+ "event_id": "3348277",
+ "contains_id": true,
+ "contains_id_int": true,
+ "shape": "matches n=1849 first=['3350959', '3351273', '3351276']",
+ "hit": true
+}

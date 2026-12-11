@@ -1,0 +1,468 @@
+{
+ "window": {
+  "from": "2026-12-11T00:00:00",
+  "to": "2026-12-12T00:00:00"
+ },
+ "decoded_events": [
+  {
+   "id": 3820206,
+   "sportId": 18,
+   "categoryId": 189,
+   "tournamentId": 417,
+   "tournamentGroupId": 0,
+   "name": "Wisla Plock - RKS Rakow Czestochowa",
+   "description": null,
+   "active": 1,
+   "totalMarkets": 61,
+   "startsAt": "2026-12-11T17:00:00.000Z",
+   "markets": [
+    {
+     "id": 81804450,
+     "marketId": 6,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612682677,
+       "outcomeId": 6,
+       "active": 1,
+       "name": "1",
+       "odd": 3.55
+      },
+      {
+       "id": 612682680,
+       "outcomeId": 9,
+       "active": 1,
+       "name": "X",
+       "odd": 3.75
+      },
+      {
+       "id": 612682683,
+       "outcomeId": 12,
+       "active": 1,
+       "name": "2",
+       "odd": 1.95
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804453,
+     "marketId": 368,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612682686,
+       "outcomeId": 1004,
+       "active": 1,
+       "name": "1X",
+       "odd": 1.83
+      },
+      {
+       "id": 612682689,
+       "outcomeId": 1007,
+       "active": 1,
+       "name": "12",
+       "odd": 1.26
+      },
+      {
+       "id": 612682692,
+       "outcomeId": 1013,
+       "active": 1,
+       "name": "X2",
+       "odd": 1.28
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804486,
+     "marketId": 425,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612682866,
+       "outcomeId": 1199,
+       "active": 1,
+       "name": "I GG",
+       "odd": 3.9
+      },
+      {
+       "id": 612682872,
+       "outcomeId": 1205,
+       "active": 1,
+       "name": "DA",
+       "odd": 1.58
+      },
+      {
+       "id": 612682905,
+       "outcomeId": 1238,
+       "active": 1,
+       "name": "GG&3+",
+       "odd": 1.95
+      },
+      {
+       "id": 612682908,
+       "outcomeId": 1241,
+       "active": 1,
+       "name": "GG&4+",
+       "odd": 2.85
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804501,
+     "marketId": 4737,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612683106,
+       "outcomeId": 14073,
+       "active": 1,
+       "name": "D 0.5 Manje",
+       "odd": 3
+      },
+      {
+       "id": 612683109,
+       "outcomeId": 14076,
+       "active": 1,
+       "name": "D 0.5 Vi\u0161e",
+       "odd": 1.34
+      },
+      {
+       "id": 612683118,
+       "outcomeId": 14085,
+       "active": 1,
+       "name": "G 0.5 Manje",
+       "odd": 4.7
+      },
+      {
+       "id": 612683121,
+       "outcomeId": 14088,
+       "active": 1,
+       "name": "G 0.5 Vi\u0161e",
+       "odd": 1.15
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804507,
+     "marketId": 407,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612683181,
+       "outcomeId": 1130,
+       "active": 1,
+       "name": "DI 1+",
+       "odd": 2.2
+      },
+      {
+       "id": 612683184,
+       "outcomeId": 1133,
+       "active": 1,
+       "name": "DI 2+",
+       "odd": 8.65
+      },
+      {
+       "id": 612683190,
+       "outcomeId": 7520,
+       "active": 1,
+       "name": "DI 3+",
+       "odd": 30.1
+      },
+      {
+       "id": 612683196,
+       "outcomeId": 7526,
+       "active": 1,
+       "name": "DI 1-2",
+       "odd": 2.3
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804519,
+     "marketId": 413,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612683277,
+       "outcomeId": 1148,
+       "active": 1,
+       "name": "GI 1+",
+       "odd": 1.74
+      },
+      {
+       "id": 612683280,
+       "outcomeId": 1151,
+       "active": 1,
+       "name": "GI 2+",
+       "odd": 5.1
+      },
+      {
+       "id": 612683289,
+       "outcomeId": 7547,
+       "active": 1,
+       "name": "GI 1-2",
+       "odd": 1.85
+      },
+      {
+       "id": 612683292,
+       "outcomeId": 7550,
+       "active": 1,
+       "name": "GI 3+",
+       "odd": 17.6
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804546,
+     "marketId": 479,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612683598,
+       "outcomeId": 1817,
+       "active": 1,
+       "name": "1X&2+",
+       "odd": 2.25
+      },
+      {
+       "id": 612683631,
+       "outcomeId": 1853,
+       "active": 1,
+       "name": "12&2+",
+       "odd": 1.41
+      },
+      {
+       "id": 612683661,
+       "outcomeId": 1886,
+       "active": 1,
+       "name": "X2&2+",
+       "odd": 1.55
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804552,
+     "marketId": 488,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612683790,
+       "outcomeId": 1952,
+       "active": 1,
+       "name": "1/1&2+",
+       "odd": 6.9
+      },
+      {
+       "id": 612683802,
+       "outcomeId": 1964,
+       "active": 1,
+       "name": "1/1&3+",
+       "odd": 8.35
+      },
+      {
+       "id": 612683850,
+       "outcomeId": 2012,
+       "active": 1,
+       "name": "2/2&2+",
+       "odd": 3.45
+      },
+      {
+       "id": 612683862,
+       "outcomeId": 2024,
+       "active": 1,
+       "name": "2/2&3+",
+       "odd": 4.15
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804567,
+     "marketId": 428,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612684072,
+       "outcomeId": 1250,
+       "active": 1,
+       "name": "0.5 Vi\u0161e",
+       "odd": 1.3
+      },
+      {
+       "id": 612684081,
+       "outcomeId": 1259,
+       "active": 1,
+       "name": "1.5 Vi\u0161e",
+       "odd": 2.5
+      },
+      {
+       "id": 612684087,
+       "outcomeId": 1265,
+       "active": 1,
+       "name": "2-3",
+       "odd": 2.7
+      },
+      {
+       "id": 612684090,
+       "outcomeId": 1268,
+       "active": 1,
+       "name": "2.5 Vi\u0161e",
+       "odd": 6.25
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804570,
+     "marketId": 431,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612684111,
+       "outcomeId": 1280,
+       "active": 1,
+       "name": "0.5 Vi\u0161e",
+       "odd": 1.18
+      },
+      {
+       "id": 612684120,
+       "outcomeId": 1289,
+       "active": 1,
+       "name": "1.5 Vi\u0161e",
+       "odd": 1.83
+      },
+      {
+       "id": 612684129,
+       "outcomeId": 1298,
+       "active": 1,
+       "name": "2.5 Vi\u0161e",
+       "odd": 3.75
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804573,
+     "marketId": 443,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612684147,
+       "outcomeId": 1364,
+       "active": 1,
+       "name": "2.5 Manje",
+       "odd": 2.24
+      },
+      {
+       "id": 612684156,
+       "outcomeId": 1373,
+       "active": 1,
+       "name": "1.5 Vi\u0161e",
+       "odd": 1.2
+      },
+      {
+       "id": 612684198,
+       "outcomeId": 1415,
+       "active": 1,
+       "name": "2.5 Vi\u0161e",
+       "odd": 1.63
+      },
+      {
+       "id": 612684210,
+       "outcomeId": 1427,
+       "active": 1,
+       "name": "3.5 Vi\u0161e",
+       "odd": 2.6
+      }
+     ],
+     "competitors": {}
+    },
+    {
+     "id": 81804579,
+     "marketId": 434,
+     "active": 1,
+     "favourite": false,
+     "specialValues": [],
+     "outcomes": [
+      {
+       "id": 612684264,
+       "outcomeId": 1304,
+       "active": 1,
+       "name": "I1+&II1+",
+       "odd": 1.58
+      },
+      {
+       "id": 612684267,
+       "outcomeId": 1307,
+       "active": 1,
+       "name": "I1+&II2+",
+       "odd": 2.45
+      },
+      {
+       "id": 612684297,
+       "outcomeId": 1337,
+       "active": 1,
+       "name": "I1+&2+",
+       "odd": 1.42
+      },
+      {
+       "id": 612684300,
+       "outcomeId": 1340,
+       "active": 1,
+       "name": "I1+&3+",
+       "odd": 1.8
+      }
+     ],
+     "competitors": {}
+    }
+   ],
+   "competitors": [
+    {
+     "id": 7666845,
+     "teamId": 7569,
+     "type": 1,
+     "name": "Wisla Plock SA",
+     "shortName": "Wisla P."
+    },
+    {
+     "id": 7666848,
+     "teamId": 10245,
+     "type": 2,
+     "name": "KS Rakow Czestochowa",
+     "shortName": "Rakow Cz."
+    }
+   ],
+   "rootEventId": "72043398",
+   "displayId": 1069
+  }
+ ]
+}

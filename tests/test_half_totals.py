@@ -306,4 +306,6 @@ def test_wwin_half_totals_cost_one_more_request_group():
 
     ids = _request_market_ids()
     pairs = [ids[i:i + 2] for i in range(0, len(ids), 2)]
-    assert pairs == [[95, 6], [3, 11], [2, 446], [710]]
+    # B5: draw no bet (7) rides the free slot of the single-id 710 group, so
+    # the pairs stay four and the request count does not grow.
+    assert pairs == [[95, 6], [3, 11], [2, 446], [710, 7]]

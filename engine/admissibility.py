@@ -49,7 +49,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FOOTBALL_LINES_EVIDENCE = "docs/evidence/2026-11-04-football-lines.json"
 PREMATCH_EVIDENCE = "docs/evidence/2026-11-04-prematch-scan.json"
 DEFAULT_BASELINE = (
-    "docs/evidence/2026-12-11-admissibility-baseline-football-only.json"
+    "docs/evidence/2026-12-11-dnb/admissibility-baseline.json"
 )
 
 # Football lines with their own measured, machine-readable evidence. Every

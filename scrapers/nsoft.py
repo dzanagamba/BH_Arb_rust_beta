@@ -35,7 +35,7 @@ from scrapers.common import (
     response_json,
 )
 from scrapers.cost import note_parse_skip
-from scrapers.errors import ScrapeError, classify_exception
+from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.transport import transport_client
 from scrapers.wire_schemas import validate_response
 
@@ -50,6 +50,10 @@ SPORT_MAP: dict[int, str] = {
 # How far ahead the prematch window reaches. NSoft filters ``getwebevents`` by
 # kickoff against ``dateFrom``/``dateTo``.
 NSOFT_PREMATCH_HORIZON = timedelta(days=14)
+
+# E7: a refresh walks one-day ``dateFrom``/``dateTo`` windows — the parameters
+# the scrape already sends — for this many days before giving up.
+REFRESH_DAY_WINDOWS = 14
 
 
 def nsoft_event_window(now: datetime) -> tuple[datetime, datetime]:
@@ -258,6 +262,76 @@ def event_to_match(
     )
 
 
+async def refresh_events(
+    feed: NSoftFeed,
+    fetch: FetchFn,
+    event_ids: list[str],
+    scan_time: datetime | None,
+) -> list[Match]:
+    """Re-read just these events (E7): walk day windows to them.
+
+    ``getwebevents`` has no proven id filter — ``eventId``/``id``/``eventIds``
+    are silently ignored (measured 2026-12-11 for MDShop, and Admiralbet
+    serves the same vendor API; ``docs/evidence/2026-12-11-event-recheck/``)
+    — so the refresh narrows the ``dateFrom``/``dateTo`` window the scrape
+    already sends to one day at a time and stops at the day holding every
+    requested event: one request for a same-day leg instead of the whole
+    fourteen-day offer. Same URL builder, headers, decode and parser as
+    ``fetch_events``/``parse_responses``; identity comes from the payload.
+    A failed request raises its ``ScrapeError``; an event no window holds,
+    or the parser cannot price, raises ``PARSE_ERROR`` — never cached odds.
+    """
+    ids = [str(event_id) for event_id in event_ids if str(event_id)]
+    if not ids:
+        return []
+    wanted = set(ids)
+    football_id = next(sid for sid, name in SPORT_MAP.items() if name == sports.FOOTBALL)
+    now = aware_utc(scan_time).replace(tzinfo=None)
+    day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    matches: list[Match] = []
+    priced: set[str] = set()
+    async with transport_client(feed.book, "prematch") as client:
+        for day in range(REFRESH_DAY_WINDOWS):
+            date_from = day0 + timedelta(days=day)
+            url = feed.events_url(football_id, date_from, date_from + timedelta(days=1))
+            try:
+                response = await fetch(client, url, headers=dict(feed.headers))
+                events = await offload(decode_events, response, feed, football_id)
+            except ScrapeError:
+                raise
+            except Exception as exc:
+                raise ScrapeError(
+                    classify_exception(exc),
+                    f"{feed.book} refresh fetch failed: {exc}",
+                ) from exc
+            hit = [
+                event for event in events
+                if isinstance(event, dict)
+                and str(event.get("id", event.get("eventId", ""))) in wanted
+            ]
+            if not hit:
+                continue
+            window_matches = await offload(
+                parse_responses, [(sports.FOOTBALL, hit)], feed
+            )
+            for match in window_matches:
+                if match.event_id in wanted and match.event_id not in priced:
+                    priced.add(match.event_id)
+                    matches.append(match)
+            if wanted <= priced:
+                break
+
+    missing = [event_id for event_id in ids if event_id not in priced]
+    if missing:
+        raise ScrapeError(
+            ScrapeKind.PARSE_ERROR,
+            f"{feed.book} refresh: event(s) {missing} not priced in the scoped windows",
+        )
+    logger.info("[%s] %d of %d events refreshed", feed.book, len(matches), len(ids))
+    return matches
+
+
 def parse_responses(
     responses: list[tuple[str, list]],
     feed: NSoftFeed,
@@ -286,6 +360,7 @@ def parse_responses(
 
 __all__ = [
     "NSOFT_PREMATCH_HORIZON",
+    "REFRESH_DAY_WINDOWS",
     "SPORT_MAP",
     "NSoftFeed",
     "decode_events",
@@ -295,6 +370,7 @@ __all__ = [
     "nsoft_event_window",
     "parse_bets",
     "parse_responses",
+    "refresh_events",
     "source_context",
     "wanted_sports",
 ]

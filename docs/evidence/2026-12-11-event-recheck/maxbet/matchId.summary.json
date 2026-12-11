@@ -1,0 +1,15 @@
+{
+ "book": "maxbet",
+ "label": "matchId",
+ "url": "https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches?sportId=1&ot=1&ot=10&ot=27&ot=17&ot=62&ot=82&ln=cnr&matchId=1097541",
+ "status": 200,
+ "bytes": 11275,
+ "event_id": "1097541",
+ "contains_id": true,
+ "contains_id_int": true,
+ "n_events": 1,
+ "first_ids": [
+  "1097541"
+ ],
+ "hit": true
+}

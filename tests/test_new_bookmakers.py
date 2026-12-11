@@ -50,6 +50,9 @@ def test_wwin_market_ids_map_correctly():
 
 
 def test_wwin_advance_handicap_and_period_markets_rejected():
+    # idBt 7 (draw no bet) is read as AH 0 since B5; the three-way handicap
+    # (10), HT/FT (4), advance (476), Asian totals (443) and the quarter-line
+    # total (11 @ 2,75) stay rejected.
     event = {"id": 1, "hname": "A", "aname": "B", "bets": [
         {"idBt": 7, "spec": "", "odds": [{"va": 1.79, "t": "1", "isv": 1}, {"va": 1.88, "t": "2", "isv": 1}]},
         {"idBt": 10, "spec": "hcp=0:1", "odds": [{"va": 5.0, "t": "1", "isv": 1}, {"va": 4.3, "t": "X", "isv": 1}, {"va": 1.48, "t": "2", "isv": 1}]},
@@ -58,7 +61,9 @@ def test_wwin_advance_handicap_and_period_markets_rejected():
         {"idBt": 443, "spec": "total=2,25", "odds": [{"va": 1.67, "t": "Over", "isv": 1}, {"va": 2.22, "t": "Under", "isv": 1}]},
         {"idBt": 11, "spec": "total=2,75", "odds": [{"va": 2.14, "t": "Over", "isv": 1}, {"va": 1.72, "t": "Under", "isv": 1}]},
     ]}
-    assert _build_markets_from_bets(event.get('bets', [])) == []
+    markets = _build_markets_from_bets(event.get('bets', []))
+    assert [m.market_type for m in markets] == [MarketType.ASIAN_HANDICAP]
+    assert {o.label for o in markets[0].odds} == {"1 0", "2 0"}
 
 
 def test_wwin_ignores_suspended_odds():
@@ -142,7 +147,11 @@ def test_pk_markets_classified_correctly():
         MarketType.BTTS,
         MarketType.OVER_UNDER_2_5,
         MarketType.OVER_UNDER_3_5,
+        # KLAĐENJE NA POBJEDU (kp1/kp2) is draw no bet = AH 0 since B5; the
+        # HENDIKEP block above it stays unread.
+        MarketType.ASIAN_HANDICAP,
     }
+    assert {o.label for o in by_type[MarketType.ASIAN_HANDICAP].odds} == {"1 0", "2 0"}
     mr = by_type[MarketType.MATCH_RESULT]
     assert {o.label for o in mr.odds} == {"1", "X", "2"}
     assert {o.label for o in by_type[MarketType.DOUBLE_CHANCE].odds} == {"1X", "X2", "12"}

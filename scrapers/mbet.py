@@ -28,7 +28,7 @@ from scrapers.common import (
     spec_resolver,
 )
 from scrapers.cost import note_parse_skip
-from scrapers.errors import ScrapeError, classify_exception
+from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
 from scrapers.wire_schemas import record_unknown_keys, validate_mbet_response
@@ -142,7 +142,7 @@ def _resolve_mbet_market(raw_sport_id: str, odds_dict: dict) -> dict[str, list[O
         market_prefix = key[len(prefix):].split(":", 1)[0]
         # `hc` stays listed: it is known and deliberately not priced below, so
         # it must not be re-proposed as a "new" market by the mapping learner.
-        if market_prefix not in {"fs", "dc", "gg", "tg", "ht", "hc", "fhg", "shg"}:
+        if market_prefix not in {"fs", "dc", "gg", "tg", "ht", "hc", "fhg", "shg", "dnb"}:
             record_unmapped("mbet", f"ofb:{market_prefix}", mode="prematch")
 
     # 1X2 — fs is MBet/Alea's football full-time result (Konacan ishod).
@@ -224,6 +224,25 @@ def _resolve_mbet_market(raw_sport_id: str, odds_dict: dict) -> dict[str, list[O
         and actual.issubset(spec.labels)
     ):
         markets["BTTS"] = btts_odds
+
+    # Draw No Bet — `ofb:dnb:1`/`ofb:dnb:2`, ACTIVE pairs captured 2026-12-11
+    # (docs/evidence/2026-12-11-dnb/): a draw is refunded, which is exactly
+    # AH 0, so it is emitted as "1 0"/"2 0" and pairs with SportPlus's AH 0.
+    dnb_spec = _registered_spec("prematch", "ofb:dnb", MarketType.ASIAN_HANDICAP, line=0.0)
+    dnb_odds = [
+        OddsValue(label=label, value=value)
+        for label, value in (
+            ("1 0", _get_active_value(odds_dict.get(f"o{s}:dnb:1"))),
+            ("2 0", _get_active_value(odds_dict.get(f"o{s}:dnb:2"))),
+        )
+        if value is not None
+    ]
+    if (
+        dnb_spec is not None
+        and len({odd.label for odd in dnb_odds}) >= dnb_spec.min_legs
+        and {odd.label for odd in dnb_odds}.issubset(dnb_spec.labels)
+    ):
+        markets["asian_handicap"] = dnb_odds
 
     # Over/Under markets — special keys
     # O/U 2.5: tg:3+ (over), tg:0-2 (under)
@@ -328,12 +347,36 @@ def _decode_page(resp: Any, offset: int) -> list:
     return validate_mbet_response(payload, book=BOOKMAKER_ID).events
 
 
+def _page_url(base_url: str, offset: int, now_str: str, future_str: str, markets_query: str) -> str:
+    """One ``events_cached`` page URL, exactly as the scrape builds it."""
+    return (
+        f"{base_url}?live=false&offer_plan=true&fields=all"
+        f"&lang=ba&limit=100&offset={offset}"
+        f"&start={now_str}&end={future_str}"
+        f"&orderBy=startTimeAsc{markets_query}"
+    )
+
+
 class MBetScraper:
     """Scraper for mbet.ba — Alea platform, 100-event paginated API."""
 
     def __init__(self) -> None:
         self.base_url = BASE_API
         self.headers = dict(API_HEADERS)
+
+    async def _fetch_page(self, client, url: str, offset: int) -> list:
+        """One page read + decode; a failed page fails the book (SR10-4)."""
+        try:
+            resp = await fetch_with_retry(client, url, headers=self.headers)
+        except ScrapeError:
+            raise
+        except Exception as e:
+            raise ScrapeError(
+                classify_exception(e),
+                f"mbet page at offset {offset} failed: {e}",
+            ) from e
+        # SR11-2: decode, fingerprint and validate in a worker thread.
+        return await offload(_decode_page, resp, offset)
 
     async def fetch_and_parse(
         self,
@@ -359,27 +402,8 @@ class MBetScraper:
 
             async def fetch_page(index: int) -> list | None:
                 offset = index * 100
-                url = (
-                    f"{self.base_url}?live=false&offer_plan=true&fields=all"
-                    f"&lang=ba&limit=100&offset={offset}"
-                    f"&start={now_str}&end={future_str}"
-                    f"&orderBy=startTimeAsc{markets_query}"
-                )
-                try:
-                    resp = await fetch_with_retry(client, url, headers=self.headers)
-                except ScrapeError:
-                    raise
-                except Exception as e:
-                    # SR10-4: a failed page fails the book. Returning None
-                    # here made fetch_pages treat it as the end of the offer.
-                    raise ScrapeError(
-                        classify_exception(e),
-                        f"mbet page at offset {offset} failed: {e}",
-                    ) from e
-                # SR11-2: decode, fingerprint and validate in a worker thread.
-                # A page is ~9 MB; on the event loop this blocked the other
-                # books' I/O for up to a second per page.
-                return await offload(_decode_page, resp, offset)
+                url = _page_url(self.base_url, offset, now_str, future_str, markets_query)
+                return await self._fetch_page(client, url, offset)
 
             raw_events = await fetch_pages(fetch_page, page_size=100, max_pages=200)
 
@@ -458,6 +482,7 @@ class MBetScraper:
                 "over_under_3_5": "ofb:tg",
                 "over_under_4_5": "ofb:tg",
                 "over_under_5_5": "ofb:tg",
+                "asian_handicap": "ofb:dnb",
             }
             for key, odds_list in market_dicts.items():
                 source_id = source_ids.get(key, "")
@@ -479,6 +504,8 @@ class MBetScraper:
                     markets.append(Market(market_type=MarketType.OVER_UNDER_4_5, odds=odds_list, source_id=source_id))
                 elif key == "over_under_5_5":
                     markets.append(Market(market_type=MarketType.OVER_UNDER_5_5, odds=odds_list, source_id=source_id))
+                elif key == "asian_handicap":
+                    markets.append(Market(market_type=MarketType.ASIAN_HANDICAP, odds=odds_list, source_id=source_id))
             markets += _half_totals(raw_sport_id, raw_odds)
 
         if not markets:
@@ -505,6 +532,59 @@ class MBetScraper:
             deep_link_verified=False,
             fetched_at=utcnow(),
         )
+
+    async def refresh_events(
+        self, event_ids: list[str], *, scan_time: datetime
+    ) -> list[Match]:
+        """Re-read just these events (E7): walk the scrape's own pages to them.
+
+        ``events_cached`` has no proven id filter — ``id``/``eventId``/``ids``/
+        ``event_id`` are silently ignored (measured 2026-12-11,
+        ``docs/evidence/2026-12-11-event-recheck/mbet/``) — so the refresh
+        reads the same 100-event pages in ``startTimeAsc`` order and stops as
+        soon as every requested event is in hand; a near-term leg is usually
+        on the first or second page instead of all ~17. Same URL, headers,
+        decode and parser as ``scrape()``; identity comes from the payload.
+        A failed page raises its ``ScrapeError``; an event no page holds (or
+        the parser cannot price) raises ``PARSE_ERROR`` — never cached odds.
+        """
+        ids = [str(event_id) for event_id in event_ids if str(event_id)]
+        if not ids:
+            return []
+        wanted_ids = set(ids)
+        wanted = {sports.FOOTBALL}
+        now_aware = aware_utc(scan_time)
+        now_str = now_aware.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        future_str = (now_aware + timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        markets = prematch_markets_param(wanted)
+        markets_query = f"&markets={markets}" if markets else ""
+
+        found: list = []
+        found_ids: set[str] = set()
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
+            # The scrape's own bounds: at most 200 pages of 100.
+            for index in range(200):
+                offset = index * 100
+                url = _page_url(self.base_url, offset, now_str, future_str, markets_query)
+                events = await self._fetch_page(client, url, offset)
+                for event in events:
+                    if isinstance(event, dict) and str(event.get("id", "")) in wanted_ids:
+                        if str(event.get("id", "")) not in found_ids:
+                            found.append(event)
+                            found_ids.add(str(event.get("id", "")))
+                if wanted_ids <= found_ids or len(events) < 100:
+                    break
+
+        matches = await offload(self._parse_events, found, set(), wanted)
+        priced = {m.event_id for m in matches}
+        missing = [event_id for event_id in ids if event_id not in priced]
+        if missing:
+            raise ScrapeError(
+                ScrapeKind.PARSE_ERROR,
+                f"mbet refresh: event(s) {missing} not priced in the scoped pages",
+            )
+        logger.info("[MBet] %d of %d events refreshed", len(matches), len(ids))
+        return matches
 
     async def scrape(
         self,

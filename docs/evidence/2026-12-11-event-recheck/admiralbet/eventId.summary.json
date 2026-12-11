@@ -1,0 +1,12 @@
+{
+ "book": "admiralbet",
+ "label": "eventId",
+ "url": "https://bihoffer.admiralbet.ba/api/offer/getwebevents?sportId=1&isLive=false&dateFrom=2026-12-11T12:43:32.000&dateTo=2026-12-25T12:43:32.000&eventMappingTypes=1,2,3,4,5&eventId=7192368",
+ "status": 200,
+ "bytes": 58038239,
+ "event_id": "7192368",
+ "n_events": 717,
+ "hit_in_full_list": true,
+ "scoped": false,
+ "captured_at_utc": "2026-12-11 12:43:32.429449"
+}

@@ -81,6 +81,11 @@ ODDS_CHUNK = 150
 NAME_1X2 = "UTAKMICA"
 NAME_BTTS = "OBA DAJU GOL"
 NAME_OU = "ZBROJ GOLOVA"
+# Draw no bet (captured 2026-12-11, docs/evidence/2026-12-11-dnb/): setTip
+# names it "KLAĐENJE NA POBJEDU" with outcome codes kp1/kp2; a draw refunds,
+# which is AH 0. The registry key spells it with underscores.
+NAME_DNB = "KLAĐENJE NA POBJEDU"
+DNB_SOURCE_ID = "KLAĐENJE_NA_POBJEDU"
 NAME_FH_1X2 = "1. POLUVRIJEME"
 # First-half total goals appear under a few name forms:
 #   "1. POLUVRIJEME - ZBROJ GOLOVA" (+ optional "(±X,5+)" line suffix),
@@ -438,6 +443,24 @@ class PremierKladionicaScraper:
                         and actual.issubset(spec.labels)
                     ):
                         add_market(MarketType.BTTS, btts_odds, str(set_tip_id))
+                elif base_name == NAME_DNB:
+                    # Exact name and exact codes only (B5): anything else in
+                    # the block fails the whole pair, never one side of it.
+                    spec = _registered_spec(
+                        "prematch", DNB_SOURCE_ID, MarketType.ASIAN_HANDICAP, line=0.0
+                    )
+                    by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
+                              for tip_id, koef, _n in tips}
+                    if set(by_kod) == {"kp1", "kp2"} and spec is not None:
+                        dnb_odds = [
+                            OddsValue(label=label, value=value)
+                            for label, value in (("1 0", by_kod["kp1"]), ("2 0", by_kod["kp2"]))
+                        ]
+                        if (
+                            len({o.label for o in dnb_odds}) >= spec.min_legs
+                            and {o.label for o in dnb_odds}.issubset(spec.labels)
+                        ):
+                            add_market(MarketType.ASIAN_HANDICAP, dnb_odds, str(set_tip_id))
                 elif base_name == NAME_FH_1X2:
                     by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
                               for tip_id, koef, _n in tips}

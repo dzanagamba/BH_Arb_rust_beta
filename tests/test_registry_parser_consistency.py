@@ -391,7 +391,9 @@ def test_intro_market_type_claims_match_the_registry():
     registry_types = {value for _b, _m, value, _ids in _mapped_declarations()}
     all_types = {member.value for member in MarketType}
     assert len(all_types) == 13, "MarketType grew; revisit the intro wording"
-    assert len(registry_types) == 9, (
+    # Ten since B5 (2026-12-11): asian_handicap joined the registry at
+    # line 0 for the six draw-no-bet books; the intro must say ten.
+    assert len(registry_types) == 10, (
         "the registry now maps a different number of MarketType values; "
         "the intro states how many it maps"
     )

@@ -646,6 +646,9 @@ window.I18N = {
         "suggested": "predloženo",
         "rejected": "odbijeno",
         "{entry} — ledger {ledger}; proposal only": "{entry} — ledger {ledger}; samo prijedlog",
+        "{count} surebets on this match": "{count} sigurnih dobitaka na ovoj utakmici",
+        "same leg {book} {pick} @ {odds}: {ways}": "ista noga {book} {pick} @ {odds}: {ways}",
+        "or": "ili",
         "ledger {ledger}": "ledger {ledger}"
     }
 };

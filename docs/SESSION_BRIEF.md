@@ -1,8 +1,8 @@
 # Session brief
 
 **Updated:** 2026-12-11. **Branch:** `cleanup` (from `rust_beta` at
-`9502124`; cleanup pass committed at `90c850c`). **Uncommitted:** the
-B4/D5/E3/F8 batch below (21 files).
+`9502124`; cleanup + B4/D5/E3/F8 batches committed and pushed, latest
+`2ef5421`). **Uncommitted:** the B5/D6/D7/E7 batch below.
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -90,18 +90,23 @@ rather than guesses (`AGENTS.md`, trust invariants).
   scheduler robustness, live-removal leftovers in scripts and docs, the
   four scan-timing tests `b313c81` deleted, and nine dashboard defects.
 
-## Last measured (2026-12-11, WSL, after the B4/D5/E3/F8 batch)
+## Last measured (2026-12-11, WSL, after the B5/D6/D7/E7 batch)
 
-- Full suite `pytest -n auto`: 3,089 passed, 9 skipped (3,098 tests, 0
-  failures, junitxml), ruff and mypy (363 files) clean; fixture,
+- Full suite `pytest -n auto`: 3,142 passed, 9 skipped (3,151 tests, 0
+  failures, junitxml), ruff and mypy (365 files) clean; fixture,
   market-mapping, admissibility and bookmarklet `--check` green.
 - Rust: cargo fmt/clippy clean, `cargo test` 284 + 8.
-- Differential 23/23 (new `multiple-crossings-b4`); both false-merge replays
-  exit 0, `false_merges: 0`. One integration fix beyond the four agents: the
-  D5 stamp crashed on dict-shaped surebets outside its try block (getattr
-  fallback); the differential normaliser drops the server-stamped
-  `consensus_odds`, and Rust stakes carry the field as null.
-- Not run: CI, Chromium tests, a real scan. Committed and pushed at `87290d2`.
+- Differential 24/24 (new `draw-no-bet-ah0-b5`); both false-merge replays
+  exit 0, `false_merges: 0`.
+- B5: DNB read as AH 0 at six books (evidence `docs/evidence/2026-12-11-dnb/`,
+  new admissibility baseline there); WWIN +0 requests. AH fill proofs still
+  missing per book. D7: Premier has no per-event URL (probed in headless
+  Chromium; competition rung pinned). E7: `refresh_events` for 7 books
+  (MaxBet scoped 1 request; others bounded walks — far-future worst case can
+  exceed a 1-request scrape; operator decision flagged).
+- Still open: hand narrative in `MARKET_MAPPING.md` still calls DNB excluded
+  (edit-denied file; exact replacements in the B5 evidence README).
+- Not run: CI, Chromium tests, a real scan. Uncommitted.
 
 ## Earlier (2026-12-11, football-only purge)
 
@@ -160,10 +165,11 @@ The operator approved every idea in `docs/IMPROVEMENT_IDEAS_2026-12-11.md`,
 approval items included (C1, C2, F6, full F1 live removal, B5 draw no bet,
 D7/E7 URL probes). Its "Progress" table is the live status. Done 2026-12-11:
 D1, C3, C4, D2, A1–A4, D3, D4, D8, D9, C1, C2, E2, F6, E4/E6 (committed),
-then E1, A5 and B1 (uncommitted). Done since: B4, D5, E3, F8/E5 (this batch,
-uncommitted; differential 23/23, full suite green). Next batch: B5, D7, E7
-(each needs a capture/probe first), then the rest of the F-series. Run CI
-(`gh workflow run ci.yml`) after committing.
+then E1, A5 and B1 (uncommitted). Done since: B4, D5, E3, F8/E5 (committed
+`87290d2`), then B5, D6, E7 done and D7 closed-no-route (uncommitted;
+differential 24/24, full suite green). Next batch: B2/B3 evidence reads, B6
+partition table, AH fill proofs (browser), D10–D12, F-series remainder.
+Run CI (`gh workflow run ci.yml`) after committing.
 
 Measured 2026-12-11 after the third batch (WSL): full suite `pytest -n auto`
 exit 0 (79 s), ruff and mypy clean, cargo fmt/clippy/test (285 + 8) clean,

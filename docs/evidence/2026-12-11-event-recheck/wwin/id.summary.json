@@ -1,0 +1,13 @@
+{
+ "book": "wwin",
+ "label": "id",
+ "url": "https://wwin.ba/content/sport-livecontent/api/PrematchEvents/events?key=bs&bets=95&tfrom=1796943600&tto=1797040800&spid=2&id=4799195",
+ "status": 200,
+ "bytes": 106937,
+ "event_id": "4799195",
+ "contains_id": true,
+ "contains_id_int": true,
+ "n_events": 0,
+ "first_ids": [],
+ "hit": false
+}

@@ -1,0 +1,188 @@
+{
+ "book": "mbet",
+ "event_id": "e:fb:ant-man:0000",
+ "kickoff_cache": "2026-12-11T17:00:00",
+ "captured_at_utc": "2026-12-11 12:38:21.974306",
+ "pages_walked": [
+  {
+   "offset": 0,
+   "n": 100,
+   "bytes": 5835122,
+   "hit": 0
+  },
+  {
+   "offset": 100,
+   "n": 100,
+   "bytes": 2009439,
+   "hit": 1
+  }
+ ],
+ "found_page_index": 1,
+ "parsed_matches": 1,
+ "comparison": {
+  "same_market_types": true,
+  "fresh_types": [
+   "1x2",
+   "btts",
+   "double_chance",
+   "first_half_1x2",
+   "first_half_ou",
+   "over_under_1_5",
+   "over_under_2_5",
+   "over_under_3_5",
+   "over_under_4_5",
+   "over_under_5_5",
+   "second_half_ou"
+  ],
+  "cache_types": [
+   "1x2",
+   "btts",
+   "double_chance",
+   "first_half_1x2",
+   "first_half_ou",
+   "over_under_1_5",
+   "over_under_2_5",
+   "over_under_3_5",
+   "over_under_4_5",
+   "over_under_5_5",
+   "second_half_ou"
+  ],
+  "price_diffs_vs_cache": [
+   {
+    "market": "1x2",
+    "fresh": {
+     "1": 1.83,
+     "X": 3.5,
+     "2": 3.8
+    },
+    "cache1037": {
+     "1": 1.85,
+     "X": 3.4,
+     "2": 3.8
+    }
+   },
+   {
+    "market": "btts",
+    "fresh": {
+     "GG": 1.7,
+     "NG": 2.0
+    },
+    "cache1037": {
+     "GG": 1.7,
+     "NG": 2.01
+    }
+   },
+   {
+    "market": "double_chance",
+    "fresh": {
+     "1X": 1.21,
+     "X2": 1.82,
+     "12": 1.23
+    },
+    "cache1037": {
+     "1X": 1.21,
+     "X2": 1.8,
+     "12": 1.23
+    }
+   },
+   {
+    "market": "first_half_1x2",
+    "fresh": {
+     "1": 2.39,
+     "X": 2.2,
+     "2": 4.0
+    },
+    "cache1037": {
+     "1": 2.38,
+     "X": 2.22,
+     "2": 4.0
+    }
+   },
+   {
+    "market": "first_half_ou",
+    "fresh": {
+     "Over 2.5": 6.0,
+     "Under 2.5": 1.08
+    },
+    "cache1037": {
+     "Over 0.5": 1.33,
+     "Under 0.5": 2.8,
+     "Over 1.5": 2.6,
+     "Under 1.5": 1.38,
+     "Over 2.5": 6.0,
+     "Under 2.5": 1.08
+    }
+   },
+   {
+    "market": "over_under_1_5",
+    "fresh": {
+     "Over 1.5": 1.25,
+     "Under 1.5": 3.3
+    },
+    "cache1037": {
+     "Over 1.5": 1.25,
+     "Under 1.5": 3.28
+    }
+   },
+   {
+    "market": "over_under_2_5",
+    "fresh": {
+     "Over 2.5": 1.8,
+     "Under 2.5": 1.88
+    },
+    "cache1037": {
+     "Over 2.5": 1.82,
+     "Under 2.5": 1.88
+    }
+   },
+   {
+    "market": "over_under_3_5",
+    "fresh": {
+     "Over 3.5": 2.8,
+     "Under 3.5": 1.32
+    },
+    "cache1037": {
+     "Over 3.5": 2.9,
+     "Under 3.5": 1.32
+    }
+   },
+   {
+    "market": "over_under_4_5",
+    "fresh": {
+     "Over 4.5": 4.75,
+     "Under 4.5": 1.11
+    },
+    "cache1037": {
+     "Over 4.5": 5.0,
+     "Under 4.5": 1.11
+    }
+   },
+   {
+    "market": "second_half_ou",
+    "fresh": {
+     "Over 2.5": 4.0,
+     "Under 2.5": 1.18
+    },
+    "cache1037": {
+     "Over 0.5": 1.2,
+     "Under 0.5": 3.7,
+     "Over 1.5": 1.98,
+     "Under 1.5": 1.67,
+     "Over 2.5": 4.0,
+     "Under 2.5": 1.18
+    }
+   }
+  ],
+  "identity": {
+   "home": "Antalyaspor",
+   "away": "Manisa FK",
+   "league": "TURKEY 2",
+   "kickoff": "2026-12-11 17:00:00",
+   "event_id": "e:fb:ant-man:0000",
+   "cache_home": "Antalyaspor",
+   "cache_away": "Manisa FK",
+   "cache_league": "TURKEY 2",
+   "cache_kickoff": "2026-12-11T17:00:00"
+  }
+ }
+}

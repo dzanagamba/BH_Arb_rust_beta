@@ -1,0 +1,1417 @@
+{
+ "12008": [
+  {
+   "Id": 72697852,
+   "EventCode": "23605",
+   "BetV6Code": "23605",
+   "Description": "BFC Dynamo-Aue",
+   "TeamHome": "BFC Dynamo",
+   "TeamAway": "Aue",
+   "OriginalTeamHome": "BFC Dynamo",
+   "OriginalTeamAway": "Aue",
+   "TeamHomeId": 144732,
+   "TeamAwayId": 10941218,
+   "MatchStartTime": "2026-12-11T17:00:00Z",
+   "IgnoreTimeFilter": false,
+   "AdditionalMatchData": "Fudbal / Njema\u010dka / Njema\u010dka 4 - Sjeveroistok",
+   "TvChannels": null,
+   "SportId": 388,
+   "TrackerSportId": 1,
+   "Origin": 0,
+   "TrackerId": "72697852",
+   "SportName": "Fudbal",
+   "OriginSportName": "Soccer",
+   "SportOrd": 1,
+   "CategoryId": 1004817,
+   "CategoryName": "Njema\u010dka",
+   "OriginCategoryName": "Germany",
+   "CategoryOrd": 7,
+   "LeagueId": 112340,
+   "LeagueName": "Njema\u010dka 4 - Sjeveroistok",
+   "OriginLeagueName": "Regionalliga Nordost",
+   "LeagueOrd": 10000,
+   "Headers": [
+    "1",
+    "X",
+    "2"
+   ],
+   "BaseHeader": {
+    "BetTypeKey": "12005",
+    "Name": "Ishod me\u010da",
+    "Picks": [
+     {
+      "Pick": "1",
+      "Name": "1"
+     },
+     {
+      "Pick": "X",
+      "Name": "X"
+     },
+     {
+      "Pick": "2",
+      "Name": "2"
+     }
+    ]
+   },
+   "IsLiveMatchAvailable": false,
+   "LiveHomeYellowCards": 0,
+   "LiveAwayYellowCards": 0,
+   "LiveHomeRedCards": 0,
+   "LiveAwayRedCards": 0,
+   "LiveAwayCorners": 0,
+   "LiveHomeCorners": 0,
+   "LiveHomeYellowRedCards": 0,
+   "LiveAwayYellowRedCards": 0,
+   "Offers": [
+    {
+     "Id": 97133897,
+     "Description": "Dupla \u0161ansa",
+     "OriginDescription": "Dupla \u0161ansa",
+     "ProducerOrigin": "ExeFeed",
+     "Odds": [
+      {
+       "Id": 381615100,
+       "Name": "1X",
+       "ExtendedName": "1X",
+       "OrigName": "1X",
+       "Odd": 1.58,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "1X",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.6329113924050632,
+       "UofKey": "1/DOUBLE_CHANCE/1X"
+      },
+      {
+       "Id": 381615107,
+       "Name": "12",
+       "ExtendedName": "12",
+       "OrigName": "12",
+       "Odd": 1.25,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "12",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.8,
+       "UofKey": "1/DOUBLE_CHANCE/12"
+      },
+      {
+       "Id": 381615110,
+       "Name": "X2",
+       "ExtendedName": "X2",
+       "OrigName": "X2",
+       "Odd": 1.38,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "X2",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.7246376811594204,
+       "UofKey": "1/DOUBLE_CHANCE/X2"
+      }
+     ],
+     "IsBasic": false,
+     "Sbv": null,
+     "Ordering": 2,
+     "OddsCount": 3,
+     "AllowedBetTypeCombinations": null,
+     "AllowedLiveBetTypeCombinations": null,
+     "HasSbv": false,
+     "BetTypeKey": "12008",
+     "BetTypeClassId": 7,
+     "BetTypeCategories": [
+      1,
+      2,
+      45
+     ],
+     "ScorerTeamId": null,
+     "Active": true,
+     "GameId": 1,
+     "AllowedBetBuilderCombinations": null,
+     "BetTypeInfo": "<ul> <li><strong>1X</strong> - Doma\u0107i tim \u0107e pobijediti ili \u0107e utakmica biti nerije\u0161ena.</li> <li><strong>12</strong> - Doma\u0107i ili gostuju\u0107i tim \u0107e pobijediti.</li> <li><strong>X2</strong> - Gostuju\u0107i tim \u0107e pobijediti ili \u0107e utakmica biti nerije\u0161ena.</li></ul>",
+     "BaseLine": true
+    }
+   ],
+   "BasicOffer": {
+    "Id": 97133893,
+    "Description": "Ishod me\u010da",
+    "OriginDescription": "Ishod me\u010da",
+    "ProducerOrigin": "ExeFeed",
+    "Odds": [
+     {
+      "Id": 381615090,
+      "Name": "1",
+      "ExtendedName": "1",
+      "OrigName": "1",
+      "Odd": 2.75,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "1",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.36363636363636365,
+      "UofKey": "1/1X2/1"
+     },
+     {
+      "Id": 381615097,
+      "Name": "X",
+      "ExtendedName": "X",
+      "OrigName": "X",
+      "Odd": 3.5,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "X",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.2857142857142857,
+      "UofKey": "1/1X2/X"
+     },
+     {
+      "Id": 381615105,
+      "Name": "2",
+      "ExtendedName": "2",
+      "OrigName": "2",
+      "Odd": 2.18,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "2",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.4587155963302752,
+      "UofKey": "1/1X2/2"
+     }
+    ],
+    "IsBasic": true,
+    "Sbv": null,
+    "Ordering": 1,
+    "OddsCount": 3,
+    "AllowedBetTypeCombinations": [
+     {
+      "Id": 12575,
+      "Name": "Oba tima vi\u0161e od 3.5 kornera"
+     },
+     {
+      "Id": 12233,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 1028,
+      "Name": "Broj dodavanja igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12237,
+      "Name": "Gost ukupno kornera"
+     },
+     {
+      "Id": 12208,
+      "Name": "Crveni kartoni"
+     },
+     {
+      "Id": 12217,
+      "Name": "1. poluvrijeme - ukupno kartona"
+     },
+     {
+      "Id": 12235,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 12220,
+      "Name": "1. poluvrijeme - ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7101,
+      "Name": "Broj udaraca igra\u010da u okvir gola (reg. dio)"
+     },
+     {
+      "Id": 7106,
+      "Name": "Broj udaraca igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12209,
+      "Name": "Kartoni"
+     },
+     {
+      "Id": 12263,
+      "Name": "Ukupno faulova"
+     },
+     {
+      "Id": 12248,
+      "Name": "Doma\u0107in ukupno \u0161uteva"
+     },
+     {
+      "Id": 12225,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12576,
+      "Name": "Oba tima vi\u0161e od 4.5 kornera"
+     },
+     {
+      "Id": 12250,
+      "Name": "Gost ukupno \u0161uteva"
+     },
+     {
+      "Id": 12228,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12232,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 7108,
+      "Name": "Broj udaraca igra\u010da u okvir gola izvan kaznenog prostora (reg. dio)"
+     },
+     {
+      "Id": 12239,
+      "Name": "1. poluvrijeme - ishod kornera"
+     },
+     {
+      "Id": 12244,
+      "Name": "Prvi do 9 kornera"
+     },
+     {
+      "Id": 7104,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12226,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12234,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 7133,
+      "Name": "Igra\u010d dobija karton (sig. zam - reg. dio)"
+     },
+     {
+      "Id": 12238,
+      "Name": "Ishod kornera"
+     },
+     {
+      "Id": 1026,
+      "Name": "Broj udaraca igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12210,
+      "Name": "Doma\u0107in ukupno kartona"
+     },
+     {
+      "Id": 7112,
+      "Name": "Broj napravljenih prekr\u0161aja igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12270,
+      "Name": "Ukupno auta"
+     },
+     {
+      "Id": 12242,
+      "Name": "Prvi do 5 kornera"
+     },
+     {
+      "Id": 1027,
+      "Name": "Broj udaraca igra\u010da u okvir gola (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12227,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12574,
+      "Name": "Oba tima vi\u0161e od 2.5 kornera"
+     },
+     {
+      "Id": 12246,
+      "Name": "Ukupno \u0161uteva"
+     },
+     {
+      "Id": 12241,
+      "Name": "Prvi do 3 kornera"
+     },
+     {
+      "Id": 12243,
+      "Name": "Prvi do 7 kornera"
+     },
+     {
+      "Id": 12236,
+      "Name": "Doma\u0107in ukupno kornera"
+     },
+     {
+      "Id": 12247,
+      "Name": "Ukupno \u0161uteva u okvir"
+     },
+     {
+      "Id": 1077,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12573,
+      "Name": "Oba tima vi\u0161e od 1.5 kornera"
+     },
+     {
+      "Id": 7130,
+      "Name": "Broj udaraca igra\u010da (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12214,
+      "Name": "Ishod kartona"
+     },
+     {
+      "Id": 12253,
+      "Name": "Ukupno ofsajda"
+     },
+     {
+      "Id": 12219,
+      "Name": "Ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7131,
+      "Name": "Broj udaraca igra\u010da u okvir gola (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12264,
+      "Name": "Doma\u0107in ukupno faulova"
+     }
+    ],
+    "AllowedLiveBetTypeCombinations": null,
+    "HasSbv": false,
+    "BetTypeKey": "12005",
+    "BetTypeClassId": 7,
+    "BetTypeCategories": [
+     1,
+     2,
+     45
+    ],
+    "ScorerTeamId": null,
+    "Active": true,
+    "GameId": 1,
+    "AllowedBetBuilderCombinations": null,
+    "BetTypeInfo": "<ul> <li><strong>1</strong> - Doma\u0107i tim \u0107e pobijediti utakmicu.</li> <li><strong>X</strong> - Utakmica \u0107e se zavr\u0161iti nerije\u0161eno.</li> <li><strong>2</strong> - Gostuju\u0107i tim \u0107e pobijediti utakmicu.</li></ul>",
+    "BaseLine": true
+   },
+   "TimeStamp": 639325892983847557,
+   "HasExtended": true,
+   "HasExtendedLive": true,
+   "OffersCount": 213,
+   "TotalBetsCount": 0.0,
+   "Comments": null,
+   "MatchResults": [],
+   "IsBlocked": false,
+   "OddsCount": 909,
+   "MatchComment": null,
+   "MatchStatus": 0,
+   "BetBuilderOffers": null,
+   "HasPublishedOffer": true,
+   "LiveStatusString": null,
+   "LiveUpdateTimestamp": "0001-01-01T00:00:00",
+   "LiveActive": false,
+   "LiveMatchStartTime": "0001-01-01T00:00:00",
+   "LiveBetStatusString": null,
+   "LiveBettingEnabled": false,
+   "LiveIsDisabled": false,
+   "LiveIsBlocked": false,
+   "HasLiveCoverage": false,
+   "EventType": 1,
+   "MaxBetAmount": 0.0,
+   "ModifiedDate": "2026-12-11T12:34:58.384Z",
+   "Forbidden": null,
+   "BetxId": 108089236,
+   "ResultWithTypes": null
+  }
+ ],
+ "12151": [
+  {
+   "Id": 72697852,
+   "EventCode": "23605",
+   "BetV6Code": "23605",
+   "Description": "BFC Dynamo-Aue",
+   "TeamHome": "BFC Dynamo",
+   "TeamAway": "Aue",
+   "OriginalTeamHome": "BFC Dynamo",
+   "OriginalTeamAway": "Aue",
+   "TeamHomeId": 144732,
+   "TeamAwayId": 10941218,
+   "MatchStartTime": "2026-12-11T17:00:00Z",
+   "IgnoreTimeFilter": false,
+   "AdditionalMatchData": "Fudbal / Njema\u010dka / Njema\u010dka 4 - Sjeveroistok",
+   "TvChannels": null,
+   "SportId": 388,
+   "TrackerSportId": 1,
+   "Origin": 0,
+   "TrackerId": "72697852",
+   "SportName": "Fudbal",
+   "OriginSportName": "Soccer",
+   "SportOrd": 1,
+   "CategoryId": 1004817,
+   "CategoryName": "Njema\u010dka",
+   "OriginCategoryName": "Germany",
+   "CategoryOrd": 7,
+   "LeagueId": 112340,
+   "LeagueName": "Njema\u010dka 4 - Sjeveroistok",
+   "OriginLeagueName": "Regionalliga Nordost",
+   "LeagueOrd": 10000,
+   "Headers": [
+    "1",
+    "X",
+    "2"
+   ],
+   "BaseHeader": {
+    "BetTypeKey": "12005",
+    "Name": "Ishod me\u010da",
+    "Picks": [
+     {
+      "Pick": "1",
+      "Name": "1"
+     },
+     {
+      "Pick": "X",
+      "Name": "X"
+     },
+     {
+      "Pick": "2",
+      "Name": "2"
+     }
+    ]
+   },
+   "IsLiveMatchAvailable": false,
+   "LiveHomeYellowCards": 0,
+   "LiveAwayYellowCards": 0,
+   "LiveHomeRedCards": 0,
+   "LiveAwayRedCards": 0,
+   "LiveAwayCorners": 0,
+   "LiveHomeCorners": 0,
+   "LiveHomeYellowRedCards": 0,
+   "LiveAwayYellowRedCards": 0,
+   "Offers": [
+    {
+     "Id": 97134027,
+     "Description": "Ukupno golova [2.5]",
+     "OriginDescription": "Ukupno golova",
+     "ProducerOrigin": "ExeFeed",
+     "Odds": [
+      {
+       "Id": 381615883,
+       "Name": "manje",
+       "ExtendedName": "manje",
+       "OrigName": "UNDER",
+       "Odd": 2.28,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "UNDER",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.4385964912280702,
+       "UofKey": "1/TOTAL_GOALS/Under?sbv=2.5"
+      },
+      {
+       "Id": 381615886,
+       "Name": "vi\u0161e",
+       "ExtendedName": "vi\u0161e",
+       "OrigName": "OVER",
+       "Odd": 1.55,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "OVER",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.6451612903225806,
+       "UofKey": "1/TOTAL_GOALS/Over?sbv=2.5"
+      }
+     ],
+     "IsBasic": false,
+     "Sbv": "2.5",
+     "Ordering": 4,
+     "OddsCount": 2,
+     "AllowedBetTypeCombinations": [
+      {
+       "Id": 12575,
+       "Name": "Oba tima vi\u0161e od 3.5 kornera"
+      },
+      {
+       "Id": 12233,
+       "Name": "Hendikep kornera"
+      },
+      {
+       "Id": 12237,
+       "Name": "Gost ukupno kornera"
+      },
+      {
+       "Id": 12208,
+       "Name": "Crveni kartoni"
+      },
+      {
+       "Id": 12217,
+       "Name": "1. poluvrijeme - ukupno kartona"
+      },
+      {
+       "Id": 12235,
+       "Name": "1. poluvrijeme - hendikep kornera"
+      },
+      {
+       "Id": 12220,
+       "Name": "1. poluvrijeme - ta\u010dan broj kartona"
+      },
+      {
+       "Id": 12209,
+       "Name": "Kartoni"
+      },
+      {
+       "Id": 12263,
+       "Name": "Ukupno faulova"
+      },
+      {
+       "Id": 12248,
+       "Name": "Doma\u0107in ukupno \u0161uteva"
+      },
+      {
+       "Id": 12225,
+       "Name": "1. poluvrijeme - ukupno kornera"
+      },
+      {
+       "Id": 12576,
+       "Name": "Oba tima vi\u0161e od 4.5 kornera"
+      },
+      {
+       "Id": 12250,
+       "Name": "Gost ukupno \u0161uteva"
+      },
+      {
+       "Id": 12228,
+       "Name": "Ukupno kornera"
+      },
+      {
+       "Id": 12232,
+       "Name": "Hendikep kornera"
+      },
+      {
+       "Id": 7108,
+       "Name": "Broj udaraca igra\u010da u okvir gola izvan kaznenog prostora (reg. dio)"
+      },
+      {
+       "Id": 12239,
+       "Name": "1. poluvrijeme - ishod kornera"
+      },
+      {
+       "Id": 12244,
+       "Name": "Prvi do 9 kornera"
+      },
+      {
+       "Id": 7104,
+       "Name": "Igra\u010d dobija karton"
+      },
+      {
+       "Id": 12226,
+       "Name": "1. poluvrijeme - ukupno kornera"
+      },
+      {
+       "Id": 12234,
+       "Name": "1. poluvrijeme - hendikep kornera"
+      },
+      {
+       "Id": 12238,
+       "Name": "Ishod kornera"
+      },
+      {
+       "Id": 1026,
+       "Name": "Broj udaraca igra\u010da (uklj. produ\u017eetke)"
+      },
+      {
+       "Id": 12270,
+       "Name": "Ukupno auta"
+      },
+      {
+       "Id": 12242,
+       "Name": "Prvi do 5 kornera"
+      },
+      {
+       "Id": 1027,
+       "Name": "Broj udaraca igra\u010da u okvir gola (uklj. produ\u017eetke)"
+      },
+      {
+       "Id": 12227,
+       "Name": "Ukupno kornera"
+      },
+      {
+       "Id": 12574,
+       "Name": "Oba tima vi\u0161e od 2.5 kornera"
+      },
+      {
+       "Id": 12246,
+       "Name": "Ukupno \u0161uteva"
+      },
+      {
+       "Id": 12241,
+       "Name": "Prvi do 3 kornera"
+      },
+      {
+       "Id": 12243,
+       "Name": "Prvi do 7 kornera"
+      },
+      {
+       "Id": 12236,
+       "Name": "Doma\u0107in ukupno kornera"
+      },
+      {
+       "Id": 12253,
+       "Name": "Ukupno ofsajda"
+      },
+      {
+       "Id": 12219,
+       "Name": "Ta\u010dan broj kartona"
+      },
+      {
+       "Id": 12264,
+       "Name": "Doma\u0107in ukupno faulova"
+      }
+     ],
+     "AllowedLiveBetTypeCombinations": null,
+     "SbvDescription": "[2.5]",
+     "HasSbv": true,
+     "BetTypeKey": "12151",
+     "BetTypeClassId": 7,
+     "BetTypeCategories": [
+      1,
+      3,
+      45
+     ],
+     "ScorerTeamId": null,
+     "Active": true,
+     "GameId": 1,
+     "AllowedBetBuilderCombinations": null,
+     "BetTypeInfo": "<ul>  <li><strong>manje</strong> - Ukupan broj golova na me\u010du bi\u0107e manji od ponu\u0111ene margine.</li>  <li><strong>vi\u0161e</strong> - Ukupan broj golova na me\u010du bi\u0107e ve\u0107i od ponu\u0111ene margine.</li></ul>",
+     "BaseLine": true
+    }
+   ],
+   "BasicOffer": {
+    "Id": 97133893,
+    "Description": "Ishod me\u010da",
+    "OriginDescription": "Ishod me\u010da",
+    "ProducerOrigin": "ExeFeed",
+    "Odds": [
+     {
+      "Id": 381615090,
+      "Name": "1",
+      "ExtendedName": "1",
+      "OrigName": "1",
+      "Odd": 2.75,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "1",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.36363636363636365,
+      "UofKey": "1/1X2/1"
+     },
+     {
+      "Id": 381615097,
+      "Name": "X",
+      "ExtendedName": "X",
+      "OrigName": "X",
+      "Odd": 3.5,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "X",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.2857142857142857,
+      "UofKey": "1/1X2/X"
+     },
+     {
+      "Id": 381615105,
+      "Name": "2",
+      "ExtendedName": "2",
+      "OrigName": "2",
+      "Odd": 2.18,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "2",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.4587155963302752,
+      "UofKey": "1/1X2/2"
+     }
+    ],
+    "IsBasic": true,
+    "Sbv": null,
+    "Ordering": 1,
+    "OddsCount": 3,
+    "AllowedBetTypeCombinations": [
+     {
+      "Id": 12575,
+      "Name": "Oba tima vi\u0161e od 3.5 kornera"
+     },
+     {
+      "Id": 12233,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 1028,
+      "Name": "Broj dodavanja igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12237,
+      "Name": "Gost ukupno kornera"
+     },
+     {
+      "Id": 12208,
+      "Name": "Crveni kartoni"
+     },
+     {
+      "Id": 12217,
+      "Name": "1. poluvrijeme - ukupno kartona"
+     },
+     {
+      "Id": 12235,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 12220,
+      "Name": "1. poluvrijeme - ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7101,
+      "Name": "Broj udaraca igra\u010da u okvir gola (reg. dio)"
+     },
+     {
+      "Id": 7106,
+      "Name": "Broj udaraca igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12209,
+      "Name": "Kartoni"
+     },
+     {
+      "Id": 12263,
+      "Name": "Ukupno faulova"
+     },
+     {
+      "Id": 12248,
+      "Name": "Doma\u0107in ukupno \u0161uteva"
+     },
+     {
+      "Id": 12225,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12576,
+      "Name": "Oba tima vi\u0161e od 4.5 kornera"
+     },
+     {
+      "Id": 12250,
+      "Name": "Gost ukupno \u0161uteva"
+     },
+     {
+      "Id": 12228,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12232,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 7108,
+      "Name": "Broj udaraca igra\u010da u okvir gola izvan kaznenog prostora (reg. dio)"
+     },
+     {
+      "Id": 12239,
+      "Name": "1. poluvrijeme - ishod kornera"
+     },
+     {
+      "Id": 12244,
+      "Name": "Prvi do 9 kornera"
+     },
+     {
+      "Id": 7104,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12226,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12234,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 7133,
+      "Name": "Igra\u010d dobija karton (sig. zam - reg. dio)"
+     },
+     {
+      "Id": 12238,
+      "Name": "Ishod kornera"
+     },
+     {
+      "Id": 1026,
+      "Name": "Broj udaraca igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12210,
+      "Name": "Doma\u0107in ukupno kartona"
+     },
+     {
+      "Id": 7112,
+      "Name": "Broj napravljenih prekr\u0161aja igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12270,
+      "Name": "Ukupno auta"
+     },
+     {
+      "Id": 12242,
+      "Name": "Prvi do 5 kornera"
+     },
+     {
+      "Id": 1027,
+      "Name": "Broj udaraca igra\u010da u okvir gola (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12227,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12574,
+      "Name": "Oba tima vi\u0161e od 2.5 kornera"
+     },
+     {
+      "Id": 12246,
+      "Name": "Ukupno \u0161uteva"
+     },
+     {
+      "Id": 12241,
+      "Name": "Prvi do 3 kornera"
+     },
+     {
+      "Id": 12243,
+      "Name": "Prvi do 7 kornera"
+     },
+     {
+      "Id": 12236,
+      "Name": "Doma\u0107in ukupno kornera"
+     },
+     {
+      "Id": 12247,
+      "Name": "Ukupno \u0161uteva u okvir"
+     },
+     {
+      "Id": 1077,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12573,
+      "Name": "Oba tima vi\u0161e od 1.5 kornera"
+     },
+     {
+      "Id": 7130,
+      "Name": "Broj udaraca igra\u010da (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12214,
+      "Name": "Ishod kartona"
+     },
+     {
+      "Id": 12253,
+      "Name": "Ukupno ofsajda"
+     },
+     {
+      "Id": 12219,
+      "Name": "Ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7131,
+      "Name": "Broj udaraca igra\u010da u okvir gola (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12264,
+      "Name": "Doma\u0107in ukupno faulova"
+     }
+    ],
+    "AllowedLiveBetTypeCombinations": null,
+    "HasSbv": false,
+    "BetTypeKey": "12005",
+    "BetTypeClassId": 7,
+    "BetTypeCategories": [
+     1,
+     2,
+     45
+    ],
+    "ScorerTeamId": null,
+    "Active": true,
+    "GameId": 1,
+    "AllowedBetBuilderCombinations": null,
+    "BetTypeInfo": "<ul> <li><strong>1</strong> - Doma\u0107i tim \u0107e pobijediti utakmicu.</li> <li><strong>X</strong> - Utakmica \u0107e se zavr\u0161iti nerije\u0161eno.</li> <li><strong>2</strong> - Gostuju\u0107i tim \u0107e pobijediti utakmicu.</li></ul>",
+    "BaseLine": true
+   },
+   "TimeStamp": 639325892983847557,
+   "HasExtended": true,
+   "HasExtendedLive": true,
+   "OffersCount": 213,
+   "TotalBetsCount": 0.0,
+   "Comments": null,
+   "MatchResults": [],
+   "IsBlocked": false,
+   "OddsCount": 909,
+   "MatchComment": null,
+   "MatchStatus": 0,
+   "BetBuilderOffers": null,
+   "HasPublishedOffer": true,
+   "LiveStatusString": null,
+   "LiveUpdateTimestamp": "0001-01-01T00:00:00",
+   "LiveActive": false,
+   "LiveMatchStartTime": "0001-01-01T00:00:00",
+   "LiveBetStatusString": null,
+   "LiveBettingEnabled": false,
+   "LiveIsDisabled": false,
+   "LiveIsBlocked": false,
+   "HasLiveCoverage": false,
+   "EventType": 1,
+   "MaxBetAmount": 0.0,
+   "ModifiedDate": "2026-12-11T12:34:58.384Z",
+   "Forbidden": null,
+   "BetxId": 108089236,
+   "ResultWithTypes": null
+  }
+ ],
+ "12016": [
+  {
+   "Id": 72697852,
+   "EventCode": "23605",
+   "BetV6Code": "23605",
+   "Description": "BFC Dynamo-Aue",
+   "TeamHome": "BFC Dynamo",
+   "TeamAway": "Aue",
+   "OriginalTeamHome": "BFC Dynamo",
+   "OriginalTeamAway": "Aue",
+   "TeamHomeId": 144732,
+   "TeamAwayId": 10941218,
+   "MatchStartTime": "2026-12-11T17:00:00Z",
+   "IgnoreTimeFilter": false,
+   "AdditionalMatchData": "Fudbal / Njema\u010dka / Njema\u010dka 4 - Sjeveroistok",
+   "TvChannels": null,
+   "SportId": 388,
+   "TrackerSportId": 1,
+   "Origin": 0,
+   "TrackerId": "72697852",
+   "SportName": "Fudbal",
+   "OriginSportName": "Soccer",
+   "SportOrd": 1,
+   "CategoryId": 1004817,
+   "CategoryName": "Njema\u010dka",
+   "OriginCategoryName": "Germany",
+   "CategoryOrd": 7,
+   "LeagueId": 112340,
+   "LeagueName": "Njema\u010dka 4 - Sjeveroistok",
+   "OriginLeagueName": "Regionalliga Nordost",
+   "LeagueOrd": 10000,
+   "Headers": [
+    "1",
+    "X",
+    "2"
+   ],
+   "BaseHeader": {
+    "BetTypeKey": "12005",
+    "Name": "Ishod me\u010da",
+    "Picks": [
+     {
+      "Pick": "1",
+      "Name": "1"
+     },
+     {
+      "Pick": "X",
+      "Name": "X"
+     },
+     {
+      "Pick": "2",
+      "Name": "2"
+     }
+    ]
+   },
+   "IsLiveMatchAvailable": false,
+   "LiveHomeYellowCards": 0,
+   "LiveAwayYellowCards": 0,
+   "LiveHomeRedCards": 0,
+   "LiveAwayRedCards": 0,
+   "LiveAwayCorners": 0,
+   "LiveHomeCorners": 0,
+   "LiveHomeYellowRedCards": 0,
+   "LiveAwayYellowRedCards": 0,
+   "Offers": [
+    {
+     "Id": 97133902,
+     "Description": "Oba tima daju gol",
+     "OriginDescription": "Oba tima daju gol",
+     "ProducerOrigin": "ExeFeed",
+     "Odds": [
+      {
+       "Id": 381615113,
+       "Name": "GG",
+       "ExtendedName": "GG",
+       "OrigName": "Y",
+       "Odd": 1.48,
+       "IsWin": false,
+       "IsTopOdd": true,
+       "Type": "Y",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.6756756756756757,
+       "UofKey": "1/BOTH_TEAMS_TO_SCORE/Y"
+      },
+      {
+       "Id": 381615122,
+       "Name": "NG",
+       "ExtendedName": "NG",
+       "OrigName": "N",
+       "Odd": 2.45,
+       "IsWin": false,
+       "IsTopOdd": false,
+       "Type": "N",
+       "PickCode": "",
+       "Active": true,
+       "Probability": 0.4081632653061224,
+       "UofKey": "1/BOTH_TEAMS_TO_SCORE/N"
+      }
+     ],
+     "IsBasic": false,
+     "Sbv": null,
+     "Ordering": 6,
+     "OddsCount": 2,
+     "AllowedBetTypeCombinations": [
+      {
+       "Id": 12263,
+       "Name": "Ukupno faulova"
+      },
+      {
+       "Id": 12253,
+       "Name": "Ukupno ofsajda"
+      },
+      {
+       "Id": 12250,
+       "Name": "Gost ukupno \u0161uteva"
+      },
+      {
+       "Id": 12270,
+       "Name": "Ukupno auta"
+      },
+      {
+       "Id": 12248,
+       "Name": "Doma\u0107in ukupno \u0161uteva"
+      },
+      {
+       "Id": 12246,
+       "Name": "Ukupno \u0161uteva"
+      },
+      {
+       "Id": 12264,
+       "Name": "Doma\u0107in ukupno faulova"
+      }
+     ],
+     "AllowedLiveBetTypeCombinations": null,
+     "HasSbv": false,
+     "BetTypeKey": "12016",
+     "BetTypeClassId": 7,
+     "BetTypeCategories": [
+      10,
+      1,
+      45
+     ],
+     "ScorerTeamId": null,
+     "Active": true,
+     "GameId": 1,
+     "AllowedBetBuilderCombinations": null,
+     "BetTypeInfo": "<ul>  <li><strong>GG</strong> - Oba tima \u0107e posti\u0107i gol.</li>  <li><strong>NG</strong> - Bar jedan tim ne\u0107e posti\u0107i gol na me\u010du.</li></ul>",
+     "BaseLine": true
+    }
+   ],
+   "BasicOffer": {
+    "Id": 97133893,
+    "Description": "Ishod me\u010da",
+    "OriginDescription": "Ishod me\u010da",
+    "ProducerOrigin": "ExeFeed",
+    "Odds": [
+     {
+      "Id": 381615090,
+      "Name": "1",
+      "ExtendedName": "1",
+      "OrigName": "1",
+      "Odd": 2.75,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "1",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.36363636363636365,
+      "UofKey": "1/1X2/1"
+     },
+     {
+      "Id": 381615097,
+      "Name": "X",
+      "ExtendedName": "X",
+      "OrigName": "X",
+      "Odd": 3.5,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "X",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.2857142857142857,
+      "UofKey": "1/1X2/X"
+     },
+     {
+      "Id": 381615105,
+      "Name": "2",
+      "ExtendedName": "2",
+      "OrigName": "2",
+      "Odd": 2.18,
+      "IsWin": false,
+      "IsTopOdd": false,
+      "Type": "2",
+      "PickCode": "",
+      "Active": true,
+      "Probability": 0.4587155963302752,
+      "UofKey": "1/1X2/2"
+     }
+    ],
+    "IsBasic": true,
+    "Sbv": null,
+    "Ordering": 1,
+    "OddsCount": 3,
+    "AllowedBetTypeCombinations": [
+     {
+      "Id": 12575,
+      "Name": "Oba tima vi\u0161e od 3.5 kornera"
+     },
+     {
+      "Id": 12233,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 1028,
+      "Name": "Broj dodavanja igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12237,
+      "Name": "Gost ukupno kornera"
+     },
+     {
+      "Id": 12208,
+      "Name": "Crveni kartoni"
+     },
+     {
+      "Id": 12217,
+      "Name": "1. poluvrijeme - ukupno kartona"
+     },
+     {
+      "Id": 12235,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 12220,
+      "Name": "1. poluvrijeme - ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7101,
+      "Name": "Broj udaraca igra\u010da u okvir gola (reg. dio)"
+     },
+     {
+      "Id": 7106,
+      "Name": "Broj udaraca igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12209,
+      "Name": "Kartoni"
+     },
+     {
+      "Id": 12263,
+      "Name": "Ukupno faulova"
+     },
+     {
+      "Id": 12248,
+      "Name": "Doma\u0107in ukupno \u0161uteva"
+     },
+     {
+      "Id": 12225,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12576,
+      "Name": "Oba tima vi\u0161e od 4.5 kornera"
+     },
+     {
+      "Id": 12250,
+      "Name": "Gost ukupno \u0161uteva"
+     },
+     {
+      "Id": 12228,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12232,
+      "Name": "Hendikep kornera"
+     },
+     {
+      "Id": 7108,
+      "Name": "Broj udaraca igra\u010da u okvir gola izvan kaznenog prostora (reg. dio)"
+     },
+     {
+      "Id": 12239,
+      "Name": "1. poluvrijeme - ishod kornera"
+     },
+     {
+      "Id": 12244,
+      "Name": "Prvi do 9 kornera"
+     },
+     {
+      "Id": 7104,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12226,
+      "Name": "1. poluvrijeme - ukupno kornera"
+     },
+     {
+      "Id": 12234,
+      "Name": "1. poluvrijeme - hendikep kornera"
+     },
+     {
+      "Id": 7133,
+      "Name": "Igra\u010d dobija karton (sig. zam - reg. dio)"
+     },
+     {
+      "Id": 12238,
+      "Name": "Ishod kornera"
+     },
+     {
+      "Id": 1026,
+      "Name": "Broj udaraca igra\u010da (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12210,
+      "Name": "Doma\u0107in ukupno kartona"
+     },
+     {
+      "Id": 7112,
+      "Name": "Broj napravljenih prekr\u0161aja igra\u010da (reg. dio)"
+     },
+     {
+      "Id": 12270,
+      "Name": "Ukupno auta"
+     },
+     {
+      "Id": 12242,
+      "Name": "Prvi do 5 kornera"
+     },
+     {
+      "Id": 1027,
+      "Name": "Broj udaraca igra\u010da u okvir gola (uklj. produ\u017eetke)"
+     },
+     {
+      "Id": 12227,
+      "Name": "Ukupno kornera"
+     },
+     {
+      "Id": 12574,
+      "Name": "Oba tima vi\u0161e od 2.5 kornera"
+     },
+     {
+      "Id": 12246,
+      "Name": "Ukupno \u0161uteva"
+     },
+     {
+      "Id": 12241,
+      "Name": "Prvi do 3 kornera"
+     },
+     {
+      "Id": 12243,
+      "Name": "Prvi do 7 kornera"
+     },
+     {
+      "Id": 12236,
+      "Name": "Doma\u0107in ukupno kornera"
+     },
+     {
+      "Id": 12247,
+      "Name": "Ukupno \u0161uteva u okvir"
+     },
+     {
+      "Id": 1077,
+      "Name": "Igra\u010d dobija karton"
+     },
+     {
+      "Id": 12573,
+      "Name": "Oba tima vi\u0161e od 1.5 kornera"
+     },
+     {
+      "Id": 7130,
+      "Name": "Broj udaraca igra\u010da (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12214,
+      "Name": "Ishod kartona"
+     },
+     {
+      "Id": 12253,
+      "Name": "Ukupno ofsajda"
+     },
+     {
+      "Id": 12219,
+      "Name": "Ta\u010dan broj kartona"
+     },
+     {
+      "Id": 7131,
+      "Name": "Broj udaraca igra\u010da u okvir gola (sig. zam. - reg. dio)"
+     },
+     {
+      "Id": 12264,
+      "Name": "Doma\u0107in ukupno faulova"
+     }
+    ],
+    "AllowedLiveBetTypeCombinations": null,
+    "HasSbv": false,
+    "BetTypeKey": "12005",
+    "BetTypeClassId": 7,
+    "BetTypeCategories": [
+     1,
+     2,
+     45
+    ],
+    "ScorerTeamId": null,
+    "Active": true,
+    "GameId": 1,
+    "AllowedBetBuilderCombinations": null,
+    "BetTypeInfo": "<ul> <li><strong>1</strong> - Doma\u0107i tim \u0107e pobijediti utakmicu.</li> <li><strong>X</strong> - Utakmica \u0107e se zavr\u0161iti nerije\u0161eno.</li> <li><strong>2</strong> - Gostuju\u0107i tim \u0107e pobijediti utakmicu.</li></ul>",
+    "BaseLine": true
+   },
+   "TimeStamp": 639325892983847557,
+   "HasExtended": true,
+   "HasExtendedLive": true,
+   "OffersCount": 213,
+   "TotalBetsCount": 0.0,
+   "Comments": null,
+   "MatchResults": [],
+   "IsBlocked": false,
+   "OddsCount": 909,
+   "MatchComment": null,
+   "MatchStatus": 0,
+   "BetBuilderOffers": null,
+   "HasPublishedOffer": true,
+   "LiveStatusString": null,
+   "LiveUpdateTimestamp": "0001-01-01T00:00:00",
+   "LiveActive": false,
+   "LiveMatchStartTime": "0001-01-01T00:00:00",
+   "LiveBetStatusString": null,
+   "LiveBettingEnabled": false,
+   "LiveIsDisabled": false,
+   "LiveIsBlocked": false,
+   "HasLiveCoverage": false,
+   "EventType": 1,
+   "MaxBetAmount": 0.0,
+   "ModifiedDate": "2026-12-11T12:34:58.384Z",
+   "Forbidden": null,
+   "BetxId": 108089236,
+   "ResultWithTypes": null
+  }
+ ]
+}

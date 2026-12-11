@@ -1,0 +1,39 @@
+{
+ "book": "formula",
+ "event_id": "3820206",
+ "kickoff_cache": "2026-12-11T17:00:00",
+ "captured_at_utc": "2026-12-11 12:38:04.507003",
+ "window": {
+  "from": "2026-12-11T00:00:00",
+  "to": "2026-12-12T00:00:00"
+ },
+ "window_n_events": 163,
+ "window_hit": true,
+ "window_bytes": 406972,
+ "parsed_matches_in_window": 1,
+ "comparison": {
+  "same_market_types": true,
+  "fresh_types": [
+   "1x2",
+   "double_chance",
+   "over_under_2_5"
+  ],
+  "cache_types": [
+   "1x2",
+   "double_chance",
+   "over_under_2_5"
+  ],
+  "price_diffs_vs_cache": [],
+  "identity": {
+   "home": "Wisla Plock SA",
+   "away": "KS Rakow Czestochowa",
+   "league": "Poljska 1.Liga",
+   "kickoff": "2026-12-11 17:00:00",
+   "event_id": "3820206",
+   "cache_home": "Wisla Plock SA",
+   "cache_away": "KS Rakow Czestochowa",
+   "cache_league": "Poljska 1.Liga",
+   "cache_kickoff": "2026-12-11T17:00:00"
+  }
+ }
+}
