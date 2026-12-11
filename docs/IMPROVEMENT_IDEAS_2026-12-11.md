@@ -31,6 +31,17 @@ Done so far, each with tests:
 | A3 | Done in both engines: `MatchMatcher._league_blocks`, any KNOWN member league is a reference; differential 21/21 |
 | A4 | Done in both engines: `CertaintyGate._allowlist_surface_holds` shared by the gate and the scorer; differential 21/21 |
 | A5 | Investigated: the two Mozzartbet copies share league, URL and market set and differ only in event id (and sometimes odds); no captured payload shows the cause. Next step: a Mozzartbet capture (`scripts/capture_market_fixtures.py`), then decide from it |
+| B1 | Closed, no fix possible: approved probe (`docs/evidence/2026-12-11-maxbet-ft-totals/`) shows odd type 17 is MaxBet's only full-time total and the feed carries it for 38 of 740 events; type 501 (goal ranges) is not an over/under. The false "unreadable kickoff" log on `updateDate` is fixed. Reading `updateDate` as a price age would switch on the stale-price guard for MaxBet: operator decision |
+| D3 | Done: 0.5 % and "My Min filter" thresholds, one-time enable banner, notification click opens `#sb=<id>` (`sw.js`); `tests/test_frontend_alert_reach.py` |
+| D4 | Done: `server/alerts.py` one batched message per scan (kickoff, `rounded_stakes` split, oldest leg age, links), dedupe persisted in `cache/alert_dedupe.json`, sent before the cache persist; `tests/test_alerts_d4.py` |
+| D8 | Done: per-leg price age, re-check `errors` / `stale_prices` shown (amber "Partial re-check"), "re-checked ✓"; `tests/test_frontend_leg_ages.py` |
+| D9 | Done: "Surebets last" tile (lifetime p50/p90), prices-valid countdown, estimated next server scan (the server does not publish its next tick); `tests/test_frontend_lifetime_countdown.py` |
+| C1 | Done in both engines (approved): `missing_markets` alone no longer resets the recovery streak (`RECOVERY_TOLERATED_WARNINGS`); a recovered book with it is `degraded`. Ratio-over-read-families rejected: MaxBet 0.569 and EVLBet 0.351 would still exceed 0.35 |
+| C2 | Done (approved): Betole `BULK_FAILURE_LIMIT = 3`, a failed batch leaves only its events unpriced with a scan note; `refresh_events` stays strict |
+| E1 | Partly done: Mozzartbet list pages 4 at a time (`LIST_CONCURRENCY`), odds batches via `gather_or_cancel`. Starting odds batches before the list is complete would spend requests on a partial list: not done |
+| E2 | Done: EVLBet's three passes concurrent, optional passes wait for the required pass's first page |
+| E4, E6 | Done together (operator: "no surebets too far in the future"): `PREMATCH_HORIZON_DAYS` (default 9, 0 = off) drops listings past the horizon in `server/api._scrape_succeeded` (after the book's health is classified, with a scan note), so both engines see the trimmed list; WWIN requests `horizon + 1` day windows (`wwin.prematch_day_windows`, 60 → 40 requests). The 2026-12-11 05:23 cache showed WWIN does list fixtures to day 12 (54 past 9 days), so days 10–14 were not empty; beyond 9 days: EVLBet 109, WWIN 54, MaxBet 46, Premier 39, SportPlus 30, 1 of 27 surebets. Largest per-book cut 9 % (EVLBet), far under the 50 % cardinality floor. The suite pins the cap off (`tests/conftest.py`); `tests/test_prematch_horizon.py` |
+| F6 | Done in both engines (approved): skin key uses `market_line`, price guard keys by event identity (name fallback), DC cap counts complete partitions only; new differential scenario `guard-precision-c1-f6` (22/22) |
 
 Everything else in the tables below is still open, in the suggested order.
 

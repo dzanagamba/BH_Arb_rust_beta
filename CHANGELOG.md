@@ -7,6 +7,41 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **Alerts and the slip (2026-12-11, second batch):**
+  - Telegram/webhook alerts now arrive as one message per scan with each
+    surebet's kickoff, stake split, oldest price age and leg links; they go
+    out before the scan's large cache write, and what was already sent
+    survives a restart (`cache/alert_dedupe.json`).
+  - Dashboard alerts can fire from 0.5 % or from your Min filter; a one-time
+    banner offers to turn on the chime and notifications; clicking a
+    notification opens its surebet.
+  - Each leg shows how old its price is; a re-check that could not confirm
+    every price says "Partial re-check" in amber, and the badge reads
+    "re-checked ✓" instead of "live ✓".
+  - A new "Surebets last" tile shows how long surebets survive (median and
+    90th percentile); the "Last scan" tile counts down how long the prices
+    stay valid and estimates the next server scan.
+- **Books stay in the scan (2026-12-11, approved guard changes):**
+  - A quarantined book whose only warning is "missing markets" (MaxBet,
+    Formula, EVLBet carry it every scan) now recovers after the usual
+    healthy-scan count and shows as degraded, instead of needing Lift
+    recovery. Any other warning or critical reason still resets recovery.
+  - Betole: one failed odds batch now leaves only its own events unpriced
+    (with a scan note) instead of dropping the whole book; after 3 failed
+    batches in a row it stops asking.
+  - Stricter guards: skin detection compares every half-time line, the price
+    guard matches outliers by fixture instead of team names, and the
+    double-chance two-source cap counts only books with a complete market.
+- **Faster scrapes, same requests:** Mozzartbet reads its list pages 4 at a
+  time and EVLBet runs its three passes at once.
+- **9-day kickoff horizon:** fixtures more than `PREMATCH_HORIZON_DAYS`
+  (default 9, 0 = no cap) after the scan are left out before matching and
+  pricing, with a scan note per book; WWIN asks for 40 day-window requests
+  instead of 60.
+- **MaxBet:** full-time totals stay thin because MaxBet itself publishes them
+  for only ~5 % of events (approved probe, `docs/evidence/2026-12-11-maxbet-ft-totals/`);
+  a false "unreadable kickoff" log line is gone.
+
 - **Fixes and faster acting (2026-12-11):**
   - The bet slip no longer wipes the odds and stake you typed into a leg
     when it redraws itself (re-check expiring, a kickoff phase, a bets

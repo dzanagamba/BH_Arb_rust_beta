@@ -89,15 +89,22 @@ virtualenv.
 ## Finding a surebet
 
 1. **Scan.** Press **Scan now** or set the server schedule (it keeps scanning
-   with the page closed). Turn on the chime and browser alerts in
-   **Settings → Scanning** so a new surebet reaches you.
+   with the page closed). A one-time banner offers to turn on the chime and
+   browser notifications; **Settings → Scanning** sets when they fire (3 % by
+   default, down to 0.5 % or your own Min filter). Clicking a notification
+   opens its surebet. Telegram or a webhook can carry the alert to your phone
+   ([`docs/ALERTING.md`](docs/ALERTING.md)).
 2. **Pick one.** The Surebets tab lists every proven surebet at or above your
-   minimum profit (0.5 % by default), best first. Filter by market, book,
-   kickoff window or search. A board that just missed is listed as a near
-   miss, which is information only.
-3. **Re-check.** Open the slip: it re-reads only the books in that surebet and
-   re-prices the exact outcomes. Prices older than 10 minutes are treated as
-   history and cannot be copied or filled.
+   minimum profit (0.5 % by default), best first, for matches kicking off in
+   the next 9 days (`PREMATCH_HORIZON_DAYS`). Filter by market, book, kickoff
+   window or search. A board that just missed is listed as a near miss, which
+   is information only. The summary tiles show how long surebets have been
+   lasting and count down how long the current prices stay valid.
+3. **Re-check.** Open the slip: it re-reads only the books in that surebet, at
+   the same time, and re-prices the exact outcomes. Each leg shows how old its
+   price is. A re-check that could not confirm every price says so in amber
+   ("Partial re-check") instead of showing **re-checked ✓**. Prices older than
+   10 minutes are treated as history and cannot be copied or filled.
 4. **Place top to bottom.** The first leg has the longest odds, the price most
    likely to move. **Fill ticket** opens the book and the bookmarklet puts the
    pick (and on most books the stake) on the slip. You press the book's own bet
@@ -108,28 +115,85 @@ virtualenv.
 
 Football markets priced: 1X2, double chance, both teams to score, over/under
 0.5 to 5.5, first-half 1X2, first- and second-half over/under (0.5, 1.5, 2.5)
-and Asian handicap. A double-chance leg can pair with a 1X2 leg.
+and Asian handicap. A double-chance leg can pair with a 1X2 leg. On the
+2026-12-11 scan only SportPlus offered Asian handicap, so it could not form a
+surebet, and MaxBet publishes full-time over/under for only about 5 % of its
+matches.
 
 ## How it works
 
 ```
-POST /api/scan ─► run_scan (server/api.py)
-   │
-   ├─ scrape   11 adapters in parallel over plain HTTP; a book that fails
-   │           is left out of the scan, never filled with old prices
-   │
-   ├─ analyse  Rust core (src/, default) or Python oracle (engine/):
-   │           learn aliases → group listings → certainty gate per pair
-   │           → skin / stale-price / feed-integrity guards
-   │           → price verified groups → price guard
-   │
-   └─ publish  apply to FeedState → /api/results → dashboard
-               then the Diagnostics queue and the history row
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TRIGGER        Scan now (POST /api/scan) or the server schedule          │
+│                (server/scheduler.py)                                     │
+│                run_scan(mode) ──► _scan_and_publish()     server/api.py  │
+└─────────────────────────────────────┬────────────────────────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 1. SCRAPE      _scrape_phase() ──► _scrape_book() × 11, all at once      │
+│                                                                          │
+│  • plain HTTP through scrapers/transport (retry, rate limit, breaker)    │
+│  • fail closed: a book that cannot be read is left out of the scan,      │
+│    never filled with old prices; a failed batch leaves only its own      │
+│    events unpriced, with a scan note                                     │
+│  • kickoff horizon: listings more than PREMATCH_HORIZON_DAYS (9) ahead   │
+│    are dropped here, so both engines see the same list                   │
+└─────────────────────────────────────┬────────────────────────────────────┘
+                                      ▼
+                       server/rust_engine.py picks one
+                 ┌────────────────────┴───────────────────┐
+                 ▼                                        ▼
+┌─────────────────────────────────┐     ┌──────────────────────────────────┐
+│ RUST CORE  (default)            │     │ PYTHON PIPELINE  (the oracle)    │
+│ src/ → bh-arb-rust              │     │ engine/                          │
+│ when the release binary is      │     │ no binary, BH_ARB_ENGINE=python, │
+│ built                           │     │ or a core failure (fallback)     │
+└────────────────┬────────────────┘     └─────────────────┬────────────────┘
+                 │    same output, proven by the          │
+                 │    differential harness                │
+                 └────────────────────┬───────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 2. ANALYSE     the same steps, in this order, in either engine           │
+│                                                                          │
+│  a learn        aliases and league equivalences this scan proves         │
+│  b group        the matcher proposes pairs; the certainty gate checks    │
+│                 each one: sport, league, kickoff, teams, home/away and   │
+│                 links. Only "verified" groups go on                      │
+│  c skins        books that share one odds feed count as one source       │
+│  d guards       frozen prices are refused; feed integrity quarantines    │
+│                 a book whose feed looks broken (stale, empty, sudden     │
+│                 drop in fixtures, prices out of line)                    │
+│  e price        arbitrage on verified groups: profit, rounded stakes,    │
+│                 a link and ticket-filler hand-off per leg                │
+│  f price guard  drops a surebet whose leg is a consensus outlier         │
+└─────────────────────────────────────┬────────────────────────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 3. PUBLISH                                                               │
+│                                                                          │
+│  • Telegram / webhook alert queued first, one message per scan           │
+│    (server/alerts.py)                                                    │
+│  • closing prices of logged bets, how long each surebet lived            │
+│  • apply to FeedState, write cache/last_scan.json and SQLite             │
+│  • /api/results ──► dashboard: list, chime, browser notification         │
+└─────────────────────────────────────┬────────────────────────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 4. AFTER PUBLISH   _candidates_tail()   (the surebets are already shown) │
+│                                                                          │
+│  • Diagnostics review queue: the pairs the gate refused, and why         │
+│  • the scan's history row                                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+  Re-check odds (POST /api/verify): re-reads only the surebet's books, all
+  at once, and re-prices its exact outcomes. Never part of a scan.
 ```
 
 The scrape step reads each book over plain HTTP; on 2026-12-11 that was 198
 requests and about 325 MB for 7,792 listings, with Mozzartbet the slowest
-book (42 s). Only `verified` groups are priced. `verified` means every part of the identity
+book (42 s). (WWIN has asked for 20 fewer day windows since the 9-day
+horizon.) Only `verified` groups are priced. `verified` means every part of the identity
 claim is proven: sport, league, kickoff, teams, home/away orientation and each
 book's link rule. A fuzzy name score alone never proves anything. A surebet
 takes at most one leg per bookmaker and one per price source (books that share

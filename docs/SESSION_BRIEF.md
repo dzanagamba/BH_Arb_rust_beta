@@ -1,14 +1,11 @@
 # Session brief
 
-**Updated:** 2026-12-11. **Branch:** `rust_beta` at `9d6f629` (the
-football-only purge is committed: `7c9aa29`, then `9d6f629` unused-code
-removal).
-**Uncommitted:** a docs pass (operator request, 2026-12-11): `README.md`
-rewritten as a football-only front page; live-feed claims removed from
-`README_FULL.md`; `AGENTS.md` gained a scope note and a "Product focus"
-section (firm rules unchanged, 21/21 differential); `opencode.json`
-permissions also match WSL-wrapped commands and deny edits to `cache/`; and
-the brainstorm `docs/IMPROVEMENT_IDEAS_2026-12-11.md`.
+**Updated:** 2026-12-11. **Branch:** `rust_beta` at `e2e569e` (docs pass,
+first fix batch D1/C3/C4/D2/A1–A4 pushed).
+**Uncommitted:** the second batch from
+`docs/IMPROVEMENT_IDEAS_2026-12-11.md`: D3, D4, D8, D9, C1, C2, E1 (part),
+E2, F6, B1 (closed, no fix possible), and E4/E6 as one 9-day kickoff horizon
+(`PREMATCH_HORIZON_DAYS`, operator request).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -134,15 +131,16 @@ rather than guesses (`AGENTS.md`, trust invariants).
 
 The operator approved every idea in `docs/IMPROVEMENT_IDEAS_2026-12-11.md`,
 approval items included (C1, C2, F6, full F1 live removal, B5 draw no bet,
-D7/E7 URL probes). Done and tested 2026-12-11: D1, C3, C4, D2, A1, A2, A3,
-A4; A5 investigated (needs a Mozzartbet capture). Its "Progress" table is
-the live status. Continue with B1 (MaxBet `ot=17` totals capture), then the
-rest of the suggested order. All of it is uncommitted: review and commit,
-then run CI (`gh workflow run ci.yml`).
+D7/E7 URL probes). Its "Progress" table is the live status. Done 2026-12-11:
+D1, C3, C4, D2, A1–A4 (committed), then D3, D4, D8, D9, C1, C2, E1 (part),
+E2, F6 (uncommitted); B1 closed (MaxBet publishes FT totals for ~5 % of
+events); E4/E6 done as the 9-day horizon; A5 needs a Mozzartbet capture. Next batch: B4, B5, D5, D7, E3, E7, then
+F-series cleanup. Run CI (`gh workflow run ci.yml`) after committing.
 
-Measured 2026-12-11 after these changes (WSL): full suite `pytest -n auto`
-exit 0 (95 s), ruff and mypy clean, cargo fmt/clippy/test (281 + 8) clean,
-differential 21/21 (release), both false-merge replays exit 0. On Windows the release core now really runs:
+Measured 2026-12-11 after the second batch (WSL): full suite `pytest -n auto`
+exit 0 (91 s), ruff and mypy clean, cargo fmt/clippy/test (285 + 8) clean,
+differential 22/22 (release; new `guard-precision-c1-f6`), both false-merge
+replays exit 0, fixture and market-mapping `--check` exit 0. On Windows the release core now really runs:
 rebuild it after pulling (`cargo build --release --locked --bin bh-arb-rust`).
 Awaiting the operator (firm-rule areas, each only stricter): the price guard
 checking the 1X2 leg of a double-chance surebet, a Host allowlist against
