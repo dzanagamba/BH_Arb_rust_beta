@@ -42,23 +42,10 @@ logger = logging.getLogger(__name__)
 
 BOOKMAKER_ID = "sportplus"
 
+# Football only (2026-12-11): any other sportName normalizes to "" and the
+# match is dropped, never relabelled.
 SPORT_MAP: dict[str, str] = {
     "NOGOMET": "football",
-    "KOŠARKA": "basketball",
-    "TENIS": "tennis",
-    "HOKEJ": "ice_hockey",
-    "RUKOMET": "handball",
-    "VATERPOLO": "waterpolo",
-    "BASEBALL": "baseball",
-    "PIKADO": "darts",
-    "SNOOKER": "snooker",
-    "ULTIMATE FIGHT": "mma",
-    "BOKS": "boxing",
-    "FUTSAL": "futsal",
-    "AM. NOGOMET": "american_football",
-    "AMERIČKI NOGOMET": "american_football",
-    "ODBOJKA": "volleyball",
-    "STOLNI TENIS": "table_tennis",
 }
 
 API_HEADERS = {
@@ -75,7 +62,6 @@ BASE_API = "https://www.sportplus.ba/api/v1/prematch/offer"
 LIVE_API = "https://www.sportplus.ba/api/v1/live/offer"
 
 _PREFIX_LABEL = re.compile(r"^[A-Z]{1,3}/")
-_NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 
 
 def _envelope(resp: object) -> str:
@@ -102,143 +88,6 @@ def _wanted_sports(values: tuple[str, ...] | list[str] | None) -> set[str]:
         return {sports.FOOTBALL}
     wanted = {sports.normalize_sport(value) or value for value in values}
     return wanted or {sports.FOOTBALL}
-
-
-def _line_from_text(text: str) -> float | None:
-    """Last signed decimal in a label/competitor string, comma or dot."""
-    matches = _NUMBER.findall(str(text or ""))
-    if not matches:
-        return None
-    try:
-        return float(matches[-1].replace(",", "."))
-    except ValueError:
-        return None
-
-
-def _sportplus_odds(odds_raw: list) -> dict[str, float]:
-    values: dict[str, float] = {}
-    for odd in odds_raw:
-        if not isinstance(odd, dict):
-            continue
-        alias = str(odd.get("alias") or odd.get("field") or "")
-        try:
-            value = float(odd.get("value") or 0.0)
-        except (TypeError, ValueError):
-            continue
-        if value >= 1.01:
-            values[alias] = max(values.get(alias, 0.0), value)
-    return values
-
-
-_PERIOD_MARKERS = (
-    "set",
-    "četvrt",
-    "cetvrt",
-    "poluvrijeme",
-    "poluvreme",
-    "trećin",
-    "trecin",
-    "inning",
-    "period",
-)
-
-
-def _has_period_marker(text: str) -> bool:
-    folded = " ".join(str(text or "").casefold().split())
-    return any(marker in folded for marker in _PERIOD_MARKERS)
-
-
-def _parse_sportplus_sport_markets(
-    raw_markets: list, sport: str, live: bool = False
-) -> list[Market]:
-    """Classify SportPlus basketball/tennis markets by name and structure."""
-    spec = sports.spec_for(sport)
-    if spec is None:
-        return []
-    result: list[Market] = []
-    for raw in raw_markets:
-        if not isinstance(raw, dict):
-            continue
-        name = " ".join(str(raw.get("name") or "").strip().split())
-        folded = name.casefold()
-        competitors = str(raw.get("competitors") or "")
-        odds = _sportplus_odds(raw.get("odds", []))
-        if not odds:
-            continue
-
-        family = ""
-        settlement = ""
-        line: float | None = None
-        if sport == sports.BASKETBALL:
-            if folded in ("pobjednik", "konačan pobjednik", "konacan pobjednik"):
-                # Prematch "POBJEDNIK" is including overtime; the live feed's
-                # "Pobjednik" is regular time and "Konačan pobjednik" is the
-                # including-overtime one. Only the latter two-family name or the
-                # prematch description proves the settlement.
-                if live and folded == "pobjednik":
-                    continue
-                family, settlement = "moneyline", spec.moneyline_settlement
-            elif "hendikep" in folded and not _has_period_marker(folded):
-                family, settlement = "handicap", spec.handicap_settlement
-                line = _line_from_text(name if live else competitors)
-            elif folded.startswith("zbroj") and "uključ" not in folded and "ukljuc" not in folded:
-                if _has_period_marker(folded):
-                    continue
-                family, settlement = "total", spec.total_settlement
-                line = _line_from_text(name if live else competitors)
-        elif sport == sports.TENNIS:
-            if folded in ("osnovno", "pobjednik"):
-                family, settlement = "moneyline", spec.moneyline_settlement
-            elif "hendikep gemova" in folded and not _has_period_marker(folded):
-                family, settlement = "handicap", spec.handicap_settlement
-                line = _line_from_text(name if live else competitors)
-            elif folded.startswith("zbroj gemova") and not _has_period_marker(folded):
-                family, settlement = "total", spec.total_settlement
-                line = _line_from_text(name if live else competitors)
-        if not family:
-            continue
-
-        if family == "moneyline":
-            labels = spec.moneyline_labels
-            picked = [(label, odds[label]) for label in labels if label in odds]
-            if len(picked) != len(labels):
-                continue
-            market_type = spec.moneyline
-        elif family == "handicap":
-            if line is None or "1" not in odds or "2" not in odds:
-                continue
-            from scrapers.common import ah_label
-
-            market_type = spec.handicap
-            # SportPlus writes the underdog/away line in the competitors suffix
-            # (`h/Fils(+2,5)`), so the home line is its negation.
-            home_line = -line
-            picked = [
-                (ah_label("1", home_line), odds["1"]),
-                (ah_label("2", -home_line), odds["2"]),
-            ]
-        else:
-            if line is None:
-                continue
-            under = odds.get("Manje") or odds.get("1(M)") or odds.get("M")
-            over = odds.get("Više") or odds.get("Vise") or odds.get("2(V)") or odds.get("V")
-            if not over or not under:
-                continue
-            market_type = spec.total
-            magnitude = abs(line)
-            picked = [(f"Over {magnitude:g}", over), (f"Under {magnitude:g}", under)]
-
-        result.append(
-            Market(
-                market_type=market_type,
-                odds=[OddsValue(label=label, value=value) for label, value in picked],
-                source_id=str(raw.get("id") or ""),
-                settlement=settlement,
-                period="full_time",
-            )
-        )
-    return result
-
 
 
 # (market id, upper-cased name) -> (line, over alias, under alias).
@@ -423,7 +272,7 @@ class SportPlusScraper:
         if not home or not away or home.lower() == away.lower():
             return None
 
-        markets = self._parse_live_markets(m.get("markets", []), sport)
+        markets = self._parse_live_markets(m.get("markets", []))
         if not markets:
             return None
 
@@ -445,10 +294,8 @@ class SportPlusScraper:
             fetched_at=utcnow(),
         )
 
-    def _parse_live_markets(self, raw_markets: list, sport: str = "football") -> list[Market]:
-        """Parse live markets; non-football uses the sport vocabulary."""
-        if sport != sports.FOOTBALL:
-            return _parse_sportplus_sport_markets(raw_markets, sport, live=True)
+    def _parse_live_markets(self, raw_markets: list) -> list[Market]:
+        """Parse live football markets by market name."""
         return self._parse_live_markets_football(raw_markets)
 
     def _parse_live_markets_football(self, raw_markets: list) -> list[Market]:
@@ -618,13 +465,10 @@ class SportPlusScraper:
         league_raw = m.get("leagueName")
         country_raw = m.get("countryName")
         country = str(country_raw).strip() if country_raw else ""
-        if sport_name == sports.FOOTBALL:
-            league_name = qualify_league(str(league_raw or ""), country)
-        else:
-            league_name = str(league_raw or "").strip()
+        league_name = qualify_league(str(league_raw or ""), country)
         league_name = league_name or sports.display_name(sport_name)
 
-        markets = self._parse_markets(m.get("markets", []), sport_name)
+        markets = self._parse_markets(m.get("markets", []))
         if not markets:
             return None
         for market in markets:
@@ -652,10 +496,8 @@ class SportPlusScraper:
             fetched_at=utcnow(),
         )
 
-    def _parse_markets(self, raw_markets: list, sport: str = "football") -> list[Market]:
-        """Parse SportPlus market objects into Market list."""
-        if sport != sports.FOOTBALL:
-            return _parse_sportplus_sport_markets(raw_markets, sport, live=False)
+    def _parse_markets(self, raw_markets: list) -> list[Market]:
+        """Parse SportPlus football market objects into Market list."""
         # SportPlus exposes standard O/U 2.5 (id=768) and the same threshold
         # through the goal-range blocks (ids=800/802). Keep one canonical
         # market per type while retaining the best valid quote if both blocks

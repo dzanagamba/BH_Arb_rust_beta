@@ -113,8 +113,7 @@ WOMEN_PATTERN = re.compile(
     # ("Evrokup Ž", "Alba Berlin Wom"). The bare "W" still requires that it is
     # not the first letter of a following word, so "W Connection" stays a men's
     # club.
-    r'\b(Žene|Ženski|Ž|Women|Wom|Ladies|WTA)\b'
-    r'|(?:\bITF\s+W\d{1,3}\b)'
+    r'\b(Žene|Ženski|Ž|Women|Wom|Ladies)\b'
     r'|(?:\bW\b)(?!\s*[A-Za-z])',
     re.IGNORECASE,
 )

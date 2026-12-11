@@ -1116,8 +1116,6 @@ fn market_label(market_type: &str, sport: &str, capabilities: &Capabilities) -> 
         "fixed" => {
             if spec.labels == ["1", "X", "2"] {
                 format!("{period_prefix}1X2")
-            } else if spec.labels == ["1", "2"] {
-                market_type.to_owned()
             } else if spec.labels == ["GG", "NG"] {
                 "BTTS".to_owned()
             } else {

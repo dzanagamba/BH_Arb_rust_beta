@@ -19,7 +19,6 @@ evidence:
 
 | Source | What it proves |
 |---|---|
-| `docs/evidence/2026-11-04-sport-discovery.json` | Per-book family coverage for basketball, tennis and the blocked ice hockey probe. |
 | `docs/evidence/2026-11-04-football-lines.json` | Measured cross-book coverage for the 0.5/4.5/5.5 goal lines. |
 | `docs/evidence/2026-11-04-prematch-scan.json` | Dated football scan used as the evidence row for the remaining enabled football markets. |
 | `config/bookmaker_markets.json` | Registry declarations per book for each enabled football market. |
@@ -42,8 +41,11 @@ The report is a measurement record. The code still decides what is enabled.
 ## Baseline and change detection
 
 The dated snapshot is
-`docs/evidence/2026-11-28-admissibility-baseline-half-totals.json`. `detect_changes` compares
-a fresh report with it:
+`docs/evidence/2026-12-11-admissibility-baseline-football-only.json` (football
+is the only sport priced since 2026-12-11; the earlier multi-sport baseline
+`2026-11-28-admissibility-baseline-half-totals.json` stays in
+`docs/evidence/` untouched as the dated record of that measurement).
+`detect_changes` compares a fresh report with it:
 
 **Failures** (exit 1)
 
@@ -92,34 +94,18 @@ evidence paths. It never contains the full per-book report.
 
 CI (started by hand) runs `--check`, so a code or registry change
 that loses an admitted family fails before it reaches a deployment. The live
-network probe is deliberately **not** in CI: it calls bookmakers and would make
-the suite non-hermetic.
+network probe that used to feed this audit (`scripts/measure_sports.py`) was
+deleted with the non-football sports on 2026-12-11; a fresh football
+measurement is a dated scan/registry capture under `docs/evidence/`, reviewed
+by a human before `--write-baseline` records a new baseline. A timer must
+never run `--write-baseline` unattended. The same rule applies to a new
+market: the audit only shows the gap.
 
-For a weekly operator re-measurement:
+## Non-football sports removed (2026-12-11)
 
-```bash
-# 1. Run the live probe and keep the dated output.
-python scripts/measure_sports.py --out docs/evidence/$(date +%F)-sport-discovery.json
-
-# 2. Review the diff against the new evidence file.
-python scripts/audit_admissibility.py \
-  --sport-evidence docs/evidence/$(date +%F)-sport-discovery.json
-
-# 3. Only after review, record the new baseline.
-python scripts/audit_admissibility.py \
-  --sport-evidence docs/evidence/$(date +%F)-sport-discovery.json \
-  --write-baseline --baseline docs/evidence/$(date +%F)-admissibility-baseline.json
-```
-
-A cron or systemd timer can run step 1 weekly and leave the report for review;
-it must never run `--write-baseline` unattended. The same rule applies to a new
-sport or market: the audit only shows the gap.
-
-## Ice hockey remains blocked
-
-The dated measurement gives sportplus and mbet three regular-time families, but
-only two books reach the threshold. NSoft has no full-match handicap id and
-MaxBet's only total includes overtime. Lowering the threshold to two books or
-treating an incl-OT total as comparable would weaken the gate, so ice hockey
-stays `not_enabled` in the report. A future measurement that reaches three books
-would raise an `admissible` flag and a warning, **not** an admission.
+Basketball and tennis were removed by operator decision: the scanner prices
+football only, the non-football parsers, market families and probe are gone,
+and the report carries the single football sport row. Ice hockey was never
+enabled (the dated measurement reached only two books at three families) and
+is likewise absent. Re-adding a sport would be a new admission under the rule
+above, with fresh dated evidence — never a threshold change.

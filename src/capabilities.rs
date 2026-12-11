@@ -1,7 +1,7 @@
 use indexmap::IndexMap;
 use serde::Deserialize;
 use serde_json::{Map, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Capabilities {
@@ -57,10 +57,6 @@ pub struct SportCapability {
     pub aliases: Vec<String>,
     pub families: Vec<String>,
     pub settlement: String,
-    #[serde(default)]
-    pub market_settlement: BTreeMap<String, String>,
-    #[serde(default)]
-    pub winner_labels: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -80,14 +76,6 @@ pub struct MarketCapability {
     pub period: String,
     #[serde(default)]
     pub push: bool,
-    #[serde(default)]
-    pub settlement_from_sport_family: Option<String>,
-    /// One listing may quote this type in several markets with the same label
-    /// (a multi-line family whose labels carry the line). Python's
-    /// `engine.arbitrage.REPEATED_LABEL_MARKETS`; every other type quoting a
-    /// label twice is dropped for that listing.
-    #[serde(default)]
-    pub repeated_labels: bool,
 }
 
 fn default_deep_link_ttl() -> i64 {
@@ -134,12 +122,9 @@ impl Capabilities {
             .unwrap_or_else(|| book.to_owned())
     }
 
-    pub fn settlement_for(&self, sport: &str, market_type: &str) -> String {
-        if let Some(spec) = self.sport(sport) {
-            if let Some(value) = spec.market_settlement.get(market_type) {
-                return value.clone();
-            }
-        }
+    pub fn settlement_for(&self, _sport: &str, market_type: &str) -> String {
+        // Football is the only sport priced and every football market
+        // settlement comes from its market capability entry.
         self.market(market_type)
             .map(|market| market.settlement.clone())
             .unwrap_or_else(|| "full_time".to_owned())

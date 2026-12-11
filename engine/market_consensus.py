@@ -29,8 +29,6 @@ _COMPLETE: dict[MarketType, tuple[frozenset[str], int]] = {
     MarketType.OVER_UNDER_4_5: (frozenset({"Over 4.5", "Under 4.5"}), 1),
     MarketType.OVER_UNDER_5_5: (frozenset({"Over 5.5", "Under 5.5"}), 1),
     MarketType.FIRST_HALF_1X2: (frozenset({"1", "X", "2"}), 1),
-    MarketType.MONEYLINE: (frozenset({"1", "2"}), 1),
-    MarketType.MONEYLINE_3WAY: (frozenset({"1", "X", "2"}), 1),
 }
 
 

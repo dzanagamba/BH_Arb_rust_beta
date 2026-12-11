@@ -83,7 +83,7 @@ wire, and bets are compared as the set the scan changed.
 The committed scenarios under `tests/fixtures/rust_parity/scenarios/` cover:
 
 - every declared bookmaker (eleven) and both replay corpora;
-- football, basketball, tennis and ice-hockey identity;
+- football identity (the only sport priced since 2026-12-11);
 - every admitted market family, line and settlement variant;
 - route-pattern, exact-proof, explicit-no-route, missing and malformed link
   declarations;
@@ -127,6 +127,16 @@ the registry's `repeated_labels` (Python's `REPEATED_LABEL_MARKETS`).
 merge (a twin may only merge price sources, never split a declared feed) and
 the server's `measured_price_sources` map form; with the pre-fix map both
 engines priced a 1.75 % BTTS "surebet" between the two NSoft skins.
+
+2026-12-11 (football-only purge): basketball and tennis were removed from
+both engines — the capability registry now carries the football sport and
+its thirteen markets only, `src/sports.rs` mirrors the football-only
+`engine/sports.py`, and the non-football quote filters
+(`consistent_book_quotes` / `plausible_book_quotes` and their Python twins,
+which football pricing never used) are deleted on both sides. The
+`multisport-settlements` scenario is gone, so the corpus is **21/21**,
+zero differences in debug and release, and both false-merge replays still
+exit 0 with `false_merges: 0`.
 
 The one-scan shadow replay on the same date compared 10,174 real listings,
 1,707 groups, 18 surebets, 7,503 ledger claims and a capped 2,000-card review

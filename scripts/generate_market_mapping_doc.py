@@ -52,10 +52,6 @@ MARKET_TYPE_LABEL: dict[MarketType, str] = {
     MarketType.FIRST_HALF_OU: "First-half Over/Under",
     MarketType.SECOND_HALF_OU: "Second-half Over/Under",
     MarketType.ASIAN_HANDICAP: "Asian Handicap",
-    MarketType.MONEYLINE: "Moneyline (two-way)",
-    MarketType.MONEYLINE_3WAY: "Moneyline (three-way)",
-    MarketType.HANDICAP: "Handicap",
-    MarketType.TOTAL: "Total",
 }
 
 MAPPED_HEADER = "| Bookmaker | Mode | Market | Source IDs | Outcome labels | Min legs | Line | Settlement |"

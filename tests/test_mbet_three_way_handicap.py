@@ -27,9 +27,8 @@ WHAT THESE TESTS DO NOT PROVE
   by decision — this is not a parser gap waiting to be filled.
 * That MBet never serves a two-way football handicap. The capture shows it does
   not today. If it ever does, its key convention (which side owns the line) needs
-  its own capture before the parser may read it -- the basketball keys are signed
-  per side and the football three-way keys are not, so the convention cannot be
-  carried over.
+  its own capture before the parser may read it -- the football three-way keys
+  are not signed per side, so no convention can be guessed from them.
 """
 
 from __future__ import annotations
@@ -38,7 +37,7 @@ import json
 from pathlib import Path
 
 from models.schemas import MarketType, Match
-from scrapers.mbet import MBetScraper, _resolve_mbet_market, _resolve_mbet_sport_market
+from scrapers.mbet import MBetScraper, _resolve_mbet_market
 
 FIXTURE = Path(__file__).parent / "fixtures" / "markets" / "mbet_prematch.json"
 SIDES = ("H1", "HX", "H2")
@@ -97,7 +96,6 @@ def test_a_captured_handicap_group_is_not_emitted_as_an_asian_handicap():
     match = _parse_captured_football()
 
     assert MarketType.ASIAN_HANDICAP not in {m.market_type for m in match.markets}
-    assert MarketType.HANDICAP not in {m.market_type for m in match.markets}
 
 
 def test_the_capture_produces_no_duplicate_outcome_labels():
@@ -141,19 +139,6 @@ def test_both_signs_of_one_captured_line_do_not_collide():
     assert "asian_handicap" not in resolved
     labels = [odd.label for market in resolved.values() for odd in market]
     assert len(labels) == len(set(labels))
-
-
-def test_the_basketball_handicap_still_reads_its_signed_keys():
-    """Only football changed: basketball keys are signed per side and are kept."""
-    resolved = _resolve_mbet_sport_market(
-        "bb",
-        {"obb:fsot:1": 1.82, "obb:fsot:2": 2.05,
-         "obb:hc:H1|-6.5": 2.42, "obb:hc:H2|6.5": 1.52},
-    )
-
-    assert {(o.label, o.value) for o in resolved["handicap"][0][1]} == {
-        ("1 -6.5", 2.42), ("2 +6.5", 1.52)
-    }
 
 
 def test_a_dropped_family_is_not_reported_as_a_new_market(monkeypatch):

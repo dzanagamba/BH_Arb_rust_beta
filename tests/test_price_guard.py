@@ -86,12 +86,12 @@ def _winner_3way(book: str, odds: tuple[float, float, float], settlement: str) -
         home_team="Alpha",
         away_team="Beta",
         league="Test League",
-        sport="ice_hockey",
+        sport="football",
         event_id=book,
         deep_link_verified=True,
         markets=[
             Market(
-                market_type=MarketType.MONEYLINE_3WAY,
+                market_type=MarketType.MATCH_RESULT,
                 settlement=settlement,
                 odds=[
                     OddsValue(label="1", value=odds[0]),
@@ -136,7 +136,7 @@ def test_a_leg_from_another_settlement_is_not_dropped():
     overtime_leg = SimpleNamespace(
         home_team="alpha",
         away_team="beta",
-        market_type=MarketType.MONEYLINE_3WAY,
+        market_type=MarketType.MATCH_RESULT,
         stakes=[
             SimpleNamespace(
                 bookmaker="mbet",
@@ -158,7 +158,7 @@ def test_a_leg_of_the_matching_settlement_is_still_dropped():
     regulation_leg = SimpleNamespace(
         home_team="alpha",
         away_team="beta",
-        market_type=MarketType.MONEYLINE_3WAY,
+        market_type=MarketType.MATCH_RESULT,
         stakes=[
             SimpleNamespace(
                 bookmaker="mbet",
@@ -182,7 +182,7 @@ def test_a_leg_without_a_settlement_still_matches_on_the_label():
     unlabelled_leg = SimpleNamespace(
         home_team="alpha",
         away_team="beta",
-        market_type=MarketType.MONEYLINE_3WAY,
+        market_type=MarketType.MATCH_RESULT,
         stakes=[SimpleNamespace(bookmaker="mbet", outcome_label="1")],
     )
 

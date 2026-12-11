@@ -16,7 +16,7 @@ from scripts.price_check import explain_outliers
 KICKOFF = datetime(2026, 11, 13, 18, 0)
 
 
-def _match(book: str, labels: dict[str, float], *, fetched_at=None, market_type=MarketType.MONEYLINE,
+def _match(book: str, labels: dict[str, float], *, fetched_at=None, market_type=MarketType.MATCH_RESULT,
            updated_at=None, home="Sarajevo", away="Zeljeznicar") -> Match:
     return Match(
         bookmaker=book,
@@ -59,20 +59,20 @@ def _flags(rows, book: str) -> list[str]:
 def test_a_clean_board_produces_no_rows():
     rows = explain_outliers(
         [_group([
-            _match("mdshop", {"1": 2.0, "2": 2.0}),
-            _match("mbet", {"1": 2.0, "2": 2.0}),
-            _match("betole", {"1": 2.0, "2": 2.0}),
+            _match("mdshop", {"1": 2.0, "X": 3.4, "2": 2.0}),
+            _match("mbet", {"1": 2.0, "X": 3.4, "2": 2.0}),
+            _match("betole", {"1": 2.0, "X": 3.4, "2": 2.0}),
         ])]
     )
     assert rows == []
 
 
 def test_a_swapped_home_away_is_flagged():
-    out = _match("mbet", {"1": 1.4, "2": 6.0})
+    out = _match("mbet", {"1": 1.4, "X": 3.4, "2": 6.0})
     rows = explain_outliers([_group([
         out,
-        _match("mdshop", {"1": 6.0, "2": 1.4}),
-        _match("betole", {"1": 6.1, "2": 1.4}),
+        _match("mdshop", {"1": 6.0, "X": 3.4, "2": 1.4}),
+        _match("betole", {"1": 6.1, "X": 3.4, "2": 1.4}),
     ])])
     assert "swap_suspect" in _flags(rows, "mbet")
     # The clean books carry no flag on their own labels.
@@ -81,16 +81,16 @@ def test_a_swapped_home_away_is_flagged():
 
 def test_a_lone_outlier_is_flagged_and_two_outliers_are_not():
     lone = explain_outliers([_group([
-        _match("mbet", {"1": 1.4, "2": 6.0}),
-        _match("mdshop", {"1": 2.5, "2": 2.5}),
-        _match("betole", {"1": 2.5, "2": 2.5}),
+        _match("mbet", {"1": 1.4, "X": 3.4, "2": 6.0}),
+        _match("mdshop", {"1": 2.5, "X": 3.4, "2": 2.5}),
+        _match("betole", {"1": 2.5, "X": 3.4, "2": 2.5}),
     ])])
     assert "lone_source" in _flags(lone, "mbet")
 
     both = explain_outliers([_group([
-        _match("mbet", {"1": 1.4, "2": 6.0}),
-        _match("maxbet", {"1": 1.4, "2": 6.0}),
-        _match("betole", {"1": 2.5, "2": 2.5}),
+        _match("mbet", {"1": 1.4, "X": 3.4, "2": 6.0}),
+        _match("maxbet", {"1": 1.4, "X": 3.4, "2": 6.0}),
+        _match("betole", {"1": 2.5, "X": 3.4, "2": 2.5}),
     ])])
     assert "lone_source" not in _flags(both, "mbet")
 
@@ -98,10 +98,10 @@ def test_a_lone_outlier_is_flagged_and_two_outliers_are_not():
 def test_a_skin_twin_on_the_same_feed_is_flagged():
     # mdshop and admiralbet are one NSoft source with one price feed.
     rows = explain_outliers([_group([
-        _match("mdshop", {"1": 1.4, "2": 6.0}),
-        _match("admiralbet", {"1": 1.4, "2": 6.0}),
-        _match("betole", {"1": 2.5, "2": 2.5}),
-        _match("mbet", {"1": 2.5, "2": 2.5}),
+        _match("mdshop", {"1": 1.4, "X": 3.4, "2": 6.0}),
+        _match("admiralbet", {"1": 1.4, "X": 3.4, "2": 6.0}),
+        _match("betole", {"1": 2.5, "X": 3.4, "2": 2.5}),
+        _match("mbet", {"1": 2.5, "X": 3.4, "2": 2.5}),
     ])])
     assert "twin_agrees" in _flags(rows, "mdshop")
 
@@ -109,9 +109,9 @@ def test_a_skin_twin_on_the_same_feed_is_flagged():
 def test_an_old_fetch_time_is_flagged_as_stale():
     old = KICKOFF - timedelta(minutes=5)
     rows = explain_outliers([_group([
-        _match("mbet", {"1": 1.4, "2": 6.0}, fetched_at=old),
-        _match("mdshop", {"1": 2.5, "2": 2.5}, fetched_at=KICKOFF),
-        _match("betole", {"1": 2.5, "2": 2.5}, fetched_at=KICKOFF),
+        _match("mbet", {"1": 1.4, "X": 3.4, "2": 6.0}, fetched_at=old),
+        _match("mdshop", {"1": 2.5, "X": 3.4, "2": 2.5}, fetched_at=KICKOFF),
+        _match("betole", {"1": 2.5, "X": 3.4, "2": 2.5}, fetched_at=KICKOFF),
     ])])
     assert "stale_suspect" in _flags(rows, "mbet")
 

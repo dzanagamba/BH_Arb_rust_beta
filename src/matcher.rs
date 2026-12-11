@@ -18,9 +18,8 @@ use crate::normalizer::{
     canonical_team_name, canonicalize_fixture, TeamNormalizer, GENERIC_LEAGUES,
     RESERVE_AGE_COMPETITIONS,
 };
-use crate::sports::{self, FOOTBALL, TENNIS};
+use crate::sports::{self, FOOTBALL};
 use crate::time::{format_naive_iso, parse_timestamp};
-use chrono::Duration;
 use fancy_regex::Regex;
 use rustc_hash::FxHashMap;
 use serde_json::{Map, Value};
@@ -249,30 +248,6 @@ fn augment_match(normalizer: &TeamNormalizer, match_row: &mut Match) {
     } else {
         match_row.away_team_source.clone()
     };
-
-    if match_row.sport != FOOTBALL {
-        let home = sports::clean_team(&match_row.sport, &source_home);
-        let away = sports::clean_team(&match_row.sport, &source_away);
-        match_row.home_team_source = if home != source_home {
-            source_home.clone()
-        } else {
-            String::new()
-        };
-        match_row.away_team_source = if away != source_away {
-            source_away.clone()
-        } else {
-            String::new()
-        };
-        match_row.home_team = home;
-        match_row.away_team = away;
-        match_row.league_normalized = sports::clean_league(&match_row.sport, &match_row.league);
-        match_row.country_normalized = normalizer.normalize_country(&match_row.country);
-        match_row.home_team_normalized = name_identity::normalize(&match_row.home_team);
-        match_row.away_team_normalized = name_identity::normalize(&match_row.away_team);
-        match_row.category_tags = normalizer
-            .detect_special_category(&format!("{source_home} {source_away} {}", match_row.league));
-        return;
-    }
 
     match_row.league_normalized = normalizer.normalize_league(&match_row.league);
     let fixture = canonicalize_fixture(
@@ -768,9 +743,6 @@ impl MatchMatcher {
             .map(format_naive_iso);
         ProcessingOrderKey {
             sport: match_row.sport.clone(),
-            missing_provider: u8::from(
-                match_row.sport != FOOTBALL && match_row.betradar_id.is_empty(),
-            ),
             league_normalized: match_row.league_normalized.clone(),
             kickoff_missing: kickoff.is_none(),
             kickoff: kickoff.unwrap_or_default(),
@@ -848,12 +820,7 @@ impl MatchMatcher {
         let match_tags = category_set(match_row);
         let group_tags = group.matches.first().map(category_set).unwrap_or_default();
         if match_tags != group_tags {
-            let tennis_women_gap = match_row.sport == TENNIS
-                && (match_tags.is_empty() || match_tags == BTreeSet::from(["Women"]))
-                && (group_tags.is_empty() || group_tags == BTreeSet::from(["Women"]));
-            if !tennis_women_gap {
-                return (0.0, false);
-            }
+            return (0.0, false);
         }
 
         let leagues_known = !self.open_name(match_league) && !self.open_name(group_league);
@@ -984,16 +951,14 @@ impl MatchMatcher {
             .map(|member| member.away_team_source.as_str())
             .unwrap_or("");
         let mut references: Vec<TeamReference> = Vec::new();
-        if match_row.sport == FOOTBALL || group.matches.is_empty() {
-            references.push((
-                &group.canonical_home,
-                anchor_home,
-                &group.canonical_away,
-                anchor_away,
-                anchor_home_source,
-                anchor_away_source,
-            ));
-        }
+        references.push((
+            &group.canonical_home,
+            anchor_home,
+            &group.canonical_away,
+            anchor_away,
+            anchor_home_source,
+            anchor_away_source,
+        ));
         for member in &group.matches {
             let reference = (
                 member.home_team_normalized.as_str(),
@@ -1184,7 +1149,6 @@ impl CandidateMatcher for MatchMatcher {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct ProcessingOrderKey {
     sport: String,
-    missing_provider: u8,
     league_normalized: String,
     kickoff_missing: bool,
     kickoff: String,
@@ -1212,8 +1176,6 @@ struct GroupingState {
     group_league_key: BTreeMap<usize, LeagueKey>,
     groups_by_team: BTreeMap<LeagueKey, Vec<usize>>,
     groups_by_betradar: BTreeMap<LeagueKey, usize>,
-    groups_by_sport_date: WindowIndex,
-    group_date_keys: BTreeMap<usize, Vec<LeagueKey>>,
     football_groups: Vec<usize>,
     football_by_window: BTreeMap<i64, Vec<usize>>,
     football_no_kickoff: BTreeMap<usize, usize>,
@@ -1234,9 +1196,7 @@ impl GroupingState {
                 match_row.away_team_normalized.clone()
             },
             sport: match_row.sport.clone(),
-            league: if match_row.sport != FOOTBALL {
-                match_row.league_normalized.clone()
-            } else if match_row.league_normalized.is_empty() {
+            league: if match_row.league_normalized.is_empty() {
                 match_row.league.clone()
             } else {
                 match_row.league_normalized.clone()
@@ -1260,14 +1220,12 @@ impl GroupingState {
         self.group_books
             .insert(group_index, BTreeSet::from([match_row.bookmaker.clone()]));
 
-        if match_row.sport == FOOTBALL {
-            self.football_groups.push(group_index);
-            let bucket = kickoff_window(
-                self.groups[group_index].kickoff.as_deref(),
-                matcher.kickoff_window_minutes,
-            );
-            self.index_football_kickoff(group_index, bucket);
-        }
+        self.football_groups.push(group_index);
+        let bucket = kickoff_window(
+            self.groups[group_index].kickoff.as_deref(),
+            matcher.kickoff_window_minutes,
+        );
+        self.index_football_kickoff(group_index, bucket);
         if !match_row.betradar_id.is_empty() {
             self.groups_by_betradar
                 .entry((match_row.sport.clone(), match_row.betradar_id.clone()))
@@ -1284,7 +1242,7 @@ impl GroupingState {
                 }
             }
         }
-        let bucket_key = if match_row.sport != FOOTBALL || matcher.is_open(&match_row) {
+        let bucket_key = if matcher.is_open(&match_row) {
             (match_row.sport.clone(), String::new())
         } else {
             (
@@ -1300,22 +1258,6 @@ impl GroupingState {
             matcher.kickoff_window_minutes,
         );
         self.group_league_key.insert(group_index, bucket_key);
-        if match_row.sport != FOOTBALL {
-            let date_keys: Vec<LeagueKey> = sport_date_keys(&match_row)
-                .into_iter()
-                .map(|date| (match_row.sport.clone(), date))
-                .collect();
-            for key in &date_keys {
-                register_in_windows(
-                    &mut self.groups_by_sport_date,
-                    key.clone(),
-                    group_index,
-                    self.groups[group_index].kickoff.as_deref(),
-                    matcher.kickoff_window_minutes,
-                );
-            }
-            self.group_date_keys.insert(group_index, date_keys);
-        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1364,17 +1306,10 @@ impl GroupingState {
             self.groups[best_group].status = crate::certainty::VERIFIED.to_owned();
         }
 
-        if self.groups[best_group].sport != FOOTBALL
-            && self.groups[best_group].league.is_empty()
-            && !match_row.league_normalized.is_empty()
-        {
-            self.groups[best_group].league = match_row.league_normalized.clone();
-        }
-        if self.groups[best_group].sport == FOOTBALL
-            && (GENERIC_LEAGUES.contains(&self.groups[best_group].league.as_str())
-                || !matcher
-                    .gate
-                    .is_mapped_league(&self.groups[best_group].league))
+        if (GENERIC_LEAGUES.contains(&self.groups[best_group].league.as_str())
+            || !matcher
+                .gate
+                .is_mapped_league(&self.groups[best_group].league))
             && !matcher.is_open(match_row)
         {
             let old_key = self
@@ -1406,35 +1341,23 @@ impl GroupingState {
 
         if self.groups[best_group].kickoff.is_none() && match_row.kickoff.is_some() {
             self.groups[best_group].kickoff = match_row.kickoff.clone();
-            if self.groups[best_group].sport == FOOTBALL {
-                let bucket = kickoff_window(
-                    self.groups[best_group].kickoff.as_deref(),
-                    matcher.kickoff_window_minutes,
-                );
-                self.index_football_kickoff(best_group, bucket);
-                let key = self
-                    .group_league_key
-                    .get(&best_group)
-                    .cloned()
-                    .unwrap_or_else(|| (self.groups[best_group].sport.clone(), String::new()));
-                move_window_bucket(
-                    &mut self.groups_by_league,
-                    &key,
-                    best_group,
-                    self.groups[best_group].kickoff.as_deref(),
-                    matcher.kickoff_window_minutes,
-                );
-            } else if let Some(keys) = self.group_date_keys.get(&best_group).cloned() {
-                for key in keys {
-                    move_window_bucket(
-                        &mut self.groups_by_sport_date,
-                        &key,
-                        best_group,
-                        self.groups[best_group].kickoff.as_deref(),
-                        matcher.kickoff_window_minutes,
-                    );
-                }
-            }
+            let bucket = kickoff_window(
+                self.groups[best_group].kickoff.as_deref(),
+                matcher.kickoff_window_minutes,
+            );
+            self.index_football_kickoff(best_group, bucket);
+            let key = self
+                .group_league_key
+                .get(&best_group)
+                .cloned()
+                .unwrap_or_else(|| (self.groups[best_group].sport.clone(), String::new()));
+            move_window_bucket(
+                &mut self.groups_by_league,
+                &key,
+                best_group,
+                self.groups[best_group].kickoff.as_deref(),
+                matcher.kickoff_window_minutes,
+            );
         }
     }
 
@@ -1490,17 +1413,7 @@ impl GroupingState {
         let bucket = kickoff_window(match_row.kickoff.as_deref(), matcher.kickoff_window_minutes);
         let mut candidate_groups = Vec::new();
         let mut seen = BTreeSet::new();
-        if match_row.sport != FOOTBALL {
-            for date in sport_date_keys(match_row) {
-                window_candidates(
-                    &self.groups_by_sport_date,
-                    &(match_row.sport.clone(), date),
-                    bucket,
-                    &mut seen,
-                    &mut candidate_groups,
-                );
-            }
-        } else if matcher.is_open(match_row) {
+        if matcher.is_open(match_row) {
             candidate_groups = self.open_football_candidates(match_row, matcher);
             seen = candidate_groups.iter().copied().collect();
         } else {
@@ -1718,20 +1631,8 @@ pub fn _kickoff_window(kickoff: Option<&str>, window: f64) -> Option<i64> {
     kickoff_window(kickoff, window)
 }
 
-fn sport_date_keys(match_row: &Match) -> Vec<String> {
-    let Some(epoch) = match_row.kickoff.as_deref().and_then(parse_timestamp) else {
-        return vec![String::new()];
-    };
-    let date = crate::time::datetime_utc(epoch).naive_utc().date();
-    [-1_i64, 0, 1]
-        .into_iter()
-        .filter_map(|offset| date.checked_add_signed(Duration::days(offset)))
-        .map(|date| date.format("%Y-%m-%d").to_string())
-        .collect()
-}
-
 fn flip_label(market_type: &str, label: &str) -> String {
-    if matches!(market_type, "asian_handicap" | "handicap") {
+    if market_type == "asian_handicap" {
         return flip_ah_label(label);
     }
     match label {
@@ -2397,7 +2298,7 @@ mod tests {
         missing.kickoff = None;
         assert!((matcher.calculate_confidence(&missing, &group).0 - 0.93).abs() < 1e-12);
         let mut other_sport = anchor.clone();
-        other_sport.sport = "basketball".to_owned();
+        other_sport.sport = "other_sport".to_owned();
         assert_eq!(matcher.calculate_confidence(&other_sport, &group).0, 0.0);
     }
 
@@ -2445,9 +2346,7 @@ mod tests {
             K,
         );
         football.sport = "NOGOMET".to_owned();
-        let mut tennis = listing("wwin", "(SRB) Zverev A.", "Thiem D.", "ATP - Paris", K);
-        tennis.sport = "tenis".to_owned();
-        let mut rows = [football, tennis];
+        let mut rows = [football];
         matcher.normalize_matches(&mut rows);
         let once = rows.clone();
         matcher.normalize_matches(&mut rows);
@@ -2456,9 +2355,6 @@ mod tests {
         assert_eq!(rows[0].home_team, "Millwall U21");
         assert_eq!(rows[0].home_team_source, "U21/Millwall");
         assert_eq!(rows[0].category_tags, ["U21"]);
-        assert_eq!(rows[1].sport, TENNIS);
-        assert_eq!(rows[1].home_team, "Zverev A");
-        assert_eq!(rows[1].home_team_source, "(SRB) Zverev A.");
     }
 
     #[test]
@@ -2559,32 +2455,8 @@ mod tests {
             .iter()
             .any(|item| item.rule == "team_identity" && item.reason == "betradar_id"));
 
-        second.sport = "basketball".to_owned();
+        second.sport = "other_sport".to_owned();
         assert!(matcher().group_matches(&mut [first, second]).is_empty());
-    }
-
-    #[test]
-    fn nonfootball_date_index_accepts_a_midnight_boundary_fixture() {
-        let mut first = listing(
-            "mbet",
-            "Zverev A",
-            "Thiem D",
-            "ATP Paris",
-            "2026-09-25T23:59:00",
-        );
-        first.sport = TENNIS.to_owned();
-        let mut second = listing(
-            "wwin",
-            "Zverev A",
-            "Thiem D",
-            "Paris",
-            "2026-09-26T00:01:00",
-        );
-        second.sport = TENNIS.to_owned();
-        let groups = matcher().group_matches(&mut [first, second]);
-        assert_eq!(groups.len(), 1);
-        assert_eq!(groups[0].sport, TENNIS);
-        assert_eq!(groups[0].matches.len(), 2);
     }
 
     #[test]

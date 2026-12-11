@@ -117,76 +117,6 @@
         "asian_handicap"
       ],
       "settlement": "full_time"
-    },
-    "basketball": {
-      "label": "Basketball",
-      "aliases": [
-        "basketball",
-        "kosarka",
-        "košarka"
-      ],
-      "families": [
-        "moneyline",
-        "handicap",
-        "total"
-      ],
-      "settlement": "full_time",
-      "market_settlement": {
-        "moneyline": "full_time_incl_ot",
-        "handicap": "regulation",
-        "total": "regulation"
-      },
-      "winner_labels": [
-        "1",
-        "2"
-      ]
-    },
-    "tennis": {
-      "label": "Tennis",
-      "aliases": [
-        "tennis",
-        "tenis"
-      ],
-      "families": [
-        "moneyline",
-        "handicap",
-        "total"
-      ],
-      "settlement": "full_match",
-      "market_settlement": {
-        "moneyline": "full_match",
-        "handicap": "full_match",
-        "total": "full_match"
-      },
-      "winner_labels": [
-        "1",
-        "2"
-      ]
-    },
-    "ice_hockey": {
-      "label": "Ice hockey",
-      "aliases": [
-        "ice_hockey",
-        "ice hockey",
-        "hockey",
-        "hokej"
-      ],
-      "families": [
-        "moneyline_3way",
-        "handicap",
-        "total"
-      ],
-      "settlement": "regulation",
-      "market_settlement": {
-        "moneyline_3way": "regulation",
-        "handicap": "regulation",
-        "total": "regulation"
-      },
-      "winner_labels": [
-        "1",
-        "X",
-        "2"
-      ]
     }
   },
   "markets": {
@@ -313,43 +243,6 @@
       "settlement": "full_time",
       "period": "full_time",
       "push": true
-    },
-    "moneyline": {
-      "family": "fixed",
-      "labels": [
-        "1",
-        "2"
-      ],
-      "settlement": "full_time_incl_ot",
-      "period": "full_time",
-      "repeated_labels": true
-    },
-    "moneyline_3way": {
-      "family": "fixed",
-      "labels": [
-        "1",
-        "X",
-        "2"
-      ],
-      "settlement": "regulation",
-      "period": "full_time",
-      "repeated_labels": true
-    },
-    "handicap": {
-      "family": "handicap",
-      "labels": [],
-      "settlement": "regulation",
-      "period": "full_time",
-      "push": true,
-      "repeated_labels": true
-    },
-    "total": {
-      "family": "total",
-      "labels": [],
-      "settlement": "regulation",
-      "period": "full_time",
-      "push": true,
-      "repeated_labels": true
     }
   }
 }

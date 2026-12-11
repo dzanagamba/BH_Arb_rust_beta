@@ -20,7 +20,6 @@ Sanity checks:
 import contextvars
 import logging
 import math
-import statistics
 from datetime import datetime, timedelta
 from itertools import permutations
 
@@ -168,20 +167,12 @@ _PRICED_MEMO: contextvars.ContextVar[dict[int, tuple[Match, list[Market]]] | Non
 
 
 #: Market types one listing may legitimately quote in several markets with the
-#: same label: the multi-line non-football families repeat a type for each line
-#: ("total" at 211.5, 212.5, ...) and their labels carry the line, so a repeated
-#: label is the same bet and the engine takes the best price. Every other type
-#: quoting a label twice is two bets under one name and is dropped for that
-#: listing. `config/engine_capabilities.json` carries this set as
-#: `repeated_labels` for the Rust core (tests/test_engine_capabilities.py).
-REPEATED_LABEL_MARKETS: frozenset[MarketType] = frozenset(
-    {
-        MarketType.MONEYLINE,
-        MarketType.MONEYLINE_3WAY,
-        MarketType.HANDICAP,
-        MarketType.TOTAL,
-    }
-)
+#: same label. Football has none: every football type quoting a label twice is
+#: two bets under one name and is dropped for that listing. The set stays as
+#: the named constant the Rust capability registry mirrors
+#: (`config/engine_capabilities.json` `repeated_labels`,
+#: tests/test_engine_capabilities.py), so parity keeps one source.
+REPEATED_LABEL_MARKETS: frozenset[MarketType] = frozenset()
 
 
 def _priced_markets(match: Match) -> list[Market]:
@@ -416,94 +407,6 @@ def _group_settlement(group: MatchGroup, market_types: tuple[MarketType, ...]) -
     ])
 
 
-def _plausible_book_quotes(
-    bookie_odds: dict[str, dict[str, float]],
-    labels: list[str],
-    *,
-    min_margin: float = 1.0,
-    enabled: bool = True,
-) -> dict[str, dict[str, float]]:
-    """Drop a book whose own complete set is already an arbitrage.
-
-    A licensed book prices a complete market at a margin above 1.0. A book
-    whose own two/three legs imply less than 1.0 is showing a stale or
-    suspended price, not a gift: pairing it with another book's stale price is
-    how a scanner manufactures a false surebet. The leg is dropped, and the
-    book can still contribute a partial set if one is needed elsewhere.
-    """
-    if not enabled:
-        return bookie_odds
-    kept: dict[str, dict[str, float]] = {}
-    for bookmaker, odds in bookie_odds.items():
-        if all(label in odds and odds[label] > 1.0 for label in labels):
-            margin = sum(1.0 / odds[label] for label in labels)
-            if margin < min_margin:
-                logger.warning(
-                    "[%s] complete %s set implies %.3f (< %.2f); dropped as stale",
-                    bookmaker,
-                    labels,
-                    margin,
-                    min_margin,
-                )
-                continue
-        kept[bookmaker] = odds
-    return kept
-
-
-def _consistent_book_quotes(
-    bookie_odds: dict[str, dict[str, float]],
-    labels: list[str],
-    *,
-    max_deviation: float = 0.20,
-) -> dict[str, dict[str, float]]:
-    """Drop a book whose side of a line is far from every peer's price.
-
-    A skewed two-way market can manufacture a surebet from the *other* side:
-    book A is far too short on away, book B far too short on home, and taking
-    A's home plus B's away looks like a large edge. Each leg is the best price
-    on its label, so the per-leg outlier guard never sees the broken side. With
-    at least three books a label deviation beyond 20% from the peer median is
-    evidence that the book's whole line is stale, so neither side may support
-    an edge.
-    """
-    if len(bookie_odds) < 3:
-        return bookie_odds
-    kept: dict[str, dict[str, float]] = {}
-    for bookmaker, odds in bookie_odds.items():
-        if not all(label in odds for label in labels):
-            kept[bookmaker] = odds
-            continue
-        stale = False
-        for label in labels:
-            # One vote per price source: MDShop and Admiralbet quote the same
-            # feed, so two entries must not outweigh two independent books.
-            peers_by_source: dict[str, list[float]] = {}
-            for other_book, other in bookie_odds.items():
-                if other_book == bookmaker or label not in other:
-                    continue
-                peers_by_source.setdefault(price_source(other_book), []).append(
-                    other[label]
-                )
-            peers = [statistics.median(values) for values in peers_by_source.values()]
-            if len(peers) < 2:
-                continue
-            median = statistics.median(peers)
-            if median > 0 and abs(odds[label] - median) / median > max_deviation:
-                stale = True
-                break
-        if stale:
-            logger.warning(
-                "[%s] line %s price deviates >%.0f%% from the peer median; "
-                "dropped as stale",
-                bookmaker,
-                labels,
-                max_deviation * 100,
-            )
-        else:
-            kept[bookmaker] = odds
-    return kept
-
-
 # Required outcome labels for each market type
 REQUIRED_LABELS: dict[MarketType, list[str]] = {
     MarketType.MATCH_RESULT: ["1", "X", "2"],
@@ -516,9 +419,7 @@ REQUIRED_LABELS: dict[MarketType, list[str]] = {
     MarketType.BTTS: ["GG", "NG"],
     MarketType.DOUBLE_CHANCE: [],  # Cross-market arb — handled by _check_cross_market_dc
     MarketType.FIRST_HALF_1X2: ["1", "X", "2"],
-    MarketType.MONEYLINE: ["1", "2"],
-    MarketType.MONEYLINE_3WAY: ["1", "X", "2"],
-    # FIRST_HALF_OU / SECOND_HALF_OU / ASIAN_HANDICAP / HANDICAP / TOTAL:
+    # FIRST_HALF_OU / SECOND_HALF_OU / ASIAN_HANDICAP:
     # line-embedded labels —
     # handled by _check_line_market (labels carry the line).
 }
@@ -529,8 +430,6 @@ LINE_MARKETS = frozenset(
         MarketType.FIRST_HALF_OU,
         MarketType.SECOND_HALF_OU,
         MarketType.ASIAN_HANDICAP,
-        MarketType.HANDICAP,
-        MarketType.TOTAL,
     }
 )
 
@@ -770,11 +669,6 @@ class ArbitrageEngine:
         if len(available_bms) < n:
             return None
 
-        if group.sport != "football":
-            bookie_odds = _consistent_book_quotes(bookie_odds, required_labels)
-        bookie_odds = _plausible_book_quotes(
-            bookie_odds, required_labels, enabled=group.sport != "football"
-        )
         best = self._best_combination(bookie_odds, required_labels)
         if best is None:
             return None
@@ -910,11 +804,6 @@ class ArbitrageEngine:
             restricted = {bm: om for bm, om in restricted.items() if om}
             if len(restricted) < 2:
                 continue
-            if group.sport != "football":
-                restricted = _consistent_book_quotes(restricted, labels)
-            restricted = _plausible_book_quotes(
-                restricted, labels, enabled=group.sport != "football"
-            )
             best = self._best_combination(restricted, labels)
             if best is None:
                 continue
@@ -990,7 +879,7 @@ class ArbitrageEngine:
     @staticmethod
     def _line_key(market_type: MarketType, label: str) -> str | None:
         """Map a line-embedded label to its complementary-line key."""
-        if market_type in HALF_OU_MARKETS or market_type == MarketType.TOTAL:
+        if market_type in HALF_OU_MARKETS:
             low = label.lower()
             line = ""
             if low.startswith("over "):
@@ -1000,7 +889,7 @@ class ArbitrageEngine:
             if market_type in HALF_OU_MARKETS and line not in FIRST_HALF_OU_LINES:
                 return None
             return line or None
-        if market_type in (MarketType.ASIAN_HANDICAP, MarketType.HANDICAP):
+        if market_type == MarketType.ASIAN_HANDICAP:
             parsed = parse_ah_label(label)
             if parsed is None:
                 return None
@@ -1013,9 +902,9 @@ class ArbitrageEngine:
     @staticmethod
     def _line_labels(market_type: MarketType, line_key: str) -> list[str]:
         """The two complementary labels for a line key."""
-        if market_type in HALF_OU_MARKETS or market_type == MarketType.TOTAL:
+        if market_type in HALF_OU_MARKETS:
             return [f"Over {line_key}", f"Under {line_key}"]
-        if market_type in (MarketType.ASIAN_HANDICAP, MarketType.HANDICAP):
+        if market_type == MarketType.ASIAN_HANDICAP:
 
             line = float(line_key)
             return [ah_label("1", line), ah_label("2", -line)]
@@ -1217,12 +1106,7 @@ class ArbitrageEngine:
                         if ov.label in wanted and ov.value > 1.0:
                             book = pinned.setdefault(match.bookmaker, {})
                             book[ov.label] = max(book.get(ov.label, 0.0), ov.value)
-            pinned_best = self._best_combination(
-                _plausible_book_quotes(
-                    pinned, list(labels), enabled=group.sport != "football"
-                ),
-                list(labels),
-            )
+            pinned_best = self._best_combination(pinned, list(labels))
             if pinned_best is None:
                 return None
             best_implied, best_odds_map = pinned_best
@@ -1276,12 +1160,7 @@ class ArbitrageEngine:
                             bookie_odds[match.bookmaker][ov.label] = max(
                                 bookie_odds[match.bookmaker][ov.label], ov.value
                             )
-            best = self._best_combination(
-                _plausible_book_quotes(
-                    bookie_odds, required, enabled=group.sport != "football"
-                ),
-                required,
-            )
+            best = self._best_combination(bookie_odds, required)
             if best is None:
                 return None
             best_implied, best_odds_map = best

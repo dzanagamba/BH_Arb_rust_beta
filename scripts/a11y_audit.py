@@ -194,7 +194,7 @@ def audit(url: str, axe: Path | None) -> dict[str, Any]:
     except Exception as exc:  # pragma: no cover - environment dependent
         raise SystemExit(f"Playwright is not installed: {exc}") from exc
 
-    tabs = ["surebets", "review", "history", "bets", "evidence", "other"]
+    tabs = ["surebets", "review", "history", "bets", "evidence"]
     report: dict[str, Any] = {
         "url": url,
         "axe": str(axe) if axe else "",

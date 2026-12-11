@@ -12,7 +12,6 @@ import statistics
 from collections import defaultdict
 from typing import Any
 
-from engine import sports
 from models.schemas import Match
 
 MIN_BASELINE_ROWS = 3
@@ -370,10 +369,9 @@ def cardinality_book_reasons(report: dict[str, Any]) -> dict[str, list[str]]:
     """
     reasons: dict[str, list[str]] = defaultdict(list)
     for flag in report.get("flags") or []:
-        # SR12-9 (operator, 2026-11-21): only a football drop quarantines the
-        # book; other sports' flags stay in the report as diagnostics.
-        if flag.get("sport") != sports.FOOTBALL:
-            continue
+        # Football is the only sport priced, so every flag is football and
+        # every flag quarantines (SR12-9's non-football exemption died with
+        # the other sports, 2026-12-11).
         book = str(flag.get("bookmaker") or "")
         if book and "cardinality_drop" not in reasons[book]:
             reasons[book].append("cardinality_drop")

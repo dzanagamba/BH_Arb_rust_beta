@@ -42,11 +42,10 @@ BOOKMAKER_ID = "admiralbet"
 BASE_URL = "https://www.admiralbet.ba"
 API_DOMAIN = "https://bihoffer.admiralbet.ba"
 
+# Football only (2026-12-11): an event carrying any other sportId is
+# dropped by `_event_sport`, never relabelled.
 SPORT_MAP: dict[int, str] = {
     1: "football",
-    2: "basketball",
-    3: "tennis",
-    4: "ice_hockey",
 }
 
 # Bet type ID mapping — VERIFIED against the live Admiralbet catalog (2026-08):
@@ -89,7 +88,6 @@ def _parse_bets(
     bets: list,
     live: bool = False,
     source_context: dict[str, str] | None = None,
-    sport: str = "football",
 ) -> list[Market]:
     if live:
         # Live feed uses the NSoft live bet type ID space (6/18/42/995/22/28).
@@ -102,10 +100,8 @@ def _parse_bets(
         bookmaker=BOOKMAKER_ID,
         mode="prematch",
         source_context=source_context,
-        sport=sport,
     )
-    if sport == "football":
-        markets += parse_nsoft_half_totals(bets, source_context)
+    markets += parse_nsoft_half_totals(bets, source_context)
     return markets
 
 
@@ -230,7 +226,6 @@ def _parse_events(
         }
         markets = _parse_bets(
             ev.get("bets", []), live=live, source_context=source_context,
-            sport=sport_name,
         )
         if not markets:
             continue

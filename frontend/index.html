@@ -88,9 +88,6 @@
         <button class="tab-btn" id="evidence-tab" title="Every matched event and the proof that its listings are the same match." data-i18n-title="Every matched event and the proof that its listings are the same match." data-tab="evidence" role="tab"
                 aria-selected="false" aria-controls="evidence-panel" tabindex="-1"
                 data-action="switch-tab"><span data-i18n="Evidence">Evidence</span></button>
-        <button class="tab-btn" id="other-tab" data-tab="other" role="tab"
-                aria-selected="false" aria-controls="other-panel" tabindex="-1"
-                data-action="switch-tab"><span data-i18n="Other sports">Other sports</span> <span id="other-count" class="tab-count">0</span></button>
     </nav>
 
     <!-- Surebets: summary strip, then list on the left and bet slip on the right -->
@@ -349,13 +346,6 @@
                         <option value="suggested" data-i18n="Suggested">Suggested</option>
                         <option value="rejected" data-i18n="Rejected">Rejected</option>
                     </select></label>
-                <label class="inline-field"><span data-i18n="Sport">Sport</span>
-                    <select class="input" id="evidence-sport" aria-label="Sport" data-i18n-aria-label="Sport">
-                        <option value="" data-i18n="All">All</option>
-                        <option value="football" data-i18n="Football">Football</option>
-                        <option value="basketball" data-i18n="Basketball">Basketball</option>
-                        <option value="tennis" data-i18n="Tennis">Tennis</option>
-                    </select></label>
                 <label class="search">
                     <input class="input search-input" type="search" id="evidence-search"
                            placeholder="Search team or league" data-i18n-placeholder="Search team or league" aria-label="Search groups" data-i18n-aria-label="Search groups">
@@ -374,46 +364,6 @@
             </div>
         </div>
         <div id="evidence-detail" class="evidence-detail" hidden></div>
-    </section>
-
-    <!-- Other sports: separate from football, with its own sport filter. -->
-    <section id="other-panel" class="tab-panel" role="tabpanel" aria-labelledby="other-tab"
-             aria-hidden="true" data-tab-panel="other" hidden>
-        <div class="kpis" aria-label="Other sports summary" data-i18n-aria-label="Other sports summary">
-            <div class="kpi kpi-hero">
-                <span class="kpi-k" data-i18n="Best other-sport edge">Best other-sport edge</span>
-                <span class="kpi-v mono" id="other-kpi-best">—</span>
-                <span class="kpi-sub" id="other-kpi-sports" data-i18n="none yet">none yet</span>
-            </div>
-            <div class="kpi">
-                <span class="kpi-k" data-i18n="Surebets">Surebets</span>
-                <span class="kpi-v mono" id="other-kpi-count">0</span>
-                <span class="kpi-sub" data-i18n="basketball and tennis">basketball and tennis</span>
-            </div>
-        </div>
-        <div class="filters">
-            <label class="inline-field">
-                <span data-i18n="Sport">Sport</span>
-                <select class="input" id="other-sport-filter" aria-label="Sport" data-i18n-aria-label="Sport">
-                    <option value="all" data-i18n="All other sports">All other sports</option>
-                </select>
-            </label>
-            <label class="search">
-                <input class="input search-input" type="search" id="other-search"
-                       placeholder="Search team, player or league" data-i18n-placeholder="Search team, player or league" aria-label="Search other sports" data-i18n-aria-label="Search other sports">
-            </label>
-            <label class="inline-field" title="Hide surebets below this profit" data-i18n-title="Hide surebets below this profit">
-                <span data-i18n="Min">Min</span>
-                <input class="input input-narrow mono" type="number" id="other-profit"
-                       value="0.5" min="0" max="50" step="0.1">
-                <span>%</span>
-            </label>
-        </div>
-        <div class="results-grid" id="other-grid" role="listbox" tabindex="0" aria-label="Other sports surebets" data-i18n-aria-label="Other sports surebets"></div>
-        <div class="empty-state" id="other-empty">
-            <h2 class="empty-state-title" data-i18n="No other-sport surebets in this scan">No other-sport surebets in this scan</h2>
-            <p class="empty-state-desc" data-i18n="Basketball and tennis are scanned in both Upcoming and Live. Football stays in the Surebets tab.">Basketball and tennis are scanned in both Upcoming and Live. Football stays in the Surebets tab.</p>
-        </div>
     </section>
 
 </main>

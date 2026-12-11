@@ -32,7 +32,7 @@ import math
 import os
 import re
 from collections.abc import Iterator
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from config.settings import (
     BOOKMAKERS,
@@ -190,20 +190,6 @@ class MatchMatcher:
             m.sport = sports.normalize_sport(m.sport) or m.sport or sports.FOOTBALL
             source_home = m.home_team_source or m.home_team
             source_away = m.away_team_source or m.away_team
-            if m.sport != sports.FOOTBALL:
-                home = sports.clean_team(m.sport, source_home)
-                away = sports.clean_team(m.sport, source_away)
-                m.home_team, m.away_team = home, away
-                m.home_team_source = source_home if home != source_home else ""
-                m.away_team_source = source_away if away != source_away else ""
-                m.league_normalized = sports.clean_league(m.sport, m.league)
-                m.country_normalized = self.normalizer.normalize_country(m.country)
-                m.home_team_normalized = name_identity.normalize(home)
-                m.away_team_normalized = name_identity.normalize(away)
-                m.category_tags = self.normalizer.detect_special_category(
-                    f"{source_home} {source_away} {m.league}"
-                )
-                continue
             m.league_normalized = self.normalizer.normalize_league(m.league)
             # SR12-1: the book decides what a bare trailing "B" means, and the
             # competition what an age marker means (Belgium's "Gent U23").
@@ -294,13 +280,12 @@ class MatchMatcher:
         # League index: (sport, normalized league) → groups in it, split by
         # kickoff-window bucket (`None` = no kickoff yet). Generic leagues are
         # keyed under "". The sport is part of the key, so a football group can
-        # never even be offered to a basketball listing. SR12-6: the buckets
+        # never even be offered to a listing of another sport. SR12-6: the buckets
         # prune candidates the scorer's own kickoff hard gate scores 0, the
         # same exactness the open-football index already has.
         groups_by_league: dict[tuple[str, str], dict[int | None, list[MatchGroup]]] = {}
-        # The key each group is registered under, and the same for the
-        # non-football date index, so a group whose kickoff appears later can
-        # be re-bucketed without a scan.
+        # The key each group is registered under, so a group whose kickoff
+        # appears later can be re-bucketed without a scan.
         group_league_key: dict[int, tuple[str, str]] = {}
         # Exact team key → groups that already hold that team. This is the
         # shared-opponent lookup: a listing whose league name differs can still
@@ -308,14 +293,6 @@ class MatchMatcher:
         groups_by_team: dict[tuple[str, str], list[MatchGroup]] = {}
         # Betradar id → the group that already holds it, scoped by sport.
         groups_by_betradar: dict[tuple[str, str], MatchGroup] = {}
-        # Non-football candidate index: (sport, UTC date) → windowed groups. A
-        # date bucket keeps the open-league scan bounded without ever crossing
-        # sports.
-        groups_by_sport_date: dict[
-            tuple[str, str], dict[int | None, list[MatchGroup]]
-        ] = {}
-        group_date_keys: dict[int, tuple[tuple[str, str], ...]] = {}
-
         def register_in_windows(
             windows: dict[tuple[str, str], dict[int | None, list[MatchGroup]]],
             key: tuple[str, str],
@@ -440,21 +417,8 @@ class MatchMatcher:
                 best_group.status = "verified"
 
             # Upgrade group's canonical league/kickoff if generic or unmapped.
-            # Football only: non-football leagues have no mapping file, and
-            # treating every one as "unmapped" would rewrite the canonical
-            # league on every member.
             if (
-                best_group.sport != sports.FOOTBALL
-                and not best_group.league
-                and match.league_normalized
-            ):
-                # The first non-football listing may carry no
-                # competition ("-" in SportPlus). Keep the group's
-                # display league from the first member that does.
-                best_group.league = match.league_normalized
-            if (
-                best_group.sport == sports.FOOTBALL
-                and (
+                (
                     best_group.league in GENERIC_LEAGUES
                     or not self.gate._is_mapped_league(best_group.league)
                 )
@@ -478,16 +442,12 @@ class MatchMatcher:
                 group_league_key[id(best_group)] = new_key
             if not best_group.kickoff and match.kickoff:
                 best_group.kickoff = match.kickoff
-                if best_group.sport == sports.FOOTBALL:
-                    index_football_kickoff(best_group)
-                    move_window_bucket(
-                        groups_by_league,
-                        group_league_key.get(id(best_group), (best_group.sport, "")),
-                        best_group,
-                    )
-                else:
-                    for key in group_date_keys.get(id(best_group), ()):
-                        move_window_bucket(groups_by_sport_date, key, best_group)
+                index_football_kickoff(best_group)
+                move_window_bucket(
+                    groups_by_league,
+                    group_league_key.get(id(best_group), (best_group.sport, "")),
+                    best_group,
+                )
 
             logger.debug(
                 f"✅ MATCHED [{match.bookmaker}] "
@@ -529,16 +489,7 @@ class MatchMatcher:
             # SR12-6: the collection dedupes by identity as it goes, so the
             # list is the same set today's per-bucket extends produced.
             seen: set[int] = set()
-            if match.sport != sports.FOOTBALL:
-                for date_key in _sport_date_keys(match):
-                    window_candidates(
-                        groups_by_sport_date,
-                        (match.sport, date_key),
-                        m_bucket,
-                        seen,
-                        candidate_groups,
-                    )
-            elif is_open(match):
+            if is_open(match):
                 # Generic or unmapped league — eligible against every football
                 # group whose kickoff the scorer could still accept.
                 candidate_groups = open_football_candidates(match)
@@ -619,15 +570,7 @@ class MatchMatcher:
                     canonical_home=match.home_team_normalized or match.home_team,
                     canonical_away=match.away_team_normalized or match.away_team,
                     sport=match.sport,
-                    # For a non-football listing a missing competition is
-                    # unknown, not the literal bookmaker placeholder "-". Keep
-                    # it empty so the first member that names the competition
-                    # can fill it.
-                    league=(
-                        match.league_normalized
-                        if match.sport != sports.FOOTBALL
-                        else (match.league_normalized or match.league)
-                    ),
+                    league=(match.league_normalized or match.league),
                     kickoff=match.kickoff,
                     matches=[match],
                     status="suggested",
@@ -642,9 +585,8 @@ class MatchMatcher:
                 group_index[id(new_group)] = len(groups)
                 group_books[id(new_group)] = {match.bookmaker}
                 groups.append(new_group)
-                if new_group.sport == sports.FOOTBALL:
-                    football_groups.append(new_group)
-                    index_football_kickoff(new_group)
+                football_groups.append(new_group)
+                index_football_kickoff(new_group)
                 if match.betradar_id:
                     groups_by_betradar.setdefault(
                         (match.sport, match.betradar_id), new_group
@@ -656,18 +598,11 @@ class MatchMatcher:
                             bucket.append(new_group)
                 bucket_key = (
                     (match.sport, "")
-                    if match.sport != sports.FOOTBALL or is_open(match)
+                    if is_open(match)
                     else (match.sport, new_group.league)
                 )
                 register_in_windows(groups_by_league, bucket_key, new_group)
                 group_league_key[id(new_group)] = bucket_key
-                if match.sport != sports.FOOTBALL:
-                    date_keys = tuple(
-                        (match.sport, date_key) for date_key in _sport_date_keys(match)
-                    )
-                    for key in date_keys:
-                        register_in_windows(groups_by_sport_date, key, new_group)
-                    group_date_keys[id(new_group)] = date_keys
 
         # M10-4: a listing placed before its group held the member that proves the
         # pair stayed alone for ever, even though the gate verifies it against the
@@ -796,16 +731,7 @@ class MatchMatcher:
         match_tags = set(match.category_tags or [])
         group_tags = set(group.matches[0].category_tags or []) if group.matches else set()
         if match_tags != group_tags:
-            # MBet does not mark ITF women's events; the gate decides whether
-            # the two player names at the same minute are the same match. Do
-            # not prune that candidate before the gate can see it.
-            tennis_women_gap = (
-                match.sport == sports.TENNIS
-                and match_tags in (set(), {"Women"})
-                and group_tags in (set(), {"Women"})
-            )
-            if not tennis_women_gap:
-                return 0.0, False
+            return 0.0, False
 
         # Hard gate: two KNOWN leagues must be identical or explicitly
         # equivalent; no blanket competition compatibility is allowed. An
@@ -926,17 +852,16 @@ class MatchMatcher:
         # keep the best whole-fixture orientation. The scorer only ranks; the
         # gate still decides.
         references = []
-        if match.sport == sports.FOOTBALL or not group.matches:
-            references.append(
-                (
-                    group.canonical_home,
-                    anchor_home,
-                    group.canonical_away,
-                    anchor_away,
-                    anchor_home_source,
-                    anchor_away_source,
-                )
+        references.append(
+            (
+                group.canonical_home,
+                anchor_home,
+                group.canonical_away,
+                anchor_away,
+                anchor_home_source,
+                anchor_away_source,
             )
+        )
         for member in group.matches:
             reference = (
                 member.home_team_normalized,
@@ -1073,20 +998,6 @@ def _kickoff_window(kickoff: datetime | None, window: float) -> int | None:
 _EPOCH = datetime(1970, 1, 1)
 
 
-def _sport_date_keys(match: Match) -> tuple[str, ...]:
-    """UTC date buckets a non-football listing may belong to.
-
-    Book feeds disagree about a midnight kickoff by a few hours, so the two
-    neighbouring dates are offered as well. The gate still proves the kickoff.
-    """
-    if match.kickoff is None:
-        return ("",)
-    day = naive_utc(match.kickoff).date()
-    return tuple(
-        (day + timedelta(days=offset)).isoformat() for offset in (-1, 0, 1)
-    )
-
-
 def _processing_order_key(match: Match) -> tuple[object, ...]:
     """Total order over normalized matches, independent of input position.
 
@@ -1103,15 +1014,6 @@ def _processing_order_key(match: Match) -> tuple[object, ...]:
         kickoff = naive_utc(match.kickoff).isoformat()
     return (
         match.sport,
-        # Build provider-id groups first in the non-football pass. A book
-        # without a provider id then joins the already-proven group instead of
-        # anchoring a duplicate with its own league spelling. Football keeps
-        # this element constant, so its long-standing order is untouched.
-        (
-            1
-            if match.sport != sports.FOOTBALL and not match.betradar_id
-            else 0
-        ),
         match.league_normalized,
         kickoff == "",
         kickoff,
@@ -1151,7 +1053,7 @@ def swap_match_teams_and_odds(match: Match) -> Match:
         # outcome id. M9-1: the ids used to go through FLIP_MAP only, so a
         # swapped Asian-handicap leg kept the id of the opposite selection and a
         # filled ticket could carry the wrong pick.
-        if market_type in (MarketType.ASIAN_HANDICAP, MarketType.HANDICAP):
+        if market_type == MarketType.ASIAN_HANDICAP:
             return flip_ah_label(label)
         return FLIP_MAP.get(label, label)
 

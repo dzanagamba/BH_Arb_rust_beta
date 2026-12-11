@@ -45,9 +45,8 @@ _OUT_MARKETS = frozenset({
     MarketType.OVER_UNDER_5_5,
     MarketType.FIRST_HALF_OU,
     MarketType.SECOND_HALF_OU,
-    MarketType.TOTAL,
 })
-_HANDICAP_MARKETS = frozenset({MarketType.ASIAN_HANDICAP, MarketType.HANDICAP})
+_HANDICAP_MARKETS = frozenset({MarketType.ASIAN_HANDICAP})
 _LINE_MARKETS = _OUT_MARKETS | _HANDICAP_MARKETS
 
 

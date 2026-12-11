@@ -38,7 +38,7 @@ def test_evidence_list_uses_the_bounded_endpoints():
 
 def test_evidence_filter_changes_reload_the_first_page():
     assert "element.id === 'evidence-search'" in JS
-    assert "element.id === 'evidence-status' || element.id === 'evidence-sport'" in JS
+    assert "element.id === 'evidence-status'" in JS
     assert "loadEvidence(true)" in JS
 
 
@@ -87,15 +87,16 @@ def _odds_payload() -> dict:
                 },
             },
             {
-                "market_type": "moneyline",
-                "period": "full_time",
-                "settlement": "regulation",
-                "labels": ["1", "2"],
+                "market_type": "first_half_1x2",
+                "period": "first_half",
+                "settlement": "full_time",
+                "labels": ["1", "X", "2"],
                 "rows": [
                     {
                         "bookmaker": "mozzartbet",
                         "prices": {
                             "1": {"value": 9.0, "stale": False},
+                            "X": {"value": 9.0, "stale": False},
                             "2": {"value": 9.0, "stale": False},
                         },
                         "priced": False,
@@ -104,12 +105,14 @@ def _odds_payload() -> dict:
                         "bookmaker": "wwin",
                         "prices": {
                             "1": {"value": 1.95, "stale": False},
+                            "X": {"value": 3.4, "stale": False},
                             "2": {"value": 2.1, "stale": False},
                         },
                     },
                 ],
                 "best": {
                     "1": {"value": 1.95, "books": ["wwin"]},
+                    "X": {"value": 3.4, "books": ["wwin"]},
                     "2": {"value": 2.1, "books": ["wwin"]},
                 },
             },
@@ -129,7 +132,6 @@ def _odds_html(payload: dict) -> str:
         _js_function(JS, "escapeHtml"),
         "function marketLabel(market) { return market; }",
         "function bookName(id) { return id; }",
-        _js_function(JS, "settlementBadge"),
         _js_function(JS, "oddsTableHtml"),
         "process.stdout.write(JSON.stringify({ html: oddsTableHtml(payload) }));",
     ])
@@ -148,8 +150,8 @@ def test_odds_table_html_marks_the_best_cell():
     # mbet's 1.90 is the best "1": the stale 2.10 must not wear the mark.
     assert 'class="mono odds-best">1.90' in html
     assert 'class="mono odds-stale" title="frozen price">2.10' in html
-    # The regulation board is a separate table with its own badge text.
-    assert "regulation time" in html
+    # The first-half board is a separate table headed by its market id.
+    assert "first_half_1x2" in html
     # The skipped book is named with its reason.
     assert "betole: not shown (orientation_unknown)" in html
 

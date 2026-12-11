@@ -44,8 +44,6 @@ STALE_SECONDS = 60.0
 SWAP_TYPES = {
     MarketType.MATCH_RESULT,
     MarketType.DOUBLE_CHANCE,
-    MarketType.HANDICAP,
-    MarketType.MONEYLINE,
 }
 _TOTAL_PREFIX = ("over_under_", "first_half_over_under_")
 
@@ -134,8 +132,16 @@ def explain_outliers(groups, threshold: float = 0.10) -> list[dict]:
             ]
             for entry, label in gapped:
                 flags: list[str] = []
-                if market_type in SWAP_TYPES and len(labels) == 2:
-                    other = next(name for name in labels if name != label)
+                swap_other = None
+                if market_type in SWAP_TYPES:
+                    if len(labels) == 2:
+                        swap_other = next(name for name in labels if name != label)
+                    elif label == "1" and "2" in labels:
+                        swap_other = "2"
+                    elif label == "2" and "1" in labels:
+                        swap_other = "1"
+                if swap_other is not None:
+                    other = swap_other
                     med_swap = medians[other]
                     if (
                         abs(entry["probs"][label] - med_swap) <= threshold

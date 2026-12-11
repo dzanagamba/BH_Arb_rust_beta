@@ -50,25 +50,9 @@ class _FakeResponse:
         return self._payload
 
 
-def test_admiralbet_a_failed_sport_fails_the_book(monkeypatch):
-    """SR10-4: one sport failing must not return the sports already read."""
+def test_admiralbet_a_failed_request_fails_the_book(monkeypatch):
+    """SR10-4: a failed request must not return a shorter scrape as success."""
     _install_quiet_policy(monkeypatch, "admiralbet")
-    capture = _capture("admiralbet")
-
-    envelope = {
-        "events": [
-            {
-                "id": 6917979,
-                "name": "Home FC - Away FC",
-                "dateTime": "2030-01-01T18:00:00",
-                "sportId": 1,
-                "competitionName": "Test League",
-                "regionName": "Test Region",
-                "isInOffer": True,
-                "bets": capture["bets"],
-            }
-        ]
-    }
 
     from contextlib import asynccontextmanager
 
@@ -78,9 +62,7 @@ def test_admiralbet_a_failed_sport_fails_the_book(monkeypatch):
         yield object()
 
     async def fake_fetch_with_retry(client, url, headers=None, **kwargs):
-        if "sportId=1" in url:
-            return _FakeResponse(envelope)
-        raise RuntimeError("basketball feed broke")
+        raise RuntimeError("football feed broke")
 
     monkeypatch.setattr(admiralbet_module, "transport_client", fake_transport)
     monkeypatch.setattr(
@@ -90,7 +72,7 @@ def test_admiralbet_a_failed_sport_fails_the_book(monkeypatch):
     async def scenario() -> None:
         with pytest.raises(errors.ScrapeError) as caught:
             await admiralbet_module.AdmiralbetScraper().scrape(
-                sports_wanted=["football", "basketball"]
+                sports_wanted=["football"]
             )
         assert caught.value.kind is errors.ScrapeKind.PARSE_ERROR
 
@@ -176,14 +158,14 @@ def test_admiralbet_keeps_an_event_that_matches_its_request(monkeypatch):
     assert skipped == 0
 
 
-def test_admiralbet_checks_each_event_against_its_own_request(monkeypatch):
-    """A football event in the basketball response is not priced as basketball."""
+def test_admiralbet_drops_a_non_football_event_in_the_football_response(monkeypatch):
+    """A stray non-football event in the football response is dropped, counted."""
     capture = _capture("admiralbet")
     football = _admiralbet_event(capture, 1)
-    stray = {**_admiralbet_event(capture, 1), "id": 6917980}
+    stray = {**_admiralbet_event(capture, 2), "id": 6917980}
 
     matches, skipped = _admiralbet_scrape(
-        monkeypatch, {1: [football], 2: [stray]}, ["football", "basketball"]
+        monkeypatch, {1: [football, stray]}, ["football"]
     )
 
     assert [(match.event_id, match.sport) for match in matches] == [("6917979", "football")]

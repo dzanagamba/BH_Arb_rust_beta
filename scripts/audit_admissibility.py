@@ -9,10 +9,9 @@ Two modes:
   a new measurement. It never enables a sport or market; that still requires a
   code change and its evidence.
 
-The live network measurement remains ``scripts/measure_sports.py``. Point this
-script at its output with ``--sport-evidence`` after copying it under
-``docs/evidence/`` with its date in the file name. The default run is offline and
-reads only the shipped evidence files.
+The default run is offline and reads only the shipped evidence files.
+Football is the only sport priced, so the audit covers the football sport
+row and the enabled football markets.
 """
 
 from __future__ import annotations
@@ -53,10 +52,6 @@ def main(argv: list[str] | None = None) -> int:
         help="write the fresh report as the new baseline (review first)",
     )
     parser.add_argument(
-        "--sport-evidence",
-        help="override the sport-discovery evidence path (relative to the repo)",
-    )
-    parser.add_argument(
         "--football-lines-evidence",
         help="override the football-lines evidence path (relative to the repo)",
     )
@@ -71,7 +66,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     report = build_report(
-        sport_evidence=args.sport_evidence,
         football_lines_evidence=args.football_lines_evidence,
         prematch_evidence=args.prematch_evidence,
         generated_at=args.generated_at,

@@ -17,9 +17,7 @@
 // ─── State ────────────────────────────────────────────────────────────────────
 let currentMode = 'prematch';       // always 'prematch' (upcoming): live matches were removed
 let activeScanMode = null;          // mode of the currently running scan
-let activeTab = 'surebets';         // 'surebets' | 'other' | 'review' | 'history' | 'bets' | 'evidence'
-let otherSportFilter = 'all';       // sport id or 'all' for the Other sports tab
-let configuredSports = [];          // sports the backend says it scans
+let activeTab = 'surebets';         // 'surebets' | 'review' | 'history' | 'bets' | 'evidence'
 let candidateApiKey = (() => { try { return sessionStorage.getItem('apiKey') || ''; } catch (e) { return ''; } })();
 let candidateApiKeyDeclined = false; // a cancelled prompt stops background re-asks
 let allSurebets = [];               // full list from the server
@@ -118,7 +116,6 @@ function refreshLocalizedViews() {
         allowAutoSelect = false;
         try { applyFilters(); } finally { allowAutoSelect = previousAutoSelect; }
     }
-    if (typeof renderOtherSports === 'function') renderOtherSports();
     if (typeof renderSlip === 'function') renderSlip();
     if (typeof renderFreshnessBanner === 'function') renderFreshnessBanner();
     if (typeof renderFeedIntegrity === 'function') renderFeedIntegrity();
@@ -429,14 +426,10 @@ const MARKET_LABELS = {
     'first_half_ou':  '1H O/U',
     'second_half_ou': '2H O/U',
     'asian_handicap': 'Asian Hcp',
-    'moneyline':      'Moneyline',
-    'moneyline_3way': '3-way',
-    'handicap':       'Handicap',
-    'total':          'Total',
 };
 
 const SPORT_LABELS = {
-    football: 'Football', basketball: 'Basketball', tennis: 'Tennis', ice_hockey: 'Ice hockey',
+    football: 'Football',
 };
 
 // Every label table is keyed by English source text; `tr()` resolves it to the
@@ -468,18 +461,9 @@ function groupStatusLabel(status) {
 }
 
 // What each outcome label means, in words a bettor types into a ticket.
-// M10-6: a basketball moneyline settles including overtime; a hockey line
-// settles on regulation time. Choosing the other market at the book is a real
-// loss, so the slip says which one it priced. `full_time`/`full_match` are the
-// default and get no badge.
-function settlementBadge(leg) {
-    const settlement = String((leg && leg.settlement) || '');
-    if (settlement === 'full_time_incl_ot') return tr('incl. overtime');
-    if (settlement === 'regulation') return tr('regulation time');
-    return '';
-}
-
-function outcomeDescription(label, marketType, sport) {
+// Football settles every priced market on full time (or the named half), so
+// there is no settlement badge to show.
+function outcomeDescription(label, marketType) {
     const half = marketType && marketType.startsWith('first_half') ? ' (1st half)' : '';
     const words = {
         '1': 'Home win', 'X': 'Draw', '2': 'Away win',
@@ -492,7 +476,7 @@ function outcomeDescription(label, marketType, sport) {
         const side = line[1] === '1' ? 'Home' : 'Away';
         return `${tr(side)} ${line[2]}${tr(half)}`;
     }
-    const unit = sport === 'tennis' ? 'games' : sport === 'basketball' ? 'points' : 'goals';
+    const unit = 'goals';
     const over = /^Over (.+)$/.exec(label);
     if (over) return tr('Over {line} {unit}{half}', { line: over[1], unit: tr(unit), half: tr(half) });
     const under = /^Under (.+)$/.exec(label);
@@ -599,8 +583,6 @@ function handleDataInput(event) {
     if (element.id === 'filter-search' || element.id === 'filter-profit') {
         applyFilters();
         if (element.id === 'filter-profit') savePrefs();
-    } else if (element.id === 'other-search' || element.id === 'other-profit') {
-        renderOtherSports();
     } else if (element.id === 'evidence-search') {
         // One read when the typing pauses, not one per keystroke.
         clearTimeout(evidenceSearchTimer);
@@ -621,9 +603,7 @@ function handleDataChange(event) {
     if (element.id === 'filter-sort' || element.id === 'filter-window') {
         applyFilters();
         savePrefs();
-    } else if (element.id === 'other-sport-filter') {
-        setOtherSportFilter(element.value);
-    } else if (element.id === 'evidence-status' || element.id === 'evidence-sport') {
+    } else if (element.id === 'evidence-status') {
         loadEvidence(true);
     } else if (element.id === 'bets-window') {
         loadBets();
@@ -693,7 +673,6 @@ async function loadConfig() {
         const data = await res.json();
         bookmakersConfig = data.bookmakers || {};
         setText('app-version', data.version ? tr('Version {version}', { version: data.version }) : '');
-        configuredSports = Array.isArray(data.sports) ? data.sports.map(s => s.id || s) : [];
         const sweepBook = document.getElementById('sweep-book');
         if (sweepBook) {
             sweepBook.innerHTML = Object.entries(bookmakersConfig)
@@ -748,7 +727,6 @@ function switchTab(tab) {
     if (target === 'review') loadCandidates();
     if (target === 'history') loadHistory();
     if (target === 'evidence') loadEvidence(true);
-    if (target === 'other') renderOtherSports();
     if (target === 'bets') loadBets();
 }
 
@@ -1366,7 +1344,6 @@ async function loadResults(silent = false) {
             selectedSurebetId = null;
         }
         applyFilters();
-        renderOtherSports();
 
         // Chime and notify for NEW surebets at the operator's threshold only —
         // never on page load, never twice for the same surebet across rescans.
@@ -1604,7 +1581,8 @@ function applyFilters() {
     const nowMs = Date.now();
 
     filteredSurebets = allSurebets.filter(sb => {
-        // This panel is football only; the Other sports tab has its own filter.
+        // Football is the only sport priced; anything else in a cached
+        // payload is not shown.
         if ((sb.sport || 'football') !== 'football') return false;
         if (marketFilter && sb.market_type !== marketFilter) return false;
         if (sb.profit_percent < minProfit) return false;
@@ -1800,73 +1778,6 @@ function renderKpis(surebets) {
     setText('kpi-mode-sub', tr(currentMode === 'live' ? 'live matches' : 'upcoming matches'));
 }
 
-function otherSurebets() {
-    return allSurebets.filter(sb => (sb.sport || 'football') !== 'football');
-}
-
-function setOtherSportFilter(value) {
-    otherSportFilter = value || 'all';
-    renderOtherSports();
-}
-
-function renderOtherSports() {
-    const grid = document.getElementById('other-grid');
-    if (!grid) return;
-    const pool = otherSurebets();
-    const sports = [...new Set([
-        ...configuredSports.filter(s => s !== 'football'),
-        ...pool.map(sb => sb.sport || 'football'),
-    ])].sort();
-    if (otherSportFilter !== 'all' && !sports.includes(otherSportFilter)) {
-        otherSportFilter = 'all';
-    }
-    const select = document.getElementById('other-sport-filter');
-    if (select) {
-        const options = [`<option value="all">${escapeHtml(tr('All other sports'))}</option>`]
-            .concat(sports.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(sportLabel(s))}</option>`));
-        select.innerHTML = options.join('');
-        select.value = otherSportFilter;
-    }
-    const search = (document.getElementById('other-search')?.value || '').trim().toLowerCase();
-    const minProfit = parseFloat(document.getElementById('other-profit')?.value || '0') || 0;
-    const rows = pool.filter(sb => {
-        if (otherSportFilter !== 'all' && (sb.sport || 'football') !== otherSportFilter) return false;
-        if (sb.profit_percent < minProfit) return false;
-        if (!sb.stakes.every(s => activeBookmakers.has(s.bookmaker))) return false;
-        if (search) {
-            const haystack = `${sb.home_team} ${sb.away_team} ${sb.league || ''}`.toLowerCase();
-            if (!haystack.includes(search)) return false;
-        }
-        return true;
-    }).sort((a, b) => b.profit_percent - a.profit_percent);
-
-    setText('other-count', pool.length);
-    setText('other-kpi-count', rows.length);
-    const best = rows[0];
-    setText('other-kpi-best', best ? `${best.profit_percent.toFixed(2)}%` : '—');
-    setText('other-kpi-sports', sports.length ? sports.map(s => sportLabel(s)).join(' · ') : tr('none yet'));
-    const empty = document.getElementById('other-empty');
-    if (empty) empty.hidden = rows.length > 0;
-    grid.innerHTML = rows.map(sb => {
-        const sport = sb.sport || 'football';
-        const legs = sb.stakes.map(stake => `
-            <span class="leg-pill" title="${escapeHtml(bookName(stake.bookmaker))}: ${escapeHtml(outcomeDescription(stake.outcome_label, sb.market_type, sport))} at ${stake.odds.toFixed(2)}">
-                <b>${escapeHtml(bookName(stake.bookmaker))}</b>
-                ${escapeHtml(outcomeDescription(stake.outcome_label, sb.market_type, sport))}
-                <span class="mono">${stake.odds.toFixed(2)}</span>
-            </span>`).join('');
-        return `<article class="other-card" role="listitem" data-sport="${escapeHtml(sport)}">
-            <div class="row-top">
-                <span class="sport-badge">${escapeHtml(sportLabel(sport))}</span>
-                <span class="profit mono">${sb.profit_percent.toFixed(2)}%</span>
-            </div>
-            <div class="row-title">${escapeHtml(formatTeamName(sb.home_team))} <span class="row-vs">vs</span> ${escapeHtml(formatTeamName(sb.away_team))}</div>
-            <div class="row-meta"><span class="mkt">${escapeHtml(marketLabel(sb.market_type))}</span><span class="row-league">${escapeHtml(formatLeague(sb.league))}</span></div>
-            <div class="other-legs">${legs}</div>
-        </article>`;
-    }).join('');
-}
-
 function renderSurebets(surebets) {
     const grid = document.getElementById('results-grid');
     hideResultsLoading();
@@ -1984,7 +1895,7 @@ function buildSurebetRow(sb) {
     const seen = firstSeenInfo(sb.first_seen_at, sb.found_at);
     const legs = placementOrder(sb.stakes).map(s => {
         const reaches = legReachesMatch(s);
-        const pillTitle = `${tr('{book}: {pick} at {odds}', { book: bookName(s.bookmaker), pick: outcomeDescription(s.outcome_label, sb.market_type, sb.sport), odds: s.odds.toFixed(2) })}${reaches ? '' : ` — ${tr('no per-match link')}`}`;
+        const pillTitle = `${tr('{book}: {pick} at {odds}', { book: bookName(s.bookmaker), pick: outcomeDescription(s.outcome_label, sb.market_type), odds: s.odds.toFixed(2) })}${reaches ? '' : ` — ${tr('no per-match link')}`}`;
         return `
         <span class="leg-pill${reaches ? '' : ' leg-pill-generic'}" data-reach="${reaches ? 'yes' : 'no'}" title="${escapeHtml(pillTitle)}">
             <span class="book-dot" data-book-color="${escapeHtml(s.bookmaker)}">${escapeHtml(bookShort(s.bookmaker))}</span>
@@ -2153,9 +2064,9 @@ function outcomeReturns(marketType, stakes, line) {
     const type = String(marketType || '');
     const outTypes = new Set([
         'over_under_0_5', 'over_under_1_5', 'over_under_2_5', 'over_under_3_5',
-        'over_under_4_5', 'over_under_5_5', 'first_half_ou', 'second_half_ou', 'total',
+        'over_under_4_5', 'over_under_5_5', 'first_half_ou', 'second_half_ou',
     ]);
-    const handicapTypes = new Set(['asian_handicap', 'handicap']);
+    const handicapTypes = new Set(['asian_handicap']);
     const isOut = outTypes.has(type);
     const isHandicap = handicapTypes.has(type);
     if (!isOut && !isHandicap) return [fallback];
@@ -2556,7 +2467,7 @@ function renderSlip() {
                     <span class="leg-risk-note" title="${escapeHtml(risk.limit)}">${escapeHtml(risk.typical)}</span>
                 </div>
                 <div class="leg-bet">
-                    <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type, sb.sport))}</span>${settlementBadge(leg) ? `<span class="leg-sub leg-settlement">${escapeHtml(settlementBadge(leg))}</span>` : ''}${stakeNote}</div>
+                    <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type))}</span>${stakeNote}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Stake'))}</span>
                         <button type="button" class="leg-v mono stake-copy" title="${escapeHtml(tr('Copy stake'))}" ${copyAttributes(stakeText, tr('Stake copied'))}>${stakeText} KM</button>
@@ -3358,11 +3269,9 @@ async function loadEvidence(reset = false) {
     list.hidden = false;
 
     const status = document.getElementById('evidence-status')?.value || '';
-    const sport = document.getElementById('evidence-sport')?.value || '';
     const search = (document.getElementById('evidence-search')?.value || '').trim();
     let query = `mode=${encodeURIComponent(requestedMode)}&limit=${EVIDENCE_PAGE_SIZE}&offset=${evidenceOffset}`;
     if (status) query += `&status=${encodeURIComponent(status)}`;
-    if (sport) query += `&sport=${encodeURIComponent(sport)}`;
     if (search) query += `&search=${encodeURIComponent(search)}`;
     // Only the newest request may paint: an older search answering late must
     // not replace the page for what the box says now.
@@ -3464,8 +3373,7 @@ function oddsTableHtml(payload) {
     for (const board of boards) {
         const labels = Array.isArray(board.labels) ? board.labels : [];
         const best = board.best || {};
-        const badge = settlementBadge(board);
-        const heading = `${escapeHtml(marketLabel(board.market_type))}${badge ? ` <span class="leg-sub leg-settlement">${escapeHtml(badge)}</span>` : ''}`;
+        const heading = `${escapeHtml(marketLabel(board.market_type))}`;
         const head = `<tr><th></th>${labels.map(label => `<th>${escapeHtml(label)}</th>`).join('')}</tr>`;
         const rows = (Array.isArray(board.rows) ? board.rows : []).map(row => {
             const unpriced = row.priced === false;

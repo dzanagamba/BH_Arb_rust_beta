@@ -104,10 +104,9 @@ These rules are never relaxed to show more results. The exact rules are in
 | | |
 |---|---|
 | **Bookmakers** | Eleven, all read over plain HTTP: Admiralbet, Betole, EVLBet, Formula, MaxBet, MBet, MDShop, Mozzartbet, Premier Kladionica, SportPlus and WWIN |
-| **Sports** | Football is the main feed. Basketball and tennis are scanned too and have their own tab; a match never pairs across sports. |
+| **Sports** | Football only. Basketball and tennis are not scanned (removed 2026-12-11). |
 | **Feeds** | Upcoming (prematch) and Live, scanned separately. Live covers eight of the eleven books (not Mozzartbet, Formula or EVLBet). |
 | **Football markets** | 1X2, double chance, both teams to score, over/under 0.5 to 5.5, first-half 1X2, first- and second-half over/under (0.5, 1.5 and 2.5), Asian handicap |
-| **Basketball and tennis** | Winner (two- or three-way), handicap and totals |
 | **Bet slip** | Stakes for your total, rounded to whole KM, a link to each leg, and a [ticket filler](#the-ticket-filler) that puts the pick (and, where the book allows it, the stake) on the book's slip |
 | **Interface** | Installable web dashboard in English and Bosnian, plus a JSON API with its OpenAPI schema at `/openapi.json` |
 | **Runs on** | Python 3.11 on your own computer, at `127.0.0.1:8000` by default, with a Rust post-scrape core that is used when built and a Python fallback otherwise |
@@ -186,8 +185,7 @@ session is in [`docs/OPERATOR_GUIDE.md`](docs/OPERATOR_GUIDE.md).
 | **Diagnostics** | Why a book or a match is missing: pairings the gate could not prove, with the evidence and a proposal of what would close each one, the top recurring blockers, a coverage trend, per-book health and the last scan's per-book cost. Read-only. |
 | **History** | One row per scan for both feeds: matches, groups, surebets, queue size and errors. |
 | **Bets** | A manual record of bets you placed yourself: open and settled bets, open stake per bookmaker, advisory stake limits, balances you type in, and a CSV export. The scanner never reads a bookmaker account. |
-| **Evidence** | Every matched event and the proof that its listings are the same match, plus each member book's last-scan prices for a verified group. Filtered by status, sport or search. |
-| **Other sports** | Basketball and tennis surebets, kept apart from football. |
+| **Evidence** | Every matched event and the proof that its listings are the same match, plus each member book's last-scan prices for a verified group. Filtered by status or search. |
 
 ### The bet slip
 

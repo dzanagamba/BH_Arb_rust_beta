@@ -730,57 +730,35 @@ fn normalize_row(normalizer: &TeamNormalizer, item: &mut Match, profile: &mut Le
     };
     let source_home = source_name(item, "home");
     let source_away = source_name(item, "away");
-    if item.sport == "football" {
-        let started = Instant::now();
-        item.league_normalized = normalizer.normalize_league(&item.league);
-        profile.leagues_ms += elapsed_ms(started);
-        let started = Instant::now();
-        let fixture = canonicalize_fixture(
-            &source_home,
-            &source_away,
-            &item.league,
-            &item.bookmaker,
-            RESERVE_AGE_COMPETITIONS.contains(&item.league_normalized.as_str()),
-        );
-        profile.fixture_ms += elapsed_ms(started);
-        item.home_team_source = if fixture.home != source_home {
-            source_home
-        } else {
-            String::new()
-        };
-        item.away_team_source = if fixture.away != source_away {
-            source_away
-        } else {
-            String::new()
-        };
-        item.home_team = fixture.home;
-        item.away_team = fixture.away;
-        let started = Instant::now();
-        item.home_team_normalized = normalizer.normalize_team(&item.home_team);
-        item.away_team_normalized = normalizer.normalize_team(&item.away_team);
-        profile.teams_ms += elapsed_ms(started);
-        item.category_tags = fixture.tags;
+    let started = Instant::now();
+    item.league_normalized = normalizer.normalize_league(&item.league);
+    profile.leagues_ms += elapsed_ms(started);
+    let started = Instant::now();
+    let fixture = canonicalize_fixture(
+        &source_home,
+        &source_away,
+        &item.league,
+        &item.bookmaker,
+        RESERVE_AGE_COMPETITIONS.contains(&item.league_normalized.as_str()),
+    );
+    profile.fixture_ms += elapsed_ms(started);
+    item.home_team_source = if fixture.home != source_home {
+        source_home
     } else {
-        let category_text = format!("{source_home} {source_away} {}", item.league);
-        let home = sports::clean_team(&item.sport, &source_home);
-        let away = sports::clean_team(&item.sport, &source_away);
-        item.home_team_source = if home != source_home {
-            source_home
-        } else {
-            String::new()
-        };
-        item.away_team_source = if away != source_away {
-            source_away
-        } else {
-            String::new()
-        };
-        item.home_team = home;
-        item.away_team = away;
-        item.league_normalized = sports::clean_league(&item.sport, &item.league);
-        item.home_team_normalized = name_identity::normalize(&item.home_team);
-        item.away_team_normalized = name_identity::normalize(&item.away_team);
-        item.category_tags = normalizer.detect_special_category(&category_text);
-    }
+        String::new()
+    };
+    item.away_team_source = if fixture.away != source_away {
+        source_away
+    } else {
+        String::new()
+    };
+    item.home_team = fixture.home;
+    item.away_team = fixture.away;
+    let started = Instant::now();
+    item.home_team_normalized = normalizer.normalize_team(&item.home_team);
+    item.away_team_normalized = normalizer.normalize_team(&item.away_team);
+    profile.teams_ms += elapsed_ms(started);
+    item.category_tags = fixture.tags;
 }
 
 fn normalize_matches(matches: &[Match], config: &Config, profile: &mut LearnProfile) -> Vec<Match> {

@@ -391,12 +391,7 @@ impl ArbitrageEngine {
                     }
                 }
             }
-            let filtered = if sport == "football" {
-                pinned
-            } else {
-                plausible_book_quotes(&pinned, labels)
-            };
-            return best_combination(&filtered, labels, context)
+            return best_combination(&pinned, labels, context)
                 .map(|best| evaluation_from_best(best, labels));
         }
 
@@ -488,12 +483,7 @@ impl ArbitrageEngine {
                     Some(&spec.labels),
                     capabilities,
                 );
-                let filtered = if sport == "football" {
-                    odds
-                } else {
-                    plausible_book_quotes(&odds, &spec.labels)
-                };
-                let best = best_combination(&filtered, &spec.labels, context)?;
+                let best = best_combination(&odds, &spec.labels, context)?;
                 Some(evaluation_from_best(best, &spec.labels))
             }
             _ => None,
@@ -518,16 +508,13 @@ impl ArbitrageEngine {
         metrics: Option<&mut ScanMetrics>,
     ) -> Option<Surebet> {
         let capabilities = context.capabilities;
-        let sport = capabilities
-            .normalize_sport(&group.sport)
-            .unwrap_or(group.sport.as_str());
         let labels = capabilities.market(market_type)?.labels.clone();
         if labels.is_empty() {
             return None;
         }
         let typed = typed_markets(group, market_type, capabilities);
         let (settlement, period) = dominant_identity(&typed);
-        let mut odds = collect_bookie_odds(
+        let odds = collect_bookie_odds(
             group,
             &[market_type.to_owned()],
             &settlement,
@@ -537,10 +524,6 @@ impl ArbitrageEngine {
         );
         if odds.len() < labels.len() {
             return None;
-        }
-        if sport != "football" {
-            odds = consistent_book_quotes(&odds, &labels, context);
-            odds = plausible_book_quotes(&odds, &labels);
         }
         let best = best_combination(&odds, &labels, context)?;
         let profit = profit_percent(best.total_implied);
@@ -606,9 +589,6 @@ impl ArbitrageEngine {
         mut metrics: Option<&mut ScanMetrics>,
     ) -> Option<Surebet> {
         let capabilities = context.capabilities;
-        let sport = capabilities
-            .normalize_sport(&group.sport)
-            .unwrap_or(group.sport.as_str());
         let typed = typed_markets(group, market_type, capabilities);
         let (settlement, period) = dominant_identity(&typed);
         let odds = collect_bookie_odds(
@@ -655,10 +635,6 @@ impl ArbitrageEngine {
             }
             if restricted.len() < 2 {
                 continue;
-            }
-            if sport != "football" {
-                restricted = consistent_book_quotes(&restricted, &labels, context);
-                restricted = plausible_book_quotes(&restricted, &labels);
             }
             let Some(best) = best_combination(&restricted, &labels, context) else {
                 continue;
@@ -1714,7 +1690,7 @@ fn market_period(market: &Market) -> &str {
     }
 }
 
-fn priced_markets<'a>(item: &'a Match, capabilities: &Capabilities) -> Vec<&'a Market> {
+fn priced_markets<'a>(item: &'a Match, _capabilities: &Capabilities) -> Vec<&'a Market> {
     let markets: Vec<&Market> = item
         .markets
         .iter()
@@ -1727,17 +1703,8 @@ fn priced_markets<'a>(item: &'a Match, capabilities: &Capabilities) -> Vec<&'a M
     let mut seen: IndexMap<String, BTreeSet<String>> = IndexMap::new();
     let mut ambiguous: BTreeSet<String> = BTreeSet::new();
     for market in &markets {
-        // Exactly Python's `REPEATED_LABEL_MARKETS`, carried by the registry.
-        // The old family/labels/sport heuristic also skipped asian_handicap
-        // and the half totals, so a listing quoting one outcome in two
-        // markets of those types was priced here and refused by the oracle.
-        // An unregistered type is checked, as Python checks every type.
-        if capabilities
-            .market(&market.market_type)
-            .is_some_and(|spec| spec.repeated_labels)
-        {
-            continue;
-        }
+        // Exactly Python's `REPEATED_LABEL_MARKETS`: empty for football, so
+        // every type quoting a label twice is dropped for that listing.
         let labels: BTreeSet<String> = market.odds.iter().map(|odd| odd.label.clone()).collect();
         let quoted = seen.entry(market.market_type.clone()).or_default();
         if quoted.intersection(&labels).next().is_some() {
@@ -1972,74 +1939,6 @@ fn too_good_for_two_sources(
         && available_sources < 3
 }
 
-fn consistent_book_quotes(
-    odds: &BookieOdds,
-    labels: &[String],
-    context: &PricingContext<'_>,
-) -> BookieOdds {
-    if odds.len() < 3 {
-        return odds.clone();
-    }
-    let mut kept: BookieOdds = IndexMap::new();
-    for (bookmaker, book) in odds {
-        if !labels.iter().all(|label| book.contains_key(label)) {
-            kept.insert(bookmaker.clone(), book.clone());
-            continue;
-        }
-        let mut stale = false;
-        for label in labels {
-            let mut peers_by_source: IndexMap<String, Vec<f64>> = IndexMap::new();
-            for (other_book, other) in odds {
-                if other_book == bookmaker {
-                    continue;
-                }
-                if let Some(value) = other.get(label) {
-                    peers_by_source
-                        .entry(context.price_source(other_book))
-                        .or_default()
-                        .push(*value);
-                }
-            }
-            let peers: Vec<f64> = peers_by_source
-                .values()
-                .filter_map(|values| median(values))
-                .collect();
-            if peers.len() < 2 {
-                continue;
-            }
-            let peer_median = median(&peers).unwrap_or(0.0);
-            let value = book[label];
-            if peer_median > 0.0 && (value - peer_median).abs() / peer_median > 0.20 {
-                stale = true;
-                break;
-            }
-        }
-        if !stale {
-            kept.insert(bookmaker.clone(), book.clone());
-        }
-    }
-    kept
-}
-
-fn plausible_book_quotes(odds: &BookieOdds, labels: &[String]) -> BookieOdds {
-    let mut kept: BookieOdds = IndexMap::new();
-    for (bookmaker, book) in odds {
-        let complete = labels
-            .iter()
-            .all(|label| book.get(label).is_some_and(|value| *value > 1.0));
-        if complete {
-            let margin = labels
-                .iter()
-                .fold(0.0, |sum, label| sum + 1.0 / book[label]);
-            if margin < 1.0 {
-                continue;
-            }
-        }
-        kept.insert(bookmaker.clone(), book.clone());
-    }
-    kept
-}
-
 fn line_key(market_type: &str, label: &str, capabilities: &Capabilities) -> Option<String> {
     let spec = capabilities.market(market_type)?;
     match spec.family.as_str() {
@@ -2123,13 +2022,7 @@ pub(crate) fn cross_source_types(
     Some(source_types)
 }
 
-pub(crate) fn atomic_labels(sport: &str, capabilities: &Capabilities) -> Vec<String> {
-    if let Some(labels) = capabilities
-        .sport(sport)
-        .filter(|spec| !spec.winner_labels.is_empty())
-    {
-        return labels.winner_labels.clone();
-    }
+pub(crate) fn atomic_labels(_sport: &str, _capabilities: &Capabilities) -> Vec<String> {
     vec!["1".to_owned(), "X".to_owned(), "2".to_owned()]
 }
 
@@ -2553,51 +2446,45 @@ mod tests {
 
     #[test]
     fn settlement_and_period_are_hard_market_identity() {
-        let mut first = listing("alpha", "moneyline", &[("1", 2.10), ("2", 1.80)]);
-        let mut second = listing("beta", "moneyline", &[("1", 1.85), ("2", 2.15)]);
-        first.sport = "basketball".to_owned();
-        second.sport = "basketball".to_owned();
-        first.markets[0].settlement = "full_time_incl_ot".to_owned();
+        let odds = [("1", 2.10), ("X", 3.40), ("2", 1.80)];
+        let mut first = listing("alpha", "1x2", &odds);
+        let mut second = listing("beta", "1x2", &[("1", 1.85), ("X", 3.40), ("2", 2.15)]);
+        first.markets[0].settlement = "full_time".to_owned();
         second.markets[0].settlement = "regulation".to_owned();
-        let mut basketball = group(vec![first, second]);
-        basketball.sport = "basketball".to_owned();
-        assert!(run(basketball, "moneyline").surebets.is_empty());
+        assert!(run(group(vec![first, second]), "1x2").surebets.is_empty());
 
-        let mut first = listing("alpha", "moneyline", &[("1", 2.10), ("2", 1.80)]);
-        let mut second = listing("beta", "moneyline", &[("1", 1.85), ("2", 2.15)]);
-        first.markets[0].settlement = "full_match".to_owned();
-        second.markets[0].settlement = "full_match".to_owned();
+        let mut first = listing("alpha", "1x2", &odds);
+        let mut second = listing("beta", "1x2", &[("1", 1.85), ("X", 3.40), ("2", 2.15)]);
+        first.markets[0].settlement = "full_time".to_owned();
+        second.markets[0].settlement = "full_time".to_owned();
         second.markets[0].period = "first_half".to_owned();
-        let mut tennis = group(vec![first, second]);
-        tennis.sport = "tennis".to_owned();
-        assert!(run(tennis, "moneyline").surebets.is_empty());
+        assert!(run(group(vec![first, second]), "1x2").surebets.is_empty());
     }
 
     #[test]
     fn unpinned_evaluation_uses_dominant_settlement_and_pins_when_asked() {
-        let mut regulation = listing("alpha", "moneyline", &[("1", 2.10), ("2", 1.90)]);
-        let mut overtime = listing("beta", "moneyline", &[("1", 3.20), ("2", 1.35)]);
-        let mut other_regulation = listing("gamma", "moneyline", &[("1", 2.05), ("2", 1.95)]);
-        regulation.markets[0].settlement = "regulation".to_owned();
-        overtime.markets[0].settlement = "full_time_incl_ot".to_owned();
-        other_regulation.markets[0].settlement = "regulation".to_owned();
-        let mut basketball = group(vec![regulation, overtime, other_regulation]);
-        basketball.sport = "basketball".to_owned();
+        let mut regulation = listing("alpha", "btts", &[("GG", 2.10), ("NG", 1.90)]);
+        let mut overtime = listing("beta", "btts", &[("GG", 3.20), ("NG", 1.35)]);
+        let mut other_regulation = listing("gamma", "btts", &[("GG", 2.05), ("NG", 1.95)]);
+        regulation.markets[0].settlement = "full_time".to_owned();
+        overtime.markets[0].settlement = "other_settlement".to_owned();
+        other_regulation.markets[0].settlement = "full_time".to_owned();
+        let group = group(vec![regulation, overtime, other_regulation]);
         let capabilities = capabilities();
         let measured = BTreeMap::new();
         let context = PricingContext::new(&capabilities, &measured, NOW);
         let engine = ArbitrageEngine;
         let evaluation = engine
-            .evaluate_market(&basketball, "moneyline", None, None, None, &context)
+            .evaluate_market(&group, "btts", None, None, None, &context)
             .unwrap();
         assert!(evaluation.odds.values().all(|leg| leg.bookmaker != "beta"));
-        let labels = vec!["1".to_owned(), "2".to_owned()];
+        let labels = vec!["GG".to_owned(), "NG".to_owned()];
         assert!(engine
             .evaluate_market(
-                &basketball,
-                "moneyline",
+                &group,
+                "btts",
                 Some(&labels),
-                Some("full_time_incl_ot"),
+                Some("other_settlement"),
                 None,
                 &context
             )
@@ -2605,7 +2492,7 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_fixed_labels_fail_closed_but_repeated_line_types_are_valid() {
+    fn duplicate_fixed_labels_fail_closed() {
         let mut alpha = listing(
             "alpha",
             "over_under_2_5",
@@ -2647,35 +2534,6 @@ mod tests {
         assert!(run(group(vec![alpha, beta]), "over_under_2_5")
             .surebets
             .is_empty());
-
-        let mut alpha = listing(
-            "alpha",
-            "total",
-            &[("Over 22.5", 2.10), ("Under 22.5", 1.80)],
-        );
-        alpha.markets.push(
-            serde_json::from_value(json!({"market_type":"total","odds":[
-                {"label":"Over 33.5","value":2.0},{"label":"Under 33.5","value":2.0}
-            ]}))
-            .unwrap(),
-        );
-        let beta = listing(
-            "beta",
-            "total",
-            &[("Over 22.5", 1.85), ("Under 22.5", 2.15)],
-        );
-        let mut tennis = group(vec![alpha, beta]);
-        tennis.sport = "tennis".to_owned();
-        let result = run(tennis, "total");
-        assert_eq!(result.surebets.len(), 1);
-        assert_eq!(
-            result.surebets[0]
-                .stakes
-                .iter()
-                .map(|s| s.line.as_str())
-                .collect::<BTreeSet<_>>(),
-            BTreeSet::from(["22.5"])
-        );
     }
 
     #[test]
@@ -2740,16 +2598,14 @@ mod tests {
                 .min_by(f64::total_cmp),
             Some(97.5)
         );
+        // An unregistered market type falls back to the decisive-outcome
+        // return, exactly as Python's `outcome_returns` does.
         let missing = vec![
             stake("Over", 1.95, 51.0, "total", "221"),
             stake("Under", 1.95, 49.0, "total", "221"),
         ];
         let missing_returns = outcome_returns("total", Some(221.0), &missing, &capabilities);
-        assert!(missing_returns.contains(&100.0));
-        assert_eq!(
-            missing_returns.iter().copied().min_by(f64::total_cmp),
-            Some(95.55)
-        );
+        assert_eq!(missing_returns, vec![95.55]);
         assert_eq!(
             outcome_returns("not_registered", None, &half, &capabilities),
             vec![97.5]
@@ -2801,20 +2657,6 @@ mod tests {
         assert!(run(group(vec![alpha, beta]), "double_chance")
             .surebets
             .is_empty());
-    }
-
-    #[test]
-    fn nonfootball_drops_implausible_complete_sets_before_source_counting() {
-        let mut first = listing("alpha", "handicap", &[("1 -3.5", 2.522), ("2 +3.5", 1.455)]);
-        let mut second = listing("beta", "handicap", &[("1 -3.5", 1.75), ("2 +3.5", 2.05)]);
-        let mut third = listing("gamma", "handicap", &[("1 -3.5", 2.60), ("2 +3.5", 2.02)]);
-        for item in [&mut first, &mut second, &mut third] {
-            item.sport = "basketball".to_owned();
-            item.markets[0].settlement = "regulation".to_owned();
-        }
-        let mut basketball = group(vec![first, second, third]);
-        basketball.sport = "basketball".to_owned();
-        assert!(run(basketball, "handicap").surebets.is_empty());
     }
 
     #[test]
@@ -3091,31 +2933,31 @@ mod tests {
 
         let mut line_a = listing(
             "alpha",
-            "total",
-            &[("Over 22.5", 2.10), ("Under 22.5", 2.10)],
+            "asian_handicap",
+            &[("1 -2.5", 2.10), ("2 +2.5", 2.10)],
         );
         line_a.markets.push(
-            serde_json::from_value(json!({"market_type":"total","odds":[
-                {"label":"Over 33.5","value":2.10},{"label":"Under 33.5","value":2.10}
+            serde_json::from_value(json!({"market_type":"asian_handicap","odds":[
+                {"label":"1 -3.5","value":2.10},{"label":"2 +3.5","value":2.10}
             ]}))
             .unwrap(),
         );
         let mut line_b = listing(
             "beta",
-            "total",
-            &[("Over 22.5", 2.10), ("Under 22.5", 2.10)],
+            "asian_handicap",
+            &[("1 -2.5", 2.10), ("2 +2.5", 2.10)],
         );
         line_b.markets.push(
-            serde_json::from_value(json!({"market_type":"total","odds":[
-                {"label":"Over 33.5","value":2.10},{"label":"Under 33.5","value":2.10}
+            serde_json::from_value(json!({"market_type":"asian_handicap","odds":[
+                {"label":"1 -3.5","value":2.10},{"label":"2 +3.5","value":2.10}
             ]}))
             .unwrap(),
         );
         let total = group(vec![line_a, line_b]);
-        let result = ArbitrageEngine.find_surebets(&[total], &settings("total"), &context);
+        let result = ArbitrageEngine.find_surebets(&[total], &settings("asian_handicap"), &context);
         assert_eq!(result.surebets.len(), 1);
         assert_eq!(result.metrics.boards.len(), 2);
-        assert_eq!(result.surebets[0].stakes[0].line, "22.5");
+        assert_eq!(result.surebets[0].stakes[0].line, "-2.5");
     }
 
     #[test]

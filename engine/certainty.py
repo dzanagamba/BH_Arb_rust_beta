@@ -210,30 +210,19 @@ class CertaintyGate:
         the categories are equal. Two *mapped* leagues that differ are a real
         contradiction and still reject.
 
-        A non-football competition has no reviewed mapping file at all, so its
-        league name is always an unproven label: "Evroliga", "Euroleague" and
-        "Košarka EuroLeague" are one competition, and "Estonsko letonska liga"
-        is another book's "Latvia-Estonian League". The team pair is the
-        identity proof there; league still has to agree with the category and
-        the verified kickoff, but a different spelling cannot veto a fixture
-        whose two sides are proven and playing at the same minute.
         """
         a_league, b_league = a.league_normalized or "", b.league_normalized or ""
         if a.sport != b.sport:
             return False
-        if a.sport == sports.FOOTBALL:
-            if set(a.category_tags or []) != set(b.category_tags or []):
-                return False
-            if not a_league or not b_league:
-                return False
-            if self._is_mapped_league(a_league) and self._is_mapped_league(b_league):
-                return False
+        if set(a.category_tags or []) != set(b.category_tags or []):
+            return False
+        if not a_league or not b_league:
+            return False
+        if self._is_mapped_league(a_league) and self._is_mapped_league(b_league):
+            return False
         delta = self._kickoff_delta_minutes(a, b)
         if delta is None or delta > self.kickoff_window_minutes:
             return False
-        if a.sport != sports.FOOTBALL:
-            teams_ok, _, _ = self._teams_match_details(a, b)
-            return teams_ok
         return self._exact_raw_teams(a, b)
 
     def _exact_raw_teams(self, a: Match, b: Match) -> bool:
@@ -261,17 +250,14 @@ class CertaintyGate:
     def _league_ok(self, a_league: str, b_league: str, sport: str = sports.FOOTBALL) -> bool:
         """Return whether two normalized league IDs are the same or equivalent.
 
-        Football keeps its exact/declared-equivalence rule. A non-football
-        competition has no reviewed mapping file yet, so a token-containment
-        match inside the same sport is the only extra licence: ``NBA`` and
-        ``SAD NBA`` are one competition, ``NBA`` and ``WNBA`` are not. The sport
-        boundary is checked separately and can never be crossed here.
+        Football is the only sport priced, so the rule is the exact /
+        declared-equivalence one: identical normalized IDs, a ledger-accepted
+        equivalence, or a curated league equivalence. The sport boundary is
+        checked separately and can never be crossed here.
         """
         if not a_league or not b_league:
             return False
         if a_league == b_league:
-            return True
-        if sport != sports.FOOTBALL and sports.league_tokens_compatible(a_league, b_league):
             return True
         if self.evidence is not None and self.evidence.is_accepted(
             "league_equivalence", league_equivalence_key(a_league, b_league)
@@ -452,21 +438,6 @@ class CertaintyGate:
 
         if self._ledger_alias(left_raw, right_raw, left_source, right_source):
             return True, "ledger"
-
-        if sport != sports.FOOTBALL:
-            # Football's designator/allowlist rules were learned from clubs. A
-            # non-football side uses only rules that preserve a distinctive
-            # token: machine ledger evidence, tennis surname+initial, an
-            # initial/prefix abbreviation, or a non-generic one-sided qualifier.
-            if sport == sports.TENNIS and sports.tennis_name_match(
-                left_raw, right_raw, name_identity.tokens(left_raw), name_identity.tokens(right_raw)
-            ):
-                return True, "tennis_name"
-            if self._token_abbreviation_match(left_raw, right_raw):
-                return True, "abbreviation"
-            if self._one_sided_qualifier_match(left_raw, right_raw):
-                return True, "qualifier"
-            return False, ""
 
         # A canonical collision alone is never enough. If the raw forms differ,
         # the pair is an alias candidate and must be explicitly proven.
@@ -711,7 +682,7 @@ class CertaintyGate:
 
         # Sport identity is the outermost hard gate. It is checked before every
         # other proof so no provider id, name or league can ever merge a
-        # basketball listing into football (or vice versa).
+        # listing of another sport into a football group (or vice versa).
         if a.sport != b.sport:
             return GateResult(
                 status="rejected",
@@ -778,9 +749,9 @@ class CertaintyGate:
 
         # Kickoff. A shared provider id proves the event even when the two
         # feeds disagree about the clock: measured 2026-11-04, SportPlus and
-        # NSoft differed by up to 5h40 on the same Betradar id, and MaxBet's
-        # tennis rows were 20 minutes late. The id is issued per event, so the
-        # clock cannot make two different matches share it.
+        # NSoft differed by up to 5h40 on the same Betradar id. The id is
+        # issued per event, so the clock cannot make two different matches
+        # share it.
         delta = self._kickoff_delta_minutes(a, b)
         kickoff_ok = delta is not None and delta <= self.kickoff_window_minutes
         if same_id:
@@ -810,21 +781,6 @@ class CertaintyGate:
         category_ok = a_tags == b_tags
         if same_id:
             category_ok = True
-        elif (
-            a.sport == sports.TENNIS
-            and a_tags != b_tags
-            and (a_tags in (set(), {"Women"}) and b_tags in (set(), {"Women"}))
-        ):
-            # MBet omits the women's marker on ITF events ("ITF Heraklion")
-            # while NSoft/MaxBet say "Iraklion Ž" / "ITF W50 Heraklion". Two
-            # identical player names at the same minute are one match; unlike
-            # a club, a player cannot field a men's and a women's side.
-            tennis_teams_ok, _, _ = self._teams_match_details(a, b)
-            category_ok = (
-                tennis_teams_ok
-                and delta is not None
-                and delta <= self.kickoff_window_minutes
-            )
         if not category_ok:
             reasons.append("category_mismatch")
 
@@ -1128,41 +1084,16 @@ class CertaintyGate:
         """
         if match.kickoff is None:
             return "kickoff_missing" if group.kickoff is not None else None
-        if match.sport == sports.FOOTBALL:
-            # Football keeps the canonical clock as the single reference.
-            if group.kickoff is None:
-                return None
-            delta = abs(
-                (
-                    self._as_naive_utc(match.kickoff)
-                    - self._as_naive_utc(group.kickoff)
-                ).total_seconds()
-            ) / 60.0
-            return "kickoff_delta" if delta > self.kickoff_window_minutes else None
-        deltas = [
-            abs(
-                (
-                    self._as_naive_utc(match.kickoff)
-                    - self._as_naive_utc(member.kickoff)
-                ).total_seconds()
-            ) / 60.0
-            for member in group.matches
-            if member.kickoff is not None
-        ]
-        if not deltas:
-            if group.kickoff is None:
-                return None
-            deltas = [
-                abs(
-                    (
-                        self._as_naive_utc(match.kickoff)
-                        - self._as_naive_utc(group.kickoff)
-                    ).total_seconds()
-                ) / 60.0
-            ]
-        if min(deltas) > self.kickoff_window_minutes:
-            return "kickoff_delta"
-        return None
+        # Football keeps the canonical clock as the single reference.
+        if group.kickoff is None:
+            return None
+        delta = abs(
+            (
+                self._as_naive_utc(match.kickoff)
+                - self._as_naive_utc(group.kickoff)
+            ).total_seconds()
+        ) / 60.0
+        return "kickoff_delta" if delta > self.kickoff_window_minutes else None
 
     def evaluate(self, match: Match, group: MatchGroup) -> GateResult:
         """Evaluate a match against the canonical fields of an existing group."""
@@ -1213,20 +1144,6 @@ class CertaintyGate:
                 ),
                 group.matches[0],
             )
-        elif match.sport != sports.FOOTBALL:
-            # The anchor is one book's spelling, not the group's identity.
-            # Pick the member whose clock and league are closest to the
-            # candidate, so a split feed clock on the first member cannot
-            # reject a listing another member already proves.
-            def _distance(member: Match) -> tuple[float, int, int]:
-                delta = self._kickoff_delta_minutes(match, member)
-                return (
-                    delta if delta is not None else float("inf"),
-                    0 if member.league_normalized == match.league_normalized else 1,
-                    0 if member.category_tags == match.category_tags else 1,
-                )
-
-            anchor = min(group.matches, key=_distance)
         else:
             anchor = group.matches[0]
         result = self.evaluate_pair(match, anchor)
@@ -1257,18 +1174,6 @@ class CertaintyGate:
                         item.confidence = 1.0
                         item.reason = "group_canonical_teams"
                         break
-            if group_teams_ok and match.sport != sports.FOOTBALL:
-                # A non-football group proves the fixture by its teams. A
-                # competition spelling that differs from the anchor's cannot
-                # contradict that proof ("WTA 125K Luanda, Doubles" beside
-                # "Luanda, dublovi Ž").
-                if "league_mismatch" in result.reasons:
-                    result.reasons.remove("league_mismatch")
-                    for item in result.evidence:
-                        if item.rule == "league_identity" and item.confidence < 1.0:
-                            item.confidence = 1.0
-                            item.reason = "group_canonical_teams"
-                            break
 
         # The canonical group kickoff is one book's clock. A shared provider id
         # already proved the event against the anchor, so a different clock in

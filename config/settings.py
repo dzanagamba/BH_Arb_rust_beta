@@ -123,18 +123,11 @@ ENABLED_MARKETS = [
     "over_under_0_5",
     "over_under_4_5",
     "over_under_5_5",
-    # Non-football families. Sport identity on the group prevents any pairing
-    # across sports; these names only describe the market shape.
-    "moneyline",
-    "moneyline_3way",
-    "handicap",
-    "total",
 ]
 
-# Which sports the scan parses. Football is the original path and must stay
-# first; the rest are admitted only by the measurement in
-# scripts/measure_sports.py (three books, three comparable markets).
-ENABLED_SPORTS: list[str] = ["football", "basketball", "tennis"]
+# The only sport the scan parses and prices. Basketball and tennis were
+# removed 2026-12-11 (operator decision): the scanner is football-only.
+ENABLED_SPORTS: list[str] = ["football"]
 
 # Experimental markets — OFF by default, toggleable from the dashboard checkbox.
 # They are parsed and detected only while enabled (persisted per-scan via the

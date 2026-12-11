@@ -41,7 +41,8 @@ BH_Arb looks for **surebets** (arbitrage) between Bosnian bookmakers.
   the same day. Both read football prematch only. Live scans cover 8 of the
   11 books: Mozzartbet, Formula and EVLBet declare `live_coverage=False`
   (`docs/ACCEPTED_LIMITATIONS.md`).
-- The sports are football, basketball and tennis (`models.schemas.Sport`).
+- Football is the only sport (`models.schemas.Sport`); basketball and tennis
+  were removed 2026-12-11.
 - The **post-scrape pipeline runs in Rust by default**: mapping learning,
   matching and the certainty gate, the guards, pricing and the review queue
   all live in `src/` (binary `bh-arb-rust`). The same pipeline exists in
@@ -66,8 +67,9 @@ These are in `AGENTS.md` ("Trust invariants", "Scraper rules"). In plain words:
 1. Only `verified` groups are priced. Never price anything else.
 2. Never make the gate weaker to get more surebets. Never let a fuzzy name score
    alone decide that two listings are the same match.
-3. Football never pairs with basketball etc. Full-time markets never pair with
-   overtime or half markets, and a first half never pairs with a second half.
+3. A listing of another sport never pairs with football. Full-time markets
+   never pair with a different settlement or half markets, and a first half
+   never pairs with a second half.
 4. A surebet uses each bookmaker at most once, and books that share one odds
    feed ("skins", e.g. MDShop and Admiralbet on NSoft) count as one source.
 5. If a book cannot be read, it is **missing** from the scan. Never fill it with
@@ -417,9 +419,10 @@ Read both before you write an adapter test; the full row is in
   slip (`tests/test_ticket_filler.py`).
 - Every surebet stays listed even if its links cannot open the match (operator
   decision SR9-4). Do not add a filter.
-- Football and other sports have slightly different guards in
-  `engine/arbitrage.py` (`_consistent_book_quotes` is non-football only). Do not
-  "unify" them without a row.
+- The non-football quote guards (`_consistent_book_quotes` /
+  `_plausible_book_quotes`) were deleted with basketball and tennis
+  (2026-12-11); football pricing never used them. Do not re-add a quote
+  filter without captured evidence and a row.
 - `MARKET_MAPPING.md` is generated; edit `config/bookmaker_markets.json` and run
   `scripts/generate_market_mapping_doc.py`.
 - `tests/test_readme_claims.py` checks sentences in `README_FULL.md`. If you edit the

@@ -1,15 +1,28 @@
 # Session brief
 
-**Updated:** 2026-12-06. **Branch:** `rust_beta` at `dea2a97` (live
-matches removed, native decoder `parsers/`, ledger-by-file handoff).
-**Uncommitted:** the 2026-12-06 code-review fixes (`CHANGELOG.md`
-`[Unreleased]` → "Code review fixes"); suite green on Windows.
+**Updated:** 2026-12-11. **Branch:** `rust_beta` at `ca88d7a` plus the
+uncommitted football-only purge (below).
+**Uncommitted:** the football-only purge (basketball/tennis removed end to
+end) and one pre-existing line in `tests/test_frontend_empty_state.py`
+(`@needs_node`, not from the purge).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
 
 ## Status
 
+- **Football only (2026-12-11, operator decision):** basketball and tennis
+  are purged from both engines — scrapers (sport maps, non-football market
+  parsers), `engine/sports.py` (football aliases only), the certainty
+  gate's tennis rules, the moneyline/moneyline_3way/handicap/total market
+  families (`MarketType`, settings, capabilities, pricing lists), the Rust
+  mirror (`src/sports.rs`, capability registry), the dashboard's Other
+  sports tab and sport filters, `scripts/measure_sports.py`, and the
+  multisport parity scenario (corpus 21/21). The admissibility audit now
+  reports the football row only against the new dated baseline
+  `docs/evidence/2026-12-11-admissibility-baseline-football-only.json`
+  (the old baseline stays untouched). Sport identity remains a hard gate
+  for any non-football listing a feed might still construct.
 - **Books:** eleven enabled, all direct HTTP, no browser book. Formula.ba
   (`74c0b9e`, `96d1146`) and EVLBet (`81f09b5`, `4e24445`) were added
   2026-11-28, football prematch only; their live feeds are accepted
@@ -64,6 +77,17 @@ rather than guesses (`AGENTS.md`, trust invariants).
   scheduler robustness, live-removal leftovers in scripts and docs, the
   four scan-timing tests `b313c81` deleted, and nine dashboard defects.
 
+## Last measured (2026-12-11, WSL Ubuntu, Python 3.11.18, Node 22)
+
+- Football-only purge: full suite green (`pytest -n auto`, exit 0, run
+  twice), ruff and mypy clean, market-mapping / admissibility / fixture
+  `--check` green.
+- Rust: 281 unit tests + 8 invariant tests; `cargo fmt --check`, `cargo clippy
+  --all-targets -- -D warnings`, debug and release `--locked` builds clean.
+- Differential 21/21 in debug and release (multisport scenario removed).
+- `replay_mappings.py` and `replay_rust_mappings.py` on
+  `tests/fixtures/replay/2026-11-03 --cold --check`: exit 0, `false_merges: 0`.
+
 ## Last measured (2026-12-06, Windows 11, Python 3.11.18, Node 22)
 
 - Full suite 3,159 passed, 10 skipped (`pytest -n auto`, 83.6 s). Before the
@@ -104,13 +128,14 @@ rather than guesses (`AGENTS.md`, trust invariants).
 
 ## Next action
 
-Review and commit the 2026-12-06 code-review fixes, then run CI
+Review and commit the football-only purge, then run CI
 (`gh workflow run ci.yml`). On Windows the release core now really runs:
 rebuild it after pulling (`cargo build --release --locked --bin bh-arb-rust`).
 Awaiting the operator (firm-rule areas, each only stricter): the price guard
-checking the 1X2 leg of a double-chance surebet, the tennis name rule's
-refusal being final, a Host allowlist against DNS rebinding in open mode,
-and the ticket filler refusing a submit button inside a form.
+checking the 1X2 leg of a double-chance surebet, a Host allowlist against
+DNS rebinding in open mode, and the ticket filler refusing a submit button
+inside a form. (The tennis name rule item is moot: tennis was removed
+2026-12-11.)
 
 The operator accepted the Rust core as the default engine. Use
 `BH_ARB_ENGINE=python` when a scan must run the Python pipeline (debugging, or

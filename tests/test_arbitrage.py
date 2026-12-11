@@ -282,7 +282,7 @@ def test_the_duplicate_guard_leaves_other_market_types_priced():
 
 
 def _settled_group(settlements: dict[str, tuple[str, float, float]]) -> MatchGroup:
-    """One moneyline market per book: (settlement, price 1, price 2)."""
+    """One BTTS market per book: (settlement, GG price, NG price)."""
     kickoff = _future_kickoff()
     matches = []
     for bookie, (settlement, first, second) in settlements.items():
@@ -294,9 +294,9 @@ def _settled_group(settlements: dict[str, tuple[str, float, float]]) -> MatchGro
             kickoff=kickoff,
             event_id=bookie,
             markets=[Market(
-                market_type=MarketType.MONEYLINE,
+                market_type=MarketType.BTTS,
                 settlement=settlement,
-                odds=[OddsValue(label="1", value=first), OddsValue(label="2", value=second)],
+                odds=[OddsValue(label="GG", value=first), OddsValue(label="NG", value=second)],
             )],
         ))
     return MatchGroup(
@@ -318,10 +318,10 @@ def test_verify_prices_only_the_settlement_it_is_pinned_to():
     engine = ArbitrageEngine()
 
     regulation = engine.evaluate_market(
-        group, MarketType.MONEYLINE, labels=["1", "2"], settlement="regulation"
+        group, MarketType.BTTS, labels=["GG", "NG"], settlement="regulation"
     )
     overtime = engine.evaluate_market(
-        group, MarketType.MONEYLINE, labels=["1", "2"], settlement="full_time_incl_ot"
+        group, MarketType.BTTS, labels=["GG", "NG"], settlement="full_time_incl_ot"
     )
 
     assert {entry["bookmaker"] for entry in regulation["odds"].values()} <= {"mdshop", "maxbet"}
@@ -340,10 +340,10 @@ def test_verify_with_no_settlement_keeps_the_old_behaviour():
     })
     engine = ArbitrageEngine()
 
-    unpinned = engine.evaluate_market(group, MarketType.MONEYLINE, labels=["1", "2"])
+    unpinned = engine.evaluate_market(group, MarketType.BTTS, labels=["GG", "NG"])
 
-    # Unpinned, the best "1" price is the overtime book's 3.20 — today's behaviour.
-    assert unpinned["odds"]["1"]["bookmaker"] == "mbet"
+    # Unpinned, the best "GG" price is the overtime book's 3.20 — today's behaviour.
+    assert unpinned["odds"]["GG"]["bookmaker"] == "mbet"
 
 
 def test_an_unpinned_verify_keeps_the_settlement_most_books_agree_on():
@@ -359,7 +359,7 @@ def test_an_unpinned_verify_keeps_the_settlement_most_books_agree_on():
         "maxbet": ("regulation", 2.05, 1.95),
     })
 
-    result = ArbitrageEngine().evaluate_market(group, MarketType.MONEYLINE)
+    result = ArbitrageEngine().evaluate_market(group, MarketType.BTTS)
 
     assert result is not None
     assert {entry["bookmaker"] for entry in result["odds"].values()} <= {"mdshop", "maxbet"}
@@ -397,9 +397,9 @@ def test_verify_pins_the_period_too():
             league="BiH - Premier Liga",
             kickoff=kickoff,
             markets=[Market(
-                market_type=MarketType.MONEYLINE,
+                market_type=MarketType.BTTS,
                 period=period,
-                odds=[OddsValue(label="1", value=odds[0]), OddsValue(label="2", value=odds[1])],
+                odds=[OddsValue(label="GG", value=odds[0]), OddsValue(label="NG", value=odds[1])],
             )],
         )
 
@@ -416,7 +416,7 @@ def test_verify_pins_the_period_too():
     engine = ArbitrageEngine()
 
     pinned = engine.evaluate_market(
-        group, MarketType.MONEYLINE, labels=["1", "2"], period="full_time"
+        group, MarketType.BTTS, labels=["GG", "NG"], period="full_time"
     )
 
     assert {entry["bookmaker"] for entry in pinned["odds"].values()} <= {"mdshop", "maxbet"}
@@ -472,3 +472,21 @@ def test_recorded_boards_carry_the_group_names():
     for board in metrics.boards:
         assert board.home_team and board.away_team
         assert board.league and board.sport and board.kickoff
+
+
+def test_a_settlement_mismatch_is_never_paired():
+    """Two settlements are different bets at the same label (invariant 7)."""
+    group = _group({"sportplus": (2.10, 1.80), "mbet": (1.85, 2.15)})
+    group.matches[1].markets[0].settlement = "regulation"
+    assert ArbitrageEngine().find_surebets([group], min_profit=0.0) == []
+
+
+def test_a_suggested_group_is_never_priced():
+    group = _group({"sportplus": (2.10, 1.80), "mbet": (1.85, 2.15)})
+    group.status = "suggested"
+    assert ArbitrageEngine().find_surebets([group], min_profit=0.0) == []
+
+
+def test_a_huge_two_source_edge_is_rejected_as_stale():
+    group = _group({"maxbet": (6.75, 1.10), "betole": (1.60, 2.40)})
+    assert ArbitrageEngine().find_surebets([group], min_profit=0.0) == []

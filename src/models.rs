@@ -432,7 +432,7 @@ mod tests {
         // forgets fails the comparison instead of silently defaulting.
         let row: Match = serde_json::from_value(json!({
             "bookmaker": "mbet",
-            "sport": "basketball",
+            "sport": "other_sport",
             "home_team": "Home",
             "away_team": "Away",
             "home_team_normalized": "home",

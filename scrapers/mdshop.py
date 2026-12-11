@@ -41,11 +41,10 @@ logger = logging.getLogger(__name__)
 
 BOOKMAKER_ID = "mdshop"
 
+# Football only (2026-12-11): basketball/tennis/ice-hockey sport ids are
+# never requested.
 SPORT_MAP: dict[int, str] = {
     1: "football",
-    2: "basketball",
-    3: "tennis",
-    4: "ice_hockey",
 }
 
 API_HEADERS = {
@@ -238,7 +237,6 @@ class MDShopScraper:
         }
         markets = self._parse_bets(
             ev.get("bets", []), live=live, source_context=source_context,
-            sport=sport_name,
         )
         if not markets:
             return None
@@ -272,7 +270,6 @@ class MDShopScraper:
         bets: list,
         live: bool = False,
         source_context: dict[str, str] | None = None,
-        sport: str = "football",
     ) -> list[Market]:
         """Parse bet objects into Market list (validated NSoft parser)."""
         if live:
@@ -284,10 +281,8 @@ class MDShopScraper:
             bookmaker=BOOKMAKER_ID,
             mode="prematch",
             source_context=source_context,
-            sport=sport,
         )
-        if sport == "football":
-            markets += parse_nsoft_half_totals(bets, source_context)
+        markets += parse_nsoft_half_totals(bets, source_context)
         return markets
 
     async def scrape(

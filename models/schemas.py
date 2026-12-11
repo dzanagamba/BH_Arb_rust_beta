@@ -22,22 +22,17 @@ class MarketType(StrEnum):
     OVER_UNDER_0_5 = "over_under_0_5"
     OVER_UNDER_4_5 = "over_under_4_5"
     OVER_UNDER_5_5 = "over_under_5_5"
-    # Non-football families. The sport lives on Match/Surebet, so one family
-    # name can mean "points" in basketball and "games" in tennis without ever
-    # crossing sports: sport identity is a hard gate.
-    MONEYLINE = "moneyline"          # two-way winner: "1" / "2"
-    MONEYLINE_3WAY = "moneyline_3way"  # three-way winner: "1" / "X" / "2"
-    HANDICAP = "handicap"            # line-embedded: "1 -4.5" / "2 +4.5"
-    TOTAL = "total"                  # line-embedded: "Over 221.5" / "Under 221.5"
 
 
 class Sport(StrEnum):
-    """Canonical sport identity. The value is persisted in the cache and API."""
+    """Canonical sport identity. The value is persisted in the cache and API.
+
+    Football is the only sport the scanner prices (operator decision,
+    2026-12-11: basketball and tennis removed). A listing parsed with any
+    other sport is refused before it can reach a group.
+    """
 
     FOOTBALL = "football"
-    BASKETBALL = "basketball"
-    TENNIS = "tennis"
-    ICE_HOCKEY = "ice_hockey"
 
 
 class OddsValue(BaseModel):
@@ -68,9 +63,8 @@ class Market(BaseModel):
     # read the id from the payload fills this; it is never guessed.
     outcome_ids: dict[str, str] = {}
     # What the market settles on. Two markets may only be paired when these
-    # match: "full_time" (football), "full_time_incl_ot" (basketball winner),
-    # "regulation" (basketball handicap/total, hockey 60 minutes), "full_match"
-    # (tennis). A mismatch is not a naming difference; it is a different bet.
+    # match: "full_time" is the only settlement football markets price under.
+    # A mismatch is not a naming difference; it is a different bet.
     settlement: str = "full_time"
     period: str = "full_time"
     # A feed that publishes one update time for the whole market may carry it
@@ -85,8 +79,8 @@ class Market(BaseModel):
 class Match(BaseModel):
     """A match scraped from a single bookmaker."""
     bookmaker: str
-    # Hard identity key. A football listing and a basketball listing can never
-    # share a match group, whatever their names look like.
+    # Hard identity key. A football listing and a listing of any other sport
+    # can never share a match group, whatever their names look like.
     sport: str = "football"
     home_team: str
     away_team: str

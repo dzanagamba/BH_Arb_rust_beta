@@ -384,12 +384,3 @@ def test_a_capped_queue_says_so_on_the_review_tab():
     assert "dropped:" in load
 
 
-def test_the_slip_names_a_non_default_settlement():
-    """M10-6: overtime and regulation are named; the default settlement is not."""
-    badge = _js_function_body("settlementBadge")
-    assert "full_time_incl_ot" in badge
-    assert "regulation" in badge
-    assert "leg-settlement" in JS
-    assert "incl. overtime" in badge
-    assert "regulation time" in badge
-

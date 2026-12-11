@@ -213,24 +213,3 @@ def test_the_health_endpoint_exposes_the_cardinality_report():
     assert response.status_code == 200
     body = response.json()
     assert body["cardinality_floor"]["prematch"]["flag_count"] == 1
-
-
-def test_a_tennis_drop_is_reported_but_quarantines_nothing():
-    """SR12-9: only a football drop takes a book out of pricing."""
-    def tennis(book: str, events: int, markets: int) -> dict[str, dict[str, int]]:
-        return {f"{book}|tennis": {"events": events, "markets": markets}}
-
-    history = [
-        {**_sample("mbet", 40, 200), **tennis("mbet", 352, 700),
-         **tennis("wwin", 240, 480)}
-        for _ in range(3)
-    ]
-    current = {**_sample("mbet", 40, 200), **tennis("mbet", 54, 108),
-               **tennis("wwin", 245, 490)}
-
-    report = evaluate_cardinality(current, history)
-
-    assert [(f["bookmaker"], f["sport"]) for f in report["flags"]] == [("mbet", "tennis")]
-    reasons = cardinality_book_reasons(report)
-    assert reasons == {}
-    assert _scorecard(reasons)["mbet"]["state"] == "healthy"

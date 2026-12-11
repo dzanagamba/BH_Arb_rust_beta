@@ -18,10 +18,8 @@ from config.settings import ENABLED_MARKETS, ENABLED_SPORTS
 from engine import sports
 from engine.admissibility import (
     DEFAULT_BASELINE,
-    FOOTBALL_LINES_EVIDENCE,
     MIN_BOOKS,
     MIN_FAMILIES,
-    PREMATCH_EVIDENCE,
     SCHEMA_VERSION,
     AuditResult,
     build_report,
@@ -62,8 +60,8 @@ def test_the_report_has_a_stable_schema() -> None:
         "same_settlement": True,
         "auto_admit": False,
     }
-    assert set(report["sports"]) == set(sports.SPORT_SPECS) | {sports.FOOTBALL}
-    assert report["enabled_sports"] == ENABLED_SPORTS
+    assert set(report["sports"]) == {sports.FOOTBALL}
+    assert report["enabled_sports"] == ENABLED_SPORTS == ["football"]
     for sport, entry in report["sports"].items():
         assert entry["sport"] == sport
         assert "enabled" in entry and "admitted" in entry and "admissible" in entry
@@ -102,73 +100,40 @@ def test_the_three_book_and_three_family_rule_is_unchanged() -> None:
 
     assert MIN_BOOKS == 3
     assert MIN_FAMILIES == 3
-    assert report["sports"]["basketball"]["admissible"] is True
-    assert report["sports"]["tennis"]["admissible"] is True
-    assert len(report["sports"]["basketball"]["qualifying_books"]) >= 3
-    assert len(report["sports"]["tennis"]["qualifying_books"]) >= 3
-    assert report["sports"]["ice_hockey"]["admissible"] is False
-    assert report["sports"]["ice_hockey"]["admitted"] is False
-    assert report["sports"]["ice_hockey"]["enabled"] is False
-    assert "ice_hockey" not in ENABLED_SPORTS
+    football = report["sports"]["football"]
+    assert football["admissible"] is True
+    assert football["admitted"] is True
+    assert football["enabled"] is True
+    assert len(football["qualifying_books"]) >= 3
+    assert ENABLED_SPORTS == ["football"]
 
 
-def test_a_new_qualifying_family_does_not_admit_a_disabled_sport(tmp_path: Path) -> None:
-    evidence = {
-        "generated_at": "2026-11-05T00:00:00+00:00",
-        "sports": {
-            "ice_hockey": {
-                "books": [
-                    {
-                        "book": book,
-                        "matches": 10,
-                        "markets": {"moneyline": 1, "handicap": 1, "total": 1},
-                    }
-                    for book in ("alpha", "beta", "gamma")
-                ]
-            }
-        },
-    }
-    path = tmp_path / "sport-discovery.json"
-    path.write_text(json.dumps(evidence), encoding="utf-8")
+def test_a_new_sport_row_is_a_warning_not_an_admission() -> None:
+    """A sport with no baseline evidence is never admitted automatically."""
+    report = _report()
+    other = copy.deepcopy(report["sports"]["football"])
+    other["sport"] = "other_sport"
+    other["enabled"] = False
+    other["admitted"] = False
+    report["sports"]["other_sport"] = other
 
-    report = build_report(
-        sport_evidence=str(path),
-        football_lines_evidence=str(REPO / FOOTBALL_LINES_EVIDENCE),
-        prematch_evidence=str(REPO / PREMATCH_EVIDENCE),
-        generated_at=FIXED_TIME,
-    )
-    hockey = report["sports"]["ice_hockey"]
-    baseline = _baseline()
-    baseline["sports"] = {
-        "ice_hockey": {
-            **baseline["sports"]["ice_hockey"],
-            "books": {},
-            "qualifying_books": [],
-        }
-    }
-    baseline["markets"] = {}
-    result = detect_changes(report, baseline).as_dict()
+    result = detect_changes(report, _baseline()).as_dict()
 
-    assert hockey["admissible"] is True
-    assert hockey["enabled"] is False
-    assert hockey["admitted"] is False
-    assert hockey["status"] == "not_enabled"
     assert result["status"] == "warning"
-    assert "new_book_without_evidence" in _warning_codes(result)
+    assert "new_sport_without_evidence" in _warning_codes(result)
     assert "admitted_sport_lost" not in _codes(result)
+    assert report["sports"]["other_sport"]["admitted"] is False
 
 
 def test_a_disappeared_admitted_family_fails_the_check() -> None:
-    from engine.admissibility import _qualifying_books
-
     report = _report()
-    basketball = report["sports"]["basketball"]
-    del basketball["books"]["mdshop"]["families"]["total"]
-    del basketball["books"]["mbet"]["families"]["total"]
-    basketball["qualifying_books"] = _qualifying_books(
-        "basketball", basketball["books"]
-    )
-    basketball["admissible"] = len(basketball["qualifying_books"]) >= MIN_BOOKS
+    football = report["sports"]["football"]
+    del football["books"]["mbet"]["families"]["1x2"]
+    football["books"]["mbet"]["settlements"].pop("1x2", None)
+    football["qualifying_books"] = [
+        book for book in football["qualifying_books"] if book != "mbet"
+    ]
+    football["admissible"] = False
 
     result = detect_changes(report, _baseline()).as_dict()
 
@@ -180,7 +145,7 @@ def test_a_disappeared_admitted_family_fails_the_check() -> None:
 
 def test_a_changed_settlement_fails_the_check() -> None:
     report = _report()
-    report["sports"]["basketball"]["family_settlements"]["total"] = "full_time_incl_ot"
+    report["sports"]["football"]["family_settlements"]["1x2"] = "regulation"
 
     result = detect_changes(report, _baseline()).as_dict()
 
@@ -200,14 +165,14 @@ def test_a_lowered_threshold_in_the_baseline_fails_the_check() -> None:
 
 def test_a_new_family_is_a_warning_not_an_admission() -> None:
     report = _report()
-    report["sports"]["basketball"]["books"]["mbet"]["families"]["spread"] = 1
-    report["sports"]["basketball"]["books"]["mbet"]["settlements"]["spread"] = "regulation"
+    report["sports"]["football"]["books"]["mbet"]["families"]["spread"] = 1
+    report["sports"]["football"]["books"]["mbet"]["settlements"]["spread"] = "regulation"
 
     result = detect_changes(report, _baseline()).as_dict()
 
     assert result["status"] == "warning"
     assert "new_family_without_evidence" in _warning_codes(result)
-    assert report["sports"]["basketball"]["admitted"] is True
+    assert report["sports"]["football"]["admitted"] is True
 
 
 def test_a_new_market_is_a_warning_not_an_admission() -> None:
@@ -223,7 +188,7 @@ def test_a_new_market_is_a_warning_not_an_admission() -> None:
 
 def test_missing_evidence_fails_validation() -> None:
     report = build_report(
-        sport_evidence="docs/evidence/does-not-exist.json",
+        prematch_evidence="docs/evidence/does-not-exist.json",
         generated_at=FIXED_TIME,
     )
     audit = AuditResult()
@@ -239,7 +204,7 @@ def test_the_shipped_baseline_passes_the_audit() -> None:
 
     assert result["status"] == "ok"
     assert result["failures"] == []
-    assert result["checked"]["sports"] == 4
+    assert result["checked"]["sports"] == 1
     assert result["checked"]["markets"] == 13
 
 
@@ -273,7 +238,7 @@ def test_health_exposes_the_admissibility_audit() -> None:
     block = response.json()["admissibility_audit"]
     assert block["status"] == "ok"
     assert block["failure_count"] == 0
-    assert block["sports"]["basketball"]["admitted"] is True
+    assert block["sports"]["football"]["admitted"] is True
     assert block["markets"]["1x2"]["admitted"] is True
 
 
@@ -282,11 +247,13 @@ def test_health_summary_is_bounded() -> None:
 
     assert summary["schema_version"] == SCHEMA_VERSION
     assert summary["status"] == "ok"
-    assert len(summary["sports"]) == 4
+    assert len(summary["sports"]) == 1
     assert len(summary["markets"]) == 13
-    assert "books" not in summary["sports"]["basketball"]
+    assert "books" not in summary["sports"]["football"]
 
 
 def test_the_default_baseline_is_the_dated_snapshot() -> None:
-    assert DEFAULT_BASELINE.endswith("2026-11-28-admissibility-baseline-half-totals.json")
+    assert DEFAULT_BASELINE.endswith(
+        "2026-12-11-admissibility-baseline-football-only.json"
+    )
     assert (REPO / DEFAULT_BASELINE).is_file()

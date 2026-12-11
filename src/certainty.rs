@@ -12,7 +12,7 @@ use crate::fuzzy::{partial_ratio, token_set_ratio};
 use crate::models::{Match, MatchEvidence, MatchGroup};
 use crate::name_identity::{self, is_python_whitespace, nfkd_casefold, raw_team_key, tokens};
 use crate::normalizer::{TeamNormalizer, GENERIC_LEAGUES};
-use crate::sports::{self, FOOTBALL, TENNIS};
+use crate::sports::FOOTBALL;
 use crate::time::parse_timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -652,9 +652,9 @@ impl CertaintyGate {
 
     /// Return `(ok, alias_source)` for one raw/canonical team pair.
     ///
-    /// Source precedence is exact raw equality, ledger, then sport-specific
-    /// proof. Football additionally permits an allowlisted surface alias and a
-    /// leading/trailing club designator; non-football never uses those rules.
+    /// Source precedence is exact raw equality, ledger, then an allowlisted
+    /// surface alias, a leading/trailing club designator, or an
+    /// abbreviation/qualifier rule.
     #[allow(clippy::too_many_arguments)] // Mirrors the Python proof-input seam.
     pub fn team_pair_details(
         &self,
@@ -662,7 +662,7 @@ impl CertaintyGate {
         left_normalized: &str,
         right_raw: &str,
         right_normalized: &str,
-        sport: &str,
+        _sport: &str,
         left_source: &str,
         right_source: &str,
     ) -> (bool, &'static str) {
@@ -680,22 +680,6 @@ impl CertaintyGate {
         }
         if self.ledger_alias(left_raw, right_raw, left_source, right_source) {
             return (true, "ledger");
-        }
-        if sport != FOOTBALL {
-            if sport == TENNIS {
-                let left_tokens = tokens(left_raw);
-                let right_tokens = tokens(right_raw);
-                if sports::tennis_name_match(left_raw, right_raw, &left_tokens, &right_tokens) {
-                    return (true, "tennis_name");
-                }
-            }
-            if self.token_abbreviation_match(left_raw, right_raw) {
-                return (true, "abbreviation");
-            }
-            if self.one_sided_qualifier_match(left_raw, right_raw) {
-                return (true, "qualifier");
-            }
-            return (false, "");
         }
 
         if self.is_allowlisted(left_raw, right_raw)
@@ -856,14 +840,11 @@ impl CertaintyGate {
     }
 
     /// Whether two normalized league ids are the same or explicitly equivalent.
-    pub fn league_ok(&self, a_league: &str, b_league: &str, sport: &str) -> bool {
+    pub fn league_ok(&self, a_league: &str, b_league: &str, _sport: &str) -> bool {
         if a_league.is_empty() || b_league.is_empty() {
             return false;
         }
         if a_league == b_league {
-            return true;
-        }
-        if sport != FOOTBALL && sports::league_tokens_compatible(a_league, b_league) {
             return true;
         }
         if self.evidence.as_ref().is_some_and(|ledger| {
@@ -962,25 +943,20 @@ impl CertaintyGate {
         }
         let a_league = a.league_normalized.as_str();
         let b_league = b.league_normalized.as_str();
-        if a.sport == FOOTBALL {
-            if category_set(a) != category_set(b) {
-                return false;
-            }
-            if a_league.is_empty() || b_league.is_empty() {
-                return false;
-            }
-            if self.is_mapped_league(a_league) && self.is_mapped_league(b_league) {
-                return false;
-            }
+        if category_set(a) != category_set(b) {
+            return false;
+        }
+        if a_league.is_empty() || b_league.is_empty() {
+            return false;
+        }
+        if self.is_mapped_league(a_league) && self.is_mapped_league(b_league) {
+            return false;
         }
         if self
             .kickoff_delta_minutes(a, b)
             .is_none_or(|delta| delta > self.kickoff_window_minutes)
         {
             return false;
-        }
-        if a.sport != FOOTBALL {
-            return self.teams_match_details(a, b).0;
         }
         self.exact_raw_teams(a, b)
     }
@@ -1148,14 +1124,6 @@ impl CertaintyGate {
         let mut category_ok = a_tags == b_tags;
         if same_id {
             category_ok = true;
-        } else if a.sport == TENNIS
-            && a_tags != b_tags
-            && (a_tags.is_empty() || a_tags == BTreeSet::from(["Women"]))
-            && (b_tags.is_empty() || b_tags == BTreeSet::from(["Women"]))
-        {
-            let tennis_teams_ok = self.teams_match_details(a, b).0;
-            category_ok =
-                tennis_teams_ok && delta.is_some_and(|value| value <= self.kickoff_window_minutes);
         }
         if !category_ok {
             reasons.push("category_mismatch".to_owned());
@@ -1486,22 +1454,8 @@ impl CertaintyGate {
             return canonical.is_some().then_some("kickoff_missing");
         }
         let candidate = candidate.expect("candidate checked above");
-        if match_row.sport == FOOTBALL {
-            let canonical = canonical?;
-            return ((candidate - canonical).abs() / 60.0 > self.kickoff_window_minutes)
-                .then_some("kickoff_delta");
-        }
-        let mut deltas: Vec<f64> = group
-            .matches
-            .iter()
-            .filter_map(|member| member.kickoff.as_deref().and_then(parse_timestamp))
-            .map(|kickoff| (candidate - kickoff).abs() / 60.0)
-            .collect();
-        if deltas.is_empty() {
-            let canonical = canonical?;
-            deltas.push((candidate - canonical).abs() / 60.0);
-        }
-        (deltas.into_iter().fold(f64::INFINITY, f64::min) > self.kickoff_window_minutes)
+        let canonical = canonical?;
+        ((candidate - canonical).abs() / 60.0 > self.kickoff_window_minutes)
             .then_some("kickoff_delta")
     }
 
@@ -1549,17 +1503,6 @@ impl CertaintyGate {
                 .iter()
                 .find(|member| member.betradar_id == match_row.betradar_id)
                 .unwrap_or(anchor)
-        } else if match_row.sport != FOOTBALL {
-            group
-                .matches
-                .iter()
-                .min_by(|left, right| {
-                    compare_anchor_distance(
-                        anchor_distance(match_row, left),
-                        anchor_distance(match_row, right),
-                    )
-                })
-                .unwrap_or(anchor)
         } else {
             anchor
         };
@@ -1600,22 +1543,6 @@ impl CertaintyGate {
                         item.confidence = 1.0;
                         item.reason = "group_canonical_teams".to_owned();
                         break;
-                    }
-                }
-            }
-            if group_teams_ok && match_row.sport != FOOTBALL {
-                if let Some(index) = result
-                    .reasons
-                    .iter()
-                    .position(|reason| reason == "league_mismatch")
-                {
-                    result.reasons.remove(index);
-                    for item in &mut result.evidence {
-                        if item.rule == "league_identity" && item.confidence < 1.0 {
-                            item.confidence = 1.0;
-                            item.reason = "group_canonical_teams".to_owned();
-                            break;
-                        }
                     }
                 }
             }
@@ -1774,33 +1701,6 @@ fn evidence_record(rule: &str, source: &str, confidence: f64, reason: &str) -> M
         allowlist_entries: Vec::new(),
         evidence_keys: Vec::new(),
     }
-}
-
-#[derive(Debug, Clone, Copy)]
-struct AnchorDistance {
-    delta: f64,
-    league: i32,
-    category: i32,
-}
-
-fn anchor_distance(match_row: &Match, member: &Match) -> AnchorDistance {
-    AnchorDistance {
-        delta: match_row
-            .kickoff
-            .as_deref()
-            .and_then(parse_timestamp)
-            .zip(member.kickoff.as_deref().and_then(parse_timestamp))
-            .map_or(f64::INFINITY, |(left, right)| (left - right).abs() / 60.0),
-        league: i32::from(member.league_normalized != match_row.league_normalized),
-        category: i32::from(member.category_tags != match_row.category_tags),
-    }
-}
-
-fn compare_anchor_distance(left: AnchorDistance, right: AnchorDistance) -> std::cmp::Ordering {
-    left.delta
-        .total_cmp(&right.delta)
-        .then_with(|| left.league.cmp(&right.league))
-        .then_with(|| left.category.cmp(&right.category))
 }
 
 fn canonical_league_ids(config: &Config) -> BTreeSet<String> {
@@ -2382,8 +2282,8 @@ mod tests {
         let gate = gate();
         let mut a = listing("a", "Alba Berlin", "Panathinaikos", "Group C");
         let mut b = listing("b", "Alba Berlin W", "Panathinaikos W", "Evrokup Ž");
-        a.sport = "basketball".into();
-        b.sport = "basketball".into();
+        a.sport = "other_sport".into();
+        b.sport = "other_sport".into();
         a.betradar_id = "75214250".into();
         b.betradar_id = "75214250".into();
         b.category_tags = vec!["Women".into()];
@@ -2398,30 +2298,9 @@ mod tests {
     }
 
     #[test]
-    fn tennis_missing_women_marker_requires_proven_players_and_kickoff() {
-        let gate = gate();
-        let mut a = listing("a", "Zverev A.", "Musetti L.", "ITF");
-        let mut b = listing("b", "Alexander Zverev", "Lorenzo Musetti", "ITF");
-        a.sport = TENNIS.into();
-        b.sport = TENNIS.into();
-        a.home_team_normalized = "zverev a".into();
-        a.away_team_normalized = "musetti l".into();
-        b.home_team_normalized = "alexander zverev".into();
-        b.away_team_normalized = "lorenzo musetti".into();
-        b.category_tags = vec!["Women".into()];
-        let result = gate.evaluate_pair(&a, &b);
-        assert_eq!(result.status, VERIFIED, "{result:?}");
-        assert_eq!(item(&result, "team_identity").reason, "allowlisted_alias");
-        b.kickoff = Some(at(16 * 60));
-        let result = gate.evaluate_pair(&a, &b);
-        assert!(result.reasons.contains(&"category_mismatch".to_owned()));
-        assert!(result.reasons.contains(&"team_unresolved".to_owned()));
-    }
-
-    #[test]
     fn sport_mismatch_is_outermost_for_every_sport_pair() {
         let gate = gate();
-        let sports = [FOOTBALL, "basketball", TENNIS, "ice_hockey"];
+        let sports = [FOOTBALL, "other_sport"];
         for left in sports {
             for right in sports {
                 if left == right {
@@ -2740,54 +2619,6 @@ mod tests {
                 "{left} / {right}"
             );
         }
-    }
-
-    #[test]
-    fn nonfootball_names_use_only_sport_safe_rules() {
-        let gate = gate_with(&["alpha|delta"], &[], None);
-        assert!(
-            !gate
-                .team_pair_details("Alpha", "alpha", "Delta", "delta", "basketball", "", "")
-                .0
-        );
-        assert!(
-            gate.team_pair_details(
-                "Zverev A.",
-                "zverev a",
-                "Zverev, Alexander",
-                "zverev alexander",
-                TENNIS,
-                "",
-                ""
-            )
-            .0
-        );
-        assert!(
-            !gate
-                .team_pair_details(
-                    "Zverev M.",
-                    "zverev m",
-                    "Zverev, Alexander",
-                    "zverev alexander",
-                    TENNIS,
-                    "",
-                    ""
-                )
-                .0
-        );
-        assert_eq!(
-            gate.team_pair_details(
-                "Man Utd",
-                "man utd",
-                "Manchester Utd",
-                "manchester utd",
-                "basketball",
-                "",
-                ""
-            )
-            .1,
-            "abbreviation"
-        );
     }
 
     #[test]
@@ -3229,13 +3060,13 @@ mod tests {
         assert!(result.evidence.is_empty());
 
         let mut group = group_of(&a);
-        group.sport = "basketball".into();
+        group.sport = "other_sport".into();
         let result = gate.evaluate(&a, &group);
         assert_eq!(result.reasons, ["sport_mismatch"]);
         assert_eq!(result.evidence.len(), 1);
         group.sport = FOOTBALL.into();
         group.matches.push(Match {
-            sport: TENNIS.into(),
+            sport: "other_sport".into(),
             ..a.clone()
         });
         assert_eq!(gate.evaluate(&a, &group).reasons, ["sport_mismatch"]);
@@ -3388,14 +3219,14 @@ mod tests {
     }
 
     #[test]
-    fn group_kickoff_uses_football_canonical_and_nonfootball_member_clocks() {
+    fn group_kickoff_uses_the_canonical_clock() {
         let gate = gate();
-        let mut anchor = listing("a", "Alpha", "Bravo", "League");
-        let mut peer = Match {
+        let anchor = listing("a", "Alpha", "Bravo", "League");
+        let peer = Match {
             kickoff: Some(at(10 * 60)),
             ..listing("b", "Alpha", "Bravo", "League")
         };
-        let mut candidate = Match {
+        let candidate = Match {
             kickoff: Some(at(20 * 60)),
             ..listing("c", "Alpha", "Bravo", "League")
         };
@@ -3408,19 +3239,6 @@ mod tests {
         let result = gate.evaluate(&candidate, &group);
         assert_eq!(result.status, SUGGESTED);
         assert_eq!(result.reasons, ["kickoff_delta"]);
-
-        for match_row in [&mut anchor, &mut peer, &mut candidate] {
-            match_row.sport = "basketball".into();
-        }
-        group.sport = "basketball".into();
-        assert_eq!(gate.group_kickoff_reason(&candidate, &group), None);
-        group.kickoff = Some(at(60 * 60));
-        assert_eq!(gate.group_kickoff_reason(&candidate, &group), None);
-        group.matches.clear();
-        assert_eq!(
-            gate.group_kickoff_reason(&candidate, &group),
-            Some("kickoff_delta")
-        );
     }
 
     #[test]
@@ -3597,54 +3415,12 @@ mod tests {
     }
 
     #[test]
-    fn nonfootball_league_containment_keeps_numbers_and_sport_boundaries() {
-        let gate = gate();
-        assert!(gate.league_ok("nba", "sad nba", "basketball"));
-        assert!(!gate.league_ok("nba", "wnba", "basketball"));
-        assert!(!gate.league_ok("aba liga", "aba liga 2", "basketball"));
-        assert!(!gate.league_ok("nba", "sad nba", FOOTBALL));
-        assert!(!gate.league_ok("", "nba", "basketball"));
-    }
-
-    #[test]
-    fn nonfootball_team_proof_can_settle_a_differently_named_league() {
-        let gate = gate();
-        let a = Match {
-            sport: "basketball".into(),
-            league_normalized: "1 liga".into(),
-            ..listing("a", "Liepaja", "Keila Coolbet", "1. LIGA")
-        };
-        let b = Match {
-            sport: "basketball".into(),
-            league_normalized: "latvia estonian league".into(),
-            home_team_normalized: "liepaja".into(),
-            away_team_normalized: "keila".into(),
-            ..listing("b", "BK Liepaja", "Keila", "LATVIA-ESTONIAN LEAGUE")
-        };
-        let result = gate.evaluate_pair(&a, &b);
-        assert_eq!(result.status, VERIFIED, "{result:?}");
-        assert_eq!(
-            item(&result, "league_identity").reason,
-            LEAGUE_UNMAPPED_TEAMS_EXACT
-        );
-        let unproven = Match {
-            home_team: "Ventspils".into(),
-            home_team_normalized: "ventspils".into(),
-            ..b
-        };
-        let result = gate.evaluate_pair(&a, &unproven);
-        assert_ne!(result.status, VERIFIED);
-        assert!(result.reasons.contains(&"team_unresolved".to_owned()));
-        assert!(result.reasons.contains(&"league_mismatch".to_owned()));
-    }
-
-    #[test]
     fn market_settlement_identity_is_not_weakened_or_rewritten_by_the_gate() {
         let gate = gate();
         let mut a = listing("a", "Alpha", "Bravo", "League");
         let mut b = listing("b", "Alpha", "Bravo", "League");
         a.markets.push(Market {
-            market_type: "moneyline".into(),
+            market_type: "1x2".into(),
             odds: vec![OddsValue {
                 label: "1".into(),
                 value: 2.0,
@@ -3655,7 +3431,7 @@ mod tests {
             source_id: String::new(),
             source_context: BTreeMap::new(),
             outcome_ids: BTreeMap::new(),
-            settlement: sports::settlement_for("basketball", "moneyline").into(),
+            settlement: "full_time".into(),
             period: "full_time".into(),
             source_updated_at: None,
             stale_price: false,
@@ -3666,21 +3442,9 @@ mod tests {
             ..a.markets[0].clone()
         });
         let before = (a.markets.clone(), b.markets.clone());
-        assert_ne!(
-            sports::settlement_for("basketball", "moneyline"),
-            sports::settlement_for("basketball", "handicap")
-        );
         assert_eq!(
-            config()
-                .capabilities
-                .settlement_for("basketball", "moneyline"),
-            "full_time_incl_ot"
-        );
-        assert_eq!(
-            config()
-                .capabilities
-                .settlement_for("basketball", "handicap"),
-            "regulation"
+            config().capabilities.settlement_for("football", "1x2"),
+            "full_time"
         );
         gate.evaluate_pair(&a, &b);
         assert_eq!((a.markets, b.markets), before);
@@ -3758,39 +3522,6 @@ mod tests {
     }
 
     #[test]
-    fn nonfootball_group_teams_can_clear_an_anchor_league_mismatch() {
-        let gate = gate();
-        let anchor = Match {
-            sport: "basketball".into(),
-            league_normalized: "first competition".into(),
-            ..listing("a", "Alpha", "Bravo", "First")
-        };
-        let peer = Match {
-            sport: "basketball".into(),
-            league_normalized: "first competition".into(),
-            ..listing("peer", "Gamma", "Delta", "First")
-        };
-        let candidate = Match {
-            sport: "basketball".into(),
-            league_normalized: "second competition".into(),
-            ..listing("b", "Gamma", "Delta", "Second")
-        };
-        let pair = gate.evaluate_pair(&candidate, &anchor);
-        assert!(pair.reasons.contains(&"league_mismatch".to_owned()));
-        let mut group = group_of(&anchor);
-        group.canonical_home = "gamma".into();
-        group.canonical_away = "delta".into();
-        group.matches.push(peer);
-        let result = gate.evaluate(&candidate, &group);
-        assert_eq!(result.status, VERIFIED, "{result:?}");
-        assert!(!result.reasons.contains(&"league_mismatch".to_owned()));
-        assert_eq!(
-            item(&result, "league_identity").reason,
-            "group_canonical_teams"
-        );
-    }
-
-    #[test]
     fn group_appends_a_real_league_reject_after_soft_link_reasons() {
         let temp = tempfile::tempdir().unwrap();
         let gate = synthetic_gate(
@@ -3838,32 +3569,6 @@ mod tests {
                 .filter(|item| item.rule == "link_evidence")
                 .all(|item| { item.reason == "no_event_link" && item.confidence == 1.0 }));
         }
-    }
-
-    #[test]
-    fn nonfootball_anchor_uses_league_and_category_tie_breakers() {
-        let gate = gate();
-        let first = Match {
-            sport: "basketball".into(),
-            league_normalized: "first".into(),
-            category_tags: vec!["Women".into()],
-            ..listing("a", "Alpha", "Bravo", "First")
-        };
-        let second = Match {
-            sport: "basketball".into(),
-            league_normalized: "second".into(),
-            ..listing("b", "Alpha", "Bravo", "Second")
-        };
-        let candidate = Match {
-            sport: "basketball".into(),
-            league_normalized: "second".into(),
-            ..listing("c", "Alpha", "Bravo", "Second")
-        };
-        let mut group = group_of(&first);
-        group.league = "second".into();
-        group.matches.push(second);
-        let result = gate.evaluate(&candidate, &group);
-        assert_eq!(result.status, VERIFIED, "{result:?}");
     }
 
     #[test]

@@ -1538,6 +1538,7 @@ def _companions() -> set[str]:
     return {name for name in globals() if name.startswith("test_") and "_fails_" in name}
 
 
+@needs_node
 def test_every_predicate_has_a_companion_that_breaks_it():
     """No predicate in this file is a no-op, and none is unaccompanied.
 

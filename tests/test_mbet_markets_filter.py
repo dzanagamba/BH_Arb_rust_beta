@@ -2,13 +2,12 @@
 
 WHAT THESE TESTS PROVE
 ----------------------
-* ``prematch_markets_param`` names one prefix per enabled sport and fails safe
+* ``prematch_markets_param`` names the football prefix and fails safe
   (no filter) when a wanted sport has no known prefix.
-* The real prematch ``scrape()`` sends ``markets=obb,ofb,otn`` on every page;
+* The real prematch ``scrape()`` sends ``markets=ofb`` on every page;
   live sends no ``markets`` parameter (it was not probed).
-* Parse identity: for every committed MBet fixture, and for basketball and
-  tennis events built from the parser's own keys, dropping every odds key
-  outside the sport's prefix (what the server does with ``markets=``) yields
+* Parse identity: for every committed MBet fixture, dropping every odds key
+  outside the football prefix (what the server does with ``markets=``) yields
   the same parsed listing.
 
 WHAT THESE TESTS DO NOT PROVE
@@ -33,9 +32,7 @@ import respx
 from config.settings import ENABLED_SPORTS
 from engine import sports
 from scrapers.mbet import (
-    PREMATCH_MARKET_PREFIX,
     MBetScraper,
-    _sport_market_keys,
     prematch_markets_param,
 )
 
@@ -81,7 +78,7 @@ def _filtered(odds: dict[str, Any], prefix: str) -> dict[str, Any]:
 
 
 def test_param_names_the_enabled_sports():
-    assert prematch_markets_param(set(ENABLED_SPORTS)) == "obb,ofb,otn"
+    assert prematch_markets_param(set(ENABLED_SPORTS)) == "ofb"
     assert prematch_markets_param({sports.FOOTBALL}) == "ofb"
 
 
@@ -109,7 +106,7 @@ def _requested_urls(live: bool) -> list[httpx.URL]:
 def test_prematch_pages_send_the_markets_filter():
     urls = _requested_urls(live=False)
     assert urls
-    assert all(url.params.get("markets") == "obb,ofb,otn" for url in urls)
+    assert all(url.params.get("markets") == "ofb" for url in urls)
     assert all(url.params.get("fields") == "all" for url in urls)
 
 
@@ -135,24 +132,4 @@ def test_fixture_parse_identity_under_the_filter(path):
         _event("fb", _filtered(copy.deepcopy(full), "ofb")), set(), live=False, wanted=wanted
     )
 
-    assert _signature(before) == _signature(after)
-
-
-@pytest.mark.parametrize(("sport_id", "sport"), [("bb", sports.BASKETBALL), ("tn", sports.TENNIS)])
-def test_sport_parse_identity_under_the_filter(sport_id, sport):
-    keys = _sport_market_keys(sport_id, live=False)
-    odds: dict[str, Any] = {}
-    odds[f"{keys['moneyline']}:1"] = _entry(f"{keys['moneyline']}:1", 1.8)
-    odds[f"{keys['moneyline']}:2"] = _entry(f"{keys['moneyline']}:2", 2.0)
-    full = odds | {k: _entry(k, v) for k, v in FOREIGN.items()}
-    prefix = PREMATCH_MARKET_PREFIX[sport]
-    scraper = MBetScraper()
-    wanted = set(ENABLED_SPORTS)
-
-    before = scraper._parse_event(_event(sport_id, full), set(), live=False, wanted=wanted)
-    after = scraper._parse_event(
-        _event(sport_id, _filtered(full, prefix)), set(), live=False, wanted=wanted
-    )
-
-    assert before is not None and before.markets
     assert _signature(before) == _signature(after)

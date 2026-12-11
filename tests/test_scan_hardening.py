@@ -148,6 +148,34 @@ def test_a_valid_cache_is_still_restored(cache_files):
     assert api.scan_status.total_matches == 1
 
 
+def test_a_pre_purge_cache_rows_are_not_restored(cache_files):
+    """Basketball/tennis rows and purged market types never come back."""
+    fresh = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=5)
+    _write_cache(
+        cache_files["prematch"],
+        {
+            "scan_time": fresh.isoformat(),
+            "surebets": [
+                {"id": "sb-football", "sport": "football", "market_type": "1x2"},
+                {"id": "sb-basketball", "sport": "basketball", "market_type": "moneyline"},
+                {"id": "sb-moneyline", "sport": "football", "market_type": "total"},
+            ],
+            "matches": [
+                {"bookmaker": "mbet", "sport": "football",
+                 "markets": [{"market_type": "1x2"}, {"market_type": "moneyline"}]},
+                {"bookmaker": "wwin", "sport": "tennis", "markets": []},
+            ],
+            "match_groups": [],
+        },
+    )
+
+    api._load_cache()
+
+    assert [row["id"] for row in api.cached_surebets] == ["sb-football"]
+    assert [row["bookmaker"] for row in api.cached_matches] == ["mbet"]
+    assert [m["market_type"] for m in api.cached_matches[0]["markets"]] == ["1x2"]
+
+
 @pytest.mark.parametrize("scan_time", [None, "", "not-a-time", 12345])
 def test_a_cache_whose_age_cannot_be_read_is_refused(cache_files, scan_time):
     """The 30-minute replay guard needs the scan time; without it the cache

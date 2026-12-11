@@ -85,7 +85,7 @@ def test_an_mbet_event_that_raises_is_counted_and_the_rest_parse(monkeypatch):
     assert asyncio.run(scenario()) == (3, 1)
 
 
-def test_mdshop_a_failed_second_sport_fails_the_book(monkeypatch):
+def test_mdshop_a_failed_request_fails_the_book(monkeypatch):
     import scrapers.mdshop as mdshop
 
     class _Page:
@@ -96,16 +96,12 @@ def test_mdshop_a_failed_second_sport_fails_the_book(monkeypatch):
 
     async def fake_fetch(client, url, headers=None, params=None, **_kwargs):
         calls.append(url)
-        if len(calls) == 2:
-            raise KeyError("second sport broke")
-        return _Page()
+        raise KeyError("the football request broke")
 
     monkeypatch.setattr(mdshop, "fetch_with_retry", fake_fetch)
     with pytest.raises(ScrapeError):
-        asyncio.run(
-            mdshop.MDShopScraper().scrape(sports_wanted=["football", "basketball"])
-        )
-    assert len(calls) == 2
+        asyncio.run(mdshop.MDShopScraper().scrape(sports_wanted=["football"]))
+    assert len(calls) == 1
 
 
 def test_book_health_carries_the_count():

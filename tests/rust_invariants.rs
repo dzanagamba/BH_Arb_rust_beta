@@ -111,8 +111,8 @@ fn sport_identity_is_a_hard_gate() {
     let config = config();
     let gate = CertaintyGate::new(&config, Vec::new(), Vec::new(), None, 15.0);
     let football = one_x2("mbet", [2.0, 3.0, 4.0], "football");
-    let basketball = one_x2("wwin", [2.0, 3.0, 4.0], "basketball");
-    let result = gate.evaluate_pair(&football, &basketball);
+    let other_sport = one_x2("wwin", [2.0, 3.0, 4.0], "other_sport");
+    let result = gate.evaluate_pair(&football, &other_sport);
     assert_eq!(result.status, "rejected");
     assert_eq!(result.reasons, vec!["sport_mismatch"]);
 }
@@ -139,8 +139,7 @@ fn settlement_is_part_of_market_identity() {
         ("wwin", "regulation", [2.0, 5.0, 2.0]),
         ("sportplus", "full_time_incl_ot", [5.0, 2.0, 2.0]),
     ] {
-        let mut item = one_x2(book, odds, "ice_hockey");
-        item.markets[0].market_type = "moneyline_3way".to_owned();
+        let mut item = one_x2(book, odds, "football");
         item.markets[0].settlement = settlement.to_owned();
         matches.push(item);
     }

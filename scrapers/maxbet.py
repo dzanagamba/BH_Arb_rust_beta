@@ -69,17 +69,10 @@ HALF_TOTAL_ODD_TYPES: dict[int, tuple[MarketType, str, str, str]] = {
     82: (MarketType.SECOND_HALF_OU, "82001", "82002", "ug 2p "),
 }
 
+# Football only (2026-12-11): an event with any other sportId is dropped
+# by `parse_events`, never relabelled.
 SPORT_IDS = {
     sports.FOOTBALL: 1,
-    sports.BASKETBALL: 2,
-    sports.TENNIS: 5,
-    sports.ICE_HOCKEY: 4,
-}
-SPORT_ODD_TYPE_IDS: dict[str, tuple[int, ...]] = {
-    # 175 = winner incl. overtime, 16 = handicap, 224 = total points.
-    sports.BASKETBALL: (175, 16, 224),
-    # 175 = match winner, 176 = game handicap, 178 = total games.
-    sports.TENNIS: (175, 176, 178),
 }
 
 API_HEADERS = {
@@ -277,124 +270,6 @@ def _outcome_side(outcome: dict) -> str:
     return ""
 
 
-def parse_sport_odds(odds: list, sport: str, mode: str = "prematch") -> list[Market]:
-    """Parse a non-football MaxBet ``odds[]`` array by the sport's odd types."""
-    spec = sports.spec_for(sport)
-    ids = SPORT_ODD_TYPE_IDS.get(sport)
-    if spec is None or ids is None:
-        return []
-    markets: list[Market] = []
-    for market in odds or []:
-        if not isinstance(market, dict):
-            continue
-        odd_type_id = market.get("id")
-        if odd_type_id not in ids:
-            continue
-        outcomes = [
-            item
-            for item in (market.get("outcomes") or [])
-            if isinstance(item, dict)
-            and item.get("status") == 0
-            and item.get("marketAvailableForBetting") is not False
-        ]
-        values: dict[str, float] = {}
-        source_times: dict[str, datetime | None] = {}
-        for outcome in outcomes:
-            try:
-                value = float(outcome.get("oddValue") or 0.0)
-            except (TypeError, ValueError):
-                continue
-            if value < 1.01:
-                continue
-            label = str(outcome.get("outcome") or "").strip()
-            label_for_value = ""
-            if odd_type_id == 175:
-                if label not in ("1", "2"):
-                    continue
-                label_for_value = label
-                values[label_for_value] = value
-            elif odd_type_id in (16, 176):
-                hcp = (market.get("specifiers") or {}).get("hcp")
-                try:
-                    line = float(str(hcp))
-                except (TypeError, ValueError):
-                    continue
-                if label.startswith(("H1", "HG1")):
-                    label_for_value = f"1 {line:g}"
-                elif label.startswith(("H2", "HG2")):
-                    label_for_value = f"2 {-line:g}"
-                if label_for_value:
-                    values[label_for_value] = value
-            else:
-                side = _outcome_side(outcome)
-                total = (market.get("specifiers") or {}).get("total")
-                try:
-                    line = float(str(total))
-                except (TypeError, ValueError):
-                    continue
-                if side:
-                    label_for_value = f"{'Over' if side == 'over' else 'Under'} {abs(line):g}"
-                    values[label_for_value] = value
-            if label_for_value:
-                source_times[label_for_value] = _outcome_source_updated_at(outcome)
-
-        if odd_type_id == 175:
-            if set(values) != set(spec.moneyline_labels):
-                continue
-            markets.append(
-                Market(
-                    market_type=spec.moneyline,
-                    odds=[
-                        OddsValue(
-                            label=label,
-                            value=values[label],
-                            source_updated_at=source_times.get(label),
-                        )
-                        for label in spec.moneyline_labels
-                    ],
-                    source_id=str(odd_type_id),
-                    settlement=spec.moneyline_settlement,
-                )
-            )
-        elif odd_type_id in (16, 176):
-            if len(values) != 2:
-                continue
-            markets.append(
-                Market(
-                    market_type=spec.handicap,
-                    odds=[
-                        OddsValue(
-                            label=label,
-                            value=value,
-                            source_updated_at=source_times.get(label),
-                        )
-                        for label, value in values.items()
-                    ],
-                    source_id=str(odd_type_id),
-                    settlement=spec.handicap_settlement,
-                )
-            )
-        else:
-            if len(values) != 2:
-                continue
-            markets.append(
-                Market(
-                    market_type=spec.total,
-                    odds=[
-                        OddsValue(
-                            label=label,
-                            value=value,
-                            source_updated_at=source_times.get(label),
-                        )
-                        for label, value in values.items()
-                    ],
-                    source_id=str(odd_type_id),
-                    settlement=spec.total_settlement,
-                )
-            )
-    return markets
-
-
 def _teams(event: dict) -> tuple[str, str]:
     """Home/away as the event name spells them, else the competitor list.
 
@@ -446,12 +321,9 @@ class MaxBetScraper:
         ) as client:
             for sport in wanted:
                 params: list[tuple[str, str | int]] = [("sportId", SPORT_IDS[sport])]
-                if sport == sports.FOOTBALL:
-                    params += [("ot", odd_type) for odd_type in ODD_TYPE_IDS]
-                    if not live:
-                        params += [("ot", odd_type) for odd_type in HALF_TOTAL_ODD_TYPES]
-                else:
-                    params += [("ot", odd_type) for odd_type in SPORT_ODD_TYPE_IDS[sport]]
+                params += [("ot", odd_type) for odd_type in ODD_TYPE_IDS]
+                if not live:
+                    params += [("ot", odd_type) for odd_type in HALF_TOTAL_ODD_TYPES]
                 if live:
                     params.append(("status", "Live"))
                 params.append(("ln", "cnr"))
@@ -469,15 +341,15 @@ class MaxBetScraper:
                 # drops the book instead of reading as an empty list.
                 observe(BOOKMAKER_ID, f"matches:{sport}", events)
                 events = validate_maxbet_events(events, book=BOOKMAKER_ID)
-                all_matches.extend(self.parse_events(events, live=live, sport=sport))
+                all_matches.extend(self.parse_events(events, live=live))
 
         logger.info(f"[MaxBet] {'live' if live else 'prematch'}: {len(all_matches)} matches")
         return all_matches
 
-    def parse_events(self, events: list, live: bool = False, sport: str = "football") -> list[Match]:
+    def parse_events(self, events: list, live: bool = False) -> list[Match]:
         mode = "live" if live else "prematch"
         wanted_status = LIVE_STATUS if live else PREMATCH_STATUS
-        requested_sport_id = SPORT_IDS.get(sport, FOOTBALL_SPORT_ID)
+        requested_sport_id = FOOTBALL_SPORT_ID
         fetched_at = utcnow()
         seen: set[str] = set()
         matches: list[Match] = []
@@ -494,12 +366,8 @@ class MaxBetScraper:
             home, away = _teams(event)
             if not home or not away:
                 continue
-            markets = (
-                parse_maxbet_odds(event.get("odds") or [], mode=mode)
-                if sport == sports.FOOTBALL
-                else parse_sport_odds(event.get("odds") or [], sport, mode=mode)
-            )
-            if sport == sports.FOOTBALL and mode == "prematch":
+            markets = parse_maxbet_odds(event.get("odds") or [], mode=mode)
+            if mode == "prematch":
                 markets += parse_maxbet_half_totals(event.get("odds") or [])
             if not markets:
                 continue
@@ -507,19 +375,15 @@ class MaxBetScraper:
             external = event.get("externalIds") or {}
             matches.append(Match(
                 bookmaker=BOOKMAKER_ID,
-                sport=sport,
+                sport=sports.FOOTBALL,
                 home_team=home,
                 away_team=away,
                 # League names carry the country in English ("Germany DFB
                 # Pokal"); `country` stays empty on purpose, because the
                 # matcher compares it as text and the other books name
                 # countries in Bosnian.
-                league=(
-                    qualify_league(
-                        str(event.get("leagueName") or ""), str(event.get("categoryName") or "")
-                    )
-                    if sport == sports.FOOTBALL
-                    else str(event.get("leagueName") or "")
+                league=qualify_league(
+                    str(event.get("leagueName") or ""), str(event.get("categoryName") or "")
                 ),
                 kickoff=parse_dt(event.get("startDate")),
                 markets=markets,

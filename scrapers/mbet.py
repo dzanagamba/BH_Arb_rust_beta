@@ -37,26 +37,10 @@ logger = logging.getLogger(__name__)
 
 BOOKMAKER_ID = "mbet"
 
-# Sport id prefix -> sport name
+# Sport id prefix -> sport name. Football only (2026-12-11): every other
+# prefix normalizes to "" and the event is dropped, never relabelled.
 SPORT_MAP: dict[str, str] = {
     "fb": "football",
-    "bk": "basketball",
-    "bb": "basketball",
-    "tn": "tennis",
-    "ih": "hockey",
-    "hb": "handball",
-    "wp": "waterpolo",
-    "bs": "baseball",
-    "sn": "snooker",
-    "da": "darts",
-    "mma": "mma",
-    "bx": "boxing",
-    "am": "american_football",
-    "af": "american_football",
-    "es": "esports",
-    "vo": "volleyball",
-    "vb": "volleyball",
-    "tt": "table_tennis",
 }
 
 API_HEADERS = {
@@ -77,9 +61,6 @@ BASE_API = "https://api.mbet.ba/events_cached"
 # Live was not probed and keeps the unfiltered URL.
 PREMATCH_MARKET_PREFIX: dict[str, str] = {
     sports.FOOTBALL: "ofb",
-    sports.BASKETBALL: "obb",
-    sports.TENNIS: "otn",
-    sports.ICE_HOCKEY: "oih",
 }
 
 
@@ -443,150 +424,6 @@ def _resolve_mbet_live_market(odds_dict: dict) -> dict[str, list[OddsValue]]:
     return markets
 
 
-def _active(odds_dict: dict, key: str) -> float | None:
-    return _get_active_value(odds_dict.get(key))
-
-
-def _sport_market_keys(sport: str, live: bool) -> dict[str, str]:
-    """Key prefixes for one sport. Live keys carry a leading ``l``."""
-    prefix = f"l{sport}" if live else f"o{sport}"
-    if sport == "bb":
-        return {
-            "moneyline": f"{prefix}:fsot" if not live else f"{prefix}:ft",
-            "handicap": f"{prefix}:hc" if not live else f"{prefix}:h",
-            "total": f"{prefix}:p" if not live else f"{prefix}:tg",
-        }
-    if sport == "tn":
-        return {
-            "moneyline": f"{prefix}:fs",
-            "handicap": f"{prefix}:hg",
-            "total": f"{prefix}:g" if not live else f"{prefix}:tg",
-        }
-    if sport == "ih":
-        return {
-            "moneyline": f"{prefix}:fs" if not live else f"{prefix}:ft",
-            "handicap": f"{prefix}:h",
-            "total": f"{prefix}:g" if not live else f"{prefix}:tg",
-        }
-    return {}
-
-
-def _resolve_mbet_sport_market(
-    sport: str, odds_dict: dict, live: bool = False
-) -> dict[str, list[tuple[MarketType, list[OddsValue], str]]]:
-    """Resolve MBet's non-football keys into canonical sport markets.
-
-    Returns ``{family: [(market_type, odds, settlement)]}``. Only complete
-    two-way sets are kept; a 1/X/2 key that carries a draw is not the two-way
-    basketball moneyline.
-    """
-    canonical = {"bb": sports.BASKETBALL, "tn": sports.TENNIS, "ih": sports.ICE_HOCKEY}.get(sport)
-    spec = sports.spec_for(canonical or "")
-    if spec is None:
-        return {}
-    keys = _sport_market_keys(sport, live)
-    if not keys:
-        return {}
-    out: dict[str, list[tuple[MarketType, list[OddsValue], str]]] = {}
-
-    # Moneyline.
-    one = _active(odds_dict, f"{keys['moneyline']}:1")
-    two = _active(odds_dict, f"{keys['moneyline']}:2")
-    if one and two:
-        labels = spec.moneyline_labels
-        if labels == ("1", "2"):
-            # A 1/X/2 key is a regular-time three-way market, not the two-way
-            # including-overtime winner. It cannot be relabelled as one.
-            if _active(odds_dict, f"{keys['moneyline']}:X") is not None:
-                pass
-            else:
-                out["moneyline"] = [
-                    (
-                        spec.moneyline,
-                        [OddsValue(label="1", value=one), OddsValue(label="2", value=two)],
-                        spec.moneyline_settlement,
-                    )
-                ]
-        elif labels == ("1", "X", "2"):
-            draw = _active(odds_dict, f"{keys['moneyline']}:X")
-            if draw:
-                out["moneyline"] = [
-                    (
-                        spec.moneyline,
-                        [
-                            OddsValue(label="1", value=one),
-                            OddsValue(label="X", value=draw),
-                            OddsValue(label="2", value=two),
-                        ],
-                        spec.moneyline_settlement,
-                    )
-                ]
-
-    # Handicap: side keys H1|line / H2|line (prematch) or 1|line / 2|line.
-    hc_prefix = f"{keys['handicap']}:"
-    lines: dict[float, dict[str, float]] = {}
-    for key, entry in odds_dict.items():
-        if not isinstance(key, str) or not key.startswith(hc_prefix):
-            continue
-        side, _, line_text = key[len(hc_prefix):].partition("|")
-        try:
-            line = float(line_text)
-        except ValueError:
-            continue
-        value = _get_active_value(entry)
-        if value is None:
-            continue
-        # MBet's key line is that side's own line: `1|-2.5` is home -2.5 and
-        # `2|2.5` is away +2.5. Canonicalise to the home line.
-        if side in ("H1", "1"):
-            lines.setdefault(line, {})["1"] = value
-        elif side in ("H2", "2"):
-            lines.setdefault(-line, {})["2"] = value
-    handicap_odds: list[OddsValue] = []
-    for home_line, sides in sorted(lines.items()):
-        if "1" in sides and "2" in sides:
-            from scrapers.common import ah_label
-
-            handicap_odds.extend([
-                OddsValue(label=ah_label("1", home_line), value=sides["1"]),
-                OddsValue(label=ah_label("2", -home_line), value=sides["2"]),
-            ])
-    if handicap_odds:
-        out["handicap"] = [(spec.handicap, handicap_odds, spec.handicap_settlement)]
-
-    # Total: OVER/UNDER tokens per line.
-    total_prefix = f"{keys['total']}:"
-    totals: dict[float, dict[str, float]] = {}
-    for key, entry in odds_dict.items():
-        if not isinstance(key, str) or not key.startswith(total_prefix):
-            continue
-        suffix = key[len(total_prefix):]
-        direction, _, line_text = suffix.partition("|")
-        try:
-            line = abs(float(line_text))
-        except ValueError:
-            continue
-        value = _get_active_value(entry)
-        if value is None:
-            continue
-        token = direction.casefold()
-        if token in ("over", "(+)", "viš", "vis"):
-            totals.setdefault(line, {})["over"] = value
-        elif token in ("under", "(-)", "manj"):
-            totals.setdefault(line, {})["under"] = value
-    total_odds: list[OddsValue] = []
-    for line, sides in sorted(totals.items()):
-        if "over" in sides and "under" in sides:
-            total_odds.extend([
-                OddsValue(label=f"Over {line:g}", value=sides["over"]),
-                OddsValue(label=f"Under {line:g}", value=sides["under"]),
-            ])
-    if total_odds:
-        out["total"] = [(spec.total, total_odds, spec.total_settlement)]
-    return out
-
-
-
 def _decode_page(resp: Any, offset: int) -> list:
     """One events page: JSON, structural fingerprint, wire schema (SR11-2).
 
@@ -611,6 +448,7 @@ def _decode_page(resp: Any, offset: int) -> list:
     # parser reads them.
     observe(BOOKMAKER_ID, "events", payload)
     return validate_mbet_response(payload, book=BOOKMAKER_ID).events
+
 
 class MBetScraper:
     """Scraper for mbet.ba — Alea platform, 100-event paginated API."""
@@ -788,16 +626,6 @@ class MBetScraper:
                     markets.append(Market(market_type=MarketType.OVER_UNDER_5_5, odds=odds_list, source_id=source_id))
             if not live:
                 markets += _half_totals(raw_sport_id, raw_odds)
-        else:
-            for entries in _resolve_mbet_sport_market(raw_sport_id, raw_odds, live=live).values():
-                for market_type, odds_list, settlement in entries:
-                    markets.append(
-                        Market(
-                            market_type=market_type,
-                            odds=odds_list,
-                            settlement=settlement,
-                        )
-                    )
 
         if not markets:
             return None

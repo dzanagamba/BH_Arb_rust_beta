@@ -8,11 +8,18 @@ The expansion rule was fixed before the measurement and must stay unchanged:
 * a new family or a changed settlement is a prompt for evidence, never an
   automatic admission.
 
-This module turns the one-off `scripts/measure_sports.py` and market-discovery
-reports into a stable report schema, then compares a fresh report with the
-shipped baseline. It never edits `ENABLED_SPORTS`, `ENABLED_MARKETS`, a parser,
-the registry or a trust rule. The baseline is a measurement record; the code is
-the admission decision.
+Football is the only sport the scanner prices (basketball and tennis were
+removed 2026-12-11), so the report carries the one football sport row —
+built from the market registry, as it always was — plus the per-market
+evidence rows. The non-football probe this module used to report is gone
+with the sports themselves; the dated baseline that recorded them stays in
+``docs/evidence/`` untouched, and the shipped baseline is now the
+football-only snapshot.
+
+This module compares a fresh report with the shipped baseline. It never
+edits `ENABLED_SPORTS`, `ENABLED_MARKETS`, a parser, the registry or a trust
+rule. The baseline is a measurement record; the code is the admission
+decision.
 """
 
 from __future__ import annotations
@@ -39,20 +46,10 @@ MIN_FAMILIES = 3
 SAME_SETTLEMENT = True
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SPORT_DISCOVERY_EVIDENCE = "docs/evidence/2026-11-04-sport-discovery.json"
 FOOTBALL_LINES_EVIDENCE = "docs/evidence/2026-11-04-football-lines.json"
 PREMATCH_EVIDENCE = "docs/evidence/2026-11-04-prematch-scan.json"
-DEFAULT_BASELINE = "docs/evidence/2026-11-28-admissibility-baseline-half-totals.json"
-
-# Families that are sport vocabulary, not football market types. They are
-# reported under their sport entry and have no separate football market row.
-NON_FOOTBALL_FAMILIES = frozenset(
-    {
-        MarketType.MONEYLINE,
-        MarketType.MONEYLINE_3WAY,
-        MarketType.HANDICAP,
-        MarketType.TOTAL,
-    }
+DEFAULT_BASELINE = (
+    "docs/evidence/2026-12-11-admissibility-baseline-football-only.json"
 )
 
 # Football lines with their own measured, machine-readable evidence. Every
@@ -93,119 +90,6 @@ def _evidence_row(path: str, payload: dict[str, Any] | None, scope: str) -> dict
     }
 
 
-def _family_settlements(sport: str) -> dict[str, str]:
-    spec = sports.spec_for(sport)
-    if spec is None:
-        return {}
-    rows: dict[str, str] = {}
-    for family in spec.families():
-        rows[family.value] = sports.settlement_for(sport, family)
-    return rows
-
-
-def _normalise_books(sport: str, raw_books: list[Any]) -> dict[str, dict[str, Any]]:
-    """Normalise the measured rows into ``book -> families/settlements``.
-
-    The two evidence shapes seen so far are a count dict (implemented scrapers)
-    and a sorted family list (raw endpoint probes). Both become one map; an
-    unknown family (for example MaxBet's ``total_incl_ot``) is kept but cannot
-    count toward the three comparable families.
-    """
-    canonical = _family_settlements(sport)
-    spec = sports.spec_for(sport)
-    aliases = (
-        {
-            "moneyline": spec.moneyline.value,
-            "handicap": spec.handicap.value,
-            "total": spec.total.value,
-        }
-        if spec is not None
-        else {}
-    )
-    books: dict[str, dict[str, Any]] = {}
-    for row in raw_books:
-        if not isinstance(row, dict):
-            continue
-        book = str(row.get("book") or "")
-        if not book:
-            continue
-        raw_markets = row.get("markets")
-        families: dict[str, int] = {}
-        if isinstance(raw_markets, dict):
-            for family, count in raw_markets.items():
-                try:
-                    amount = int(count)
-                except (TypeError, ValueError):
-                    continue
-                if amount > 0:
-                    families[aliases.get(str(family), str(family))] = amount
-        elif isinstance(raw_markets, list):
-            for family in raw_markets:
-                families[aliases.get(str(family), str(family))] = 1
-        settlements = {
-            family: canonical.get(family, "unknown") for family in families
-        }
-        books[book] = {
-            "matches": int(row.get("matches") or 0),
-            "families": dict(sorted(families.items())),
-            "settlements": dict(sorted(settlements.items())),
-            "note": str(row.get("settlement_note") or ""),
-        }
-    return dict(sorted(books.items()))
-
-
-def _qualifying_books(sport: str, books: dict[str, dict[str, Any]]) -> list[str]:
-    comparable = set(_family_settlements(sport))
-    return sorted(
-        book
-        for book, coverage in books.items()
-        if len(comparable & set(coverage["families"])) >= MIN_FAMILIES
-    )
-
-
-def _sport_entry(
-    sport: str,
-    raw: dict[str, Any],
-    evidence: dict[str, Any],
-) -> dict[str, Any]:
-    books = _normalise_books(sport, list(raw.get("books") or []))
-    qualifying = _qualifying_books(sport, books)
-    admissible = len(qualifying) >= MIN_BOOKS
-    enabled = sport in ENABLED_SPORTS
-    admitted = enabled and admissible
-    if admitted:
-        status = "admitted"
-    elif not enabled:
-        status = "not_enabled"
-    else:
-        status = "not_admissible"
-    missing_families = sorted(
-        set(_family_settlements(sport))
-        - {
-            family
-            for coverage in books.values()
-            for family in coverage["families"]
-        }
-    )
-    return {
-        "sport": sport,
-        "enabled": enabled,
-        "admitted": admitted,
-        "admissible": admissible,
-        "status": status,
-        "rule": {
-            "min_books": MIN_BOOKS,
-            "min_families": MIN_FAMILIES,
-            "same_settlement": SAME_SETTLEMENT,
-        },
-        "family_settlements": _family_settlements(sport),
-        "books": books,
-        "qualifying_books": qualifying,
-        "missing_families": missing_families,
-        "evidence": evidence,
-    }
-
-
 def _football_markets(
     lines_payload: dict[str, Any] | None,
     prematch_payload: dict[str, Any] | None,
@@ -224,8 +108,6 @@ def _football_markets(
     measured_rows = (lines_payload or {}).get("markets") or {}
     for market in ENABLED_MARKETS:
         market_type = MarketType(market)
-        if market_type in NON_FOOTBALL_FAMILIES:
-            continue
         declared_prematch = sorted(
             book
             for book in _ENABLED_BOOKS
@@ -281,10 +163,10 @@ def _football_sport_entry(
 ) -> dict[str, Any]:
     """Football's per-book coverage comes from the registry, not a probe.
 
-    Football has no moneyline/handicap/total probe: every family is a market
-    in its own right and is measured under ``markets``. Recording the registry
-    declarations here keeps the sport entry complete without inventing a
-    three-family threshold that football never used.
+    Every family is a market in its own right and is measured under
+    ``markets``. Recording the registry declarations here keeps the sport
+    entry complete without inventing a three-family threshold that football
+    never used.
     """
     books: dict[str, dict[str, Any]] = {}
     for book in _ENABLED_BOOKS:
@@ -323,8 +205,7 @@ def _football_sport_entry(
         "coverage_source": "market registry declarations",
         "note": (
             "Football's families are individual markets; their dated evidence "
-            "rows are under 'markets'. The three-family sport probe is for the "
-            "non-football sports."
+            "rows are under 'markets'."
         ),
         "evidence": _evidence_row(
             PREMATCH_EVIDENCE,
@@ -337,7 +218,6 @@ def _football_sport_entry(
 def build_report(
     *,
     root: Path | None = None,
-    sport_evidence: str | None = None,
     football_lines_evidence: str | None = None,
     prematch_evidence: str | None = None,
     generated_at: str | None = None,
@@ -348,28 +228,15 @@ def build_report(
     never reads the operator's `cache/` or writes runtime state.
     """
     base = root or REPO_ROOT
-    sport_path = sport_evidence or SPORT_DISCOVERY_EVIDENCE
     lines_path = football_lines_evidence or FOOTBALL_LINES_EVIDENCE
     prematch_path = prematch_evidence or PREMATCH_EVIDENCE
-    sport_payload = _read_json(base / sport_path)
     lines_payload = _read_json(base / lines_path)
     prematch_payload = _read_json(base / prematch_path)
 
-    raw_sports = (sport_payload or {}).get("sports") or {}
-    sport_rows: dict[str, Any] = {}
-    for sport in sorted(sports.SPORT_SPECS):
-        raw = raw_sports.get(sport) if isinstance(raw_sports, dict) else None
-        evidence = _evidence_row(
-            sport_path,
-            sport_payload,
-            "measured per-book family coverage" if sport != sports.FOOTBALL else "football path",
-        )
-        sport_rows[sport] = _sport_entry(
-            sport, raw if isinstance(raw, dict) else {}, evidence
-        )
-
     markets = _football_markets(lines_payload, prematch_payload)
-    sport_rows[sports.FOOTBALL] = _football_sport_entry(markets, prematch_payload)
+    sport_rows: dict[str, Any] = {
+        sports.FOOTBALL: _football_sport_entry(markets, prematch_payload)
+    }
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -388,9 +255,6 @@ def build_report(
         "sports": dict(sorted(sport_rows.items())),
         "markets": markets,
         "evidence": {
-            "sport_discovery": _evidence_row(
-                sport_path, sport_payload, "sport and per-book family coverage"
-            ),
             "football_lines": _evidence_row(
                 lines_path, lines_payload, "football line coverage"
             ),

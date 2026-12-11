@@ -4084,6 +4084,42 @@ def _load_cache() -> None:
             if age > 1800:
                 logger.info(f"Cache {mode} expired ({age/60:.0f}min old) — discarding")
                 continue
+            # Football-only purge (2026-12-11): a cache written before the
+            # purge can carry basketball/tennis rows and moneyline-family
+            # market types that no longer exist. Rows are served as dicts, so
+            # validate the two fields the purge removed and drop what fails:
+            # a restored cache must never resurrect a deleted sport.
+            valid_markets = {member.value for member in MarketType}
+
+            def _purged_match(row: dict, _valid=valid_markets) -> dict | None:
+                if str(row.get("sport") or "football") != "football":
+                    return None
+                markets = row.get("markets")
+                if isinstance(markets, list):
+                    kept = [
+                        market
+                        for market in markets
+                        if not isinstance(market, dict)
+                        or str(market.get("market_type") or "") in _valid
+                    ]
+                    if len(kept) != len(markets):
+                        row = {**row, "markets": kept}
+                return row
+
+            stored_matches = [
+                kept
+                for row in stored_matches
+                if (kept := _purged_match(row)) is not None
+            ]
+            stored_surebets = [
+                row
+                for row in stored_surebets
+                if str(row.get("sport") or "football") == "football"
+                and (
+                    not row.get("market_type")
+                    or str(row.get("market_type")) in valid_markets
+                )
+            ]
             status.last_scan_time = parsed
             surebets_cache[:] = stored_surebets
             matches_cache[:] = stored_matches
@@ -5264,9 +5300,9 @@ async def verify_surebet(
     stale_rows = stale_result.evidence
 
     labels = [s["outcome_label"] for s in target["stakes"]]
-    # M10-6: pin what the cached leg settles on, so a regulation moneyline is
-    # never verified against an overtime-inclusive one. An older cache carries
-    # "" for both, and an empty value keeps the previous behaviour.
+    # M10-6: pin what the cached leg settles on, so a leg is never verified
+    # against a differently-settled market. An older cache carries "" for
+    # both, and an empty value keeps the previous behaviour.
     first_leg = target["stakes"][0] if target["stakes"] else {}
     settlement = str(first_leg.get("settlement") or "") or None
     period = str(first_leg.get("period") or "") or None

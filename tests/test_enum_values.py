@@ -26,24 +26,23 @@ def test_enum_values_are_the_persisted_strings():
     assert MarketType.MATCH_RESULT.value == "1x2"
     assert MarketType.OVER_UNDER_2_5.value == "over_under_2_5"
     assert Sport.FOOTBALL.value == "football"
-    assert Sport.ICE_HOCKEY.value == "ice_hockey"
     assert ScrapeKind.OK.value == "ok"
     assert ScrapeKind.SCHEMA_DRIFT.value == "schema_drift"
 
 
 def test_strenum_direct_formatting_matches_the_value():
     assert str(MarketType.OVER_UNDER_2_5) == "over_under_2_5"
-    assert f"{Sport.ICE_HOCKEY}" == "ice_hockey"
+    assert f"{Sport.FOOTBALL}" == "football"
     assert f"{ScrapeKind.RATE_LIMITED}" == "rate_limited"
 
 
 def test_json_and_pydantic_keep_the_value_strings():
     payload = _Payload(
         market=MarketType.MATCH_RESULT,
-        sport=Sport.TENNIS,
+        sport=Sport.FOOTBALL,
         kind=ScrapeKind.OK,
     )
-    expected = {"market": "1x2", "sport": "tennis", "kind": "ok"}
+    expected = {"market": "1x2", "sport": "football", "kind": "ok"}
     assert payload.model_dump() == expected
     assert payload.model_dump(mode="json") == expected
     assert json.loads(payload.model_dump_json()) == expected

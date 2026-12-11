@@ -18,7 +18,6 @@ use crate::capabilities::Capabilities;
 use crate::config::read_json;
 use crate::models::{Match, Surebet};
 use crate::name_identity;
-use crate::sports;
 use crate::time::{format_naive_iso, format_naive_seconds, parse_timestamp, py_round};
 use indexmap::IndexMap;
 use serde_json::{json, Map, Number, Value};
@@ -534,15 +533,13 @@ pub fn push_cardinality_history(
     history
 }
 
-/// The one quarantine reason shared by event drops and thin markets.  Other
-/// sports remain visible in the report but do not quarantine a book (SR12-9).
+/// The one quarantine reason shared by event drops and thin markets.
+/// Football is the only sport priced, so every flag quarantines (SR12-9's
+/// non-football exemption died with the other sports, 2026-12-11).
 pub fn cardinality_book_reasons(report: &Value) -> IndexMap<String, Vec<String>> {
     let mut reasons: IndexMap<String, Vec<String>> = IndexMap::new();
     if let Some(flags) = report.get("flags").and_then(Value::as_array) {
         for flag in flags {
-            if flag.get("sport").and_then(Value::as_str) != Some(sports::FOOTBALL) {
-                continue;
-            }
             let Some(book) = flag
                 .get("bookmaker")
                 .and_then(Value::as_str)
@@ -2579,22 +2576,6 @@ mod tests {
         }
         assert_eq!(bounded.len(), 20);
         assert_eq!(bounded[19]["a|football"]["events"], 29);
-    }
-
-    #[test]
-    fn cardinality_tennis_is_reported_but_never_quarantined() {
-        let history = vec![cardinality(&[
-            ("a|tennis", 352, 700),
-            ("b|tennis", 240, 480),
-        ])];
-        let report = evaluate_cardinality(
-            &cardinality(&[("a|tennis", 54, 108), ("b|tennis", 245, 490)]),
-            &history,
-            CardinalityPolicy::default(),
-        );
-        assert_eq!(report["flag_count"], 1);
-        assert_eq!(report["flags"][0]["sport"], "tennis");
-        assert!(cardinality_book_reasons(&report).is_empty());
     }
 
     #[test]

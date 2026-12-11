@@ -149,67 +149,6 @@ def all_football() -> dict[str, Any]:
     return scenario("all-football-markets", "prematch", matches)
 
 
-def multisport() -> dict[str, Any]:
-    matches: list[dict[str, Any]] = []
-    specs = [
-        (
-            "basketball",
-            "Basketball Stars",
-            "Basketball Rovers",
-            "NBA",
-            [
-                market("moneyline", ["1", "2"], [1.85, 2.05], settlement="full_time_incl_ot"),
-                market("handicap", ["1 -4.5", "2 +4.5"], [1.90, 1.95], settlement="regulation"),
-                market("total", ["Over 221.5", "Under 221.5"], [1.88, 1.96], settlement="regulation"),
-            ],
-        ),
-        (
-            "tennis",
-            "Alex Player",
-            "Blair Player",
-            "ATP Singles",
-            [
-                market("moneyline", ["1", "2"], [1.75, 2.15], settlement="full_match"),
-                market("handicap", ["1 -1.5", "2 +1.5"], [2.20, 1.75], settlement="full_match"),
-                market("total", ["Over 20.5", "Under 20.5"], [1.92, 1.93], settlement="full_match"),
-            ],
-        ),
-        (
-            "ice_hockey",
-            "Northern HC",
-            "Southern HC",
-            "ICE League",
-            [
-                market("moneyline_3way", ["1", "X", "2"], [2.20, 3.40, 3.10], settlement="regulation"),
-                market("handicap", ["1 -1.5", "2 +1.5"], [1.96, 1.89], settlement="regulation"),
-                market("total", ["Over 5.5", "Under 5.5"], [1.87, 1.98], settlement="regulation"),
-            ],
-        ),
-    ]
-    for sport_index, (sport, home, away, league, markets) in enumerate(specs):
-        for book_index, book in enumerate(("mbet", "wwin", "sportplus")):
-            tuned = copy.deepcopy(markets)
-            for market_index, item in enumerate(tuned):
-                base = [odd["value"] for odd in item["odds"]]
-                item["odds"] = odds(
-                    [odd["label"] for odd in item["odds"]],
-                    adjusted(base, book_index + sport_index + market_index),
-                )
-            matches.append(
-                listing(
-                    book,
-                    home,
-                    away,
-                    league,
-                    tuned,
-                    sport=sport,
-                    event=f"multi-{sport}-{book_index}",
-                    betradar=f"br:parity:{sport}",
-                )
-            )
-    return scenario("multisport-settlements", "prematch", matches)
-
-
 def link_states() -> dict[str, Any]:
     declarations = {
         "mozzartbet": {
@@ -273,7 +212,7 @@ def false_merges() -> dict[str, Any]:
             )
         )
     # Sport is the outermost identity gate.
-    for index, (book, sport) in enumerate((("mbet", "football"), ("wwin", "basketball"))):
+    for index, (book, sport) in enumerate((("mbet", "football"), ("wwin", "other_sport"))):
         matches.append(
             listing(
                 book,
@@ -315,8 +254,7 @@ def false_merges() -> dict[str, Any]:
                 "Settlement Home",
                 "Settlement Away",
                 "Test League",
-                [market("moneyline_3way", ["1", "X", "2"], values, settlement=settlement)],
-                sport="ice_hockey",
+                [market("1x2", ["1", "X", "2"], values, settlement=settlement)],
                 event=f"settlement-{book}",
                 betradar="br:settlement",
                 kickoff="2030-01-01T18:15:00",
@@ -934,7 +872,6 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     payloads = [
         all_football(),
-        multisport(),
         link_states(),
         false_merges(),
         guards(),

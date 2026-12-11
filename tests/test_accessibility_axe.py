@@ -96,16 +96,17 @@ def test_main_landmarks_and_live_regions_exist():
 
 def test_every_tab_exposes_its_state_and_panel():
     tabs = 0
-    for tab in ("surebets", "review", "history", "bets", "evidence", "other"):
+    for tab in ("surebets", "review", "history", "bets", "evidence"):
         assert f'data-tab="{tab}"' in HTML
         tabs += 1
-    assert tabs == 6
-    # Six view tabs plus the one feed-mode tab (Upcoming) in the top bar; the
-    # Live tab was removed with live matches.
-    assert HTML.count('role="tab"') == 7
-    assert HTML.count("aria-selected=") >= 7
-    assert HTML.count("aria-controls=") >= 8
-    assert HTML.count('role="tabpanel"') == 6
+    assert tabs == 5
+    # Five view tabs plus the one feed-mode tab (Upcoming) in the top bar; the
+    # Live tab was removed with live matches and the Other sports tab with
+    # basketball and tennis (2026-12-11).
+    assert HTML.count('role="tab"') == 6
+    assert HTML.count("aria-selected=") >= 6
+    assert HTML.count("aria-controls=") >= 7
+    assert HTML.count('role="tabpanel"') == 5
 
 
 def test_the_feed_mode_tabs_control_their_panel_with_a_roving_tabindex():
@@ -193,7 +194,7 @@ def test_slip_options_expose_selection_and_the_placeholder_has_a_back_control():
 def test_accessibility_runner_covers_tabs_and_slip_and_has_an_allowlist():
     assert "axe" in SCRIPT.lower()
     assert "ALLOWLIST" in SCRIPT
-    for tab in ("surebets", "review", "history", "evidence", "other"):
+    for tab in ("surebets", "review", "history", "evidence"):
         assert tab in SCRIPT
     assert "slip" in SCRIPT
     assert "axe.run" in SCRIPT
@@ -219,7 +220,6 @@ def test_live_browser_audit_passes_for_every_tab_and_the_slip():
         "history",
         "bets",
         "evidence",
-        "other",
     ]
     assert report["slip"] is True
     assert report["issues"] == []

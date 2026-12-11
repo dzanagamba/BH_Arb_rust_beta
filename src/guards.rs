@@ -1050,8 +1050,6 @@ pub fn complete_market_spec(market_type: &str) -> Option<CompleteMarketSpec> {
         "over_under_4_5" => (&["Over 4.5", "Under 4.5"][..], 1),
         "over_under_5_5" => (&["Over 5.5", "Under 5.5"][..], 1),
         "first_half_1x2" => (&["1", "X", "2"][..], 1),
-        "moneyline" => (&["1", "2"][..], 1),
-        "moneyline_3way" => (&["1", "X", "2"][..], 1),
         _ => return None,
     };
     Some(CompleteMarketSpec { labels, winners })
@@ -2047,7 +2045,7 @@ mod tests {
             "id": "test",
             "home_team": "alpha",
             "away_team": "beta",
-            "market_type": "moneyline_3way",
+            "market_type": "1x2",
             "profit_percent": 1.0,
             "total_margin": 0.99,
             "found_at": FRESH,
@@ -2724,7 +2722,7 @@ mod tests {
                 book,
                 vec![Market {
                     settlement: settlement.to_owned(),
-                    ..market("moneyline_3way", values)
+                    ..market("1x2", values)
                 }],
             )
         };

@@ -7,6 +7,14 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **Football only (2026-12-11).** Basketball and tennis are removed end to
+  end: the scrapers no longer request or parse them, the moneyline /
+  three-way / handicap / total market families are gone from both engines,
+  and the dashboard's Other sports tab and sport filters are deleted. Only
+  football matches are scanned, grouped and priced, so scans are smaller
+  and the ~3 basketball surebets a typical scan used to show are gone.
+  A cache written before this change cannot be read back (its market types
+  no longer exist) and is discarded at startup rather than priced.
 - Code review fixes (2026-12-06):
   - **Fewer false surebets.** A price-source twin measured between one NSoft
     skin and another book used to split MDShop and Admiralbet into two

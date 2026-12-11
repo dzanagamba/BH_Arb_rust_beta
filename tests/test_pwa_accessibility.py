@@ -157,10 +157,10 @@ def _grid_markup() -> list[str]:
     ]
 
 
-def test_both_surebet_grids_are_focusable_listboxes():
+def test_the_surebet_grid_is_a_focusable_listbox():
     grids = _grid_markup()
 
-    assert len(grids) == 2, grids
+    assert len(grids) == 1, grids
     for line in grids:
         assert 'tabindex="0"' in line, line
         assert "aria-label=" in line, line

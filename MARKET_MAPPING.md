@@ -1,13 +1,11 @@
 # Football Market Mapping
 
 This is the canonical market audit for the eleven configured bookmakers in
-`config/settings.BOOKMAKERS`. The market registry maps nine of the seventeen
-`MarketType` values in `models/schemas.py`. Seven of the rest model the expanded
-multi-sport scanner and the measured extra football lines:
-`over_under_0_5`, `over_under_4_5`, `over_under_5_5`, `moneyline`,
-`moneyline_3way`, `handicap` and `total`. A non-football market is always scoped
-by the listing's `sport`, so `total` means points in basketball and games in
-tennis and the two can never be paired. First-half 1X2 (`first_half_1x2`) and
+`config/settings.BOOKMAKERS`. The market registry maps nine of the thirteen
+`MarketType` values in `models/schemas.py`; the other four are parsed directly
+by individual scrapers. Football is the only sport priced (basketball and
+tennis were removed 2026-12-11, with their moneyline, three-way, handicap and
+total market families). First-half 1X2 (`first_half_1x2`) and
 Asian handicap (`asian_handicap`) are parsed directly by individual scrapers and
 were proven on the 2026-11-03 real scan (1,875 and 1,368 rows, 0 price outliers
 across 4,374 comparisons). First- and second-half over/under (`first_half_ou`,

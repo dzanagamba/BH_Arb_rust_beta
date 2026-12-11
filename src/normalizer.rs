@@ -233,7 +233,7 @@ static RESERVE_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
         .expect("the reserve pattern is valid")
 });
 static WOMEN_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\b(Žene|Ženski|Ž|Women|Wom|Ladies|WTA)\b|(?:\bITF\s+W\d{1,3}\b)|(?:\bW\b)(?!\s*[A-Za-z])")
+    Regex::new(r"(?i)\b(Žene|Ženski|Ž|Women|Wom|Ladies)\b|(?:\bW\b)(?!\s*[A-Za-z])")
         .expect("the women pattern is valid")
 });
 static ESPORTS_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
@@ -1095,10 +1095,10 @@ mod tests {
         );
         for text in [
             "Evrokup Ž",
-            "Košarka EuroCup Women",
+            "EuroCup Women",
             "Alba Berlin Wom",
-            "ITF W50 Heraklion GRE",
-            "WTA 125 Cali",
+            "Super League Women",
+            "Žene Liga",
         ] {
             assert!(
                 normalizer

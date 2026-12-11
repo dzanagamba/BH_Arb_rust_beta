@@ -200,13 +200,13 @@ def test_settlement_and_period_keep_boards_apart():
         "mbet", "a-1", HOME, AWAY,
         [
             Market(
-                market_type=MarketType.MONEYLINE,
-                odds=_odds(("1", 1.90), ("2", 2.00)),
+                market_type=MarketType.MATCH_RESULT,
+                odds=_odds(("1", 1.90), ("X", 3.40), ("2", 2.00)),
                 settlement="full_time_incl_ot",
             ),
             Market(
-                market_type=MarketType.MONEYLINE,
-                odds=_odds(("1", 2.30), ("2", 1.70)),
+                market_type=MarketType.MATCH_RESULT,
+                odds=_odds(("1", 2.30), ("X", 3.40), ("2", 1.70)),
                 settlement="regulation",
             ),
         ],
@@ -215,13 +215,13 @@ def test_settlement_and_period_keep_boards_apart():
         "wwin", "b-1", AWAY, HOME,
         [
             Market(
-                market_type=MarketType.MONEYLINE,
-                odds=_odds(("1", 2.10), ("2", 1.95)),
+                market_type=MarketType.MATCH_RESULT,
+                odds=_odds(("1", 2.10), ("X", 3.40), ("2", 1.95)),
                 settlement="full_time_incl_ot",
             ),
             Market(
-                market_type=MarketType.MONEYLINE,
-                odds=_odds(("1", 2.25), ("2", 1.75)),
+                market_type=MarketType.MATCH_RESULT,
+                odds=_odds(("1", 2.25), ("X", 3.40), ("2", 1.75)),
                 settlement="regulation",
             ),
         ],
