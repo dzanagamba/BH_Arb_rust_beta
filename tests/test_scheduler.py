@@ -99,14 +99,18 @@ def test_a_busy_tick_is_dropped_once_another_scan_finished(monkeypatch):
     """A manual scan that finished meanwhile already refreshed the feed."""
     starts: list[str] = []
 
+    # The scheduler's own `scan_status` reference: another test may rebind
+    # `api.scan_status` to a new object, which the scheduler never sees.
+    status = scheduler.scan_status
+
     async def fake_sleep(_seconds: float) -> None:
-        api.scan_status.last_scan_time = datetime(2026, 12, 11, 12, 0)
+        status.last_scan_time = datetime(2026, 12, 11, 12, 0)
 
     async def fake_start(mode: str) -> bool:
         starts.append(mode)
         return False
 
-    monkeypatch.setattr(api.scan_status, "last_scan_time", None)
+    monkeypatch.setattr(status, "last_scan_time", None)
     monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
     monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
     assert asyncio.run(scheduler._claim_feed_for_tick("prematch", lambda: 10)) is False
