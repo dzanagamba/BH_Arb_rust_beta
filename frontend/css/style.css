@@ -533,6 +533,12 @@ body.feed-stale .row-profit b { color: var(--warn); }
 
 .results-grid { display: flex; flex-direction: column; gap: 8px; }
 
+/* D6: the header over the rows of one match that carries several surebets. */
+.sb-group-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding: 2px 4px 0; color: var(--muted); font-size: 12.5px; }
+.sb-group-teams { font-weight: 650; color: var(--text); }
+.sb-group-count { color: var(--accent); font-weight: 600; }
+.sb-group-shared { color: var(--warn); font-variant-numeric: tabular-nums; }
+
 .sb-row {
     position: relative;
     display: grid;

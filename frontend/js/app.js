@@ -56,6 +56,7 @@ let stakeRounding = '1';            // 'exact' | '1' | '5' — whole KM by defau
 let soundMuted = true;
 let audioContext = null;
 let autoRescanTimer = null;
+let desiredAutoRescanMinutes = 0;     // E5: the browser-tab choice, kept while the server schedule supersedes it
 let knownSurebetSignatures = new Set();
 // UX2-5: a new surebet at or above this profit chimes and notifies (prefs).
 let alertThreshold = 3;
@@ -594,9 +595,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (settingsDrawer) {
         settingsDrawer.addEventListener('keydown', event => trapDrawerFocus(event, settingsDrawer));
     }
-    // Health and review-queue refresh share one 30-second cadence.
+    // Health and the scan sync share one 30-second cadence; the review queue
+    // rides it only while its tab is open (F8).
     refreshDiagnostics();
     diagnosticsTimer = setInterval(refreshDiagnostics, 30000);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     // Ages on screen ("re-checked 12s ago") tick once a second.
     setInterval(tickAges, 1000);
 });
@@ -1122,15 +1125,49 @@ function clearAutoRescanTimer() {
     }
 }
 
+// E5: whether the server's own schedule is on, from the health payload's
+// `scheduler.prematch_minutes` (0 or missing = off). Pure, so the node test
+// drives it without a DOM.
+function serverScheduleOn(scheduler) {
+    return (Number(scheduler && scheduler.prematch_minutes) || 0) > 0;
+}
+
 function setAutoRescan(minutes) {
     const value = [0, 2, 5, 10].includes(Number(minutes)) ? Number(minutes) : 0;
     try { localStorage.setItem('autoRescanMinutes', String(value)); } catch (e) { /* ignore */ }
+    desiredAutoRescanMinutes = value;
+    // A fresh choice restarts the countdown at once; the health poll's
+    // re-apply below never resets a running one.
     clearAutoRescanTimer();
+    applyAutoRescanTimer();
+}
+
+// E5: one scheduler. While the server schedule is on, the browser-tab timer
+// does not run (every open tab scanning on its own is pure duplicate work);
+// the saved choice is kept and revives when the server schedule goes off.
+// Re-applied on every health read, so a schedule change in either settings
+// select takes effect without a reload.
+function applyAutoRescanTimer() {
     const countdownEl = document.getElementById('autorescan-countdown');
-    if (!value) {
+    if (!desiredAutoRescanMinutes) {
+        clearAutoRescanTimer();
         if (countdownEl) countdownEl.hidden = true;
         return;
     }
+    if (serverScheduleOn(healthSnapshot && healthSnapshot.scheduler)) {
+        clearAutoRescanTimer();
+        if (countdownEl) {
+            countdownEl.hidden = false;
+            countdownEl.textContent = serverScheduleText(healthSnapshot.scheduler);
+        }
+        return;
+    }
+    if (!autoRescanTimer) startAutoRescanTimer(desiredAutoRescanMinutes);
+}
+
+function startAutoRescanTimer(value) {
+    clearAutoRescanTimer();
+    const countdownEl = document.getElementById('autorescan-countdown');
     let remaining = value * 60;
     autoRescanTimer = setInterval(() => {
         remaining -= 1;
@@ -1836,6 +1873,102 @@ function renderScanTiming() {
     setText('kpi-mode-sub', scanTimingText(pricesValidSeconds(fresh, nowMs), Boolean(fresh?.stale), next, nowMs));
 }
 
+// D6: display-only grouping of the surebet list by match. The identity is the
+// payload's own `event_key` (N0-4: a Betradar id, or canonical teams + league
+// + kickoff minute); an old payload without one falls back to the served
+// teams + kickoff, and a surebet with neither never merges with anything.
+function surebetMatchKey(sb) {
+    if (!sb) return '';
+    const eventKey = String(sb.event_key || '').trim();
+    if (eventKey) return `event:${eventKey}`;
+    const kickoff = String(sb.kickoff || '').trim();
+    if (!kickoff || !sb.home_team || !sb.away_team) return `id:${String(sb.id || '')}`;
+    const norm = value => String(value || '').trim().toLowerCase();
+    return `teams:${norm(sb.sport || 'football')}|${norm(sb.home_team)}|${norm(sb.away_team)}|${kickoff}`;
+}
+
+// D6: cluster the already filtered+sorted rows by match. Stable by first
+// appearance: a group's slot is where its first row was in the active sort,
+// rows keep that sort inside the group, and every surebet appears exactly
+// once — grouping hides and reorders nothing beyond keeping a match's rows
+// together. Pure: the input list and its objects are not mutated.
+function groupSurebetsByMatch(surebets) {
+    const groups = [];
+    const byKey = new Map();
+    (Array.isArray(surebets) ? surebets : []).forEach((sb, index) => {
+        const key = surebetMatchKey(sb);
+        const lookup = key && !key.startsWith('id:') ? key : `none:${index}`;
+        let group = byKey.get(lookup);
+        if (!group) {
+            group = { key, items: [] };
+            byKey.set(lookup, group);
+            groups.push(group);
+        }
+        group.items.push(sb);
+    });
+    return groups;
+}
+
+// D6: one mispricing used by several surebets of the same match (the same
+// book, pick, line and price on both sides of a 1X2 / double-chance pair).
+// Scoped to the match: the same price on another match is a coincidence, not
+// the same leg. The market is deliberately not part of the key — sharing
+// across markets is the point. Pure, like groupSurebetsByMatch.
+function sharedLegIndex(surebets) {
+    const byLeg = new Map();
+    (Array.isArray(surebets) ? surebets : []).forEach((sb, index) => {
+        const matchKey = surebetMatchKey(sb);
+        const scope = matchKey && !matchKey.startsWith('id:') ? matchKey : `none:${index}`;
+        (sb.stakes || []).forEach(stake => {
+            const legKey = [scope, stake.bookmaker, stake.outcome_label,
+                stake.line || '', stake.settlement || '', stake.period || '', stake.odds].join('|');
+            let entry = byLeg.get(legKey);
+            if (!entry) {
+                entry = {
+                    key: legKey, matchKey, bookmaker: stake.bookmaker,
+                    outcome_label: stake.outcome_label, odds: stake.odds, ids: [],
+                };
+                byLeg.set(legKey, entry);
+            }
+            if (!entry.ids.includes(sb.id)) entry.ids.push(sb.id);
+        });
+    });
+    return [...byLeg.values()].filter(entry => entry.ids.length > 1);
+}
+
+// D6: the header above a match's rows: the match, how many surebets stand on
+// it, and each shared leg with the ways it can be used ("same leg SportPlus 2
+// @ 2.30: 1X2 5.21% or DC 4.05%"). Display only.
+function buildSurebetGroupHeader(group, sharedLegs) {
+    const first = group.items[0];
+    const header = document.createElement('div');
+    header.className = 'sb-group-header';
+    header.setAttribute('role', 'group');
+    const kickoff = parseKickoff(first.kickoff);
+    const when = kickoff ? formatKickoff(kickoff) : '';
+    const sharedHtml = (sharedLegs || [])
+        .filter(entry => entry.matchKey === group.key)
+        .map(entry => {
+            const ways = entry.ids
+                .map(id => group.items.find(item => item.id === id))
+                .filter(Boolean)
+                .map(sb => `${marketLabel(sb.market_type)} ${Number(sb.profit_percent).toFixed(2)}%`)
+                .join(` ${tr('or')} `);
+            const text = tr('same leg {book} {pick} @ {odds}: {ways}', {
+                book: escapeHtml(bookName(entry.bookmaker)),
+                pick: escapeHtml(entry.outcome_label),
+                odds: Number(entry.odds).toFixed(2),
+                ways: escapeHtml(ways),
+            });
+            return `<span class="sb-group-shared">${text}</span>`;
+        }).join('');
+    header.innerHTML = `<span class="sb-group-teams">${escapeHtml(formatTeamName(first.home_team))} – ${escapeHtml(formatTeamName(first.away_team))}</span>`
+        + (when ? `<span class="sb-group-when">${escapeHtml(when)}</span>` : '')
+        + `<span class="sb-group-count">${escapeHtml(tr('{count} surebets on this match', { count: group.items.length }))}</span>`
+        + sharedHtml;
+    return header;
+}
+
 function renderSurebets(surebets) {
     const grid = document.getElementById('results-grid');
     setText('surebets-count', surebets.length);
@@ -1861,7 +1994,13 @@ function renderSurebets(surebets) {
     document.getElementById('empty-state').hidden = true;
     document.getElementById('no-results').hidden = true;
 
-    surebets.forEach(sb => grid.appendChild(buildSurebetRow(sb)));
+    // D6: cluster by match under a header where a match has several surebets.
+    // Presentation only: every surebet is appended exactly once below.
+    const shared = sharedLegIndex(surebets);
+    groupSurebetsByMatch(surebets).forEach(group => {
+        if (group.items.length > 1) grid.appendChild(buildSurebetGroupHeader(group, shared));
+        group.items.forEach(sb => grid.appendChild(buildSurebetRow(sb)));
+    });
     const selectionVisible = selectedSurebetId && surebets.some(sb => sb.id === selectedSurebetId);
     if (!selectionVisible) {
         // The selected row was filtered out or replaced by a new scan. Close the
@@ -1964,6 +2103,18 @@ function legChangedHtml(leg) {
     const ms = parsed.getTime();
     const ago = `<span data-ago="${ms}">${formatAgo(parsed)}</span>`;
     return `<span class="leg-age leg-changed" title="${escapeHtml(parsed.toLocaleString())}">${trWithMarkup('price last changed {ago}', { ago })}</span>`;
+}
+
+// D5: warn when a leg's price stands far above the other books' de-vigged
+// consensus — the shape of a book error the book may void. Display only:
+// 1.5x the consensus fair odds is far beyond ordinary book-to-book spread
+// (a few percent on the same outcome) yet catches gross errors such as the
+// 4.10 against a ≈2.30 market that prompted this. A low price never warns.
+function legConsensusHtml(leg) {
+    const consensus = leg && Number(leg.consensus_odds) > 0 ? Number(leg.consensus_odds) : null;
+    const odds = leg && Number(leg.odds) > 0 ? Number(leg.odds) : null;
+    if (!consensus || !odds || odds < 1.5 * consensus) return '';
+    return ` <span class="leg-drift leg-drift-bad">${escapeHtml(tr('market ≈ {odds}: likely error', { odds: consensus.toFixed(2) }))}</span>`;
 }
 
 function reachSummary(sb) {
@@ -2408,8 +2559,8 @@ function currentStakes(sb, check) {
     return sb.stakes.map(stake => {
         const moved = drift[stake.outcome_label];
         if (moved && moved.changed && moved.new_odds != null && moved.new_bookmaker === stake.bookmaker) {
-            // The scan's "price last changed" belongs to the old price (B1).
-            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds, price_changed_at: null };
+            // The scan's "price last changed" (B1) and consensus (D5) belong to the old price.
+            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds, price_changed_at: null, consensus_odds: null };
         }
         return stake;
     });
@@ -2589,7 +2740,7 @@ function renderSlip() {
                 </div>
                 <div class="leg-bet">
                     <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type))}</span>${stakeNote}</div>
-                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now()) + legChangedHtml(leg)}</div>
+                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now()) + legChangedHtml(leg) + legConsensusHtml(leg)}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Stake'))}</span>
                         <button type="button" class="leg-v mono stake-copy" title="${escapeHtml(tr('Copy stake'))}" ${copyAttributes(stakeText, tr('Stake copied'))}>${stakeText} KM</button>
                     </div>
@@ -4530,8 +4681,25 @@ function capitalize(str) {
 }
 
 async function refreshDiagnostics() {
-    // The review queue rides the same cadence as the health poll.
-    await Promise.all([loadHealth(), loadCandidates(), syncWithServerScan()]);
+    // F8: no network work while the page is hidden (the tick is a no-op;
+    // becoming visible catches up at once, see handleVisibilityChange), and
+    // the review queue is read only while its tab is open -- switchTab loads
+    // it on arrival. Health and the scan sync ride every visible tick.
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const jobs = [loadHealth(), syncWithServerScan()];
+    if (activeTab === 'review') jobs.push(loadCandidates());
+    await Promise.all(jobs);
+}
+
+// F8: returning to the tab refreshes immediately instead of waiting out the
+// rest of the 30-second tick -- a scheduled scan's results and alerts land
+// as soon as the operator looks. After a server shutdown the stopped screen
+// stays put: the diagnostics interval is already cleared there.
+function handleVisibilityChange() {
+    if (document.hidden) return;
+    const stopped = document.getElementById('stopped-screen');
+    if (stopped && !stopped.hidden) return;
+    refreshDiagnostics();
 }
 
 /**
@@ -4925,6 +5093,10 @@ async function loadHealth() {
                 scheduleSelect.value = effective;
             }
         }
+        // E5: the effective server schedule decides whether this tab's own
+        // auto-rescan timer may run; re-applied here so either select's change
+        // takes effect on the next health read.
+        applyAutoRescanTimer();
         // M12-3: the alert channel's state, as text (the transport names are
         // server data), and the test button only when a transport exists.
         const alertsText = document.getElementById('alerts-status');

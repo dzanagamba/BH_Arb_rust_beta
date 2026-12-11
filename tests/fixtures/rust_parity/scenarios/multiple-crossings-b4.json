@@ -1,0 +1,90 @@
+{
+  "matches": [
+    {
+      "away_team": "Multi Away",
+      "betradar_id": "br:b4-multi",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "b4-multi-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Multi Home",
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            { "label": "1", "value": 3.0 },
+            { "label": "X", "value": 4.2 },
+            { "label": "2", "value": 2.2 }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            { "label": "Over 0.5", "value": 2.1 },
+            { "label": "Under 0.5", "value": 1.7 }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            { "label": "Over 1.5", "value": 2.1 },
+            { "label": "Under 1.5", "value": 1.7 }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/b4-multi-maxbet"
+    },
+    {
+      "away_team": "Multi Away",
+      "betradar_id": "br:b4-multi",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "b4-multi-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Multi Home",
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "double_chance",
+          "odds": [
+            { "label": "1X", "value": 1.4 },
+            { "label": "12", "value": 1.35 },
+            { "label": "X2", "value": 1.62 }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            { "label": "Over 0.5", "value": 1.7 },
+            { "label": "Under 0.5", "value": 2.1 }
+          ]
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            { "label": "Over 1.5", "value": 1.7 },
+            { "label": "Under 1.5", "value": 2.1 }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/b4-multi-wwin"
+    }
+  ],
+  "mode": "prematch",
+  "name": "multiple-crossings-b4",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "book": "mbet",
+ "label": "event_id",
+ "url": "https://api.mbet.ba/events_cached?live=false&offer_plan=true&fields=all&lang=ba&limit=100&offset=0&start=2026-12-11T11%3A36%3A25.000Z&end=2026-12-25T12%3A36%3A25.000Z&orderBy=startTimeAsc&markets=ofb&event_id=e%3Afb%3Aalm-ven%3A0001",
+ "status": 200,
+ "bytes": 5835127,
+ "event_id": "e:fb:alm-ven:0001",
+ "contains_id": false,
+ "contains_id_int": false,
+ "n_events": 100,
+ "first_ids": [
+  "e:fb:alj-dib:0005",
+  "e:fb:ala-alh:0044",
+  "e:fb:alb-alh:0013"
+ ],
+ "hit": false
+}

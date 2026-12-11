@@ -1,0 +1,72 @@
+{
+ "book": "wwin",
+ "event_id": "4801253",
+ "kickoff_cache": "2026-12-11T17:00:00",
+ "captured_at_utc": "2026-12-11 12:38:14.295154",
+ "bet_groups": [
+  "95,6",
+  "3,11",
+  "2,446",
+  "710"
+ ],
+ "n_events_per_group": {
+  "95,6": 136,
+  "3,11": 136,
+  "2,446": 136,
+  "710": 136
+ },
+ "found_in_groups": [
+  "95,6",
+  "3,11",
+  "2,446",
+  "710"
+ ],
+ "parsed_matches": 1,
+ "comparison": {
+  "same_market_types": true,
+  "fresh_types": [
+   "1x2",
+   "btts",
+   "double_chance",
+   "first_half_1x2",
+   "first_half_ou",
+   "over_under_2_5"
+  ],
+  "cache_types": [
+   "1x2",
+   "btts",
+   "double_chance",
+   "first_half_1x2",
+   "first_half_ou",
+   "over_under_2_5"
+  ],
+  "price_diffs_vs_cache": [
+   {
+    "market": "first_half_ou",
+    "fresh": {
+     "Over 2.5": 5.3,
+     "Under 2.5": 1.09
+    },
+    "cache1037": {
+     "Over 0.5": 1.34,
+     "Under 0.5": 2.76,
+     "Over 1.5": 2.5,
+     "Under 1.5": 1.41,
+     "Over 2.5": 5.3,
+     "Under 2.5": 1.09
+    }
+   }
+  ],
+  "identity": {
+   "home": "Mosta",
+   "away": "Gzira Utd",
+   "league": "Malta - Premier Division",
+   "kickoff": "2026-12-11 17:00:00",
+   "event_id": "4801253",
+   "cache_home": "Mosta",
+   "cache_away": "Gzira Utd",
+   "cache_league": "Malta - Premier Division",
+   "cache_kickoff": "2026-12-11T17:00:00"
+  }
+ }
+}

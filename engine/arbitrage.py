@@ -573,24 +573,28 @@ class ArbitrageEngine:
             for market_type in MarketType:
                 if enabled_markets is not None and market_type.value not in enabled_markets:
                     continue
+                # B4: a cross-market DC check and a line-market check serve
+                # EVERY crossing board (each DC partition / each line), not
+                # only the best one per group. Fixed markets serve at most one.
                 if market_type == MarketType.DOUBLE_CHANCE:
                     # Cross-market 1X2 + Double Chance arbitrage
-                    result = self._check_cross_market_dc(
+                    results = self._check_cross_market_dc(
                         group, min_profit, investment, metrics=metrics
                     )
                 elif market_type in LINE_MARKETS:
-                    result = self._check_line_market(
+                    results = self._check_line_market(
                         group, market_type, min_profit, investment, metrics=metrics
                     )
                 else:
                     required = REQUIRED_LABELS.get(market_type, [])
                     if not required:
                         continue  # Skip markets with no defined outcome set
-                    result = self._check_market(
+                    single = self._check_market(
                         group, market_type, min_profit, investment, metrics=metrics
                     )
+                    results = [single] if single is not None else []
 
-                if result:
+                for result in results:
                     result.listings = _collect_listings(group)
                     result.evidence = _evidence_summary(group)
                     result.event_key = event_identity(group)
@@ -739,15 +743,17 @@ class ArbitrageEngine:
         max_profit: float = MAX_SUREBET_PROFIT_PERCENT,
         *,
         metrics: ScanMetrics | None = None,
-    ) -> Surebet | None:
+    ) -> list[Surebet]:
         """
         Check a line-embedded market (FIRST_HALF_OU, ASIAN_HANDICAP) across all
         bookmakers in a match group. Outcome labels carry the line — "Over 1.5" /
         "Under 1.5" for first-half totals, "1 -0.5" / "2 +0.5" for Asian handicap.
 
         Labels are grouped into complementary lines; for each line the best
-        combination of DISTINCT bookmakers (one per side) is found, and the
-        best line wins. Requires the full complementary pair on a line.
+        combination of DISTINCT bookmakers (one per side) is found. Every line
+        that still crosses after the guards is served as its own surebet (B4);
+        lines are never paired across each other. Requires the full
+        complementary pair on a line.
         """
         # bookie -> label -> best odds
         typed = [
@@ -771,7 +777,7 @@ class ArbitrageEngine:
                         bookie_odds[bm][ov.label] = max(bookie_odds[bm].get(ov.label, 0.0), ov.value)
 
         if len(bookie_odds) < 2:
-            return None
+            return []
 
         # line key -> {label: best odds across bookies}
         lines: dict[str, dict[str, float]] = {}
@@ -783,9 +789,7 @@ class ArbitrageEngine:
                 bucket = lines.setdefault(line_key, {})
                 bucket[label] = max(bucket.get(label, 0.0), odd)
 
-        best_overall: (
-            tuple[float, dict[str, tuple[str, float]], list[str], int] | None
-        ) = None
+        results: list[Surebet] = []
         for line_key, bucket in lines.items():
             labels = self._line_labels(market_type, line_key)
             if any(lbl not in bucket for lbl in labels):
@@ -801,7 +805,8 @@ class ArbitrageEngine:
             best = self._best_combination(restricted, labels)
             if best is None:
                 continue
-            supporting = len({
+            # Complete sets at this line, counted per price source (M9-2).
+            supporting_books = len({
                 price_source(bookmaker)
                 for bookmaker, odds in restricted.items()
                 if all(label in odds for label in labels)
@@ -817,58 +822,52 @@ class ArbitrageEngine:
                 profit_percent=(1.0 / best[0] - 1.0) * 100.0,
                 odds_map=best[1],
             )
-            if best_overall is None or best[0] < best_overall[0]:
-                best_overall = (best[0], best[1], labels, supporting)
 
-        if best_overall is None:
-            return None
+            best_implied, best_odds_map = best
+            profit_percent = (1.0 / best_implied - 1.0) * 100.0
 
-        best_implied, best_odds_map, labels, supporting_books = best_overall
-        profit_percent = (1.0 / best_implied - 1.0) * 100.0
+            if _too_good_for_two_sources(profit_percent, best_odds_map, supporting_books):
+                logger.warning(
+                    "Rejected %.1f%% line-market edge supported by fewer than three "
+                    "price sources (stale-price guard) — %s vs %s",
+                    profit_percent,
+                    group.canonical_home,
+                    group.canonical_away,
+                )
+                continue
 
-        # Complete sets at this line, counted per price source (M9-2).
-        available_books = supporting_books
-        if _too_good_for_two_sources(profit_percent, best_odds_map, available_books):
-            logger.warning(
-                "Rejected %.1f%% line-market edge supported by fewer than three "
-                "price sources (stale-price guard) — %s vs %s",
-                profit_percent,
-                group.canonical_home,
-                group.canonical_away,
-            )
-            return None
+            if profit_percent < min_profit:
+                continue
+            if profit_percent > max_profit:
+                logger.warning(
+                    f"Rejected line-market surebet with {profit_percent:.1f}% profit "
+                    f"(likely data error) — {group.canonical_home} vs {group.canonical_away}"
+                )
+                continue
 
-        if profit_percent < min_profit:
-            return None
-        if profit_percent > max_profit:
-            logger.warning(
-                f"Rejected line-market surebet with {profit_percent:.1f}% profit "
-                f"(likely data error) — {group.canonical_home} vs {group.canonical_away}"
-            )
-            return None
+            stakes = self._calculate_stakes(best_odds_map, labels, investment, best_implied)
+            # M9-7: the line and its market type travel with the stake rows so the
+            # realized block can account for a push or a quarter-line half result.
+            for stake in stakes:
+                stake.market_type = market_type.value
+                stake.line = str(line_key)
 
-        stakes = self._calculate_stakes(best_odds_map, labels, investment, best_implied)
-        # M9-7: the line and its market type travel with the stake rows so the
-        # realized block can account for a push or a quarter-line half result.
-        for stake in stakes:
-            stake.market_type = market_type.value
-            stake.line = str(line_key)
-
-        return Surebet(
-            id="",  # set from the bet itself once event_key is known (M10-1)
-            sport=group.sport,
-            home_team=group.canonical_home,
-            away_team=group.canonical_away,
-            league=group.league,
-            kickoff=group.kickoff,
-            market_type=market_type,
-            profit_percent=round(profit_percent, 2),
-            total_margin=round(best_implied, 4),
-            raw_margin=best_implied,
-            realized=_rounding_block(stakes, investment),
-            stakes=stakes,
-            found_at=utcnow(),
-        )
+            results.append(Surebet(
+                id="",  # set from the bet itself once event_key is known (M10-1)
+                sport=group.sport,
+                home_team=group.canonical_home,
+                away_team=group.canonical_away,
+                league=group.league,
+                kickoff=group.kickoff,
+                market_type=market_type,
+                profit_percent=round(profit_percent, 2),
+                total_margin=round(best_implied, 4),
+                raw_margin=best_implied,
+                realized=_rounding_block(stakes, investment),
+                stakes=stakes,
+                found_at=utcnow(),
+            ))
+        return results
 
     @staticmethod
     def _line_key(market_type: MarketType, label: str) -> str | None:
@@ -953,12 +952,14 @@ class ArbitrageEngine:
         investment: float,
         *,
         metrics: ScanMetrics | None = None,
-    ) -> Surebet | None:
+    ) -> list[Surebet]:
         """
         Cross-market Double Chance arbitrage: combine a 1X2 outcome with the
         complementary Double Chance outcome across DISTINCT bookmakers, e.g.
         bookie A on "1" (home win) + bookie B on "X2" (draw or away win).
         The three probability-space partitions are: (1, X2), (2, 1X), (X, 12).
+        Every partition that still crosses after the guards is served as its
+        own surebet (B4).
         """
         # Merge 1X2 and DC odds per bookmaker, at one settlement: a regulation
         # "1" never pairs with an overtime "X2" (M10-18).
@@ -977,32 +978,6 @@ class ArbitrageEngine:
                     merged.setdefault(bm, {}).setdefault(odds_val.label, 0.0)
                     merged[bm][odds_val.label] = max(merged[bm][odds_val.label], odds_val.value)
 
-        best_overall: tuple[float, dict[str, tuple[str, float]], str] | None = None
-
-        for label, pair in DC_CROSS_PAIRS.items():
-            best = self._best_combination(merged, pair)
-            if best is None:
-                continue
-            _record_board(
-                metrics,
-                group,
-                MarketType.DOUBLE_CHANCE,
-                line=label,
-                period="full_time",
-                settlement=settlement,
-                margin=best[0],
-                profit_percent=(1.0 / best[0] - 1.0) * 100.0,
-                odds_map=best[1],
-            )
-            if best_overall is None or best[0] < best_overall[0]:
-                best_overall = (best[0], best[1], label)
-
-        if best_overall is None:
-            return None
-
-        best_implied, best_odds_map, label = best_overall
-        profit_percent = (1.0 / best_implied - 1.0) * 100.0
-
         # Independent price sources, not books: two skins of one feed are one
         # source (M9-2). F6: a source supports the edge only with its own
         # complete set at this settlement, a whole 1X2 ("1", "X", "2") or a
@@ -1019,42 +994,64 @@ class ArbitrageEngine:
                 )
             }
         )
-        if _too_good_for_two_sources(profit_percent, best_odds_map, available_books):
-            logger.warning(
-                "Rejected %.1f%% cross-market edge supported by fewer than three "
-                "price sources (stale-price guard) — %s vs %s",
-                profit_percent,
-                group.canonical_home,
-                group.canonical_away,
+
+        results: list[Surebet] = []
+        for label, pair in DC_CROSS_PAIRS.items():
+            best = self._best_combination(merged, pair)
+            if best is None:
+                continue
+            _record_board(
+                metrics,
+                group,
+                MarketType.DOUBLE_CHANCE,
+                line=label,
+                period="full_time",
+                settlement=settlement,
+                margin=best[0],
+                profit_percent=(1.0 / best[0] - 1.0) * 100.0,
+                odds_map=best[1],
             )
-            return None
 
-        if profit_percent < min_profit:
-            return None
-        if profit_percent > MAX_SUREBET_PROFIT_PERCENT:
-            logger.warning(
-                f"Rejected cross-market surebet with {profit_percent:.1f}% profit "
-                f"(likely data error) — {group.canonical_home} vs {group.canonical_away}"
-            )
-            return None
+            best_implied, best_odds_map = best
+            profit_percent = (1.0 / best_implied - 1.0) * 100.0
 
-        stakes = self._calculate_stakes(best_odds_map, DC_CROSS_PAIRS[label], investment, best_implied)
+            if _too_good_for_two_sources(profit_percent, best_odds_map, available_books):
+                logger.warning(
+                    "Rejected %.1f%% cross-market edge supported by fewer than three "
+                    "price sources (stale-price guard) — %s vs %s",
+                    profit_percent,
+                    group.canonical_home,
+                    group.canonical_away,
+                )
+                continue
 
-        return Surebet(
-            id="",  # set from the bet itself once event_key is known (M10-1)
-            sport=group.sport,
-            home_team=group.canonical_home,
-            away_team=group.canonical_away,
-            league=group.league,
-            kickoff=group.kickoff,
-            market_type=MarketType.DOUBLE_CHANCE,
-            profit_percent=round(profit_percent, 2),
-            total_margin=round(best_implied, 4),
-            raw_margin=best_implied,
-            realized=_rounding_block(stakes, investment),
-            stakes=stakes,
-            found_at=utcnow(),
-        )
+            if profit_percent < min_profit:
+                continue
+            if profit_percent > MAX_SUREBET_PROFIT_PERCENT:
+                logger.warning(
+                    f"Rejected cross-market surebet with {profit_percent:.1f}% profit "
+                    f"(likely data error) — {group.canonical_home} vs {group.canonical_away}"
+                )
+                continue
+
+            stakes = self._calculate_stakes(best_odds_map, pair, investment, best_implied)
+
+            results.append(Surebet(
+                id="",  # set from the bet itself once event_key is known (M10-1)
+                sport=group.sport,
+                home_team=group.canonical_home,
+                away_team=group.canonical_away,
+                league=group.league,
+                kickoff=group.kickoff,
+                market_type=MarketType.DOUBLE_CHANCE,
+                profit_percent=round(profit_percent, 2),
+                total_margin=round(best_implied, 4),
+                raw_margin=best_implied,
+                realized=_rounding_block(stakes, investment),
+                stakes=stakes,
+                found_at=utcnow(),
+            ))
+        return results
 
     def evaluate_market(
         self,
@@ -1108,12 +1105,14 @@ class ArbitrageEngine:
                 return None
             best_implied, best_odds_map = pinned_best
         elif market_type in LINE_MARKETS:
-            line_result = self._check_line_market(
+            line_results = self._check_line_market(
                 group, market_type, min_profit=-100.0, investment=DEFAULT_INVESTMENT,
                 max_profit=float("inf"),
             )
-            if line_result is None:
+            if not line_results:
                 return None
+            # Unpinned verify answers for the best board (lowest implied).
+            line_result = min(line_results, key=lambda s: s.raw_margin)
             best_odds_map = {s.outcome_label: (s.bookmaker, s.odds) for s in line_result.stakes}
             best_implied = sum(1.0 / odd for _book, odd in best_odds_map.values())
         elif market_type == MarketType.DOUBLE_CHANCE:

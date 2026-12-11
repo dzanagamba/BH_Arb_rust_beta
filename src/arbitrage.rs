@@ -299,7 +299,9 @@ impl ArbitrageEngine {
                 {
                     continue;
                 }
-                let candidate = match spec.family.as_str() {
+                // B4: cross-partition and line markets serve EVERY crossing
+                // board; fixed markets serve at most one.
+                let mut candidates = match spec.family.as_str() {
                     "cross_partition" => self.check_cross_market(
                         group,
                         market_type,
@@ -314,16 +316,20 @@ impl ArbitrageEngine {
                         context,
                         Some(&mut result.metrics),
                     ),
-                    "fixed" | "total" if !spec.labels.is_empty() => self.check_fixed_market(
-                        group,
-                        market_type,
-                        settings,
-                        context,
-                        Some(&mut result.metrics),
-                    ),
-                    _ => None,
+                    "fixed" | "total" if !spec.labels.is_empty() => self
+                        .check_fixed_market(
+                            group,
+                            market_type,
+                            settings,
+                            context,
+                            Some(&mut result.metrics),
+                        )
+                        .into_iter()
+                        .collect(),
+                    _ => Vec::new(),
                 };
-                if let Some(mut surebet) = candidate {
+                for surebet in candidates.drain(..) {
+                    let mut surebet = surebet;
                     finalize_surebet(&mut surebet, group, settings, context);
                     result.surebets.push(surebet);
                 }
@@ -440,14 +446,18 @@ impl ArbitrageEngine {
                     enabled_markets: None,
                     mode: "prematch".to_owned(),
                 };
-                let surebet = self.check_line_market_with_cap(
-                    group,
-                    market_type,
-                    &settings,
-                    context,
-                    f64::INFINITY,
-                    None,
-                )?;
+                // Unpinned verify answers for the best board (lowest implied).
+                let surebet = self
+                    .check_line_market_with_cap(
+                        group,
+                        market_type,
+                        &settings,
+                        context,
+                        f64::INFINITY,
+                        None,
+                    )
+                    .into_iter()
+                    .min_by(|left, right| left.raw_margin.total_cmp(&right.raw_margin))?;
                 let odds: IndexMap<String, (String, f64)> = surebet
                     .stakes
                     .iter()
@@ -565,7 +575,7 @@ impl ArbitrageEngine {
         settings: &PricingSettings,
         context: &PricingContext<'_>,
         metrics: Option<&mut ScanMetrics>,
-    ) -> Option<Surebet> {
+    ) -> Vec<Surebet> {
         self.check_line_market_with_cap(
             group,
             market_type,
@@ -584,7 +594,7 @@ impl ArbitrageEngine {
         context: &PricingContext<'_>,
         max_profit: f64,
         mut metrics: Option<&mut ScanMetrics>,
-    ) -> Option<Surebet> {
+    ) -> Vec<Surebet> {
         let capabilities = context.capabilities;
         let typed = typed_markets(group, market_type, capabilities);
         let (settlement, period) = dominant_identity(&typed);
@@ -597,7 +607,7 @@ impl ArbitrageEngine {
             capabilities,
         );
         if odds.len() < 2 {
-            return None;
+            return Vec::new();
         }
 
         let mut lines: IndexMap<String, IndexMap<String, f64>> = IndexMap::new();
@@ -614,9 +624,14 @@ impl ArbitrageEngine {
             }
         }
 
-        let mut best_overall: Option<(BestCombination, Vec<String>, String, usize)> = None;
+        // B4: every line that crosses after the guards is served (Python oracle:
+        // `_check_line_market` returns one surebet per crossing line).
+        let mut results = Vec::new();
         for (line, bucket) in lines {
-            let labels = line_labels_with_capabilities(market_type, &line, capabilities)?;
+            let Some(labels) = line_labels_with_capabilities(market_type, &line, capabilities)
+            else {
+                continue;
+            };
             if labels.iter().any(|label| !bucket.contains_key(label)) {
                 continue;
             }
@@ -649,36 +664,28 @@ impl ArbitrageEngine {
                 profit,
                 &best,
             );
-            if best_overall
-                .as_ref()
-                .is_none_or(|(current, _, _, _)| best.total_implied < current.total_implied)
+            if too_good_for_two_sources(profit, &best, supporting, context)
+                || profit < settings.min_profit_percent
+                || profit > max_profit
             {
-                best_overall = Some((best, labels, line, supporting));
+                continue;
             }
+            let mut surebet = make_surebet(
+                group,
+                market_type,
+                &labels,
+                &best,
+                settings.investment,
+                context,
+                Some(&line),
+            );
+            for stake in &mut surebet.stakes {
+                stake.settlement = settlement.clone();
+                stake.period = period.clone();
+            }
+            results.push(surebet);
         }
-
-        let (best, labels, line, supporting) = best_overall?;
-        let profit = profit_percent(best.total_implied);
-        if too_good_for_two_sources(profit, &best, supporting, context)
-            || profit < settings.min_profit_percent
-            || profit > max_profit
-        {
-            return None;
-        }
-        let mut surebet = make_surebet(
-            group,
-            market_type,
-            &labels,
-            &best,
-            settings.investment,
-            context,
-            Some(&line),
-        );
-        for stake in &mut surebet.stakes {
-            stake.settlement = settlement.clone();
-            stake.period = period.clone();
-        }
-        Some(surebet)
+        results
     }
 
     fn check_cross_market(
@@ -688,12 +695,14 @@ impl ArbitrageEngine {
         settings: &PricingSettings,
         context: &PricingContext<'_>,
         mut metrics: Option<&mut ScanMetrics>,
-    ) -> Option<Surebet> {
+    ) -> Vec<Surebet> {
         let capabilities = context.capabilities;
         let sport = capabilities
             .normalize_sport(&group.sport)
             .unwrap_or(group.sport.as_str());
-        let source_types = cross_source_types(market_type, sport, capabilities)?;
+        let Some(source_types) = cross_source_types(market_type, sport, capabilities) else {
+            return Vec::new();
+        };
         let typed: Vec<(&str, &Market)> = group
             .matches
             .iter()
@@ -717,7 +726,9 @@ impl ArbitrageEngine {
             None,
             capabilities,
         );
-        let pairs = cross_partition_pairs(market_type, sport, capabilities)?;
+        let Some(pairs) = cross_partition_pairs(market_type, sport, capabilities) else {
+            return Vec::new();
+        };
         // F6: the complete sets a source must quote to count toward the
         // two-source cap: every single outcome (the whole 1X2) or every
         // complement (the whole Double Chance).
@@ -728,7 +739,21 @@ impl ArbitrageEngine {
                 .filter_map(|(_, pair)| pair.get(1).cloned())
                 .collect(),
         ];
-        let mut best_overall: Option<(BestCombination, Vec<String>, String)> = None;
+        // F6: a source supports the edge only with its own complete 1X2 or
+        // Double Chance set at this settlement, as the fixed markets count
+        // complete sets. Mirrors `ArbitrageEngine._check_cross_market_dc`.
+        let supporting = merged
+            .iter()
+            .filter(|(_, book)| {
+                complete_sets
+                    .iter()
+                    .any(|set| !set.is_empty() && set.iter().all(|label| book.contains_key(label)))
+            })
+            .map(|(bookmaker, _)| context.price_source(bookmaker))
+            .collect::<BTreeSet<_>>()
+            .len();
+        // B4: every partition that crosses after the guards is served.
+        let mut results = Vec::new();
         for (single, pair) in pairs {
             let Some(best) = best_combination(&merged, &pair, context) else {
                 continue;
@@ -745,48 +770,28 @@ impl ArbitrageEngine {
                 profit,
                 &best,
             );
-            if best_overall
-                .as_ref()
-                .is_none_or(|(current, _, _)| best.total_implied < current.total_implied)
+            if too_good_for_two_sources(profit, &best, supporting, context)
+                || profit < settings.min_profit_percent
+                || profit > capabilities.thresholds.max_surebet_profit_percent
             {
-                best_overall = Some((best, pair, single));
+                continue;
             }
+            let mut surebet = make_surebet(
+                group,
+                market_type,
+                &pair,
+                &best,
+                settings.investment,
+                context,
+                None,
+            );
+            for stake in &mut surebet.stakes {
+                stake.settlement = settlement.clone();
+                stake.period = period.clone();
+            }
+            results.push(surebet);
         }
-        let (best, labels, _) = best_overall?;
-        let profit = profit_percent(best.total_implied);
-        // F6: a source supports the edge only with its own complete 1X2 or
-        // Double Chance set at this settlement, as the fixed markets count
-        // complete sets. Mirrors `ArbitrageEngine._check_cross_market_dc`.
-        let supporting = merged
-            .iter()
-            .filter(|(_, book)| {
-                complete_sets
-                    .iter()
-                    .any(|set| !set.is_empty() && set.iter().all(|label| book.contains_key(label)))
-            })
-            .map(|(bookmaker, _)| context.price_source(bookmaker))
-            .collect::<BTreeSet<_>>()
-            .len();
-        if too_good_for_two_sources(profit, &best, supporting, context)
-            || profit < settings.min_profit_percent
-            || profit > capabilities.thresholds.max_surebet_profit_percent
-        {
-            return None;
-        }
-        let mut surebet = make_surebet(
-            group,
-            market_type,
-            &labels,
-            &best,
-            settings.investment,
-            context,
-            None,
-        );
-        for stake in &mut surebet.stakes {
-            stake.settlement = settlement.clone();
-            stake.period = period.clone();
-        }
-        Some(surebet)
+        results
     }
 }
 
@@ -1527,6 +1532,7 @@ pub fn calculate_stakes(
                 fetched_at: None,
                 source_updated_at: None,
                 price_changed_at: None,
+                consensus_odds: None,
                 destination: None,
                 event_id: String::new(),
             }
@@ -2991,9 +2997,12 @@ mod tests {
         );
         let total = group(vec![line_a, line_b]);
         let result = ArbitrageEngine.find_surebets(&[total], &settings("asian_handicap"), &context);
-        assert_eq!(result.surebets.len(), 1);
+        // B4: both tied lines cross and both are served, in first-seen order.
+        assert_eq!(result.surebets.len(), 2);
         assert_eq!(result.metrics.boards.len(), 2);
         assert_eq!(result.surebets[0].stakes[0].line, "-2.5");
+        assert_eq!(result.surebets[1].stakes[0].line, "-3.5");
+        assert_ne!(result.surebets[0].id, result.surebets[1].id);
     }
 
     #[test]

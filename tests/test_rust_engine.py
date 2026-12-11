@@ -53,19 +53,20 @@ def test_run_scan_can_publish_rust_output_through_the_existing_api(monkeypatch):
 
     assert len(api.cached_matches) == len(matches)
     assert len(api.cached_match_groups_report) == 1
-    assert len(api.cached_surebets) == 1
+    # B4: both crossing double-chance partitions are served, not only the best.
+    assert len(api.cached_surebets) == 2
     assert api.scan_status.total_matches == len(matches)
-    assert api.scan_status.surebets_found == 1
+    assert api.scan_status.surebets_found == 2
     assert api.scan_status.stage_seconds["rust"] >= 0.0
     assert not api.pending_candidates
 
     results = asyncio.run(api.get_results("prematch"))
     assert results["total_matches"] == len(matches)
     assert results["match_groups"] == 1
-    assert results["surebets_count"] == 1
+    assert results["surebets_count"] == 2
     assert results["group_statuses"] == {"verified": 1}
     assert results["surebets"][0]["market_type"] == "double_chance"
-    assert results["opportunity_metrics"]["actionable"] == 1
+    assert results["opportunity_metrics"]["actionable"] == 2
 
 
 def test_binary_selection_honours_the_environment(monkeypatch):

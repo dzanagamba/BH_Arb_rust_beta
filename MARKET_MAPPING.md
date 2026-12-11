@@ -48,7 +48,7 @@ Verify without writing: `python scripts/generate_market_mapping_doc.py --check`
 Source of truth: `config/bookmaker_markets.json`, loaded by
 `engine/market_registry.py`. Values below are resolved through the loader,
 so registry defaults (outcome labels, min legs, settlement) are included.
-Covers 11 bookmakers and 85 book/mode/market rows.
+Covers 11 bookmakers and 91 book/mode/market rows.
 
 Scope: these are the IDs the **registry declares**. It is the authority on
 the declared mapping, not on parser dispatch — a book's parser may read a
@@ -70,6 +70,7 @@ bottom of this file say so.
 | `mdshop` | prematch | Over/Under 0.5 (`over_under_0_5`) | `137`, `138` | Over 0.5, Under 0.5 | 2 | 0.5 | full_time |
 | `mdshop` | prematch | Over/Under 4.5 (`over_under_4_5`) | `137`, `138` | Over 4.5, Under 4.5 | 2 | 4.5 | full_time |
 | `mdshop` | prematch | Over/Under 5.5 (`over_under_5_5`) | `137`, `138` | Over 5.5, Under 5.5 | 2 | 5.5 | full_time |
+| `mdshop` | prematch | Asian Handicap (`asian_handicap`) | `154` | 1 0, 2 0 | 2 | 0 | full_time |
 | `admiralbet` | prematch | Full-time 1X2 (`1x2`) | `1639` | 1, 2, X | 3 | — | full_time |
 | `admiralbet` | prematch | Double Chance (`double_chance`) | `152` | 12, 1X, X2 | 2 | — | full_time |
 | `admiralbet` | prematch | BTTS (`btts`) | `151` | GG, NG | 2 | — | full_time |
@@ -79,6 +80,7 @@ bottom of this file say so.
 | `admiralbet` | prematch | Over/Under 0.5 (`over_under_0_5`) | `137`, `138` | Over 0.5, Under 0.5 | 2 | 0.5 | full_time |
 | `admiralbet` | prematch | Over/Under 4.5 (`over_under_4_5`) | `137`, `138` | Over 4.5, Under 4.5 | 2 | 4.5 | full_time |
 | `admiralbet` | prematch | Over/Under 5.5 (`over_under_5_5`) | `137`, `138` | Over 5.5, Under 5.5 | 2 | 5.5 | full_time |
+| `admiralbet` | prematch | Asian Handicap (`asian_handicap`) | `154` | 1 0, 2 0 | 2 | 0 | full_time |
 | `wwin` | prematch | Full-time 1X2 (`1x2`) | `95` | 1, 2, X | 3 | — | full_time |
 | `wwin` | prematch | Double Chance (`double_chance`) | `6` | 12, 1X, X2 | 2 | — | full_time |
 | `wwin` | prematch | BTTS (`btts`) | `3` | GG, NG | 2 | — | full_time |
@@ -88,6 +90,7 @@ bottom of this file say so.
 | `wwin` | prematch | Over/Under 0.5 (`over_under_0_5`) | `11` | Over 0.5, Under 0.5 | 2 | 0.5 | full_time |
 | `wwin` | prematch | Over/Under 4.5 (`over_under_4_5`) | `11` | Over 4.5, Under 4.5 | 2 | 4.5 | full_time |
 | `wwin` | prematch | Over/Under 5.5 (`over_under_5_5`) | `11` | Over 5.5, Under 5.5 | 2 | 5.5 | full_time |
+| `wwin` | prematch | Asian Handicap (`asian_handicap`) | `7` | 1 0, 2 0 | 2 | 0 | full_time |
 | `premier_kladionica` | prematch | Full-time 1X2 (`1x2`) | `UTAKMICA_1X2` | 1, 2, X | 3 | — | full_time |
 | `premier_kladionica` | prematch | Double Chance (`double_chance`) | `UTAKMICA_DC` | 12, 1X, X2 | 2 | — | full_time |
 | `premier_kladionica` | prematch | BTTS (`btts`) | `OBA_DAJU_GOL` | GG, NG | 2 | — | full_time |
@@ -97,6 +100,7 @@ bottom of this file say so.
 | `premier_kladionica` | prematch | Over/Under 0.5 (`over_under_0_5`) | `ZBROJ_GOLOVA` | Over 0.5, Under 0.5 | 2 | 0.5 | full_time |
 | `premier_kladionica` | prematch | Over/Under 4.5 (`over_under_4_5`) | `ZBROJ_GOLOVA` | Over 4.5, Under 4.5 | 2 | 4.5 | full_time |
 | `premier_kladionica` | prematch | Over/Under 5.5 (`over_under_5_5`) | `ZBROJ_GOLOVA` | Over 5.5, Under 5.5 | 2 | 5.5 | full_time |
+| `premier_kladionica` | prematch | Asian Handicap (`asian_handicap`) | `KLAĐENJE_NA_POBJEDU` | 1 0, 2 0 | 2 | 0 | full_time |
 | `mbet` | prematch | Full-time 1X2 (`1x2`) | `ofb:fs` | 1, 2, X | 3 | — | full_time |
 | `mbet` | prematch | Double Chance (`double_chance`) | `ofb:dc` | 12, 1X, X2 | 2 | — | full_time |
 | `mbet` | prematch | BTTS (`btts`) | `ofb:gg` | GG, NG | 2 | — | full_time |
@@ -105,12 +109,14 @@ bottom of this file say so.
 | `mbet` | prematch | Over/Under 3.5 (`over_under_3_5`) | `ofb:tg` | Over 3.5, Under 3.5 | 2 | 3.5 | full_time |
 | `mbet` | prematch | Over/Under 4.5 (`over_under_4_5`) | `ofb:tg` | Over 4.5, Under 4.5 | 2 | 4.5 | full_time |
 | `mbet` | prematch | Over/Under 5.5 (`over_under_5_5`) | `ofb:tg` | Over 5.5, Under 5.5 | 2 | 5.5 | full_time |
+| `mbet` | prematch | Asian Handicap (`asian_handicap`) | `ofb:dnb` | 1 0, 2 0 | 2 | 0 | full_time |
 | `sportplus` | prematch | Full-time 1X2 (`1x2`) | `1` | 1, 2, X | 3 | — | full_time |
 | `sportplus` | prematch | Double Chance (`double_chance`) | `1` | 12, 1X, X2 | 2 | — | full_time |
 | `sportplus` | prematch | BTTS (`btts`) | `6` | GG, NG | 2 | — | full_time |
 | `sportplus` | prematch | Over/Under 1.5 (`over_under_1_5`) | `800`, `802` | Over 1.5, Under 1.5 | 2 | 1.5 | full_time |
 | `sportplus` | prematch | Over/Under 2.5 (`over_under_2_5`) | `768`, `800`, `802` | Over 2.5, Under 2.5 | 2 | 2.5 | full_time |
 | `sportplus` | prematch | Over/Under 3.5 (`over_under_3_5`) | `800`, `802` | Over 3.5, Under 3.5 | 2 | 3.5 | full_time |
+| `sportplus` | prematch | Asian Handicap (`asian_handicap`) | `25` | 1 0, 2 0 | 2 | 0 | full_time |
 | `betole` | prematch | Full-time 1X2 (`1x2`) | `1`, `2`, `3`, `135` | 1, 2, X | 3 | — | full_time |
 | `betole` | prematch | Double Chance (`double_chance`) | `2`, `7`, `8`, `9`, `152` | 12, 1X, X2 | 2 | — | full_time |
 | `betole` | prematch | BTTS (`btts`) | `130`, `151`, `272`, `273` | GG, NG | 2 | — | full_time |
@@ -160,15 +166,15 @@ A name pattern applies to any source ID that matches it.
 
 | Bookmaker | Excluded IDs / name patterns |
 | --- | --- |
-| `admiralbet` | `1`, `6`, `9`, `10`, `11`, `12`, `14`, `16`, `17`, `18`, `24`, `27`, `28`, `30`, `33`, `35`, `37`, `38`, `39`, `41`, `42`, `43`, `44`, `54`, `56`, `57`, `59`, `60`, `136`, `140`, `143`, `144`, `148`, `149`, `153`, `154`, `161`, `162`, `166`, `174`, `261`, `303`, `304`, `418`, `419`, `437`, `534`, `688`, `689`, `973`, `974`, `975`, `976`, `977`, `978`, `995`, `1064`, `1065`, `1066`, `1067`, `1112`, `1236`, `1237`, `1238`, `1239`, `1240`, `1241`, `1242`, `1243`, `1244`, `1245`, `1246`, `1247`, `1248`, `1249`, `1250`, `1251`, `1252`, `1685`, `1686`, `1687`, `1688`, `1690`, `1691` |
+| `admiralbet` | `1`, `6`, `9`, `10`, `11`, `12`, `14`, `16`, `17`, `18`, `24`, `27`, `28`, `30`, `33`, `35`, `37`, `38`, `39`, `41`, `42`, `43`, `44`, `54`, `56`, `57`, `59`, `60`, `136`, `140`, `143`, `144`, `148`, `149`, `153`, `161`, `162`, `166`, `174`, `261`, `303`, `304`, `418`, `419`, `437`, `534`, `688`, `689`, `973`, `974`, `975`, `976`, `977`, `978`, `995`, `1064`, `1065`, `1066`, `1067`, `1112`, `1236`, `1237`, `1238`, `1239`, `1240`, `1241`, `1242`, `1243`, `1244`, `1245`, `1246`, `1247`, `1248`, `1249`, `1250`, `1251`, `1252`, `1685`, `1686`, `1687`, `1688`, `1690`, `1691` |
 | `betole` | `284`, `285`, `286`, `295`, `296`, `316`, `317`, `335`, `336`, `363`, `364`, `615`, `50244`, `50310`, `50311`, `50685`, `51568`, `53171`, `55173`, `55182`, `55352`, `55353` |
 | `formula` | `407`, `413`, `428`, `431`, `434`, `479`, `488`, `899`, `4737`, `5366`, `5369` |
-| `mbet` | `lfb:3waagn`, `lfb:atg`, `lfb:atgi1sth`, `lfb:bhats`, `lfb:bhhts`, `lfb:btts1hny`, `lfb:cs`, `lfb:dc1sth`, `lfb:dc2ndh`, `lfb:dcag`, `lfb:dnb`, `lfb:dnb1sth`, `lfb:dnb2ndh`, `lfb:eg`, `lfb:eg1sth`, `lfb:eo`, `lfb:gg3ny`, `lfb:h`, `lfb:hf`, `lfb:htg`, `lfb:htgi1sth`, `lfb:hwmg1ste2nd`, `lfb:ng`, `lfb:tco`, `lfb:tg1sth`, `lfb:tg2ndh`, `lfb:tw1sth`, `lfb:tw2ndh`, `lfb:wag`, `ofb:1hfg`, `ofb:2hfg`, `ofb:acar`, `ofb:asom`, `ofb:asot`, `ofb:atc`, `ofb:atfo`, `ofb:atg`, `ofb:atgc`, `ofb:aweh`, `ofb:btrc`, `ofb:btrc2`, `ofb:car1`, `ofb:cgg`, `ofb:coh`, `ofb:cor`, `ofb:corfh`, `ofb:cr`, `ofb:crfh`, `ofb:ctg`, `ofb:dcg`, `ofb:dchtft2`, `ofb:dchtft3`, `ofb:dchtft32`, `ofb:dnb`, `ofb:dnbfh`, `ofb:dnbsh`, `ofb:dw`, `ofb:etc`, `ofb:etcfh`, `ofb:fgm`, `ofb:fgs`, `ofb:fhatg`, `ofb:fhcar`, `ofb:fhg`, `ofb:fhhtg`, `ofb:fhoff`, `ofb:fi`, `ofb:frcor`, `ofb:fsg`, `ofb:fsgg`, `ofb:fts`, `ofb:gg2+`, `ofb:ggg`, `ofb:ggi`, `ofb:ggii`, `ofb:hcar`, `ofb:hsom`, `ofb:hsot`, `ofb:htc`, `ofb:htdc`, `ofb:htfo`, `ofb:htft`, `ofb:htftg`, `ofb:htfthcg`, `ofb:htg`, `ofb:htgc`, `ofb:hthc`, `ofb:hweh`, `ofb:hwmg`, `ofb:lts`, `ofb:mbc1`, `ofb:oe`, `ofb:or`, `ofb:owg`, `ofb:paaw`, `ofb:paho`, `ofb:pn`, `ofb:rc`, `ofb:sh`, `ofb:shatg`, `ofb:shdc`, `ofb:shg`, `ofb:shhtg`, `ofb:som`, `ofb:sot`, `ofb:sott`, `ofb:sw`, `ofb:t1g`, `ofb:tc`, `ofb:tcfh`, `ofb:tfo`, `ofb:tgra`, `ofb:tgrh`, `ofb:tof`, `ofb:tofa`, `ofb:tofh`, `ofb:toq`, `ofb:twfb`, `ofb:wma`, `ofb:wmh` |
-| `mdshop` | `1`, `6`, `9`, `10`, `11`, `12`, `14`, `16`, `17`, `18`, `24`, `27`, `28`, `30`, `33`, `35`, `37`, `38`, `39`, `41`, `42`, `43`, `44`, `54`, `56`, `57`, `59`, `60`, `136`, `140`, `143`, `144`, `148`, `149`, `153`, `154`, `161`, `162`, `166`, `174`, `261`, `303`, `304`, `418`, `419`, `437`, `534`, `688`, `689`, `973`, `974`, `975`, `976`, `977`, `978`, `995`, `1064`, `1065`, `1066`, `1067`, `1112`, `1236`, `1237`, `1238`, `1239`, `1240`, `1241`, `1242`, `1243`, `1244`, `1245`, `1246`, `1247`, `1248`, `1249`, `1250`, `1251`, `1252`, `1685`, `1686`, `1687`, `1688`, `1690`, `1691` |
+| `mbet` | `lfb:3waagn`, `lfb:atg`, `lfb:atgi1sth`, `lfb:bhats`, `lfb:bhhts`, `lfb:btts1hny`, `lfb:cs`, `lfb:dc1sth`, `lfb:dc2ndh`, `lfb:dcag`, `lfb:dnb`, `lfb:dnb1sth`, `lfb:dnb2ndh`, `lfb:eg`, `lfb:eg1sth`, `lfb:eo`, `lfb:gg3ny`, `lfb:h`, `lfb:hf`, `lfb:htg`, `lfb:htgi1sth`, `lfb:hwmg1ste2nd`, `lfb:ng`, `lfb:tco`, `lfb:tg1sth`, `lfb:tg2ndh`, `lfb:tw1sth`, `lfb:tw2ndh`, `lfb:wag`, `ofb:1hfg`, `ofb:2hfg`, `ofb:acar`, `ofb:asom`, `ofb:asot`, `ofb:atc`, `ofb:atfo`, `ofb:atg`, `ofb:atgc`, `ofb:aweh`, `ofb:btrc`, `ofb:btrc2`, `ofb:car1`, `ofb:cgg`, `ofb:coh`, `ofb:cor`, `ofb:corfh`, `ofb:cr`, `ofb:crfh`, `ofb:ctg`, `ofb:dcg`, `ofb:dchtft2`, `ofb:dchtft3`, `ofb:dchtft32`, `ofb:dnbfh`, `ofb:dnbsh`, `ofb:dw`, `ofb:etc`, `ofb:etcfh`, `ofb:fgm`, `ofb:fgs`, `ofb:fhatg`, `ofb:fhcar`, `ofb:fhg`, `ofb:fhhtg`, `ofb:fhoff`, `ofb:fi`, `ofb:frcor`, `ofb:fsg`, `ofb:fsgg`, `ofb:fts`, `ofb:gg2+`, `ofb:ggg`, `ofb:ggi`, `ofb:ggii`, `ofb:hcar`, `ofb:hsom`, `ofb:hsot`, `ofb:htc`, `ofb:htdc`, `ofb:htfo`, `ofb:htft`, `ofb:htftg`, `ofb:htfthcg`, `ofb:htg`, `ofb:htgc`, `ofb:hthc`, `ofb:hweh`, `ofb:hwmg`, `ofb:lts`, `ofb:mbc1`, `ofb:oe`, `ofb:or`, `ofb:owg`, `ofb:paaw`, `ofb:paho`, `ofb:pn`, `ofb:rc`, `ofb:sh`, `ofb:shatg`, `ofb:shdc`, `ofb:shg`, `ofb:shhtg`, `ofb:som`, `ofb:sot`, `ofb:sott`, `ofb:sw`, `ofb:t1g`, `ofb:tc`, `ofb:tcfh`, `ofb:tfo`, `ofb:tgra`, `ofb:tgrh`, `ofb:tof`, `ofb:tofa`, `ofb:tofh`, `ofb:toq`, `ofb:twfb`, `ofb:wma`, `ofb:wmh` |
+| `mdshop` | `1`, `6`, `9`, `10`, `11`, `12`, `14`, `16`, `17`, `18`, `24`, `27`, `28`, `30`, `33`, `35`, `37`, `38`, `39`, `41`, `42`, `43`, `44`, `54`, `56`, `57`, `59`, `60`, `136`, `140`, `143`, `144`, `148`, `149`, `153`, `161`, `162`, `166`, `174`, `261`, `303`, `304`, `418`, `419`, `437`, `534`, `688`, `689`, `973`, `974`, `975`, `976`, `977`, `978`, `995`, `1064`, `1065`, `1066`, `1067`, `1112`, `1236`, `1237`, `1238`, `1239`, `1240`, `1241`, `1242`, `1243`, `1244`, `1245`, `1246`, `1247`, `1248`, `1249`, `1250`, `1251`, `1252`, `1685`, `1686`, `1687`, `1688`, `1690`, `1691` |
 | `mozzartbet` | `5`, `7`, `8`, `9`, `16`, `19`, `20`, `26`, `128`, `129`, `131`, `132`, `139`, `140`, `141`, `142`, `143`, `153`, `154`, `179`, `297`, `*DALJE*`, `*KVALIFIKACIJE*`, `*PROLAZ*` |
-| `premier_kladionica` | `1435`, `1440`, `*DAJE GOL*`, `*DVOZNAK*`, `*FINALE*`, `*GOL+*`, `*HENDIKEP*`, `*HT/FT*`, `*IGRAČ*`, `*IZMJENU*`, `*JEDANAESTERAC*`, `*KARTICE*`, `*KARTON*`, `*KLAĐENJE*POBJEDU*`, `*KOMBINACIJA*`, `*KORNER*`, `*KUTOVI*`, `*PAR/NEPAR*`, `*PENAL*`, `*POBJEDA*`, `*POL -*`, `*POL-*`, `*POL.*`, `*POL/*`, `*POLUVREM*`, `*POLUVRIJEME*`, `*POLUVRIJEME*KRAJ*`, `*PREKRŠ*`, `*PROLAZ*`, `*RASPON*`, `*REZULTAT*`, `*STRIJELAC*`, `*STRIJELCI*`, `*TIP + *`, `*TIP I *`, `*TOČAN*`, `*UDAR*`, `*ZALE*`, `BROJ GOLOVA *`, `KOJI TIM*`, `OBA TIMA DAJU 2 ILI*`, `POBJEDNIK OSTATKA*`, `PRVI *`, `PRVIH 10*`, `RAZDOBLJE *`, `RAZLIKA *`, `TIM S VIŠE*`, `TIM SA VIŠE*`, `TKO *`, `TOČAN REZULTAT`, `UTAKMICA I *`, `UTAKMICA/ZBROJ`, `VRIJEME POSTIZANJA*`, `X-TI GOL`, `ZADNJI GOL`, `ZBROJ GOLOVA I *`, `ZBROJ GOLOVA MANJI*`, `ZBROJ GOLOVA VEĆI*` |
+| `premier_kladionica` | `1435`, `1440`, `*DAJE GOL*`, `*DVOZNAK*`, `*FINALE*`, `*GOL+*`, `*HENDIKEP*`, `*HT/FT*`, `*IGRAČ*`, `*IZMJENU*`, `*JEDANAESTERAC*`, `*KARTICE*`, `*KARTON*`, `*KOMBINACIJA*`, `*KORNER*`, `*KUTOVI*`, `*PAR/NEPAR*`, `*PENAL*`, `*POBJEDA*`, `*POL -*`, `*POL-*`, `*POL.*`, `*POL/*`, `*POLUVREM*`, `*POLUVRIJEME*`, `*POLUVRIJEME*KRAJ*`, `*PREKRŠ*`, `*PROLAZ*`, `*RASPON*`, `*REZULTAT*`, `*STRIJELAC*`, `*STRIJELCI*`, `*TIP + *`, `*TIP I *`, `*TOČAN*`, `*UDAR*`, `*ZALE*`, `BROJ GOLOVA *`, `KOJI TIM*`, `OBA TIMA DAJU 2 ILI*`, `POBJEDNIK OSTATKA*`, `PRVI *`, `PRVIH 10*`, `RAZDOBLJE *`, `RAZLIKA *`, `TIM S VIŠE*`, `TIM SA VIŠE*`, `TKO *`, `TOČAN REZULTAT`, `UTAKMICA I *`, `UTAKMICA/ZBROJ`, `VRIJEME POSTIZANJA*`, `X-TI GOL`, `ZADNJI GOL`, `ZBROJ GOLOVA I *`, `ZBROJ GOLOVA MANJI*`, `ZBROJ GOLOVA VEĆI*` |
 | `sportplus` | `5`, `178`, `308`, `309`, `310`, `311`, `1285`, `*ADVANCE*`, `*DAJE GOL*`, `*DALJE*`, `*DVOZNAK*`, `*FINALE*`, `*GOL+*`, `*IGRAČ*`, `*IZMJENU*`, `*JEDANAESTERAC*`, `*KARTON*`, `*KORNER*`, `*KVALIFIKACIJE*`, `*PENAL*`, `*POBJEDA*`, `*POL -*`, `*POL-*`, `*POL.*`, `*POL/*`, `*POLUVREM*`, `*POLUVRIJEME*`, `*PREKRŠ*`, `*PROLAZ*`, `*QUALIF*`, `*STRIJELAC*`, `*TIP + *`, `*TIP I *`, `*UDAR*`, `*ZALE*`, `BROJ GOLOVA *`, `KOJI TIM*`, `PRVI *`, `PRVIH 10*`, `RAZDOBLJE *`, `RAZLIKA *`, `TIM S VIŠE*`, `TIM SA VIŠE*`, `TKO *`, `TOČAN REZULTAT`, `UTAKMICA I *`, `ZADNJI GOL`, `ZBROJ GOLOVA I *`, `ZBROJ GOLOVA MANJI*`, `ZBROJ GOLOVA VEĆI*` |
-| `wwin` | `4`, `7`, `10`, `51`, `443`, `476` |
+| `wwin` | `4`, `10`, `51`, `443`, `476` |
 <!-- END GENERATED FROM bookmaker_markets.json -->
 
 ---

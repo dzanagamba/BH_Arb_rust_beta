@@ -3,8 +3,9 @@
 These encode the structures verified against the live catalogs (2026-08):
 - NSoft 136 = "Ide dalje" advance market (2-way, knockout games only) — must NEVER
   become 1X2/DC (this was the Admiralbet bug).
-- NSoft 148/149 = half-time 1X2s; 140 = HT/FT; 153/154/166/174 = DNB/handicap/
-  combos; 143/144/161/162 = half totals — all excluded.
+- NSoft 148/149 = half-time 1X2s; 140 = HT/FT; 153/166/174 = win-to-nil /
+  first-goal / double-win; 143/144/161/162 = half totals — all excluded.
+  154 is "Draw No Bet", read as AH 0 since B5 (tests/test_dnb_b5.py).
 - 1X2 markets are only accepted with ALL of 1/X/2 present.
 """
 
@@ -58,10 +59,10 @@ def test_nsoft_half_time_1x2s_rejected():
 
 def test_nsoft_all_1x2_shaped_non_result_types_rejected():
     """Every live 1/X/2-shaped NSoft side market stays out of full-time 1X2."""
-    excluded = (136, 140, 148, 149, 153, 154, 166, 174)
+    excluded = (136, 140, 148, 149, 153, 166, 174)
     for btid in excluded:
         outcomes = [("1", 2.4), ("X", 2.0), ("2", 3.1)]
-        if btid in (136, 153, 154, 174):
+        if btid in (136, 153, 174):
             outcomes = [("1", 2.4), ("2", 3.1)]
         if btid == 166:
             outcomes = [("1", 2.4), ("bez golova", 4.0), ("2", 3.1)]

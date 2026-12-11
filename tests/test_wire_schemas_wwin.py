@@ -162,6 +162,32 @@ def test_the_real_scrape_emits_the_families_the_capture_declares(monkeypatch):
     assert emitted == set(capture["expected_markets"])
 
 
+def test_the_real_scrape_validates_and_builds_off_the_event_loop(monkeypatch):
+    """E3: slice validation and match building run in the shared parse worker."""
+    import threading
+
+    capture = _capture()
+    threads: dict[str, bool] = {}
+    real_validate = wwin_module.validate_wwin_events
+    real_build = wwin_module._build_markets_from_bets
+
+    def validate(payload, **kwargs):
+        threads["validate"] = threading.current_thread() is threading.main_thread()
+        return real_validate(payload, **kwargs)
+
+    def build(bets):
+        threads["build"] = threading.current_thread() is threading.main_thread()
+        return real_build(bets)
+
+    monkeypatch.setattr(wwin_module, "validate_wwin_events", validate)
+    monkeypatch.setattr(wwin_module, "_build_markets_from_bets", build)
+
+    matches = _scrape(monkeypatch, payload={"p": [_prematch_event(capture["bets"])]})
+
+    assert matches
+    assert threads == {"validate": False, "build": False}
+
+
 def test_a_string_price_in_the_real_scrape_drops_the_book(monkeypatch):
     capture = _capture()
     rows = [dict(bet) for bet in capture["bets"]]

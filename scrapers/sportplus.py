@@ -425,15 +425,27 @@ class SportPlusScraper:
                     add_market(MarketType.FIRST_HALF_1X2, fh_odds, market)
 
             # Asian Handicap (id=25 "AZIJSKI HENDIKEP") — level-ball (0-line):
-            # both sides refund at 1.00 on a draw ("neriješeno kvota 1,00").
+            # both sides refund at 1.00 on a draw ("neriješeno kvota 1,00"),
+            # stated in the block's own description (capture 2026-12-11,
+            # docs/evidence/2026-12-11-dnb/). That is exactly draw no bet, so
+            # the registry prices id 25 as AH line 0 like every DNB block.
             elif market_name == "AZIJSKI HENDIKEP" or market_id == 25:
+                source_id = market_id if isinstance(market_id, int | str) else ""
+                spec = _registered_spec(
+                    "prematch", source_id, MarketType.ASIAN_HANDICAP, line=0.0
+                )
                 by_alias = {o.get("alias"): o.get("value") for o in odds_raw if o.get("alias") in ("1", "2")}
                 try:
                     home_val = float(by_alias.get("1") or 0)
                     away_val = float(by_alias.get("2") or 0)
                 except (ValueError, TypeError):
                     home_val = away_val = 0.0
-                if home_val >= 1.01 and away_val >= 1.01:
+                if (
+                    spec is not None
+                    and home_val >= 1.01
+                    and away_val >= 1.01
+                    and {"1 0", "2 0"}.issubset(spec.labels)
+                ):
                     add_market(MarketType.ASIAN_HANDICAP, [
                         OddsValue(label="1 0", value=home_val),
                         OddsValue(label="2 0", value=away_val),

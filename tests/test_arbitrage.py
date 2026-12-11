@@ -183,6 +183,67 @@ def test_cross_market_dc_surebet():
     assert dc[0].profit_percent > 0.5
 
 
+def test_every_crossing_dc_partition_is_served():
+    """B4: two crossing DC partitions of one group are two surebets, not one."""
+    group = _dc_group()
+    # X @ 4.00 makes the (X, 12) partition cross too:
+    # 1/4.00 + 1/1.35 = 0.9907 (~0.94%), alongside (1, X2) at 1/2.90 + 1/1.60.
+    group.matches[0].markets[0].odds[1].value = 4.00
+
+    engine = ArbitrageEngine()
+    surebets = engine.find_surebets([group], min_profit=0.5, investment=100.0)
+
+    dc = [s for s in surebets if s.market_type == MarketType.DOUBLE_CHANCE]
+    assert {frozenset(s.outcome_label for s in sb.stakes) for sb in dc} == {
+        frozenset({"1", "X2"}),
+        frozenset({"X", "12"}),
+    }
+    # Distinct bets: distinct ids, and each keeps one leg per bookmaker.
+    assert len({sb.id for sb in dc}) == 2
+    assert all(len({s.bookmaker for s in sb.stakes}) == 2 for sb in dc)
+
+
+def _half_ou_group():
+    kickoff = _future_kickoff()
+
+    def match(bookie, over, under):
+        return Match(
+            bookmaker=bookie, home_team="Sarajevo", away_team="Željezničar",
+            league="BiH - Premier Liga", kickoff=kickoff,
+            markets=[
+                Market(market_type=MarketType.FIRST_HALF_OU, odds=[
+                    OddsValue(label="Over 0.5", value=over),
+                    OddsValue(label="Under 0.5", value=under),
+                ]),
+                Market(market_type=MarketType.FIRST_HALF_OU, odds=[
+                    OddsValue(label="Over 1.5", value=over),
+                    OddsValue(label="Under 1.5", value=under),
+                ]),
+            ],
+        )
+
+    return MatchGroup(
+        status="verified",
+        canonical_home="Sarajevo", canonical_away="Zeljeznicar",
+        league="premier_liga_bih", kickoff=kickoff,
+        matches=[match("mdshop", 2.10, 1.70), match("mbet", 1.70, 2.10)],
+    )
+
+
+def test_every_crossing_half_total_line_is_served():
+    """B4: each crossing half-total line is its own surebet (never paired across lines)."""
+    engine = ArbitrageEngine()
+    surebets = engine.find_surebets([_half_ou_group()], min_profit=0.5, investment=100.0)
+
+    half = [s for s in surebets if s.market_type == MarketType.FIRST_HALF_OU]
+    assert {s.stakes[0].line for s in half} == {"0.5", "1.5"}
+    assert len({s.id for s in half}) == 2
+    for sb in half:
+        # One line per board: both legs carry that board's line.
+        assert len({s.line for s in sb.stakes}) == 1
+        assert len({s.bookmaker for s in sb.stakes}) == 2
+
+
 def test_cross_market_dc_rejects_same_bookmaker_both_legs():
     kickoff = _future_kickoff()
     # Bookie A holds the BEST odds for BOTH "1" and "X2" — same-bookie combo must be rejected

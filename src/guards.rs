@@ -5,6 +5,7 @@
 //! All feed state is supplied by the caller so the pipeline can persist it in
 //! the same JSON shapes as the Python service.
 
+use crate::arbitrage::{ah_label, ah_line_fmt, parse_ah_label};
 use crate::capabilities::Capabilities;
 use crate::models::{Market, Match, MatchGroup, Surebet};
 use crate::time::{datetime_utc, parse_timestamp, py_round};
@@ -1066,21 +1067,49 @@ fn is_half_ou(market_type: &str) -> bool {
     matches!(market_type, "first_half_ou" | "second_half_ou")
 }
 
-/// The line a half-time total market is quoted at, else `""`.
+/// The line a line-embedded market is quoted at, else `""`.
 ///
 /// Mirrors `engine.market_consensus.market_line`: a half-time market is
-/// complete only as one exact Over/Under pair of one supported line.
+/// complete only as one exact Over/Under pair of one supported line, and an
+/// Asian handicap (draw no bet = line 0, B5) only as one exact complementary
+/// pair. The AH line returned is the signed home line ("0", never "-0").
 pub fn market_line(market: &Market) -> String {
-    if !is_half_ou(&market.market_type) {
+    let labels: BTreeSet<&str> = market.odds.iter().map(|odd| odd.label.as_str()).collect();
+    if is_half_ou(&market.market_type) {
+        for line in HALF_OU_LINES {
+            let over = format!("Over {line}");
+            let under = format!("Under {line}");
+            if labels.len() == 2
+                && labels.contains(over.as_str())
+                && labels.contains(under.as_str())
+            {
+                return line.to_owned();
+            }
+        }
         return String::new();
     }
-    let labels: BTreeSet<&str> = market.odds.iter().map(|odd| odd.label.as_str()).collect();
-    for line in HALF_OU_LINES {
-        let over = format!("Over {line}");
-        let under = format!("Under {line}");
-        if labels.len() == 2 && labels.contains(over.as_str()) && labels.contains(under.as_str()) {
-            return line.to_owned();
+    if market.market_type == "asian_handicap" {
+        if labels.len() != 2 {
+            return String::new();
         }
+        let mut sides: BTreeSet<&str> = BTreeSet::new();
+        let mut home_lines: BTreeSet<String> = BTreeSet::new();
+        for label in &labels {
+            let Some((side, line)) = parse_ah_label(label) else {
+                return String::new();
+            };
+            sides.insert(side);
+            let home = if side == "1" { line } else { -line };
+            home_lines.insert(if home < 0.0 {
+                format!("-{}", ah_line_fmt(home))
+            } else {
+                ah_line_fmt(home)
+            });
+        }
+        if sides.len() != 2 || home_lines.len() != 1 {
+            return String::new();
+        }
+        return home_lines.into_iter().next().unwrap_or_default();
     }
     String::new()
 }
@@ -1093,6 +1122,14 @@ fn complete_labels(market: &Market) -> Option<(Vec<String>, usize)> {
             return None;
         }
         return Some((vec![format!("Over {line}"), format!("Under {line}")], 1));
+    }
+    if market.market_type == "asian_handicap" {
+        let line = market_line(market);
+        if line.is_empty() {
+            return None;
+        }
+        let home: f64 = line.parse().ok()?;
+        return Some((vec![ah_label("1", home), ah_label("2", -home)], 1));
     }
     complete_market_spec(&market.market_type).map(|spec| {
         (
@@ -2632,6 +2669,19 @@ mod tests {
             assert!(devigged(&market(kind, &[("Over 1.5", 2.0)])).is_none());
             assert!(devigged(&market(kind, &[("Over 1.5", 2.0), ("Under 2.5", 1.9)])).is_none());
         }
+        // Draw no bet is AH line 0 (B5): complete only as the exact pair, and
+        // keyed by the signed home line like every other AH line.
+        let dnb = market("asian_handicap", &[("1 0", 1.85), ("2 0", 1.75)]);
+        assert_eq!(market_line(&dnb), "0");
+        close(devigged(&dnb).unwrap().values().sum(), 1.0);
+        let neg = market("asian_handicap", &[("1 -0.5", 1.9), ("2 +0.5", 1.9)]);
+        assert_eq!(market_line(&neg), "-0.5");
+        close(devigged(&neg).unwrap().values().sum(), 1.0);
+        assert!(devigged(&market("asian_handicap", &[("1 0", 1.9)])).is_none());
+        assert_eq!(
+            market_line(&market("asian_handicap", &[("1 0", 1.9), ("2 +0.5", 1.9)])),
+            ""
+        );
         let accepted = compare_market_consensus(
             &market("1x2", &[("1", 2.0), ("X", 3.4), ("2", 3.6)]),
             &[

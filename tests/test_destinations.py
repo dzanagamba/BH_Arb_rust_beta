@@ -275,6 +275,37 @@ def test_wwin_prematch_match_page_is_confirmed_by_the_operator():
     assert destination.url == "https://wwin.ba/kladjenje/#/top-bets/match/4730200"
 
 
+def test_premier_leg_stays_on_the_competition_page_even_with_an_event_id():
+    """D7 re-probe (2026-12-11): /ponuda/<dogID> 404s and ?event=/?dogID=/hash
+    are inert, so the dogID on the listing must not be dressed up as a match
+    page. The honest rung stays the confirmed competition page."""
+    match = Match(
+        bookmaker="premier_kladionica",
+        home_team="Sarajevo",
+        away_team="Čelik",
+        event_id="4625802",
+        match_code="4625802",
+    )
+    destination = _destination(match, _stake(bookmaker="premier_kladionica"))
+    assert destination.kind == "competition"
+    assert destination.url == "https://www.premier-kladionica.com/ponuda/"
+    assert "4625802" not in destination.url
+    assert destination.proof_checked_at == "2026-11-11"
+
+
+def test_premier_leg_without_an_event_id_falls_back_too():
+    match = Match(
+        bookmaker="premier_kladionica",
+        home_team="Sarajevo",
+        away_team="Čelik",
+        event_id="",
+    )
+    destination = _destination(match, _stake(bookmaker="premier_kladionica"))
+    assert destination.kind == "competition"
+    assert destination.url == "https://www.premier-kladionica.com/ponuda/"
+    assert destination.search_text == "Sarajevo Čelik"
+
+
 def test_maxbet_match_page_uses_the_site_shell_path():
     """SR9-1: /ba/sportsbook/match/<id> opens the fixture; the old hosts do not."""
     match = Match(

@@ -5,7 +5,7 @@
   "endpoint": "https://api.mbet.ba/events_cached?live=false&offer_plan=true&fields=all&lang=ba&limit=100&offset=0&start=2026-11-12T13:12:00.881247Z&end=2026-11-26T13:12:00.881247Z&orderBy=startTimeAsc",
   "source": "live_api_response",
   "payload_kind": "mbet_event_odds",
-  "provenance": "odds{} of one football event (id 'e:fb:wol-uni:0008') from the live MBet events_cached response, filtered to the oddtype keys the registry maps plus one excluded market family. One complete `ofb:hc` line group is kept as well: it is a three-way handicap (H1/HX/H2), not an Asian line, and the scanner prices neither (SR10-5).",
+  "provenance": "odds{} of one football event (id 'e:fb:wol-uni:0008') from the live MBet events_cached response, filtered to the oddtype keys the registry maps plus one excluded market family. One complete `ofb:hc` line group is kept as well: it is a three-way handicap (H1/HX/H2), not an Asian line, and the scanner prices neither (SR10-5). Annotation 2026-12-11 (B5): the lone `ofb:dnb:1` kept here was the old excluded control; draw no bet is now AH 0, and this one-sided remnant still emits nothing because the pair is incomplete. The captured bets are unchanged.",
   "unpriced_families": {
     "ofb:hc": "three-way handicap keyed by the home line; not priced — the operator declined new market types (SR10-8)"
   },
@@ -19,12 +19,7 @@
     "result",
     "settlement"
   ],
-  "excluded_ids_present": [
-    {
-      "id": "ofb:dnb",
-      "context": "ofb:dnb:1"
-    }
-  ],
+  "excluded_ids_present": [],
   "context": {
     "id_sport": "fb"
   },

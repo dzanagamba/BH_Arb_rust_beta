@@ -1,0 +1,18 @@
+{
+ "book": "evlbet",
+ "label": "MatchIds",
+ "url": "https://sportapis.evlbet.com/SportsOfferApi/api/sport/offer/v3/sports/offer?Offset=0&Limit=100&DateFrom=2026-12-11T12%3A36%3A56.000Z&SportIds=388&DateTo=2035-02-13T23%3A00%3A00.000Z&BetTypeKey=12008&MatchIds=108044919",
+ "status": 200,
+ "bytes": 679901,
+ "event_id": "108044919",
+ "contains_id": true,
+ "contains_id_int": true,
+ "n_events": 100,
+ "count_field": 1363,
+ "first_ids": [
+  "108090478",
+  "108090480",
+  "108094773"
+ ],
+ "hit": true
+}

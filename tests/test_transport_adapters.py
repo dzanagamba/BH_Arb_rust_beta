@@ -587,6 +587,49 @@ def test_mbet_decodes_and_parses_off_the_event_loop(monkeypatch):
     assert threads == {"validate": False, "parse": False}
 
 
+@pytest.mark.parametrize(
+    ("book", "module_name", "validator_name", "parser_name"),
+    [
+        ("formula", "scrapers.formula", "validate_formula_events", "parse_formula_markets"),
+        ("maxbet", "scrapers.maxbet", "validate_maxbet_events", "parse_maxbet_odds"),
+        ("evlbet", "scrapers.evlbet", "validate_evlbet_page", "parse_evlbet_markets"),
+    ],
+)
+def test_decodes_validates_and_parses_off_the_event_loop(
+    book, module_name, validator_name, parser_name, monkeypatch
+):
+    """E3: decode/validate/parse run in the shared parse worker, not on the loop."""
+    import threading
+    from importlib import import_module
+
+    _install_quiet_policy(monkeypatch, book)
+    module = import_module(module_name)
+    threads: dict[str, bool] = {}
+    real_validate = getattr(module, validator_name)
+    real_parse = getattr(module, parser_name)
+
+    def validate(*args, **kwargs):
+        threads["validate"] = threading.current_thread() is threading.main_thread()
+        return real_validate(*args, **kwargs)
+
+    def parse(*args, **kwargs):
+        threads["parse"] = threading.current_thread() is threading.main_thread()
+        return real_parse(*args, **kwargs)
+
+    monkeypatch.setattr(module, validator_name, validate)
+    monkeypatch.setattr(module, parser_name, parse)
+    capture = _capture(book)
+
+    async def scenario() -> list:
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            ENVELOPES[book](mock, capture)
+            return await _scraper(book).scrape()
+
+    matches = asyncio.run(scenario())
+    assert matches, f"{book}: the capture produced no matches"
+    assert threads == {"validate": False, "parse": False}
+
+
 def test_the_book_cost_context_reaches_a_worker_thread():
     """SR11-2: ``offload`` copies the context, so costs still attribute."""
     from scrapers import cost

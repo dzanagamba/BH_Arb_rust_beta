@@ -38,7 +38,7 @@ plain headless Chromium, or both showed it.
 | Betole | match page | `https://www.betole.ba/match-special/{event_id}` | feed event id (not `matchCode`) | `91420001`, America MG – Avai (operator's browser and headless; the panel renders all of Betole blank) |
 | MBet | match page | `https://mbet.ba/single?id={event_id}` | feed event id | `e:fb:ame-ava:0002`, America MG – Avai (panel) |
 | SportPlus | competition + manual prefill script | `https://www.sportplus.ba/prematch/betting` | book spelling for copying | page opened; no per-event route found yet (SR9-2) |
-| Premier Kladionica | competition | `https://www.premier-kladionica.com/ponuda/` | book spelling for copying | page opened; no per-event route found yet (SR9-2) |
+| Premier Kladionica | competition | `https://www.premier-kladionica.com/ponuda/` | book spelling for copying | page opened; no per-event route found (SR9-2; re-probed 2026-12-11, D7: `/ponuda/<dogID>` 404, `?event=`/`?dogID=`/hash inert — evidence in `docs/evidence/2026-12-11-premier-event-route/`) |
 | WWIN | **match page (new)** | `https://wwin.ba/kladjenje/#/top-bets/match/{event_id}` | feed event id | `4730200`, America MG – Avai SC (operator's browser and headless; the panel shows an empty shell) |
 | MaxBet | **ticket filled (new)** | `https://www.maxbet.ba/ba/sportsbook/match/{event_id}?outcome={outcome_id}` | feed event id + the row's own `odds[].outcomes[].id` | `1027619`, CD Universitario – Herrera FC; 1 @ 1.55 on the slip with the site's default stake (headless). Falls back to the confirmed match page when the row id is absent (SR9-2) |
 | Formula | **match page (new, 2026-11-28)** | `https://www.formula.ba/prematch/1-ponuda/18-nogomet/0-x/0-x/{event_id}-x` | feed event id | `3736086`, Sloga Doboj – Radnik Bijeljina (headless, 2026-11-28): the site routes by the id alone and rewrites the placeholder slugs to the canonical URL. Ticket prefill not checked. Prematch only. |
@@ -247,6 +247,12 @@ exactly. Elsewhere only the listed lines are offered.
   by `dogID.grupaTipID.setTipID.setTipVarID` + `setTipTipID`) is reachable
   only through a MessageChannel from the site's embedded ticket-archive frame,
   never from a URL. The bookmarklet is therefore the only way to prefill it.
+  Re-probed 2026-12-11 (D7, headless Chromium): clicking an event expands
+  its markets in place on `/ponuda` with the URL unchanged, `/ponuda/<dogID>`
+  answers 404, and `?event=` / `?dogID=` / `#<dogID>` load the inert empty
+  offer; no loaded chunk reads a search parameter. There is still no
+  per-event route to record, so Premier legs stay on the competition rung
+  (the `dogID` is on `Match.event_id`, but no URL form consumes it).
 - **MaxBet `?outcome=`** (the ticket link above): in two headless loads on
   2026-11-28 the logged-out site cleared the pick after its auth check. Not yet
   re-checked in the operator's browser; the filler does not use the parameter.

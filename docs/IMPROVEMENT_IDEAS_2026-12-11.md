@@ -47,6 +47,16 @@ Done so far, each with tests:
 | F3 (part) | Done: one `slipPlan(sb)` for the five `planStakes(placementOrder(...))` copies; the health bar uses `formatAgo`. No module split |
 | F4 | Done: `scrapers/nsoft.py` shared by MDShop and Admiralbet; fixtures parse byte-identically |
 
+| B4 | Done in both engines: every crossing DC partition and half-total line is served (per-board guards, distinct ids); differential scenario `multiple-crossings-b4` (23/23) |
+| D5 | Done: server-stamped `consensus_odds` per leg (`engine/market_consensus.leg_consensus_odds`, both engines; differential normaliser drops the server stamp); slip badge at ≥1.5× consensus |
+| E3 | Done: Formula/MaxBet/EVLBet/WWIN decode+parse via `scrapers.base.offload` (plain bytes only, same requests/errors); sync entry points kept |
+| F8, E5 | Done: Diagnostics load only on its tab, 30 s polling pauses while hidden with catch-up on return; browser auto-rescan suppressed while the server schedule is on (`/api/health` already served it) |
+
+| B5 | Done in both engines: draw no bet read as `asian_handicap` line 0 at MDShop/Admiralbet (NSoft 154), MBet (`ofb:dnb`), WWIN (`idBt=7`, spec empty only, +0 requests) and Premier (`kp1`/`kp2`); SportPlus AH 0 settlement text is the DNB≡AH 0 proof. Scenario `draw-no-bet-ah0-b5` (24/24); evidence `docs/evidence/2026-12-11-dnb/`; new admissibility baseline there. No AH fill proofs yet |
+| D6 | Done: surebets grouped by match (`event_key`) with shared-leg hints on group headers; display only, every surebet still renders once |
+| D7 | Closed, no route exists: Premier's event view is in-page state on `/ponuda` (no URL ever changes; all candidate forms 404/empty, probed 2026-12-11 in headless Chromium). Competition rung kept and pinned by tests; evidence `docs/evidence/2026-12-11-premier-event-route/` |
+| E7 | Done for 7 books: MaxBet scoped by `matchId=` (1 request); MBet/WWIN/EVLBet/Formula/MDShop/Admiralbet walk pages/days until the event is found (same endpoint/parsers); SportPlus has no scoped read and stays a full 1-request scrape. Evidence `docs/evidence/2026-12-11-event-recheck/` |
+
 Everything else in the tables below is still open, in the suggested order.
 
 ## The scan these ideas were measured on

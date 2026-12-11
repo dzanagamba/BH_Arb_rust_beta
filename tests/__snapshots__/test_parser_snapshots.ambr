@@ -1909,5 +1909,20 @@
       'period': 'full_time',
       'settlement': 'full_time',
     }),
+    dict({
+      'market_type': 'asian_handicap',
+      'odds': list([
+        dict({
+          'label': '1 0',
+          'value': 5.2,
+        }),
+        dict({
+          'label': '2 0',
+          'value': 1.09,
+        }),
+      ]),
+      'period': 'full_time',
+      'settlement': 'full_time',
+    }),
   ])
 # ---

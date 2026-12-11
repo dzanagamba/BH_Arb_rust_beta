@@ -81,6 +81,12 @@ FEED = nsoft.NSoftFeed(
 class MDShopScraper:
     """MDShop — direct HTTP against the NSoft offer API."""
 
+    async def refresh_events(
+        self, event_ids: list[str], *, scan_time: datetime
+    ) -> list[Match]:
+        """Re-read just these events (E7) through the shared NSoft path."""
+        return await nsoft.refresh_events(FEED, fetch_with_retry, event_ids, scan_time)
+
     async def scrape(
         self,
         *,

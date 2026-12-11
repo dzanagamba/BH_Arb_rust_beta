@@ -1,0 +1,439 @@
+{
+ "params": {
+  "tfrom": 1796943600,
+  "tto": 1797040800,
+  "spid": 2,
+  "key": "bs"
+ },
+ "groups": {
+  "95,6": [
+   {
+    "id": 4801253,
+    "startTime": 1797008400,
+    "idh": 1055004,
+    "idsh": 0,
+    "ida": 1055003,
+    "idsa": 0,
+    "idc": 237,
+    "idt": 245,
+    "ids": 2,
+    "hname": "Mosta",
+    "aname": "Gzira Utd",
+    "vname": "",
+    "tgname": "",
+    "trname": "",
+    "tname": "Premier Division",
+    "cnt": 20,
+    "ist": 0,
+    "ifp": 0,
+    "s": 3,
+    "sId": 77510484,
+    "brid": 77510484,
+    "hs": 1,
+    "isl": 1,
+    "hstr": 0,
+    "brsid": "sr:season:143462",
+    "trt": "group",
+    "east": "",
+    "gg": 0,
+    "zds": 0,
+    "fpr": 0,
+    "bets": [
+     {
+      "idBt": 95,
+      "spec": "",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 200,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282443117,
+        "va": 2.36,
+        "t": "1",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443118,
+        "va": 3.2,
+        "t": "X",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443119,
+        "va": 2.66,
+        "t": "2",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559357292
+     },
+     {
+      "idBt": 6,
+      "spec": "",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 200,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282443120,
+        "va": 1.27,
+        "t": "12",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443121,
+        "va": 1.44,
+        "t": "X2",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443122,
+        "va": 1.36,
+        "t": "1X",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559357293
+     }
+    ]
+   }
+  ],
+  "3,11": [
+   {
+    "id": 4801253,
+    "startTime": 1797008400,
+    "idh": 1055004,
+    "idsh": 0,
+    "ida": 1055003,
+    "idsa": 0,
+    "idc": 237,
+    "idt": 245,
+    "ids": 2,
+    "hname": "Mosta",
+    "aname": "Gzira Utd",
+    "vname": "",
+    "tgname": "",
+    "trname": "",
+    "tname": "Premier Division",
+    "cnt": 20,
+    "ist": 0,
+    "ifp": 0,
+    "s": 3,
+    "sId": 77510484,
+    "brid": 77510484,
+    "hs": 1,
+    "isl": 1,
+    "hstr": 0,
+    "brsid": "sr:season:143462",
+    "trt": "group",
+    "east": "",
+    "gg": 0,
+    "zds": 0,
+    "fpr": 0,
+    "bets": [
+     {
+      "idBt": 11,
+      "spec": "total=2,5",
+      "idmSt": 1,
+      "fav": 1,
+      "sty": 0,
+      "mxb": 150,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282443125,
+        "va": 1.76,
+        "t": "Over",
+        "mg": "2.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443126,
+        "va": 1.84,
+        "t": "Under",
+        "mg": "2.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559357295
+     },
+     {
+      "idBt": 3,
+      "spec": "",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 150,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282443127,
+        "va": 1.62,
+        "t": "Yes",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282443128,
+        "va": 2.04,
+        "t": "No",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559357296
+     }
+    ]
+   }
+  ],
+  "2,446": [
+   {
+    "id": 4801253,
+    "startTime": 1797008400,
+    "idh": 1055004,
+    "idsh": 0,
+    "ida": 1055003,
+    "idsa": 0,
+    "idc": 237,
+    "idt": 245,
+    "ids": 2,
+    "hname": "Mosta",
+    "aname": "Gzira Utd",
+    "vname": "",
+    "tgname": "",
+    "trname": "",
+    "tname": "Premier Division",
+    "cnt": 20,
+    "ist": 0,
+    "ifp": 0,
+    "s": 3,
+    "sId": 77510484,
+    "brid": 77510484,
+    "hs": 1,
+    "isl": 1,
+    "hstr": 0,
+    "brsid": "sr:season:143462",
+    "trt": "group",
+    "east": "",
+    "gg": 0,
+    "zds": 0,
+    "fpr": 0,
+    "bets": [
+     {
+      "idBt": 2,
+      "spec": "",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 100,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282669113,
+        "va": 2.94,
+        "t": "1",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282669114,
+        "va": 2.16,
+        "t": "X",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282669115,
+        "va": 3.25,
+        "t": "2",
+        "mg": "",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559461890
+     },
+     {
+      "idBt": 446,
+      "spec": "total=0,5",
+      "idmSt": 1,
+      "fav": 1,
+      "sty": 0,
+      "mxb": 100,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282669119,
+        "va": 1.34,
+        "t": "Over",
+        "mg": "0.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282669120,
+        "va": 2.76,
+        "t": "Under",
+        "mg": "0.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559461892
+     },
+     {
+      "idBt": 446,
+      "spec": "total=1,5",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 100,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282669121,
+        "va": 2.5,
+        "t": "Over",
+        "mg": "1.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282669122,
+        "va": 1.41,
+        "t": "Under",
+        "mg": "1.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559461893
+     },
+     {
+      "idBt": 446,
+      "spec": "total=2,5",
+      "idmSt": 1,
+      "fav": 0,
+      "sty": 0,
+      "mxb": 100,
+      "mne": 1,
+      "odds": [
+       {
+        "id": 1282669123,
+        "va": 5.3,
+        "t": "Over",
+        "mg": "2.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       },
+       {
+        "id": 1282669124,
+        "va": 1.09,
+        "t": "Under",
+        "mg": "2.5",
+        "isv": 1,
+        "idtm": 0,
+        "idfree": 0,
+        "idtft": 0
+       }
+      ],
+      "id": 559461894
+     }
+    ]
+   }
+  ],
+  "710": [
+   {
+    "id": 4801253,
+    "startTime": 1797008400,
+    "idh": 1055004,
+    "idsh": 0,
+    "ida": 1055003,
+    "idsa": 0,
+    "idc": 237,
+    "idt": 245,
+    "ids": 2,
+    "hname": "Mosta",
+    "aname": "Gzira Utd",
+    "vname": "",
+    "tgname": "",
+    "trname": "",
+    "tname": "Premier Division",
+    "cnt": 20,
+    "ist": 0,
+    "ifp": 0,
+    "s": 3,
+    "sId": 77510484,
+    "brid": 77510484,
+    "hs": 1,
+    "isl": 1,
+    "hstr": 0,
+    "brsid": "sr:season:143462",
+    "trt": "group",
+    "east": "",
+    "gg": 0,
+    "zds": 0,
+    "fpr": 0,
+    "bets": []
+   }
+  ]
+ }
+}

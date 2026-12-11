@@ -1,0 +1,12 @@
+{
+ "book": "mdshop",
+ "label": "eventIds",
+ "url": "https://mdoffer.mdshop.ba/api/offer/getwebevents?sportId=1&isLive=false&dateFrom=2026-12-11T12:37:19.224&dateTo=2026-12-25T12:37:19.224&eventMappingTypes=1&eventMappingTypes=2&eventMappingTypes=3&eventMappingTypes=4&eventMappingTypes=5&eventIds=7187816",
+ "status": 200,
+ "bytes": 25167735,
+ "event_id": "7187816",
+ "contains_id": true,
+ "contains_id_int": true,
+ "shape": "events n=718 first=['6554373', '7175805', '7175806']",
+ "hit": true
+}

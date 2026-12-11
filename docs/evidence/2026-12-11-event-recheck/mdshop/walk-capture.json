@@ -1,0 +1,199 @@
+{
+ "book": "mdshop",
+ "event_id": "7192368",
+ "kickoff_cache": "2026-12-11T17:00:00",
+ "captured_at_utc": "2026-12-11 12:38:38.317654",
+ "window": {
+  "dateFrom": "2026-12-11 00:00:00",
+  "dateTo": "2026-12-12 00:00:00",
+  "url": "https://mdoffer.mdshop.ba/api/offer/getwebevents?sportId=1&isLive=false&dateFrom=2026-12-11T00:00:00.000&dateTo=2026-12-12T00:00:00.000&eventMappingTypes=1&eventMappingTypes=2&eventMappingTypes=3&eventMappingTypes=4&eventMappingTypes=5"
+ },
+ "window_n_events": 136,
+ "window_hit": true,
+ "window_bytes": 4537203,
+ "parsed_matches": 1,
+ "comparison": {
+  "same_market_types": false,
+  "fresh_types": [
+   "1x2",
+   "asian_handicap",
+   "btts",
+   "double_chance",
+   "first_half_ou",
+   "over_under_0_5",
+   "over_under_1_5",
+   "over_under_2_5",
+   "over_under_3_5",
+   "over_under_4_5",
+   "over_under_5_5",
+   "second_half_ou"
+  ],
+  "cache_types": [
+   "1x2",
+   "btts",
+   "double_chance",
+   "first_half_ou",
+   "over_under_0_5",
+   "over_under_1_5",
+   "over_under_2_5",
+   "over_under_3_5",
+   "over_under_4_5",
+   "over_under_5_5",
+   "second_half_ou"
+  ],
+  "price_diffs_vs_cache": [
+   {
+    "market": "1x2",
+    "fresh": {
+     "1": 2.45,
+     "X": 3.59,
+     "2": 2.76
+    },
+    "cache1037": {
+     "1": 2.48,
+     "X": 3.56,
+     "2": 2.73
+    }
+   },
+   {
+    "market": "asian_handicap",
+    "fresh": {
+     "1 0": 1.8,
+     "2 0": 1.94
+    },
+    "cache1037": null
+   },
+   {
+    "market": "btts",
+    "fresh": {
+     "GG": 1.65,
+     "NG": 2.23
+    },
+    "cache1037": {
+     "GG": 1.67,
+     "NG": 2.2
+    }
+   },
+   {
+    "market": "double_chance",
+    "fresh": {
+     "1X": 1.44,
+     "12": 1.28,
+     "X2": 1.54
+    },
+    "cache1037": {
+     "1X": 1.44,
+     "12": 1.28,
+     "X2": 1.53
+    }
+   },
+   {
+    "market": "first_half_ou",
+    "fresh": {
+     "Over 2.5": 7.2,
+     "Under 2.5": 1.08
+    },
+    "cache1037": {
+     "Over 0.5": 1.37,
+     "Under 0.5": 3.09,
+     "Over 1.5": 2.75,
+     "Under 1.5": 1.43,
+     "Over 2.5": 7.4,
+     "Under 2.5": 1.07
+    }
+   },
+   {
+    "market": "over_under_0_5",
+    "fresh": {
+     "Under 0.5": 13.0,
+     "Over 0.5": 1.02
+    },
+    "cache1037": {
+     "Under 0.5": 12.6,
+     "Over 0.5": 1.02
+    }
+   },
+   {
+    "market": "over_under_1_5",
+    "fresh": {
+     "Under 1.5": 4.0,
+     "Over 1.5": 1.23
+    },
+    "cache1037": {
+     "Under 1.5": 3.92,
+     "Over 1.5": 1.24
+    }
+   },
+   {
+    "market": "over_under_2_5",
+    "fresh": {
+     "Under 2.5": 2.04,
+     "Over 2.5": 1.76
+    },
+    "cache1037": {
+     "Under 2.5": 2.0,
+     "Over 2.5": 1.78
+    }
+   },
+   {
+    "market": "over_under_3_5",
+    "fresh": {
+     "Under 3.5": 1.38,
+     "Over 3.5": 2.98
+    },
+    "cache1037": {
+     "Under 3.5": 1.37,
+     "Over 3.5": 3.05
+    }
+   },
+   {
+    "market": "over_under_4_5",
+    "fresh": {
+     "Under 4.5": 1.12,
+     "Over 4.5": 5.75
+    },
+    "cache1037": {
+     "Under 4.5": 1.12,
+     "Over 4.5": 5.95
+    }
+   },
+   {
+    "market": "over_under_5_5",
+    "fresh": {
+     "Under 5.5": 1.02,
+     "Over 5.5": 12.3
+    },
+    "cache1037": {
+     "Under 5.5": 1.02,
+     "Over 5.5": 12.8
+    }
+   },
+   {
+    "market": "second_half_ou",
+    "fresh": {
+     "Over 2.5": 4.25,
+     "Under 2.5": 1.21
+    },
+    "cache1037": {
+     "Over 0.5": 1.2,
+     "Under 0.5": 4.35,
+     "Over 1.5": 2.0,
+     "Under 1.5": 1.78,
+     "Over 2.5": 4.35,
+     "Under 2.5": 1.2
+    }
+   }
+  ],
+  "identity": {
+   "home": "Corum",
+   "away": "Amedspor",
+   "league": "Turska 1",
+   "kickoff": "2026-12-11 17:00:00",
+   "event_id": "7192368",
+   "cache_home": "Corum",
+   "cache_away": "Amedspor",
+   "cache_league": "Turska 1",
+   "cache_kickoff": "2026-12-11T17:00:00"
+  }
+ }
+}

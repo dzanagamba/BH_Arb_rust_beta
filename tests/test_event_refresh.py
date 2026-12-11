@@ -343,3 +343,528 @@ def test_premier_scrape_request_count_is_unchanged(monkeypatch):
     assert calls == 2
     assert [body["dogadjajIDs"] for body in sent] == ["", str(full[5][0][0])]
     assert len(matches) == 1
+
+
+# --- E7 (2026-12-11): the other books ---------------------------------------
+#
+# MaxBet carries a server-side ``matchId`` filter on the very list endpoint
+# its scrape calls (captured 2026-12-11, one event / 11 KB). The remaining
+# books have no proven id filter — ``id``/``eventId``/``ids`` and friends are
+# silently ignored, measured per book — so their refresh walks the windows or
+# pages their scrape already sends (``tfrom``/``tto`` day windows, ``offset``
+# pages, ``dateFrom``/``dateTo`` days) and stops as soon as the event is in
+# hand, the Mozzartbet SR11-3 pattern. A request that fails raises the book's
+# ``ScrapeError``; an event no window holds raises ``PARSE_ERROR`` instead of
+# returning stale or empty odds. Evidence:
+# ``docs/evidence/2026-12-11-event-recheck/``.
+
+E7_SCAN_TIME = datetime(2029, 12, 31, 12, 0)
+
+
+def _assert_same_match(scanned, refreshed):
+    assert len(scanned) == len(refreshed) == 1
+    a = scanned[0].model_dump()
+    b = refreshed[0].model_dump()
+    for payload in (a, b):
+        payload.pop("fetched_at")
+    assert a == b
+
+
+# --- MaxBet: `matchId` on the list endpoint it already calls ----------------
+
+MAXBET_ID = 985993
+
+
+def _maxbet_body(capture, event_id=MAXBET_ID):
+    return [{
+        "id": event_id,
+        "eventType": "Match",
+        "antepost": False,
+        "sportId": 1,
+        "status": 1,
+        "name": "Home FC v Away FC",
+        "startDate": "2030-01-01T18:00:00",
+        "leagueName": "Test League",
+        "categoryName": "",
+        "odds": capture["bets"],
+        "externalIds": {},
+    }]
+
+
+def test_maxbet_refresh_is_one_request_with_match_id(monkeypatch):
+    from scrapers.maxbet import MaxBetScraper
+
+    _install_quiet_policy(monkeypatch, "maxbet")
+    capture = _capture("maxbet")
+    sent: list[dict] = []
+
+    def side_effect(request):
+        sent.append(dict(request.url.params))
+        if request.url.params.get("matchId") not in (None, str(MAXBET_ID)):
+            return httpx.Response(200, json=[])
+        return httpx.Response(200, json=_maxbet_body(capture))
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            route = mock.get(url__startswith="https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches").mock(
+                side_effect=side_effect
+            )
+            scraper = MaxBetScraper()
+            refreshed = await scraper.refresh_events([str(MAXBET_ID)], scan_time=E7_SCAN_TIME)
+            refresh_calls = route.call_count
+            sent.clear()
+            scanned = await scraper.scrape(scan_time=E7_SCAN_TIME, sports_wanted=None)
+            return refresh_calls, sent, scanned, refreshed
+
+    refresh_calls, scrape_sent, scanned, refreshed = asyncio.run(scenario())
+
+    assert refresh_calls == 1
+    assert "matchId" not in scrape_sent[0]  # the scan asks for the whole list
+    _assert_same_match(scanned, refreshed)
+    assert isinstance(MaxBetScraper(), EventRefresher)
+
+
+def test_maxbet_refresh_of_a_missing_event_raises(monkeypatch):
+    from scrapers.maxbet import MaxBetScraper
+
+    _install_quiet_policy(monkeypatch, "maxbet")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches").mock(
+                return_value=httpx.Response(200, json=[])
+            )
+            with pytest.raises(ScrapeError) as caught:
+                await MaxBetScraper().refresh_events([str(MAXBET_ID)], scan_time=E7_SCAN_TIME)
+            return caught.value.kind
+
+    assert asyncio.run(scenario()) is ScrapeKind.PARSE_ERROR
+
+
+def test_maxbet_refresh_failure_raises_the_books_kind(monkeypatch):
+    from scrapers.maxbet import MaxBetScraper
+
+    _install_quiet_policy(monkeypatch, "maxbet")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches").mock(
+                return_value=httpx.Response(503)
+            )
+            with pytest.raises(ScrapeError) as caught:
+                await MaxBetScraper().refresh_events([str(MAXBET_ID)], scan_time=E7_SCAN_TIME)
+            return caught.value.kind
+
+    assert asyncio.run(scenario()) is ScrapeKind.UPSTREAM_5XX
+
+
+# --- MBet: walk the `offset` pages its scrape already sends -----------------
+
+MBET_ID = "e:fb:test:0000"
+
+
+def _mbet_event(capture, event_id=MBET_ID):
+    return {
+        "id": event_id,
+        "id_sport": "fb",
+        "competitors": [{"name": "Home FC"}, {"name": "Away FC"}],
+        "utc_scheduled": "2030-01-01T18:00:00Z",
+        "tournament": {"name": "Test League"},
+        "odds": capture["bets"],
+    }
+
+
+def _serve_mbet_pages(mock, capture, *, target_offset="100"):
+    sent: list[str] = []
+
+    def side_effect(request):
+        offset = request.url.params.get("offset", "")
+        sent.append(offset)
+        if offset == target_offset:
+            return httpx.Response(200, json={"events": [_mbet_event(capture)]})
+        if offset == "0":
+            # A full first page that does not hold the event: the walk goes on.
+            filler = [_mbet_event(capture, f"e:fb:fill:{i:04d}") for i in range(100)]
+            return httpx.Response(200, json={"events": filler})
+        return httpx.Response(200, json={"events": []})
+
+    route = mock.get(url__startswith="https://api.mbet.ba/events_cached").mock(side_effect=side_effect)
+    return route, sent
+
+
+def test_mbet_refresh_walks_pages_until_the_event_is_found(monkeypatch):
+    from scrapers.mbet import MBetScraper
+
+    _install_quiet_policy(monkeypatch, "mbet")
+    capture = _capture("mbet")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            route, sent = _serve_mbet_pages(mock, capture)
+            refreshed = await MBetScraper().refresh_events([MBET_ID], scan_time=E7_SCAN_TIME)
+            return list(sent), refreshed
+
+    sent, refreshed = asyncio.run(scenario())
+
+    assert sent == ["0", "100"]
+    assert [m.event_id for m in refreshed] == [MBET_ID]
+    assert isinstance(MBetScraper(), EventRefresher)
+
+
+def test_mbet_refresh_matches_the_scrape_parse_of_the_same_event(monkeypatch):
+    from scrapers.mbet import MBetScraper
+
+    _install_quiet_policy(monkeypatch, "mbet")
+    capture = _capture("mbet")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            _serve_mbet_pages(mock, capture, target_offset="0")
+            # The scrape's walk stops at the short second page; only offset 0
+            # serves the target, so both paths parse the same row.
+            scraper = MBetScraper()
+            scanned = await scraper.scrape(scan_time=E7_SCAN_TIME, sports_wanted=None)
+            refreshed = await scraper.refresh_events([MBET_ID], scan_time=E7_SCAN_TIME)
+            return scanned, refreshed
+
+    scanned, refreshed = asyncio.run(scenario())
+    scanned = [m for m in scanned if m.event_id == MBET_ID]
+    _assert_same_match(scanned, refreshed)
+
+
+def test_mbet_refresh_of_a_missing_event_raises(monkeypatch):
+    from scrapers.mbet import MBetScraper
+
+    _install_quiet_policy(monkeypatch, "mbet")
+    capture = _capture("mbet")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            _route, sent = _serve_mbet_pages(mock, capture, target_offset="never")
+            with pytest.raises(ScrapeError) as caught:
+                await MBetScraper().refresh_events([MBET_ID], scan_time=E7_SCAN_TIME)
+            return list(sent), caught.value.kind
+
+    sent, kind = asyncio.run(scenario())
+    # Page 0 is full, page 100 is short: the walk ends there, not at page 200.
+    assert sent == ["0", "100"]
+    assert kind is ScrapeKind.PARSE_ERROR
+
+
+# --- WWIN: walk the day windows its scrape already sends --------------------
+
+WWIN_SCAN_TIME = datetime(2026, 11, 8, 12, 0)
+WWIN_EVENT_ID = 4679952
+
+
+def _wwin_event(capture):
+    from datetime import UTC as _UTC
+
+    return {
+        "id": WWIN_EVENT_ID,
+        "hname": "Home FC",
+        "aname": "Away FC",
+        "tname": "Test League",
+        "cname": "Testland",
+        "startTime": int(datetime(2026, 11, 9, 18, tzinfo=_UTC).timestamp()),
+        "brid": 12345,
+        "bets": capture["bets"],
+    }
+
+
+def _wwin_day0_tfrom():
+    from datetime import UTC as _UTC
+    from datetime import timedelta as _td
+
+    day_start = datetime(2026, 11, 8, tzinfo=_UTC)
+    return str(int((day_start - _td(hours=1)).timestamp()))
+
+
+def test_wwin_refresh_stops_at_the_day_that_holds_the_event(monkeypatch):
+    import scrapers.wwin as wwin_module
+    from scrapers.wwin import WWINScraper
+
+    _install_quiet_policy(monkeypatch, "wwin")
+    capture = _capture("wwin")
+    sent: list[dict] = []
+
+    def side_effect(request):
+        params = dict(request.url.params)
+        sent.append(params)
+        if params.get("tfrom") == _wwin_day0_tfrom():
+            return httpx.Response(200, json={"p": [_wwin_event(capture)]})
+        return httpx.Response(200, json={"p": []})
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://wwin.ba/content/sport-livecontent/api/PrematchEvents/events").mock(
+                side_effect=side_effect
+            )
+            return await WWINScraper().refresh_events(
+                [str(WWIN_EVENT_ID)], scan_time=WWIN_SCAN_TIME
+            )
+
+    matches = asyncio.run(scenario())
+
+    request_ids = wwin_module._request_market_ids()
+    groups = [",".join(str(s) for s in request_ids[i:i + 2]) for i in range(0, len(request_ids), 2)]
+    assert [p["bets"] for p in sent] == groups  # one day only, never day 1+
+    assert all(p["tfrom"] == _wwin_day0_tfrom() for p in sent)
+    assert [m.event_id for m in matches] == [str(WWIN_EVENT_ID)]
+    assert isinstance(WWINScraper(), EventRefresher)
+
+
+def test_wwin_refresh_failure_raises(monkeypatch):
+    from scrapers.wwin import WWINScraper
+
+    _install_quiet_policy(monkeypatch, "wwin")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://wwin.ba/content/sport-livecontent/api/PrematchEvents/events").mock(
+                return_value=httpx.Response(503)
+            )
+            with pytest.raises(ScrapeError) as caught:
+                await WWINScraper().refresh_events(
+                    [str(WWIN_EVENT_ID)], scan_time=WWIN_SCAN_TIME
+                )
+            return caught.value.kind
+
+    assert asyncio.run(scenario()) is ScrapeKind.UPSTREAM_5XX
+
+
+# --- EVLBet: walk day windows (DateFrom/DateTo), one page per pass ---------
+
+EVL_ID = 108045966
+
+
+def test_evlbet_refresh_fetches_one_day_window_per_pass(monkeypatch):
+    from test_evlbet import evlbet_event, evlbet_page
+
+    from scrapers.evlbet import EvlbetScraper
+
+    _install_quiet_policy(monkeypatch, "evlbet")
+    sent: list[dict] = []
+
+    def side_effect(request):
+        params = dict(request.url.params)
+        sent.append(params)
+        bet_type = params["BetTypeKey"]
+        event = evlbet_event(bet_type=bet_type, betx_id=EVL_ID)
+        if params.get("DateFrom", "").startswith("2030-01-01"):
+            return httpx.Response(200, json=evlbet_page([event]))
+        return httpx.Response(200, json=evlbet_page([], count=0))
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://sportapis.evlbet.com/SportsOfferApi/api/sport/offer/v3/sports/offer").mock(
+                side_effect=side_effect
+            )
+            return await EvlbetScraper().refresh_events(
+                [str(EVL_ID)], scan_time=datetime(2029, 12, 31, 12, 0)
+            )
+
+    matches = asyncio.run(scenario())
+
+    # Days 2029-12-31 and 2030-01-01, three passes each; the walk stops there.
+    assert len(sent) == 6
+    assert {p["BetTypeKey"] for p in sent} == {"12008", "12151", "12016"}
+    assert all(p["DateTo"] > p["DateFrom"] for p in sent)
+    assert [m.event_id for m in matches] == [str(EVL_ID)]
+    assert isinstance(EvlbetScraper(), EventRefresher)
+
+
+def test_evlbet_refresh_matches_the_scrape_parse(monkeypatch):
+    from test_evlbet import _passes
+
+    from scrapers.evlbet import EvlbetScraper
+
+    _install_quiet_policy(monkeypatch, "evlbet")
+    scraper = EvlbetScraper()
+    expected, _note = __import__("scrapers.evlbet", fromlist=["_build_matches"])._build_matches(
+        _passes(betx_id=EVL_ID), datetime(2030, 1, 1, 8, 0)
+    )
+
+    def side_effect(request):
+        from test_evlbet import evlbet_event, evlbet_page
+
+        bet_type = request.url.params["BetTypeKey"]
+        return httpx.Response(200, json=evlbet_page([evlbet_event(bet_type=bet_type, betx_id=EVL_ID)]))
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://sportapis.evlbet.com/SportsOfferApi/api/sport/offer/v3/sports/offer").mock(
+                side_effect=side_effect
+            )
+            return await scraper.refresh_events(
+                [str(EVL_ID)], scan_time=datetime(2030, 1, 1, 8, 0)
+            )
+
+    _assert_same_match(expected, asyncio.run(scenario()))
+
+
+def test_evlbet_refresh_of_a_missing_event_raises(monkeypatch):
+    from test_evlbet import evlbet_page
+
+    import scrapers.evlbet as evlbet_module
+    from scrapers.evlbet import EvlbetScraper
+
+    _install_quiet_policy(monkeypatch, "evlbet")
+    monkeypatch.setattr(evlbet_module, "REFRESH_DAY_WINDOWS", 2)
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            route = mock.get(url__startswith="https://sportapis.evlbet.com/SportsOfferApi/api/sport/offer/v3/sports/offer").mock(
+                return_value=httpx.Response(200, json=evlbet_page([], count=0))
+            )
+            with pytest.raises(ScrapeError) as caught:
+                await EvlbetScraper().refresh_events(
+                    [str(EVL_ID)], scan_time=datetime(2029, 12, 31, 12, 0)
+                )
+            return route.call_count, caught.value.kind
+
+    calls, kind = asyncio.run(scenario())
+    assert calls == 6  # 2 days x 3 passes, then the walk gives up
+    assert kind is ScrapeKind.PARSE_ERROR
+
+
+# --- Formula: walk Sarajevo day windows (filter[from]/filter[to]) ----------
+
+FORMULA_ID = 3721848
+
+
+def _serve_formula(mock, *, hit_from: str | None = "2030-01-01"):
+    from test_formula import formula_envelope, formula_event, formula_meta
+
+    sent: list[str] = []
+    mock.get(url__startswith="https://sports-sm-distribution-api.de-2.nsoftcdn.com/api/v1/meta").mock(
+        return_value=httpx.Response(200, json=formula_meta())
+    )
+
+    def side_effect(request):
+        sent.append(request.url.params.get("filter[from]", ""))
+        if hit_from and request.url.params.get("filter[from]", "").startswith(hit_from):
+            return httpx.Response(200, json=formula_envelope([formula_event(event_id=FORMULA_ID)]))
+        return httpx.Response(200, json=formula_envelope([]))
+
+    route = mock.get(
+        url__startswith="https://sports-sm-distribution-api.de-2.nsoftcdn.com/api/v1/events"
+    ).mock(side_effect=side_effect)
+    return route, sent
+
+
+def test_formula_refresh_walks_day_windows_after_one_meta(monkeypatch):
+    from scrapers.formula import FormulaScraper
+
+    _install_quiet_policy(monkeypatch, "formula")
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            route, sent = _serve_formula(mock)
+            matches = await FormulaScraper().refresh_events(
+                [str(FORMULA_ID)], scan_time=datetime(2029, 12, 31, 12, 0)
+            )
+            return route.call_count, list(sent), matches
+
+    calls, sent, matches = asyncio.run(scenario())
+
+    # Local (Sarajevo) days 2029-12-31 then 2030-01-01: the walk stops at the hit.
+    assert calls == 2
+    assert sent[0].startswith("2029-12-31")
+    assert sent[1].startswith("2030-01-01")
+    assert [m.event_id for m in matches] == [str(FORMULA_ID)]
+    assert isinstance(FormulaScraper(), EventRefresher)
+
+
+def test_formula_refresh_of_a_missing_event_raises(monkeypatch):
+    import scrapers.formula as formula_module
+    from scrapers.formula import FormulaScraper
+
+    _install_quiet_policy(monkeypatch, "formula")
+    monkeypatch.setattr(formula_module, "REFRESH_DAY_WINDOWS", 2)
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            route, _sent = _serve_formula(mock, hit_from=None)
+            with pytest.raises(ScrapeError) as caught:
+                await FormulaScraper().refresh_events(
+                    [str(FORMULA_ID)], scan_time=datetime(2029, 12, 31, 12, 0)
+                )
+            return route.call_count, caught.value.kind
+
+    calls, kind = asyncio.run(scenario())
+    assert calls == 2
+    assert kind is ScrapeKind.PARSE_ERROR
+
+
+# --- MDShop / Admiralbet (shared NSoft path): walk dateFrom/dateTo days -----
+
+NSOFT_ID = 6917979
+
+
+def _nsoft_event(capture):
+    return {
+        "id": NSOFT_ID,
+        "name": "Home FC - Away FC",
+        "dateTime": "2030-01-01T18:00:00",
+        "sportId": 1,
+        "competitionName": "Test League",
+        "regionName": "Test Region",
+        "isInOffer": True,
+        "bets": capture["bets"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("book", "page_url", "cls_name", "bare"),
+    [
+        ("mdshop", "https://mdoffer.mdshop.ba/api/offer/getwebevents", "MDShopScraper", False),
+        ("admiralbet", "https://bihoffer.admiralbet.ba/api/offer/getwebevents", "AdmiralbetScraper", True),
+    ],
+)
+def test_nsoft_refresh_walks_day_windows(book, page_url, cls_name, bare, monkeypatch):
+    import importlib
+
+    _install_quiet_policy(monkeypatch, book)
+    capture = _capture(book)
+    sent: list[str] = []
+
+    def side_effect(request):
+        sent.append(request.url.params.get("dateFrom", ""))
+        event = _nsoft_event(capture)
+        if request.url.params.get("dateFrom", "").startswith("2030-01-01"):
+            body = [event] if bare else {"events": [event]}
+            return httpx.Response(200, json=body)
+        return httpx.Response(200, json=[] if bare else {"events": []})
+
+    cls = getattr(importlib.import_module(f"scrapers.{book if book == 'mdshop' else 'admiralbet'}"), cls_name)
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith=page_url).mock(side_effect=side_effect)
+            return await cls().refresh_events([str(NSOFT_ID)], scan_time=E7_SCAN_TIME)
+
+    matches = asyncio.run(scenario())
+
+    assert sent == ["2029-12-31T00:00:00.000", "2030-01-01T00:00:00.000"]
+    assert [m.event_id for m in matches] == [str(NSOFT_ID)]
+    assert isinstance(cls(), EventRefresher)
+
+
+def test_nsoft_refresh_of_a_missing_event_raises(monkeypatch):
+    import scrapers.nsoft as nsoft_module
+    from scrapers.mdshop import MDShopScraper
+
+    _install_quiet_policy(monkeypatch, "mdshop")
+    monkeypatch.setattr(nsoft_module, "REFRESH_DAY_WINDOWS", 2)
+
+    async def scenario():
+        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
+            mock.get(url__startswith="https://mdoffer.mdshop.ba/api/offer/getwebevents").mock(
+                return_value=httpx.Response(200, json={"events": []})
+            )
+            with pytest.raises(ScrapeError) as caught:
+                await MDShopScraper().refresh_events([str(NSOFT_ID)], scan_time=E7_SCAN_TIME)
+            return caught.value.kind
+
+    assert asyncio.run(scenario()) is ScrapeKind.PARSE_ERROR

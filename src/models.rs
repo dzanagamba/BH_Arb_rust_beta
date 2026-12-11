@@ -258,6 +258,8 @@ pub struct SurebetStake {
     #[serde(default)]
     pub price_changed_at: Option<String>,
     #[serde(default)]
+    pub consensus_odds: Option<f64>,
+    #[serde(default)]
     pub destination: Option<LegDestination>,
     #[serde(default)]
     pub event_id: String,

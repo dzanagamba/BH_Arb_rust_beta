@@ -8,7 +8,6 @@
       148,
       149,
       153,
-      154,
       161,
       162,
       166,
@@ -94,7 +93,6 @@
       148,
       149,
       153,
-      154,
       161,
       162,
       166,
@@ -199,7 +197,6 @@
       297
     ],
     "wwin": [
-      7,
       10,
       4,
       476,
@@ -217,7 +214,6 @@
       "*KOMBINACIJA*",
       "*PROLAZ*",
       "*REZULTAT*",
-      "*KLA\u0110ENJE*POBJEDU*",
       "*POLUVRIJEME*KRAJ*",
       "*TO\u010cAN*",
       "*RASPON*",
@@ -271,7 +267,6 @@
       "ofb:sh",
       "ofb:htdc",
       "ofb:shdc",
-      "ofb:dnb",
       "ofb:fi",
       "lfb:tg1sth",
       "ofb:1hfg",
@@ -577,6 +572,18 @@
         "min_legs": 2,
         "line": 5.5,
         "settlement": "full_time"
+      },
+      "asian_handicap": {
+        "ids": [
+          154
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
+        "settlement": "full_time"
       }
     }
   },
@@ -679,6 +686,18 @@
         "min_legs": 2,
         "line": 5.5,
         "settlement": "full_time"
+      },
+      "asian_handicap": {
+        "ids": [
+          154
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
+        "settlement": "full_time"
       }
     }
   },
@@ -774,6 +793,18 @@
         ],
         "min_legs": 2,
         "line": 5.5,
+        "settlement": "full_time"
+      },
+      "asian_handicap": {
+        "ids": [
+          7
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
         "settlement": "full_time"
       }
     }
@@ -871,6 +902,18 @@
         "min_legs": 2,
         "line": 5.5,
         "settlement": "full_time"
+      },
+      "asian_handicap": {
+        "ids": [
+          "KLA\u0110ENJE_NA_POBJEDU"
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
+        "settlement": "full_time"
       }
     }
   },
@@ -955,6 +998,18 @@
         "min_legs": 2,
         "line": 5.5,
         "settlement": "full_time"
+      },
+      "asian_handicap": {
+        "ids": [
+          "ofb:dnb"
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
+        "settlement": "full_time"
       }
     }
   },
@@ -1019,6 +1074,18 @@
         ],
         "line": 3.5,
         "min_legs": 2
+      },
+      "asian_handicap": {
+        "ids": [
+          25
+        ],
+        "labels": [
+          "1 0",
+          "2 0"
+        ],
+        "min_legs": 2,
+        "line": 0,
+        "settlement": "full_time"
       }
     }
   },

@@ -254,6 +254,6 @@ def test_health_summary_is_bounded() -> None:
 
 def test_the_default_baseline_is_the_dated_snapshot() -> None:
     assert DEFAULT_BASELINE.endswith(
-        "2026-12-11-admissibility-baseline-football-only.json"
+        "2026-12-11-dnb/admissibility-baseline.json"
     )
     assert (REPO / DEFAULT_BASELINE).is_file()

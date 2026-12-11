@@ -7,6 +7,31 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **Draw no bet and faster re-checks (2026-12-11):**
+  - Draw no bet is now priced at MDShop, Admiralbet, MBet, WWIN and Premier
+    as Asian handicap 0, so it pairs with SportPlus's AH 0 and with other
+    books' draw-no-bet prices (B5).
+  - "Re-check" now asks most books only for the bet's own event (MaxBet one
+    scoped request; the others stop walking once the event is found)
+    instead of re-reading the whole feed (E7).
+  - Surebets on the same match are grouped under one header, which names a
+    shared leg when one price feeds several surebets (D6).
+  - Premier was re-probed: its event pages have no web address (an event
+    expands in place on the offer page), so Premier legs keep opening the
+    competition page (D7).
+- **More of each scan reaches you (2026-12-11):**
+  - Every crossing double-chance partition and half-total line is served as
+    its own surebet, not only the best one per group (B4).
+  - A leg priced at least 1.5× the other books' de-vigged consensus shows a
+    "market ≈ …: likely error" badge on the slip, before you place a bet a
+    book may void (D5).
+  - The dashboard loads Diagnostics only while its tab is open, pauses its
+    30-second polling while the page is hidden (and catches up on return),
+    and the browser-tab auto-rescan stands down while the server schedule
+    is on (F8/E5).
+  - Formula, MaxBet, EVLBet and WWIN now parse on the shared worker instead
+    of the event loop, so one book's parsing no longer stalls the others
+    (E3).
 - **Cleanup (2026-12-11):**
   - Live (in-play) mode is removed everywhere, not just refused: the
     dashboard's Upcoming/Live toggle, the History "Feed" column, the live

@@ -192,7 +192,9 @@ UNSWAPPED_COMBINATIONS = (
 
 # Outcome labels whose meaning a home/away flip inverts. Everything else
 # (Over/Under, GG/NG, the draw) is orientation-free by construction.
-_FLIP = {"1": "2", "2": "1", "1X": "X2", "X2": "1X"}
+# "1 0"/"2 0" are the AH 0 (draw no bet) labels: a home/away reversal flips
+# the side and keeps the line, exactly as `flip_ah_label` does in the matcher.
+_FLIP = {"1": "2", "2": "1", "1X": "X2", "X2": "1X", "1 0": "2 0", "2 0": "1 0"}
 
 
 def _capture(bookmaker: str) -> dict[str, Any]:
@@ -906,7 +908,8 @@ def test_scan_applies_stored_link_proofs_and_serves_the_surebet(
     assert report["status"] == "verified"
     assert report["canonical_match"] == "fk_sarajevo vs fk_zeljeznicar"
     assert {b["bookmaker"] for b in report["bookmakers"]} == set(BOOKS)
-    assert [b["num_markets"] for b in report["bookmakers"]] == [6, 6, 6]
+    # B5: the WWIN capture's idBt 7 is draw no bet = AH 0, one market more.
+    assert [b["num_markets"] for b in report["bookmakers"]] == [6, 6, 7]
 
     body = asyncio.run(api.get_results("prematch"))
     assert body["total_matches"] == 3
