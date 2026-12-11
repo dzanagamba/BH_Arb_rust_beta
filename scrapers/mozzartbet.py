@@ -665,42 +665,55 @@ def _decode_odds_batch(resp: Any, endpoint: str) -> list:
     return validate_mozzart_ba_odds(payload, book=BOOKMAKER_ID)
 
 
-def _republish_key(event: dict) -> tuple | None:
-    """SR11-11: what makes two listings the same listing published twice.
+def _republish_key(event: dict, raw: dict | None = None) -> tuple | None:
+    """What makes two listings one fixture republished under a new event id.
 
-    Teams, kickoff, competition id and every priced pick (game id, label,
-    price). The book sometimes lists one match under a second event id with
-    identical odds (274 of 767 on 2026-11-17); the portal is the same book,
-    so the key is read from the synthesized event. A row missing any part has
-    no key and is never collapsed: names alone do not prove a duplicate.
+    Teams, kickoff and competition id of two *main* listings (the list row's
+    ``mainMatch == "YES"`` and ``specialType == 0``). The book re-lists a
+    fixture under a fresh id and keeps the old copy for a while: SR11-11 saw
+    274 of 767 such pairs with identical odds (2026-11-17); A5 saw 99 pairs
+    on 2026-12-11 05:23, every one with different prices, old ids
+    10172556–10179073 and new ids 10179156–10180554. Hours later the new id
+    was still listed for 93 of them and the old id for none
+    (``docs/evidence/2026-12-11-mozzartbet-republish/``). A row that is not
+    a main listing, or misses any part, has no key and is never collapsed.
     """
+    if raw is not None and (raw.get("mainMatch") != "YES" or raw.get("specialType") != 0):
+        return None
     home, away = _extract_teams(event)
     start = event.get("startTime")
     competition = event.get("competition")
     competition_id = competition.get("id") if isinstance(competition, dict) else None
-    odds = event.get("odds") or []
-    if not home or not away or start is None or competition_id is None or not odds:
+    if not home or not away or start is None or competition_id is None:
         return None
-    picks = sorted(
-        (str(row["game"]["id"]), str(row["subgame"]["name"]), str(row["value"]))
-        for row in odds
-    )
-    return (home, away, start, competition_id, tuple(picks))
+    return (home, away, start, competition_id)
+
+
+def _id_number(event_id: str) -> int:
+    return int(event_id) if event_id.isdigit() else -1
 
 
 def collapse_republished(
     pairs: list[tuple[tuple | None, Match]],
 ) -> tuple[list[Match], int]:
-    """Keep the first of each republished listing; return the rest's count."""
-    kept: list[Match] = []
-    seen: set[tuple] = set()
-    dropped = 0
+    """Keep the newest (highest event id) listing of each republished fixture.
+
+    The older copy is the one the book retires (A5), so its prices are the
+    ones about to disappear. Returns the kept matches in their input order and
+    the number left out.
+    """
+    newest: dict[tuple, int] = {}
     for key, match in pairs:
         if key is not None:
-            if key in seen:
-                dropped += 1
-                continue
-            seen.add(key)
+            number = _id_number(match.event_id)
+            if number > newest.get(key, -2):
+                newest[key] = number
+    kept: list[Match] = []
+    dropped = 0
+    for key, match in pairs:
+        if key is not None and _id_number(match.event_id) != newest[key]:
+            dropped += 1
+            continue
         kept.append(match)
     return kept, dropped
 
@@ -754,7 +767,7 @@ def _build_pairs(
             )
         match = _event_to_match(event, seen, live=live)
         if match is not None:
-            matches.append((_republish_key(event), match))
+            matches.append((_republish_key(event, raw), match))
     return matches
 
 
@@ -828,58 +841,21 @@ class MozzartbetScraper:
             ) from exc
         return await offload(_decode_odds_batch, resp, observe_kind)
 
-    async def _walk_list(self, client, mode: str) -> list[dict]:
-        """The whole football fixture list, guarded by ``total``.
-
-        The first page goes alone (a feed that is down costs one request) and
-        names ``total``; the remaining pages are then requested concurrently
-        at their known offsets (E1), at most ``LIST_CONCURRENCY`` in flight,
-        and a failed page cancels the queued ones (``gather_or_cancel``).
-        Every page but the last must come back full: a short or empty page
-        before the total is a partial offer, so it fails the book rather than
-        publishing a truncated feed (SR11-7), and the walk's three numbers
-        reach the cost record first so a failed read is visible there too.
-        """
-        first = await self._fetch_list_page(client, 0, mode)
-        total: int = first["total"]
-        expected_pages = (total + LIST_PAGE_SIZE - 1) // LIST_PAGE_SIZE
-        matches: list[dict] = list(first["matches"])
-        if len(matches) >= total:
-            record_list_walk(expected_pages, 1, len(matches))
-            return matches
-        if not matches:
-            record_list_walk(expected_pages, 1, 0)
-            raise ScrapeError(
-                ScrapeKind.PARSE_ERROR,
-                f"mozzart.ba list stopped at offset 0 of {total}",
-            )
-        offsets = list(range(len(matches), total, LIST_PAGE_SIZE))
-        semaphore = asyncio.Semaphore(LIST_CONCURRENCY)
-
-        async def page_at(offset: int) -> dict:
-            async with semaphore:
-                return await self._fetch_list_page(client, offset, mode)
-
-        pages = await gather_or_cancel(page_at(offset) for offset in offsets)
-        pages_read = 1 + len(pages)
-        for offset, page in zip(offsets, pages, strict=True):
-            rows = page["matches"]
-            matches.extend(rows)
-            if len(rows) < min(LIST_PAGE_SIZE, total - offset):
-                # A sequential walk would have asked again at this offset; the
-                # concurrent one already read past it, so the gap is a partial
-                # offer either way.
-                record_list_walk(expected_pages, pages_read, len(matches))
-                raise ScrapeError(
-                    ScrapeKind.PARSE_ERROR,
-                    f"mozzart.ba list stopped at offset {offset + len(rows)} of {total}",
-                )
-        record_list_walk(expected_pages, pages_read, len(matches))
-        return matches
-
     async def fetch_and_parse(
         self, live: bool = False, scan_time: datetime | None = None
     ) -> list[Match]:
+        """The football offer: list pages, the family discovery and odds batches.
+
+        E1: the first list page goes alone (a feed that is down costs one
+        request) and names ``total``. Then three things run at once: the
+        catalog and discovery probe (from the first page's fixtures), the
+        remaining list pages at their known offsets (at most
+        ``LIST_CONCURRENCY`` in flight), and each page's odds batches as soon
+        as that page and the discovery are in (at most ``ODDS_CONCURRENCY``).
+        Any page that comes back short before the total is a partial offer and
+        fails the book (SR11-7): ``gather_or_cancel`` cancels everything still
+        queued or in flight, so nothing from a partial list is published.
+        """
         if live:
             # SR8-1 (operator decision 2026-11-12): the live desk is
             # Socket.IO-only, so this adapter never serves a live feed.
@@ -890,73 +866,105 @@ class MozzartbetScraper:
         matches: list[Match] = []
         self.last_scrape_note = None
         async with transport_client(BOOKMAKER_ID, mode) as client:
-            # 1. The fixture list (its rows carry the events' identity).
-            raw_matches = await self._walk_list(client, mode)
+            first = await self._fetch_list_page(client, 0, mode)
+            total: int = first["total"]
+            expected_pages = (total + LIST_PAGE_SIZE - 1) // LIST_PAGE_SIZE
+            first_rows: list = list(first["matches"])
+            walk = {"pages": 1, "items": len(first_rows), "recorded": False}
+
+            def record_walk() -> None:
+                # The walk's three numbers reach the cost record once, also
+                # when the read fails, so a failed walk is visible there.
+                if not walk["recorded"]:
+                    walk["recorded"] = True
+                    record_list_walk(expected_pages, walk["pages"], walk["items"])
+
+            if not first_rows and total > 0:
+                record_walk()
+                raise ScrapeError(
+                    ScrapeKind.PARSE_ERROR,
+                    f"mozzart.ba list stopped at offset 0 of {total}",
+                )
+            offsets = list(range(len(first_rows), total, LIST_PAGE_SIZE))
             matches_by_id: dict[str, dict] = {}
-            for raw in raw_matches:
-                if isinstance(raw, dict) and raw.get("id") is not None:
-                    matches_by_id.setdefault(str(raw["id"]), raw)
-            if not matches_by_id:
+
+            def claim(rows: list) -> list[int]:
+                """The page's event ids not already listed by another page."""
+                fresh: list[int] = []
+                for raw in rows:
+                    if isinstance(raw, dict) and raw.get("id") is not None:
+                        key = str(raw["id"])
+                        if key not in matches_by_id:
+                            matches_by_id[key] = raw
+                            fresh.append(int(key))
+                return fresh
+
+            first_ids = claim(first_rows)
+            if not first_ids:
+                record_walk()
+                if offsets:
+                    raise ScrapeError(
+                        ScrapeKind.SCHEMA_DRIFT,
+                        "mozzart.ba first list page carries no event ids",
+                    )
                 logger.info("[Mozzartbet] the portal lists no football fixtures")
                 return matches
 
-            # 2. The catalog names the union group; one discovery probe against
-            #    the odds endpoint names every id in it, which learns the five
-            #    families' ids and labels for this deployment.
-            catalog = await self._fetch_catalog(client, mode)
-            discovery_ids = await offload(resolve_discovery_ids, catalog)
             meta: dict[int, tuple[int, str, str]] = {}
-            missing_families: set[str] = set(FAMILIES) - OPTIONAL_FAMILIES
-            for probe_id in list(matches_by_id)[:DISCOVERY_PROBES]:
-                rows = await self._fetch_odds_batch(
-                    client, [int(probe_id)], mode, subgames=discovery_ids,
-                    observe_kind="betting-odds-discovery",
-                )
-                probe_meta = await offload(learn_family_table, rows)
-                for sid, entry in probe_meta.items():
-                    meta.setdefault(sid, entry)
-                missing_families -= {
-                    short for _gid, short, _gname in probe_meta.values()
-                }
-                if not missing_families:
-                    break
-            self._subgame_ids = sorted(meta)
-            if missing_families:
-                self.last_scrape_note = (
-                    f"{', '.join(sorted(missing_families))} priced no scanner "
-                    f"pick on the first {DISCOVERY_PROBES} fixtures; its "
-                    "family was not requested"
-                )
-                logger.warning("[Mozzartbet] %s", self.last_scrape_note)
-            if not meta:
-                raise ScrapeError(
-                    ScrapeKind.SCHEMA_DRIFT,
-                    "mozzart.ba discovery probe learned no scanner subgame id",
-                )
+            discovered = asyncio.Event()
 
-            # 3. Batched odds, a bounded window in flight, failure-halted
-            #    (SR10-7: a degrading endpoint costs fewer requests than a
-            #    healthy one, never more).
-            ids = [int(i) for i in matches_by_id]
-            batches = [
-                ids[start:start + ODDS_BATCH_SIZE]
-                for start in range(0, len(ids), ODDS_BATCH_SIZE)
-            ]
-            semaphore = asyncio.Semaphore(ODDS_CONCURRENCY)
+            async def discover() -> None:
+                # The catalog names the union group; one discovery probe
+                # against the odds endpoint names every id in it, which learns
+                # the families' ids and labels for this deployment.
+                catalog = await self._fetch_catalog(client, mode)
+                discovery_ids = await offload(resolve_discovery_ids, catalog)
+                missing_families: set[str] = set(FAMILIES) - OPTIONAL_FAMILIES
+                for probe_id in first_ids[:DISCOVERY_PROBES]:
+                    rows = await self._fetch_odds_batch(
+                        client, [probe_id], mode, subgames=discovery_ids,
+                        observe_kind="betting-odds-discovery",
+                    )
+                    probe_meta = await offload(learn_family_table, rows)
+                    for sid, entry in probe_meta.items():
+                        meta.setdefault(sid, entry)
+                    missing_families -= {
+                        short for _gid, short, _gname in probe_meta.values()
+                    }
+                    if not missing_families:
+                        break
+                self._subgame_ids = sorted(meta)
+                if missing_families:
+                    self.last_scrape_note = (
+                        f"{', '.join(sorted(missing_families))} priced no scanner "
+                        f"pick on the first {DISCOVERY_PROBES} fixtures; its "
+                        "family was not requested"
+                    )
+                    logger.warning("[Mozzartbet] %s", self.last_scrape_note)
+                if not meta:
+                    raise ScrapeError(
+                        ScrapeKind.SCHEMA_DRIFT,
+                        "mozzart.ba discovery probe learned no scanner subgame id",
+                    )
+                discovered.set()
+
+            # Batched odds, a bounded window in flight, failure-halted
+            # (SR10-7: a degrading endpoint costs fewer requests than a
+            # healthy one, never more).
+            list_semaphore = asyncio.Semaphore(LIST_CONCURRENCY)
+            odds_semaphore = asyncio.Semaphore(ODDS_CONCURRENCY)
             consecutive_failures = 0
             halted = False
             failed_events = 0
             short_note: list[str] = []
             seen: set[str] = set()
-            # Filled per batch index, so the published order (and the copy a
-            # republish collapse keeps) is batch order, not completion order.
-            built_by_batch: list[list[tuple[tuple | None, Match]]] = [
-                [] for _ in batches
-            ]
+            # Keyed by (page, batch), so the published order (and the order a
+            # republish collapse reads) is list order, not completion order.
+            built: dict[tuple[int, int], list[tuple[tuple | None, Match]]] = {}
 
-            async def one(index: int, batch: list[int]) -> None:
+            async def one(key: tuple[int, int], batch: list[int]) -> None:
                 nonlocal consecutive_failures, halted, failed_events
-                async with semaphore:
+                async with odds_semaphore:
                     if halted:
                         return
                     try:
@@ -983,26 +991,52 @@ class MozzartbetScraper:
                 consecutive_failures = 0
                 if len(rows) < len(batch):
                     short_note.append(f"{len(rows)}/{len(batch)}")
-                built_by_batch[index] = await offload(
+                built[key] = await offload(
                     _build_pairs, matches_by_id, rows, meta, False, seen
                 )
 
-            # A drifted, rate-limited or blocked batch drops the whole book
-            # (fail closed) instead of pricing the rest, and cancels the
-            # batches still in flight or queued (SR10-3, M10-19).
-            try:
+            async def price(page_index: int, ids: list[int]) -> None:
+                await discovered.wait()
                 await gather_or_cancel(
-                    one(index, batch) for index, batch in enumerate(batches)
+                    one((page_index, number), ids[start:start + ODDS_BATCH_SIZE])
+                    for number, start in enumerate(range(0, len(ids), ODDS_BATCH_SIZE))
                 )
+
+            async def page_at(page_index: int, offset: int) -> None:
+                async with list_semaphore:
+                    page = await self._fetch_list_page(client, offset, mode)
+                rows = page["matches"]
+                walk["pages"] += 1
+                walk["items"] += len(rows)
+                if len(rows) < min(LIST_PAGE_SIZE, total - offset):
+                    record_walk()
+                    raise ScrapeError(
+                        ScrapeKind.PARSE_ERROR,
+                        f"mozzart.ba list stopped at offset {offset + len(rows)} of {total}",
+                    )
+                await price(page_index, claim(rows))
+
+            # A short page, a drifted, rate-limited or blocked batch drops the
+            # whole book (fail closed) instead of pricing the rest, and
+            # cancels the requests still in flight or queued (SR10-3, M10-19).
+            try:
+                await gather_or_cancel([
+                    discover(),
+                    price(0, first_ids),
+                    *(page_at(index, offset) for index, offset in enumerate(offsets, 1)),
+                ])
             except ScrapeError:
+                record_walk()
                 raise
             except Exception as exc:  # noqa: BLE001 - classified for the caller
+                record_walk()
                 raise ScrapeError(
                     classify_exception(exc),
-                    f"mozzart.ba odds batch failed: {exc}",
+                    f"mozzart.ba scrape failed: {exc}",
                 ) from exc
+            record_walk()
             matches, republished = collapse_republished(
-                [pair for built in built_by_batch for pair in built]
+                [pair for key in sorted(built) for pair in built[key]]
             )
             notes: list[str] = [self.last_scrape_note] if self.last_scrape_note else []
             if halted:
@@ -1023,7 +1057,8 @@ class MozzartbetScraper:
                 )
             if republished:
                 notes.append(
-                    f"{republished} listing(s) published twice were read once"
+                    f"{republished} listing(s) republished under a newer event id; "
+                    "the older copy was left out"
                 )
             if notes:
                 self.last_scrape_note = "; ".join(notes)

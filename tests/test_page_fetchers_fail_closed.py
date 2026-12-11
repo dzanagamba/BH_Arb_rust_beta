@@ -409,10 +409,12 @@ def test_mozzartbet_a_failed_page_fails_the_book(monkeypatch):
 
     assert isinstance(outcome, errors.ScrapeError)
     # E1: the pages after the first are requested concurrently, so the page
-    # at offset 200 may already be out when offset 100 breaks; never an odds
-    # or catalog request.
+    # at offset 200 may already be out when offset 100 breaks. The catalog,
+    # the discovery probe and the first page's batches start before the walk
+    # ends; the error still drops the whole book (nothing is published).
     assert counts["betOffer2"] in (2, 3)
-    assert (counts["getAllGames"], counts["getBettingOdds"]) == (0, 0)
+    assert counts["getAllGames"] <= 1
+    assert counts["getBettingOdds"] <= 1 + 2, "at most the probe and page 1's batches"
 
 
 def test_mozzartbet_a_full_walk_records_its_pages(monkeypatch):
@@ -432,8 +434,14 @@ def test_mozzartbet_an_empty_page_before_the_total_fails_the_book(monkeypatch):
     assert isinstance(outcome, errors.ScrapeError)
     assert outcome.kind is errors.ScrapeKind.PARSE_ERROR
     assert "stopped at offset 104 of 237" in str(outcome)
-    assert (record["list_pages"], record["list_pages_read"], record["list_items"]) == (3, 3, 104)
-    assert counts["getBettingOdds"] == 0, "no odds request is spent on a partial list"
+    # E1: the short page can fail the walk before the page at offset 200 is
+    # back, so the record holds two or three pages; the items are the same.
+    assert record["list_pages"] == 3
+    assert record["list_pages_read"] in (2, 3)
+    assert record["list_items"] == 104
+    # Page 1's batches may already be out (E1); the partial list still fails
+    # the whole book, so none of them is published.
+    assert counts["getBettingOdds"] <= 1 + 2 + 1
 
 
 # ─── E1: the list pages after the first are read concurrently ───────────────
@@ -474,6 +482,35 @@ def test_mozzartbet_the_list_pages_overlap(monkeypatch):
     assert in_flight["peak"] == mozzart_module.LIST_CONCURRENCY
 
 
+def test_mozzartbet_odds_batches_start_before_the_walk_ends(monkeypatch):
+    """E1: a page's batches go out as soon as it (and the discovery) is in."""
+    _install_quiet_policy(monkeypatch, "mozzartbet")
+    _fake_portal(monkeypatch, [100] * 10 + [37], total=1037)
+    original_page = mozzart_module.MozzartbetScraper._fetch_list_page
+    original_odds = mozzart_module.MozzartbetScraper._fetch_odds_batch
+    events: list[str] = []
+
+    async def slow_last_page(self, client, offset, mode):
+        if offset == 1000:
+            await asyncio.sleep(0.2)
+        page = await original_page(self, client, offset, mode)
+        events.append(f"page:{offset}")
+        return page
+
+    async def tracked_odds(self, client, ids, mode, **kw):
+        if len(ids) > 1:
+            events.append("batch")
+        return await original_odds(self, client, ids, mode, **kw)
+
+    monkeypatch.setattr(mozzart_module.MozzartbetScraper, "_fetch_list_page", slow_last_page)
+    monkeypatch.setattr(mozzart_module.MozzartbetScraper, "_fetch_odds_batch", tracked_odds)
+    matches = asyncio.run(mozzart_module.MozzartbetScraper().scrape())
+
+    assert events.index("batch") < events.index("page:1000")
+    assert events.count("batch") == 21, "the same batches a sequential scrape sends"
+    assert matches
+
+
 def test_mozzartbet_a_failed_page_cancels_the_queued_pages(monkeypatch):
     outcome, counts, _record = _portal_walk(
         monkeypatch, [100] * 30, total=3000, break_at=100
@@ -481,7 +518,7 @@ def test_mozzartbet_a_failed_page_cancels_the_queued_pages(monkeypatch):
 
     assert isinstance(outcome, errors.ScrapeError)
     assert counts["betOffer2"] <= 1 + mozzart_module.LIST_CONCURRENCY + 1
-    assert counts["getBettingOdds"] == 0
+    assert counts["getBettingOdds"] <= 1 + 2, "at most the probe and page 1's batches"
 
 
 def test_mozzartbet_an_empty_first_page_under_a_total_costs_one_request(monkeypatch):

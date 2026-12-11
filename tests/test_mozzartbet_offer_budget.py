@@ -134,7 +134,9 @@ def _run(
             counts["getBettingOdds"] += 1
             if len(json["matchIds"]) == 1:
                 return _Response([DISCOVERY_ROW])  # the discovery probe
-            index = counts["getBettingOdds"] - 2
+            # E1: batches start as their list page arrives, so the call order
+            # is not the batch order; the batch is named by its first id.
+            index = (json["matchIds"][0] - 300000) // ODDS_BATCH_SIZE
             result = behaviour(index)
             if result is None:
                 raise RuntimeError("odds endpoint down")
@@ -267,6 +269,9 @@ def test_a_degraded_scrape_reaches_the_status_notes(monkeypatch):
 # --- SR12-7: audit fixes ------------------------------------------------------
 
 
+_REPUBLISH_NOTE = "1 listing(s) republished under a newer event id; the older copy was left out"
+
+
 def test_a_listing_published_twice_under_two_ids_is_read_once(monkeypatch):
     """SR11-11: same teams, kickoff, competition and odds under a second id."""
     items = _events(2)
@@ -279,16 +284,42 @@ def test_a_listing_published_twice_under_two_ids_is_read_once(monkeypatch):
 
     scraper, _counts, matches = _run(monkeypatch, items, behaviour)
 
-    assert [m.event_id for m in matches] == [str(items[0]["id"])]
-    assert scraper.last_scrape_note == "1 listing(s) published twice were read once"
+    assert [m.event_id for m in matches] == [str(items[1]["id"])]
+    assert scraper.last_scrape_note == _REPUBLISH_NOTE
 
 
-def test_same_teams_and_kickoff_with_different_odds_are_both_kept(monkeypatch):
+def test_a_republished_fixture_keeps_its_newest_id_whatever_the_odds(monkeypatch):
+    """A5: the book re-lists a fixture under a higher id and retires the old one.
+
+    On 2026-12-11 all 99 pairs had different prices; hours later only the
+    higher id was still listed. The older copy's prices are the stale ones.
+    """
     items = _events(2)
     items[1]["startTime"] = items[0]["startTime"]
+    items[0]["id"], items[1]["id"] = items[1]["id"], items[0]["id"]  # newest first
 
     def behaviour(_index: int) -> list[dict]:
         return _batch([event["id"] for event in items])  # rows 0/1 differ
+
+    scraper, _counts, matches = _run(monkeypatch, items, behaviour)
+
+    assert [m.event_id for m in matches] == [str(max(e["id"] for e in items))]
+    assert scraper.last_scrape_note == _REPUBLISH_NOTE
+
+
+@pytest.mark.parametrize(
+    "field, value", [("mainMatch", "NO"), ("specialType", 1), ("mainMatch", None)]
+)
+def test_a_listing_that_is_not_a_main_listing_is_never_collapsed(monkeypatch, field, value):
+    items = _events(2)
+    items[1]["startTime"] = items[0]["startTime"]
+    if value is None:
+        items[1].pop(field)
+    else:
+        items[1][field] = value
+
+    def behaviour(_index: int) -> list[dict]:
+        return _batch([event["id"] for event in items])
 
     scraper, _counts, matches = _run(monkeypatch, items, behaviour)
 
