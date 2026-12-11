@@ -385,6 +385,11 @@ SCAN_RATE_LIMIT = int(os.getenv("SCAN_RATE_LIMIT", "3"))
 # schedule is set only here and needs a restart.
 AUTO_SCAN_PREMATCH_MINUTES = int(os.getenv("AUTO_SCAN_PREMATCH_MINUTES", "0"))
 AUTO_SCAN_LIVE_MINUTES = int(os.getenv("AUTO_SCAN_LIVE_MINUTES", "0"))
+# E6 (operator, 2026-12-11): listings that kick off more than this many days
+# after the scan are dropped before matching and pricing, and WWIN stops asking
+# for day windows past it. 0 = no cap. A listing without a kickoff is kept (the
+# certainty gate refuses it as `kickoff_missing`).
+PREMATCH_HORIZON_DAYS = max(0, int(os.getenv("PREMATCH_HORIZON_DAYS", "9")))
 # M10-11: opt-in. With no near kickoff, wait this whole multiple of the interval
 # (1 = today's behaviour, and the maximum is 6). Live is never stretched.
 AUTO_SCAN_FAR_MULTIPLIER = max(1, min(6, int(os.getenv("AUTO_SCAN_FAR_MULTIPLIER", "1"))))

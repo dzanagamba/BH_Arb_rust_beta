@@ -143,6 +143,7 @@ _API_RUNTIME_FILES = {
     "_FEED_INTEGRITY_FILE": "feed_integrity.json",
     "_COVERAGE_BUDGET_FILE": "coverage_budget.json",
     "_SCAN_COST_FILE": "scan_cost.json",
+    "_ALERT_DEDUPE_FILE": "alert_dedupe.json",
     "_STALE_PRICE_FILE": "stale_price_state.json",
     "DEEP_LINK_VERIFICATIONS_FILE": "deep_link_verifications.json",
     "DEEP_LINK_DECISIONS_FILE": "deep_link_decisions.json",
@@ -260,6 +261,11 @@ def _isolated_runtime_state(
     # here; a test that wants Rust sets BH_ARB_ENGINE itself (and deletes it
     # again) through the same monkeypatch.
     monkeypatch.setenv("BH_ARB_ENGINE", "python")
+    # E6: the operator's 9-day kickoff horizon would drop the far-future
+    # kickoffs (2030, 2099) fixtures use to stay "not started". The suite runs
+    # with the cap off; `tests/test_prematch_horizon.py` switches it on.
+    monkeypatch.setattr(settings, "PREMATCH_HORIZON_DAYS", 0)
+    monkeypatch.setattr(api, "PREMATCH_HORIZON_DAYS", 0)
 
     runtime = tmp_path_factory.mktemp("runtime")
     generated = runtime / "config" / "generated"

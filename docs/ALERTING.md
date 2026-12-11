@@ -22,7 +22,7 @@ ALERT_TELEGRAM_CHAT_ID=...
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ALERT_WEBHOOK_URL` | empty | POST `{kind, signature, mode, title, message}` as JSON. |
+| `ALERT_WEBHOOK_URL` | empty | POST `{kind, signature, mode, title, message}` as JSON; a surebet message adds `data.surebets` (per surebet: kickoff, profit, stake total, min return, oldest price age, and per leg book, pick, odds, stake, link). |
 | `ALERT_TELEGRAM_BOT_TOKEN` | empty | Telegram bot token. Never logged or exposed. |
 | `ALERT_TELEGRAM_CHAT_ID` | empty | Destination chat id. |
 | `ALERT_MIN_PROFIT_PERCENT` | `3.0` | Minimum `profit_percent` for a surebet alert. |
@@ -38,10 +38,19 @@ ALERT_TELEGRAM_CHAT_ID=...
 
 - **Dedupe** is keyed by a hash of match, market, leg identities and the
   one-point profit bucket. A price move inside the same bucket is the same
-  opportunity; crossing into the next bucket is a new alert. The window is
-  in-memory and starts fresh on restart. An alert that failed on every
-  transport is forgotten, so the next scan sends it again instead of
-  suppressing it.
+  opportunity; crossing into the next bucket is a new alert. The server keeps
+  the record in `cache/alert_dedupe.json` (D4), written by the alert worker
+  after each delivery, so a restart does not re-send what already went out.
+  An alert that failed on every transport is forgotten, so the next scan
+  sends it again instead of suppressing it.
+- **One surebet message per scan** (D4). A scan's new surebets above the
+  threshold go out as one message, best first, at most 8; any more are named
+  as "+N more" and sent with the next scan. Each surebet shows its kickoff
+  (Sarajevo time), the whole-KM stake split for `DEFAULT_INVESTMENT`
+  (`engine.pricing_invariant.rounded_stakes`, the dashboard's default
+  rounding) with its minimum return, the oldest leg's price age, and each
+  leg's destination link where the leg has one. The message is queued before
+  the scan writes its caches, so it does not wait on the large persist step.
 - **Delivery is asynchronous.** A single daemon worker sends the queued alert
   and retries with exponential backoff. A webhook timeout or a Telegram 500
   cannot block or fail the scan that produced the alert.
@@ -70,6 +79,7 @@ ALERT_TELEGRAM_CHAT_ID=...
   SLO denominators and the trend series.
 - **Alert bodies use dashboard labels.** They carry the match, market, profit
   and one line per leg, not the full scan payload or any API key.
+  A Telegram message is cut at 4000 characters (the Bot API limit is 4096).
 
 ## Check it
 
@@ -96,7 +106,8 @@ curl -fsS -H "X-API-Key: $API_KEY" http://127.0.0.1:8000/api/metrics | grep bh_a
 the transport names — never a URL, token or chat id — and sends nothing
 unless the operator presses the button.
 
-The offline tests use a fake transport: `python -m pytest tests/test_alerts.py`.
+The offline tests use a fake transport:
+`python -m pytest tests/test_alerts.py tests/test_alerts_d4.py`.
 
 ## Notes
 

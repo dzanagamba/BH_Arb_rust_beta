@@ -32,6 +32,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from config import settings
 from engine.market_registry import ids_for, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
@@ -60,6 +61,23 @@ BOOKMAKER_ID = "wwin"
 BASE_URL = "https://wwin.ba"
 API_ROOT = f"{BASE_URL}/content/sport-livecontent/api"
 FOOTBALL_SPORT_ID = 2
+
+
+PREMATCH_DAY_WINDOWS_MAX = 15
+
+
+def prematch_day_windows() -> int:
+    """How many day windows the prematch walk requests (E6).
+
+    Day ``d`` covers 23:00 the evening before to 02:00 after it (UTC), so
+    ``PREMATCH_HORIZON_DAYS + 1`` windows reach the server's horizon cut;
+    anything past it would be dropped after the scrape anyway. Never more than
+    the 15 the walk asked for before the cap (fewer requests only).
+    """
+    horizon = settings.PREMATCH_HORIZON_DAYS
+    if horizon <= 0:
+        return PREMATCH_DAY_WINDOWS_MAX
+    return min(PREMATCH_DAY_WINDOWS_MAX, horizon + 1)
 
 
 def _json_body(resp: Any, label: str) -> Any | None:
@@ -399,7 +417,9 @@ class WWINScraper:
             # A refused slice fails the book at once: the siblings are
             # cancelled, so the queued day windows are never requested.
             results = await gather_or_cancel(
-                fetch_one(d, b) for d in range(15) for b in bet_groups
+                fetch_one(d, b)
+                for d in range(prematch_day_windows())
+                for b in bet_groups
             )
 
             # Merge by day then by event_id

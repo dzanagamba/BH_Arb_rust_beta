@@ -15,7 +15,7 @@ import threading
 import time
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, NamedTuple, get_args
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
@@ -52,6 +52,7 @@ from config.settings import (
     MIN_LEARN_MATCHES,
     MIN_PROFIT_PERCENT,
     ODDS_TTL_SECONDS,
+    PREMATCH_HORIZON_DAYS,
     PRICE_GUARD_ENABLED,
     RATE_LIMIT_WINDOW_SECONDS,
     RSS_BUDGET_MB,
@@ -175,7 +176,6 @@ from server.alerts import (
     mapping_coverage_alert,
     quarantine_alerts,
     resource_alerts,
-    surebet_alert,
     zero_result_alert,
 )
 from server.api_models import (
@@ -222,7 +222,18 @@ from server.timeutil import naive_utc as _naive_utc
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-alert_manager: AlertManager = configured_alert_manager()
+
+
+def _alert_dedupe_path() -> str:
+    """The dedupe record's path, read at call time (D4).
+
+    The constant is defined with the other cache files below, and the tests
+    redirect it, so the manager must not capture its import-time value.
+    """
+    return _ALERT_DEDUPE_FILE
+
+
+alert_manager: AlertManager = configured_alert_manager(state_path=_alert_dedupe_path)
 
 # The two independent feeds. A query parameter typed with this is validated by
 # FastAPI (422 on anything else) instead of silently falling back to prematch.
@@ -599,6 +610,9 @@ _FEED_INTEGRITY_FILE = os.path.join(CACHE_DIR, "feed_integrity.json")
 _COVERAGE_BUDGET_FILE = os.path.join(CACHE_DIR, "coverage_budget.json")
 # N1-3: bounded per-scan per-book cost history. Counts/durations only.
 _SCAN_COST_FILE = os.path.join(CACHE_DIR, "scan_cost.json")
+# D4: the surebet-alert dedupe record, so a restart does not re-send what the
+# operator already got. `alert_manager` reads this name at call time.
+_ALERT_DEDUPE_FILE: str = os.path.join(CACHE_DIR, "alert_dedupe.json")
 # N0-2: bounded per-book price observations and the rows refused this scan.
 _STALE_PRICE_FILE = os.path.join(CACHE_DIR, "stale_price_state.json")
 _stale_price_store: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
@@ -1819,7 +1833,9 @@ def _publish_stage(
 
     The log fields are the scan's shape, never a secret or an odds payload. The
     alerts are decided here and delivered off the scan path (P1-5/N1-2): an
-    alert failure must never fail the scan that found it.
+    alert failure must never fail the scan that found it. The surebet message
+    itself was already queued before the persist step (D4,
+    `_notify_surebet_alerts`), so only the feed and health alerts remain.
     """
     logger.info(
         "scan complete",
@@ -1836,7 +1852,7 @@ def _publish_stage(
     )
     _notify_scan_alerts(
         mode,
-        surebets,
+        [],
         status,
         matches_cache,
         cache_bytes=cache_bytes,
@@ -2303,6 +2319,25 @@ def _scrape_timed_out(
     return kind, outcome, note
 
 
+def _within_horizon(
+    matches: list[Match], scan_started_at: datetime
+) -> tuple[list[Match], int]:
+    """Drop listings past `PREMATCH_HORIZON_DAYS` (E6); return them counted.
+
+    The operator does not want surebets that far ahead, and they carry the
+    lowest limits. A listing with no kickoff stays: the gate refuses it.
+    """
+    if PREMATCH_HORIZON_DAYS <= 0:
+        return matches, 0
+    cutoff = _naive_utc(scan_started_at) + timedelta(days=PREMATCH_HORIZON_DAYS)
+    kept = [
+        match
+        for match in matches
+        if match.kickoff is None or _naive_utc(match.kickoff) <= cutoff
+    ]
+    return kept, len(matches) - len(kept)
+
+
 def _scrape_succeeded(
     state: "_ScrapeState",
     bookie_id: str,
@@ -2328,8 +2363,16 @@ def _scrape_succeeded(
         if not match.fetched_at:
             match.fetched_at = state.scan_started_at
 
+    # The book's health is judged on what it returned; the horizon cut after it
+    # is the operator's choice, never a book failure.
     kind = classify_scrape(matches)
     outcome = legacy_outcome(kind)
+    matches, beyond = _within_horizon(matches, state.scan_started_at)
+    if beyond:
+        state.status.notes.append(
+            f"{config['name']}: {beyond} listing(s) kick off more than "
+            f"{PREMATCH_HORIZON_DAYS} days ahead and were left out"
+        )
     state.status.bookmaker_progress[bookie_id] = "done"
     state.status.bookmakers_done.append(config["name"])
     state.status.total_matches += len(matches)
@@ -2879,6 +2922,9 @@ async def _rust_post_scrape(
             logger.error("Rust post-scrape core failed: %s", exc, exc_info=True)
             raise _RustCoreFailure(str(exc)) from exc
         clock.mark("rust")
+        # D4: the surebet message is queued before `apply_payload` writes the
+        # scan caches, so the alert does not wait on the large persist.
+        _notify_surebet_alerts(mode, list(output.get("surebets") or []))
 
         # Applying output is deliberately outside the fallback boundary: a
         # partial state write must fail the scan, never fall through into a
@@ -3315,6 +3361,8 @@ async def _finalize_stage(
     )
     _stamp_first_seen(mode, product.surebets, product.scan_finished_at)
     clock.mark("closing")
+    # D4: queue the surebet message before the large cache persist below.
+    _notify_surebet_alerts(mode, product.surebets)
     await _publish_caches_stage(
         mode,
         product.groups,
@@ -3350,6 +3398,27 @@ async def _finalize_stage(
     )
 
 
+def _notify_surebet_alerts(mode: str, surebets: list[Any]) -> None:
+    """Queue this scan's new surebets as one message (D4).
+
+    Called before the scan's large persist step, so the operator's phone hears
+    about a surebet while the caches are still being written. Like the rest of
+    the alert path it swallows its own errors.
+    """
+    if not alert_manager.enabled or not surebets:
+        return
+    try:
+        payloads = [
+            surebet.model_dump(mode="json")
+            if hasattr(surebet, "model_dump")
+            else surebet
+            for surebet in surebets
+        ]
+        alert_manager.notify_surebets(payloads, mode=mode)
+    except Exception:  # noqa: BLE001 - alert evaluation is best effort
+        logger.warning("surebet alert evaluation failed", exc_info=True)
+
+
 def _notify_scan_alerts(
     mode: str,
     surebets: list[Any],
@@ -3366,21 +3435,8 @@ def _notify_scan_alerts(
     """
     if not alert_manager.enabled:
         return
+    _notify_surebet_alerts(mode, surebets)
     try:
-        for surebet in surebets:
-            payload = (
-                surebet.model_dump(mode="json")
-                if hasattr(surebet, "model_dump")
-                else surebet
-            )
-            alert = surebet_alert(
-                payload,
-                mode=mode,
-                min_profit_percent=alert_manager.min_profit_percent,
-            )
-            if alert is not None:
-                alert_manager.notify(alert)
-
         freshness = views.freshness_block(mode, status, matches_cache)
         alert_manager.notify_many(feed_alerts(mode, freshness))
         alert_manager.notify_many(
