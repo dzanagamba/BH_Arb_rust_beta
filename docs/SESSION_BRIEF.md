@@ -1,11 +1,12 @@
 # Session brief
 
-**Updated:** 2026-12-11. **Branch:** `rust_beta` at `e2e569e` (docs pass,
-first fix batch D1/C3/C4/D2/A1–A4 pushed).
-**Uncommitted:** the second batch from
-`docs/IMPROVEMENT_IDEAS_2026-12-11.md`: D3, D4, D8, D9, C1, C2, E1 (part),
-E2, F6, B1 (closed, no fix possible), and E4/E6 as one 9-day kickoff horizon
-(`PREMATCH_HORIZON_DAYS`, operator request).
+**Updated:** 2026-12-11. **Branch:** `rust_beta` at `4deaa5d` (both fix
+batches and the rule removal pushed).
+**Uncommitted:** the third batch from
+`docs/IMPROVEMENT_IDEAS_2026-12-11.md`: E1 (Mozzartbet odds as pages
+arrive), A5 (a re-listed Mozzartbet fixture keeps its newest id) and B1
+(MaxBet `updateDate` shown per leg as "price last changed", read by no
+guard; operator choice).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -134,10 +135,14 @@ rather than guesses (`AGENTS.md`, trust invariants).
 The operator approved every idea in `docs/IMPROVEMENT_IDEAS_2026-12-11.md`,
 approval items included (C1, C2, F6, full F1 live removal, B5 draw no bet,
 D7/E7 URL probes). Its "Progress" table is the live status. Done 2026-12-11:
-D1, C3, C4, D2, A1–A4 (committed), then D3, D4, D8, D9, C1, C2, E1 (part),
-E2, F6 (uncommitted); B1 closed (MaxBet publishes FT totals for ~5 % of
-events); E4/E6 done as the 9-day horizon; A5 needs a Mozzartbet capture. Next batch: B4, B5, D5, D7, E3, E7, then
+D1, C3, C4, D2, A1–A4, D3, D4, D8, D9, C1, C2, E2, F6, E4/E6 (committed),
+then E1, A5 and B1 (uncommitted). Next batch: B4, B5, D5, D7, E3, E7, then
 F-series cleanup. Run CI (`gh workflow run ci.yml`) after committing.
+
+Measured 2026-12-11 after the third batch (WSL): full suite `pytest -n auto`
+exit 0 (79 s), ruff and mypy clean, cargo fmt/clippy/test (285 + 8) clean,
+release build, differential 23/23 (new `price-changed-at-b1`), fixture
+`--check` exit 0. One real Mozzartbet read 8.7 s → 5.7 s (23 requests both).
 
 Measured 2026-12-11 after the second batch (WSL): full suite `pytest -n auto`
 exit 0 (91 s), ruff and mypy clean, cargo fmt/clippy/test (285 + 8) clean,

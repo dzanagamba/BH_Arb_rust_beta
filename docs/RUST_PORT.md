@@ -136,7 +136,9 @@ its thirteen markets only, `src/sports.rs` mirrors the football-only
 which football pricing never used) are deleted on both sides. The
 `multisport-settlements` scenario is gone, so the corpus is **21/21**,
 zero differences in debug and release, and both false-merge replays still
-exit 0 with `false_merges: 0`.
+exit 0 with `false_merges: 0`. Later the same day `guard-precision-c1-f6`
+(C1/F6) and `price-changed-at-b1` (each leg's display-only
+`price_changed_at`) were added: **23/23** on the release build (WSL).
 
 The one-scan shadow replay on the same date compared 10,174 real listings,
 1,707 groups, 18 surebets, 7,503 ledger claims and a capped 2,000-card review

@@ -176,7 +176,7 @@ they are the separate manual workflow `browser.yml`.
 - **Rust core (`src/`) change:** `cargo fmt --check`,
   `cargo clippy --all-targets -- -D warnings` and
   `cargo test --locked --all-targets`, then prove the two engines equal with
-  `.venv/bin/python scripts/differential_post_scrape.py` (21/21 scenarios
+  `.venv/bin/python scripts/differential_post_scrape.py` (23/23 scenarios
   since the football-only purge, zero unexplained differences; Python is the
   oracle). `cargo test` builds
   `target/debug/bh-arb-rust`, which `tests/test_rust_engine.py` needs.

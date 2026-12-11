@@ -32,7 +32,7 @@ Wired feeds:
 
 | Feed | Field | Notes |
 |---|---|---|
-| MaxBet | `updateDate` / `providerTimestamp` per outcome | Parsed by `scrapers/maxbet.py`; the captured fixtures trim these fields, so fixtures leave the value empty. |
+| MaxBet | `updateDate` (ms epoch) / `providerTimestamp` per outcome | `updateDate` is when MaxBet last *changed* the price, not a freshness stamp (96.5 % older than the TTL, 2026-12-11), so it goes to `price_changed_at` (shown on the slip, read by no guard) and `source_updated_at` stays empty. The captured fixtures trim these fields. |
 | Other polling scrapers | none observed | They leave `source_updated_at` empty and keep the existing `fetched_at` TTL. |
 
 A row is refused as **price frozen** only when one of two rules fires:

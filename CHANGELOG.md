@@ -41,6 +41,16 @@ Settings → Server.
 - **MaxBet:** full-time totals stay thin because MaxBet itself publishes them
   for only ~5 % of events (approved probe, `docs/evidence/2026-12-11-maxbet-ft-totals/`);
   a false "unreadable kickoff" log line is gone.
+- **Mozzartbet (2026-12-11, third batch):**
+  - Odds are fetched as each list page arrives instead of after the whole
+    list (one read: 8.7 s → 5.7 s, the same 23 requests).
+  - A fixture the book re-listed under a new event id is read once, from the
+    newest id, even when the two copies' prices differ; the scan note counts
+    the older copies left out. On the 05:23 scan 99 fixtures were listed
+    twice and the older, retiring copy was the one used.
+- **"Price last changed" on the slip:** a MaxBet leg shows when MaxBet last
+  changed that price (its `updateDate`). Display only: a price can stand
+  unchanged for hours and still be on offer, so it is never refused for it.
 
 - **Fixes and faster acting (2026-12-11):**
   - The bet slip no longer wipes the odds and stake you typed into a leg
