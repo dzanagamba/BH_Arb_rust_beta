@@ -7,6 +7,29 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **Fixes and faster acting (2026-12-11):**
+  - The bet slip no longer wipes the odds and stake you typed into a leg
+    when it redraws itself (re-check expiring, a kickoff phase, a bets
+    refresh) before you press Mark placed.
+  - Re-check odds reads the surebet's books at the same time, so it takes as
+    long as the slowest book instead of all of them added up (same requests).
+  - A scheduled scan that finds a re-check running now retries for up to two
+    minutes instead of waiting a whole interval; it gives up if another scan
+    finished meanwhile.
+  - A failing book's backoff now follows the schedule set in the dashboard,
+    not only the `.env` value.
+- **More matches proven (2026-12-11):** league names were cleaned up from the
+  books' shared fixtures. The BiH Premijer Liga is one competition at every
+  book (it was split in two groups), WWIN's pooled Segunda Federación no
+  longer poses as group 5, Israel's Liga Alef North/South and Kuwait 1 are
+  sorted out, and the competitions and spellings the books' shared fixtures
+  proved were added after a hand review (proposals that merged different
+  groups or tiers were split or dropped). On the 2026-12-11 scan this puts 106 more listings in verified
+  groups (7,074 → 7,180). The matcher also stops discarding a listing whose
+  league matches another member of the group, and stops favouring
+  allowlisted names the certainty gate would refuse anyway. The gate itself
+  is unchanged.
+
 - **Football only (2026-12-11).** Basketball and tennis are removed end to
   end: the scrapers no longer request or parse them, the moneyline /
   three-way / handicap / total market families are gone from both engines,
