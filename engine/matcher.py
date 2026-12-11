@@ -709,6 +709,20 @@ class MatchMatcher:
     def _open_name(self, league: str) -> bool:
         return league in GENERIC_LEAGUES or not self.gate._is_mapped_league(league)
 
+    def _league_blocks(self, a: str, b: str) -> bool:
+        """Two KNOWN, different leagues with no equivalence, ledger or pool link."""
+        return (
+            not self._open_name(a)
+            and not self._open_name(b)
+            and a != b
+            and (a, b) not in self._equivalences
+            and (b, a) not in self._equivalences
+            and not self._ledger.is_accepted("league_equivalence", league_equivalence_key(a, b))
+            # SR11-10: an approved pool and one of its divisions reach the gate,
+            # which accepts them only on an exact fixture.
+            and not self.gate._pooled_pair(a, b)
+        )
+
     def _calculate_confidence(self, match: Match, group: MatchGroup) -> tuple[float, bool]:
         """
         Confidence score (0.0–1.0) that a match belongs to a group,
@@ -736,21 +750,22 @@ class MatchMatcher:
         # Hard gate: two KNOWN leagues must be identical or explicitly
         # equivalent; no blanket competition compatibility is allowed. An
         # unmapped name proves nothing either way, so it is left to the gate.
+        # Like the gate (`CertaintyGate.evaluate`, "every member's league"),
+        # any member's league is a reference, not only the canonical one: a
+        # listing the gate would verify against a member must reach the gate.
         leagues_known = not self._open_name(m_league) and not self._open_name(g_league)
-        if (
-            m_league and g_league
-            and leagues_known
-            and m_league != g_league
-            and (m_league, g_league) not in self._equivalences
-            and (g_league, m_league) not in self._equivalences
-            and not self._ledger.is_accepted(
-                "league_equivalence", league_equivalence_key(m_league, g_league)
-            )
-            # SR11-10: an approved pool and one of its divisions reach the gate,
-            # which accepts them only on an exact fixture.
-            and not self.gate._pooled_pair(m_league, g_league)
-        ):
-            return 0.0, False
+        if m_league and g_league and self._league_blocks(m_league, g_league):
+            # Only KNOWN member leagues count: an unmapped member spelling
+            # proves nothing, so it must not open the group to any listing.
+            member_leagues = sorted({
+                member.league_normalized
+                for member in group.matches
+                if member.league_normalized
+                and member.league_normalized != g_league
+                and not self._open_name(member.league_normalized)
+            })
+            if all(self._league_blocks(m_league, league) for league in member_leagues):
+                return 0.0, False
 
         # Country soft gate (P1-3): if both have normalized country and mismatch, reject
         # Prevents Borac BL (BiH) vs Borac Cacak (Serbia) when league is generic/fuzzy
@@ -786,12 +801,13 @@ class MatchMatcher:
             # One has time, other doesn't — mild penalty
             time_score = 0.65
 
-        # A reviewed or allowlisted pair is one club however differently it is
-        # spelled ("Chiba" / "JEF Utd" scores 0), so it scores as a full match
-        # here and reaches the gate, which still decides on league, kickoff,
-        # category, orientation and links. Holding allowlisted pairs to the
-        # surface floor in the scorer pruned them before the gate could verify
-        # them, which is why an approved alias could leave a candidate listed.
+        # A ledger alias is one club however differently it is spelled ("Chiba"
+        # / "JEF Utd" scores 0), so it scores as a full match here and reaches
+        # the gate, which still decides on league, kickoff, category,
+        # orientation and links. An allowlisted pair scores as a full match
+        # only when the gate would accept it (`_allowlist_surface_holds`): the
+        # gate refuses an allowlist entry below its surface floor, so a full
+        # score for one only steered the listing to a group it cannot join.
         anchor = group.matches[0] if group.matches else None
 
         memo = self._similarity_memo
@@ -826,8 +842,13 @@ class MatchMatcher:
             group_source: str,
         ) -> float:
             if group_raw and (
-                self.gate._is_allowlisted(raw, group_raw)
-                or self.gate._is_allowlisted(normalized, group_normalized)
+                (
+                    (
+                        self.gate._is_allowlisted(raw, group_raw)
+                        or self.gate._is_allowlisted(normalized, group_normalized)
+                    )
+                    and self.gate._allowlist_surface_holds(raw, group_raw)
+                )
                 # SR12-1: the same lookup the gate makes, under the canonical
                 # and under the books' own spellings.
                 or self.gate._ledger_alias(raw, group_raw, source, group_source)

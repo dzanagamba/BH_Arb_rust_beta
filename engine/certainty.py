@@ -408,6 +408,22 @@ class CertaintyGate:
         decomposed = unicodedata.normalize("NFKD", key)
         return "".join(char for char in decomposed if not unicodedata.combining(char))
 
+    @classmethod
+    def _allowlist_surface_holds(cls, left_raw: str, right_raw: str) -> bool:
+        """An allowlisted alias proves identity only above this surface score.
+
+        The matcher's scorer asks the same question, so an allowlist entry the
+        gate will refuse ("Chiba" / "JEF Utd") no longer scores as a full match
+        and steers a listing towards a group that cannot take it.
+        """
+        left_surface = cls._surface_team_key(left_raw)
+        right_surface = cls._surface_team_key(right_raw)
+        fuzzy_score = max(
+            fuzz.token_set_ratio(left_surface, right_surface),
+            fuzz.partial_ratio(left_surface, right_surface),
+        )
+        return fuzzy_score >= 90
+
     def _team_pair_details(
         self,
         left_raw: str,
@@ -444,15 +460,8 @@ class CertaintyGate:
         allowlisted = self._is_allowlisted(left_raw, right_raw) or self._is_allowlisted(
             left_normalized, right_normalized
         )
-        if allowlisted:
-            left_surface = self._surface_team_key(left_raw)
-            right_surface = self._surface_team_key(right_raw)
-            fuzzy_score = max(
-                fuzz.token_set_ratio(left_surface, right_surface),
-                fuzz.partial_ratio(left_surface, right_surface),
-            )
-            if fuzzy_score >= 90:
-                return True, "allowlist"
+        if allowlisted and self._allowlist_surface_holds(left_raw, right_raw):
+            return True, "allowlist"
 
         # A club-type designator is not an identity difference: "FC Liefering"
         # and "Liefering" name one club, and the normalizer already maps both to

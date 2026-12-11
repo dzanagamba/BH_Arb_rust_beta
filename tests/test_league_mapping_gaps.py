@@ -732,6 +732,25 @@ def test_mapping_a_localised_label_cannot_leak_into_a_generic_bucket(
         assert normalizer.normalize_league(raw) == raw.lower()
 
 
+def test_no_league_label_is_claimed_by_two_ids(normalizer: TeamNormalizer) -> None:
+    """One cleaned label, one id.
+
+    The normalizer builds its reverse map label by label, so a label listed under
+    two ids silently resolves to whichever comes last in the file. That is how
+    WWIN's pooled "Španija - Segunda Federacion" and one league under two ids
+    (BiH Premijer Liga, Kuwait 1) went unnoticed until 2026-12-11.
+    """
+    owners: dict[str, set[str]] = {}
+    for league_id, labels in (normalizer.league_mappings or {}).items():
+        if league_id.startswith("_") or not isinstance(labels, list):
+            continue
+        for label in labels:
+            owners.setdefault(normalizer._league_clean(label), set()).add(league_id)
+    assert len(owners) > 1000, "the league map did not load; this check would be vacuous"
+    shared = {label: sorted(ids) for label, ids in owners.items() if len(ids) > 1}
+    assert shared == {}, f"labels claimed by more than one league id: {shared}"
+
+
 def test_a_mens_label_cannot_resolve_to_a_womens_competition(
     normalizer: TeamNormalizer,
 ) -> None:

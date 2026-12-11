@@ -771,9 +771,12 @@ impl MatchMatcher {
         source: &str,
         group_source: &str,
     ) -> f64 {
+        // Python `scored_similarity`: an allowlisted pair scores as a full
+        // match only when the gate would accept it.
         if !group_raw.is_empty()
-            && (self.gate.is_allowlisted(raw, group_raw)
-                || self.gate.is_allowlisted(normalized, group_normalized)
+            && (((self.gate.is_allowlisted(raw, group_raw)
+                || self.gate.is_allowlisted(normalized, group_normalized))
+                && CertaintyGate::allowlist_surface_holds(raw, group_raw))
                 || self.gate.ledger_alias(raw, group_raw, source, group_source))
         {
             return 1.0;
@@ -805,6 +808,24 @@ impl MatchMatcher {
         result
     }
 
+    /// Two KNOWN, different leagues with no equivalence, ledger or pool link
+    /// (Python `MatchMatcher._league_blocks`).
+    fn league_blocks(&self, left: &str, right: &str) -> bool {
+        !self.open_name(left)
+            && !self.open_name(right)
+            && left != right
+            && !self
+                .equivalences
+                .contains(&(left.to_owned(), right.to_owned()))
+            && !self
+                .equivalences
+                .contains(&(right.to_owned(), left.to_owned()))
+            && !self.ledger.as_ref().is_some_and(|ledger| {
+                ledger.is_accepted("league_equivalence", &league_equivalence_key(left, right))
+            })
+            && !self.gate.pooled_pair(left, right)
+    }
+
     fn calculate_confidence_inner(&self, match_row: &Match, group: &MatchGroup) -> (f64, bool) {
         if match_row.sport != group.sport
             || group
@@ -824,25 +845,26 @@ impl MatchMatcher {
         }
 
         let leagues_known = !self.open_name(match_league) && !self.open_name(group_league);
+        // Python `MatchMatcher._calculate_confidence`: like the gate, any KNOWN
+        // member league is a reference, not only the canonical one.
         if !match_league.is_empty()
             && !group_league.is_empty()
-            && leagues_known
-            && match_league != group_league
-            && !self
-                .equivalences
-                .contains(&(match_league.to_owned(), group_league.to_owned()))
-            && !self
-                .equivalences
-                .contains(&(group_league.to_owned(), match_league.to_owned()))
-            && !self.ledger.as_ref().is_some_and(|ledger| {
-                ledger.is_accepted(
-                    "league_equivalence",
-                    &league_equivalence_key(match_league, group_league),
-                )
-            })
-            && !self.gate.pooled_pair(match_league, group_league)
+            && self.league_blocks(match_league, group_league)
         {
-            return (0.0, false);
+            let member_leagues: BTreeSet<&str> = group
+                .matches
+                .iter()
+                .map(|member| member.league_normalized.as_str())
+                .filter(|league| {
+                    !league.is_empty() && *league != group_league && !self.open_name(league)
+                })
+                .collect();
+            if member_leagues
+                .iter()
+                .all(|league| self.league_blocks(match_league, league))
+            {
+                return (0.0, false);
+            }
         }
 
         let match_country = match_row

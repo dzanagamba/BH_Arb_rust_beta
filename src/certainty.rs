@@ -377,6 +377,17 @@ impl CertaintyGate {
         nfkd_casefold(collapsed.trim_end_matches('.'))
     }
 
+    /// An allowlisted alias proves identity only above this surface score
+    /// (Python `CertaintyGate._allowlist_surface_holds`); the matcher's scorer
+    /// asks the same question.
+    pub fn allowlist_surface_holds(left_raw: &str, right_raw: &str) -> bool {
+        let left_surface = Self::surface_team_key(left_raw);
+        let right_surface = Self::surface_team_key(right_raw);
+        token_set_ratio(&left_surface, &right_surface)
+            .max(partial_ratio(&left_surface, &right_surface))
+            >= 90.0
+    }
+
     fn club_designator_key(&self, name: &str) -> String {
         let mut words: Vec<String> = self
             .raw_key(name)
@@ -677,16 +688,11 @@ impl CertaintyGate {
             return (true, "ledger");
         }
 
-        if self.is_allowlisted(left_raw, right_raw)
-            || self.is_allowlisted(left_normalized, right_normalized)
+        if (self.is_allowlisted(left_raw, right_raw)
+            || self.is_allowlisted(left_normalized, right_normalized))
+            && Self::allowlist_surface_holds(left_raw, right_raw)
         {
-            let left_surface = Self::surface_team_key(left_raw);
-            let right_surface = Self::surface_team_key(right_raw);
-            let score = token_set_ratio(&left_surface, &right_surface)
-                .max(partial_ratio(&left_surface, &right_surface));
-            if score >= 90.0 {
-                return (true, "allowlist");
-            }
+            return (true, "allowlist");
         }
         if left_normalized == right_normalized
             && self.club_designator_key(left_raw) == self.club_designator_key(right_raw)

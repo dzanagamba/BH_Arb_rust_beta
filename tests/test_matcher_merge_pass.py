@@ -81,6 +81,72 @@ def test_groups_that_share_a_bookmaker_are_never_merged():
         assert len(books) == len(set(books)), books
 
 
+def test_the_scorer_league_gate_reads_every_known_member_league():
+    """The gate accepts a league that matches any member, so the scorer must not
+    give 0.0 on the canonical league alone. A third league still blocks, and an
+    unmapped member spelling opens nothing."""
+    matcher = MatchMatcher()
+    anchor = _listing("mdshop", "Sarajevo", "Zeljeznicar", "1")
+    member = _listing("wwin", "Sarajevo", "Zeljeznicar", "2")
+    candidate = _listing("mozzartbet", "Sarajevo", "Zeljeznicar", "3")
+    anchor, member, candidate = matcher.normalize_matches([anchor, member, candidate])
+    anchor.league_normalized = "premier_league"
+    member.league_normalized = "championship"
+    candidate.league_normalized = "championship"
+    group = MatchGroup(
+        canonical_home=anchor.home_team_normalized,
+        canonical_away=anchor.away_team_normalized,
+        sport="football",
+        league="premier_league",
+        kickoff=anchor.kickoff,
+        matches=[anchor],
+    )
+    alone, _ = matcher._calculate_confidence(candidate, group)
+    group.matches.append(member)
+    with_member, _ = matcher._calculate_confidence(candidate, group)
+    candidate.league_normalized = "league_one"
+    third_league, _ = matcher._calculate_confidence(candidate, group)
+    member.league_normalized = "some unmapped spelling"
+    unmapped_member, _ = matcher._calculate_confidence(candidate, group)
+
+    assert alone == 0.0
+    assert with_member > 0.0
+    assert third_league == 0.0
+    assert unmapped_member == 0.0
+
+
+def test_an_allowlist_entry_the_gate_refuses_no_longer_scores_as_a_full_match(monkeypatch):
+    """The gate accepts an allowlisted alias only at a surface score of 90+.
+
+    The scorer used to give every allowlisted pair 1.0, so an entry the gate
+    refuses ("Chiba" / "JEF Utd") steered a listing to a group it could not
+    join. It now asks the gate's own surface question.
+    """
+    from engine.certainty import CertaintyGate
+
+    assert CertaintyGate._allowlist_surface_holds("Kashiwa Reysol", "Kashiwa Reysol.")
+    assert not CertaintyGate._allowlist_surface_holds("Chiba", "JEF Utd")
+
+    matcher = MatchMatcher()
+    monkeypatch.setattr(matcher.gate, "_is_allowlisted", lambda left, right: True)
+    monkeypatch.setattr(matcher.gate, "_ledger_alias", lambda *args: False)
+    anchor = _listing("mdshop", "Kyoto", "JEF Utd", "1")
+    candidate = _listing("mbet", "Kyoto", "Chiba", "2")
+    anchor, candidate = matcher.normalize_matches([anchor, candidate])
+    group = MatchGroup(
+        canonical_home=anchor.home_team_normalized,
+        canonical_away=anchor.away_team_normalized,
+        sport="football",
+        league=anchor.league_normalized,
+        kickoff=anchor.kickoff,
+        matches=[anchor],
+    )
+    matcher._similarity_memo = None
+    confidence, _ = matcher._calculate_confidence(candidate, group)
+
+    assert confidence < 0.8
+
+
 def test_the_football_scorer_reads_every_member_not_only_the_anchor():
     """The gate proves a candidate against any member, so the scorer must not
     prune it on the anchor's spelling alone ("Chiba" beside "JEF Utd")."""

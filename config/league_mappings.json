@@ -12,7 +12,16 @@
         "Premier Liga",
         "BIH Premijer Liga",
         "BIH Premier Liga",
-        "Premijer Liga BiH"
+        "Premijer Liga BiH",
+        "BiH - PREMIJER LIGA",
+        "Bosna i Hercegovina - WWIN Liga",
+        "Bosnia and Herzegovina, Premijer Liga BiH",
+        "Bosna i Hercegovina - Premijer Liga",
+        "Bosna i Hercegovina - BiH Premijer Liga",
+        "Bosna i Hercegovina 1",
+        "Bosnia and Herzegovina - Bosnia & Herz. 1",
+        "BOSNIA & HERZ. 1",
+        "B I H  1"
     ],
     "prva_liga_fbih": [
         "Bosna FBiH - Prva Liga",
@@ -57,7 +66,8 @@
         "Championship",
         "ENGLAND 2",
         "ENGLESKA CHAMPIONSHIP FL",
-        "England, Championship"
+        "England, Championship",
+        "Engleska 2.Liga"
     ],
     "league_one": [
         "League One",
@@ -184,7 +194,8 @@
         "NJEmačka 2.Liga",
         "Njemacka 2.Liga",
         "NJEMAČKA - 2.LIGA",
-        "Germany, 2. Bundesliga"
+        "Germany, 2. Bundesliga",
+        "Germany - Njemačka 2"
     ],
     "ligue_1": [
         "Ligue1",
@@ -229,7 +240,8 @@
         "Međunarodne - Liga Šampiona",
         "Međunarodne Klubovi - Liga Šampiona",
         "International Clubs - UEFA Champions League",
-        "Champions League - League phase"
+        "Champions League - League phase",
+        "Međunarodne klupske - Liga Šampiona - Grupna faza"
     ],
     "europa_league": [
         "Europa League",
@@ -317,7 +329,8 @@
         "HRVATSKA - 1.LIGA",
         "HRVATSKA 1.LIGA",
         "Hrvatska - SHNL",
-        "Croatia, HNL"
+        "Croatia, HNL",
+        "Croatia - Hrvatska 1"
     ],
     "super_lig_turkey": [
         "Turska - Super Lig",
@@ -358,7 +371,8 @@
         "PORTUGALSKA 1.LIGA",
         "Portugalska 1.Liga",
         "PORTUGAL - 1.LIGA",
-        "Portugal, Liga Portugal"
+        "Portugal, Liga Portugal",
+        "Portugal 1.Liga"
     ],
     "scottish_premiership": [
         "Scotland - Premiership",
@@ -384,7 +398,8 @@
         "belgium 1",
         "BELGIJA - 1.LIGA",
         "Belgija - Jupiler Liga",
-        "Belgium, Jupiler Pro League"
+        "Belgium, Jupiler Pro League",
+        "Belgija 1.Liga"
     ],
     "ligue_1_france": [
         "Ligue 1 Uber Eats",
@@ -474,7 +489,10 @@
         "MLS PLAY OFF",
         "S A D  -  M L S  -  PLAY  OFF",
         "SAD - MLS - PLAY OFF - 1/16 FINALA",
-        "USA, MLS - Play Offs"
+        "USA, MLS - Play Offs",
+        "SAD - MLS - PLAY OFF - 1/2 FINALE",
+        "SAD 1.Liga",
+        "USA - MLS - Play Offs"
     ],
     "usl_championship": [
         "USL CHAMPIONSHIP",
@@ -519,7 +537,8 @@
         "Primera A, Apertura",
         "KOLUMBIJA - 1.LIGA",
         "Kolumbija - Primera A",
-        "Kolumbija - Primera A, Apertura"
+        "Kolumbija - Primera A, Apertura",
+        "Kolumbija - Primera A - Clausura - Quadrangular"
     ],
     "czech_first_league": [
         "CZECH REP. 1",
@@ -537,7 +556,8 @@
         "Austrijska 2.Liga",
         "AUSTRIJA - 2.LIGA",
         "Austrija - 2. Liga",
-        "Austria, 2. Liga"
+        "Austria, 2. Liga",
+        "Austrija 2.Liga"
     ],
     "argentine_primera": [
         "Liga Profesional - Clausura",
@@ -554,7 +574,10 @@
         "ARGENTINA  1  -  KLAUSURA",
         "ARGENTINA  1  -  KLAUSURA  -  PLAY  OFF",
         "ARGENTINA - 1.LIGA - PLAY OFF - 1/8 FINALA",
-        "Argentina, Liga Profesional - Clausura - Play Offs"
+        "Argentina, Liga Profesional - Clausura - Play Offs",
+        "ARGENTINA - 1.LIGA - PLAY OFF - FINALE",
+        "Argentina - Liga Profesional - Clausura - Play Offs",
+        "Argentina 1.Liga"
     ],
     "argentine_primera_b_nacional": [
         "Argentina 2",
@@ -567,7 +590,8 @@
         "Argentinska 2.Liga Grupa B",
         "ARGENTINA - 2.LIGA",
         "Argentina - Primera B Nacional",
-        "Argentina - Primera Nacional"
+        "Argentina - Primera Nacional",
+        "ARGENTINA - 2.LIGA - PLAY OFF - FINALE"
     ],
     "copa_do_brasil": [
         "BRAZIL Copa do Brasil",
@@ -677,7 +701,8 @@
         "scotland 2",
         "ŠKOTSKA CHAMPIONSHIP FL",
         "Škotska - Championship",
-        "Scotland, Championship"
+        "Scotland, Championship",
+        "Škotska 2.Liga"
     ],
     "swiss_super_league": [
         "Švajcarska 1",
@@ -762,7 +787,8 @@
         "RUMUNJSKA 1.LIGA",
         "Rumunija - Superliga",
         "Rumunija - Liga 1",
-        "Romania, Superliga"
+        "Romania, Superliga",
+        "Romania - Rumunija 1"
     ],
     "bugarian_first_league": [
         "bulgaria 1",
@@ -845,7 +871,8 @@
         "Japanska 2.Liga",
         "JAPAN - 2.LIGA",
         "Japan - J.Liga 2",
-        "Japan, J2 League"
+        "Japan, J2 League",
+        "Japan 2.Liga"
     ],
     "j_league_3": [
         "Japan 3",
@@ -858,7 +885,8 @@
         "Japanska 3.Liga",
         "JAPAN - 3.LIGA",
         "Japan - J.Liga 3",
-        "Japan, J3 League"
+        "Japan, J3 League",
+        "Japan 3.Liga"
     ],
     "k_league_1": [
         "Juzna Koreja 1",
@@ -878,7 +906,8 @@
         "South Korea, K League 1 - Championship Group",
         "South Korea, K League 1 - Relegation Group",
         "JUŽNA  KOREJA  1  -  PLAY  OFF",
-        "JUŽNA  KOREJA  1  -  PLAY  OUT"
+        "JUŽNA  KOREJA  1  -  PLAY  OUT",
+        "Južna Koreja 1.Liga"
     ],
     "k_league_2": [
         "Juzna Koreja 2",
@@ -903,7 +932,8 @@
         "AUSTRIJSKA 1.LIGA",
         "Austrijska 1.Liga",
         "AUSTRIJA - 1.LIGA",
-        "Austria, Bundesliga"
+        "Austria, Bundesliga",
+        "Austrija 1.Liga"
     ],
     "_audit_note": "Every id below was added or split from scripts/audit_league_pairs.py, which lists the league-label pairs the certainty gate refused on the real 5,373-match feed. Two rules governed every decision. (1) A label is only mapped when the feed's own fixtures show what competition it denotes; a bare root word shared by several countries is left unmapped rather than guessed. (2) A competition that is really several groups under one root word gets one id per group, never one id for the family - see nations_league_a..d, spain_primera_federacion_1..5, spain_segunda_federacion_1..5, italy_serie_c_a..c. The pooled labels that publish those groups together ('Liga Nacija', 'Primera Federacion', 'Segunda Federacion', 'Ettan') deliberately keep their own id and do not match any single group.",
     "league_two": [
@@ -917,7 +947,8 @@
         "ENGLESKA - 2.LIGA",
         "Engleska - Liga 2",
         "Engleska - Liga Two",
-        "England, League Two"
+        "England, League Two",
+        "Engleska 4.Liga"
     ],
     "england_national_league": [
         "ENGLESKA  5",
@@ -945,7 +976,9 @@
         "ENGLESKA - NL SJEVER",
         "Engleska Amateri - Nacionalna Liga Sjever",
         "England, National League North",
-        "Engleska (Am.) - National League, Sjever"
+        "Engleska (Am.) - National League, Sjever",
+        "Engleska 6 - Sjever",
+        "Engleska Amateri - Engleska Konferencija Sjever"
     ],
     "england_national_league_south": [
         "ENGLAND 6 South",
@@ -959,7 +992,9 @@
         "ENGLESKA - NL JUG",
         "Engleska (Am.) - National League, Jug",
         "Engleska Amateri - Nacionalna Liga Jug",
-        "England, National League South"
+        "England, National League South",
+        "Engleska 6 - Jug",
+        "Engleska Amateri - Engleska Konferencija Jug"
     ],
     "england_fa_trophy": [
         "ENGLAND FA Trophy",
@@ -973,7 +1008,10 @@
         "Engleski FA Trophy Kup",
         "ENGLESKA - FA TROPHY",
         "Engleska Amateri - FA Trofej",
-        "Engleska FA trofej"
+        "Engleska FA trofej",
+        "ENGLESKA - FA TROPHY - 1/32 FINALA",
+        "Engleska (Am.) - FA Trophy",
+        "Engleska Amateri - Engleska FA Trofej"
     ],
     "scottish_challenge_cup": [
         "Challenge kup",
@@ -1008,7 +1046,8 @@
         "SJ.IRSKA - 1.LIGA",
         "Sjeverna Irska - Premiership",
         "Northern Ireland - N.Ireland 1",
-        "Northern Ireland, NIFL Premiership"
+        "Northern Ireland, NIFL Premiership",
+        "Northern Ireland - S. Irska 1"
     ],
     "northern_ireland_championship": [
         "NORTHERN IRELAND 2",
@@ -1018,7 +1057,9 @@
         "SJ.IRSKA CHAMPIONSHIP 1",
         "Sj Irska Championship 1",
         "SJ.IRSKA - 2.LIGA",
-        "Sjeverna Irska - Championship"
+        "Sjeverna Irska - Championship",
+        "Northern Ireland - N.Ireland 2",
+        "Sjeverna Irska - S. Irska 2"
     ],
     "nwsl": [
         "NWSL (Ž)",
@@ -1088,7 +1129,8 @@
         "Španija 3 - Grupa 1",
         "ŠPANJOLSKA 3.LIGA GRUPA 1",
         "Spanjolska 3.liga Grupa 1",
-        "Španija - Primera RFER Grupa 1"
+        "Španija - Primera RFER Grupa 1",
+        "ŠPANJOLSKA - 3.LIGA - GRUPA 1"
     ],
     "spain_primera_federacion_2": [
         "Primera RFEF Grupa 2",
@@ -1109,7 +1151,8 @@
         "Španija 4 Grupa 1",
         "ŠPANJOLSKA 4.LIGA GRUPA 1",
         "Spanjolska 4.liga Grupa 1",
-        "ŠPANJOLSKA - 4.LIGA - GRUPA 1"
+        "ŠPANJOLSKA - 4.LIGA - GRUPA 1",
+        "Španija 4 - Grupa 1"
     ],
     "spain_segunda_federacion_2": [
         "Segunda RFEF Grupa 2",
@@ -1117,7 +1160,9 @@
         "Spain 4 - Group 2",
         "Španija 4 Grupa 2",
         "ŠPANJOLSKA 4.LIGA GRUPA 2",
-        "Spanjolska 4.liga Grupa 2"
+        "Spanjolska 4.liga Grupa 2",
+        "Španija 4 - Grupa 2",
+        "ŠPANJOLSKA - 4.LIGA - GRUPA 2"
     ],
     "spain_segunda_federacion_3": [
         "Segunda RFEF Grupa 3",
@@ -1125,7 +1170,9 @@
         "Spain 4 - Group 3",
         "Španija 4 Grupa 3",
         "ŠPANJOLSKA 4.LIGA GRUPA 3",
-        "Spanjolska 4.liga Grupa 3"
+        "Spanjolska 4.liga Grupa 3",
+        "Španija 4 - Grupa 3",
+        "ŠPANJOLSKA - 4.LIGA - GRUPA 3"
     ],
     "spain_segunda_federacion_4": [
         "Segunda RFEF Grupa 4",
@@ -1135,7 +1182,8 @@
         "ŠPANJOLSKA 4.LIGA GRUPA 4",
         "Spanjolska 4.liga Grupa 4",
         "Spain, Segunda RFEF - Group 4",
-        "ŠPANJOLSKA - 4.LIGA - GRUPA 4"
+        "ŠPANJOLSKA - 4.LIGA - GRUPA 4",
+        "Španija 4 - Grupa 4"
     ],
     "spain_segunda_federacion_5": [
         "Segunda RFEF Grupa 5",
@@ -1146,7 +1194,7 @@
         "Spanjolska 4.liga Grupa 5",
         "Spain, Segunda RFEF - Group 5",
         "ŠPANJOLSKA - 4.LIGA - GRUPA 5",
-        "Španija - Segunda Federacion",
+        "Španija 4 - Grupa 5",
         "Španija - Segunda RFEF Grupa 5",
         "ŠPANIJA  4  -  GRUPA  5"
     ],
@@ -1228,7 +1276,8 @@
         "ITALIJA - 3.LIGA - GRUPA A",
         "Italija - Serie C, Grupa A",
         "Italija - Serija C Grupa A",
-        "Italy, Serie C - Group A"
+        "Italy, Serie C - Group A",
+        "Italija 3 - Grupa A"
     ],
     "italy_serie_c_b": [
         "ITALY 3 - Group B",
@@ -1247,7 +1296,10 @@
         "TALIJANSKA 3.LIGA GRUPA B",
         "Talijanska 3.Liga Grupa B",
         "ITALIJA - 3.LIGA - GRUPA B",
-        "Italy, Serie C - Group B"
+        "Italy, Serie C - Group B",
+        "Italija - Serie C, Grupa B",
+        "Italija - Serija C Grupa B",
+        "Italija 3 - Grupa B"
     ],
     "italy_serie_c_c": [
         "ITALY 3 - Group C",
@@ -1268,7 +1320,9 @@
         "ITALIJA - 3.LIGA - GRUPA C",
         "Italija - Serie C, Grupa C",
         "Italija - Serija C Grupa C",
-        "Italy, Serie C - Group C"
+        "Italy, Serie C - Group C",
+        "Italija 3 - Grupa C",
+        "Italija 3.Liga - Grupa C"
     ],
     "_argentina_note": "Argentina's tiers 2, 3 and 4 are three different competitions (Primera B Nacional, Primera B Metropolitana, Primera C) and must not be merged. Within Primera B Nacional, mbet/mdshop/admiralbet publish both groups as one 'Argentina 2' list while premier_kladionica splits them into grupa a / grupa b - same fixtures, so both group labels resolve to the tier's single id.",
     "argentine_primera_b_metropolitana": [
@@ -1368,13 +1422,17 @@
         "Regionalliga Sjever",
         "NEMACKA 4 SEVER",
         "Nemacka 4 sever",
-        "Germany 4 North"
+        "Germany 4 North",
+        "NJEMAČKA - 4.LIGA - SJEVER",
+        "Njemačka (Am.) - Regionalliga Sjever"
     ],
     "germany_regionalliga_west": [
         "Regionalliga Zapad",
         "NEMACKA 4 ZAPAD",
         "Nemacka 4 zapad",
-        "Germany 4 West"
+        "Germany 4 West",
+        "NJEMAČKA - 4.LIGA - ZAPAD",
+        "Njemačka (Am.) - Regionalliga Zapad"
     ],
     "germany_regionalliga_nordost": [
         "Regionalliga Sjeveroistok",
@@ -1415,7 +1473,8 @@
         "GRČKA 2.LIGA",
         "Grčka 2.Liga",
         "GRČKA - 2.LIGA",
-        "Greece, Super League 2"
+        "Greece, Super League 2",
+        "Grčka 2"
     ],
     "j_fl": [
         "Japan 4",
@@ -1558,7 +1617,9 @@
         " Botola Pro D1",
         "Botola Pro D1",
         "Maroko - Botola",
-        "Maroko - Botola Pro D1"
+        "Maroko - Botola Pro D1",
+        "MAROKO - 1.LIGA",
+        "Maroko 1.Liga"
     ],
     "panama_liga_panameña": [
         "Panama 1",
@@ -1702,7 +1763,10 @@
         "ENGLESKA - SUPER LIGA (Ž)",
         "England 1 Women",
         "Engleska (Am.) - Super League (Ž)",
-        "England, Women’s Super League"
+        "England, Women’s Super League",
+        "Engleska 1 (Ž)",
+        "Engleska Amateri - Engleska 1.Liga (Ž)",
+        "Engleska Amateri - Super Liga (Ž)"
     ],
     "norwegian_women_eliteserien": [
         "Norveška 1 Ž",
@@ -1734,7 +1798,14 @@
     "italy_women_serie_a": [
         "Italija 1 Ž",
         "Serija A (Ž)",
-        "Serie A (Ž)"
+        "Serie A (Ž)",
+        "Italija - Serija A (Ž)",
+        "Italija 1 (Ž)",
+        "ITALIJA - 1.LIGA (Ž)",
+        "Italija - Serie A (Ž)",
+        "ITALIJA  1  W",
+        "Italy 1 Women",
+        "TALIJANSKA 1.LIGA (Ž)"
     ],
     "belgium_women_first_division": [
         "Belgija 1 Ž",
@@ -1768,7 +1839,13 @@
     "auto_armenija_1_liga": [
         "ARMENIJA - 1.LIGA",
         "ARMENSKA 1.LIGA",
-        "Armenia, Premier League"
+        "Armenia, Premier League",
+        "ARMENIA 1",
+        "Armenija - Premier Liga",
+        "Armenija 1",
+        "Armenija 1.Liga",
+        "Jermenija - Premijer Liga",
+        "Jermenija 1"
     ],
     "auto_australija_1_liga": [
         "AUSTRALIA 1",
@@ -1776,7 +1853,8 @@
         "Australija - A-Liga",
         "Australija 1",
         "AUSTRALSKA 1.LIGA",
-        "Australia, A-League"
+        "Australia, A-League",
+        "Australija 1.Liga"
     ],
     "auto_australija_a_league_z": [
         "AUSTRALIJA - 1.LIGA (Ž)",
@@ -1786,7 +1864,10 @@
         "Australia 1 Women",
         "Australija - W-Liga",
         "Australia, W-League",
-        "AUSTRALIJA  1  W"
+        "AUSTRALIJA  1  W",
+        "Australia - Australija 1 (Ž)",
+        "Australija (Ž)",
+        "Australija 1 (Ž)"
     ],
     "auto_bahrein_2_divizija": [
         "Bahrein - 2. Divizija",
@@ -1886,7 +1967,8 @@
         "Danska - Elitedivisionen (Ž)",
         "Danska 1 Ž",
         "DANSKA 1.LIGA (Ž)",
-        "DANSKA  1  W"
+        "DANSKA  1  W",
+        "Danska 1 (Ž)"
     ],
     "auto_danska_kup_z": [
         "Danksa kup Ž",
@@ -1910,7 +1992,8 @@
         "Ekvador - Liga Pro",
         "EKVADOR  1  -  PLAY  OUT",
         "Ecuador, Liga Pro - Championship Group",
-        "Ecuador, Liga Pro - Relegation Group"
+        "Ecuador, Liga Pro - Relegation Group",
+        "Ecuador - Ekvador 1 - za prvaka"
     ],
     "auto_ekvadorska_1_liga_za_ostanak": [
         "EKVADOR - 1.LIGA - ZA OSTANAK",
@@ -1921,7 +2004,8 @@
         "Engleska (Am.) - Isthmian League, Premier Division",
         "ENGLESKA  7  ISTOK",
         "Engleska Amateri - Isthmian Premijer Divizija",
-        "England, Isthmian League Premier Division"
+        "England, Isthmian League Premier Division",
+        "Engleska 7 - Isthmian"
     ],
     "auto_engleska_am_southern_league_premier_div_central": [
         "ENGLAND 7 Central",
@@ -1929,7 +2013,9 @@
         "Engleska 7 centar",
         "ENGLESKA  7  CENTRAL",
         "Engleska Amateri - Southern Liga Centar",
-        "England, Southern League Premier Central"
+        "England, Southern League Premier Central",
+        "Engleska 7 - Central",
+        "Engleska Amateri - Engleska 7 Central"
     ],
     "auto_engleska_am_southern_league_premier_div_jug": [
         "ENGLAND 7 Southern",
@@ -1953,7 +2039,9 @@
         "Engleska 7 sever",
         "Engleska Amateri - NPL Premijer Divizija",
         "England 7 North",
-        "England, NPL Premier Division"
+        "England, NPL Premier Division",
+        "Engleska 7 - NPL",
+        "Engleska Amateri - Engleska 7 Sjever"
     ],
     "auto_engleska_amateri_profesionalna_razvojna_liga": [
         "ENGLAND Development League",
@@ -2006,7 +2094,8 @@
         "ENGLESKI PREMIER LIGA KUP U21 - GRUPA C",
         "England, Premier League Cup U21",
         "ENGLESKA - PREMIER LIGA KUP U21 - GRUPA D",
-        "ENGLESKI PREMIER LIGA KUP U21 - GRUPA D"
+        "ENGLESKI PREMIER LIGA KUP U21 - GRUPA D",
+        "ENGLESKA - PREMIER LIGA KUP U21 - GRUPA J"
     ],
     "auto_etiopija_premijer_liga": [
         "ETHIOPIA 1",
@@ -2053,7 +2142,8 @@
         "Indonezija - Liga 1",
         "INDONEZIJA  1",
         "INDONEZIJSKA 1.LIGA",
-        "Indonesia, Super League"
+        "Indonesia, Super League",
+        "Indonesia - Indonezija 1"
     ],
     "auto_iran_azadegan_liga": [
         "IRAN - 2.LIGA",
@@ -2077,7 +2167,8 @@
         "IZRAELSKA 1.LIGA",
         "Israel 1",
         "Izrael - Premijer Liga",
-        "Izrael 1"
+        "Izrael 1",
+        "Izrael 1.Liga"
     ],
     "auto_jamajka_1_liga": [
         "JAMAICA 1",
@@ -2092,7 +2183,8 @@
         "Japan - J.Liga",
         "JAPAN  1",
         "JAPANSKA 1.LIGA",
-        "Japan, J1 League"
+        "Japan, J1 League",
+        "Japan 1.Liga"
     ],
     "auto_katar_premijer_liga": [
         "KATAR - 1.LIGA",
@@ -2110,7 +2202,8 @@
         "CYPRUS 1",
         "Cyprus, Cyprus League",
         "KIPAR  1",
-        "Kipar - 1. Divizija"
+        "Kipar - 1. Divizija",
+        "Cipar 1.Liga"
     ],
     "auto_kostarika_1_apertura": [
         "COSTA RICA 1",
@@ -2119,7 +2212,9 @@
         "KOSTARIKA  1  -  APERTURA",
         "KOSTARIKANSKA 1.LIGA",
         "Kostarika - Primera Divizija",
-        "Costa Rica, Primera Division - Apertura"
+        "Costa Rica, Primera Division - Apertura",
+        "KOSTARIKA - 1.LIGA - PLAY OFF - 1/2 FINALE",
+        "Kostarika - Primera Division - Apertura - Play Offs"
     ],
     "auto_kostarika_primera_division_z": [
         "KOSTARIKA - 1.LIGA (Ž)",
@@ -2173,13 +2268,6 @@
         "UEFA - LIGA MLADIH",
         "UEFA LIGA MLADI"
     ],
-    "auto_meksiko_liga_mx_z_apertura": [
-        "MEKSIČKA 1.LIGA (Ž)",
-        "MEKSIKO - 1.LIGA (Ž)",
-        "Meksiko - Liga MX (Ž), Apertura",
-        "Meksiko - Liga MX (Ž)",
-        "Mexico 1 Women"
-    ],
     "auto_njemacka_3_liga": [
         "GERMANY 3",
         "Nemačka 3",
@@ -2208,7 +2296,10 @@
         "PERU  1  -  KLAUSURA",
         "PERUANSKA 1.LIGA",
         "Peru - Primera Division",
-        "Peru, Liga 1 - Clausura"
+        "Peru, Liga 1 - Clausura",
+        "PERU - 1.LIGA - PLAY OFF - FINALE",
+        "Peru - Liga 1 - Play Offs",
+        "Peru 1.Liga"
     ],
     "auto_poljska_1_liga": [
         "POLAND 2",
@@ -2237,7 +2328,8 @@
         "PORTUGAL 2",
         "Portugalija 2",
         "PORTUGALSKA 2.LIGA",
-        "Portugal, Liga Portugal 2"
+        "Portugal, Liga Portugal 2",
+        "Portugal 2 Liga"
     ],
     "auto_rumunjska_2_liga": [
         "Rumunija - Liga 2",
@@ -2245,7 +2337,8 @@
         "RUMUNJSKA - 2.LIGA",
         "RUMUNJSKA 2.LIGA",
         "Romania 2",
-        "Romania, Liga 2"
+        "Romania, Liga 2",
+        "Romania - Rumunija 2"
     ],
     "auto_rusija_1_liga": [
         "Rusija - 1. Liga",
@@ -2265,7 +2358,8 @@
         "Saudijska Arabija - Division 1",
         "Saudijska Arabija - Divizija 1",
         "SAUDIJSKA  ARABIJA  2",
-        "SAUDIJSKA ARABIJA 2.LIGA"
+        "SAUDIJSKA ARABIJA 2.LIGA",
+        "Saudijska Arabija - S. Arabija 2"
     ],
     "auto_saudijska_arabija_saudi_professional_liga": [
         "S.ARABIJA - 1.LIGA",
@@ -2274,7 +2368,8 @@
         "Saudijska Arabija - Saudi Professional Liga",
         "SAUDIJSKA  ARABIJA  1",
         "SAUDIJSKA ARABIJA 1.LIGA",
-        "Saudi Arabia, Saudi Professional League"
+        "Saudi Arabia, Saudi Professional League",
+        "Saudijska Arabija - S. Arabija 1"
     ],
     "auto_singapur_premijer_liga_2": [
         "Singapur - Premijer Liga 2",
@@ -2295,7 +2390,8 @@
         "Škotska - Liga One",
         "Škotska 3",
         "ŠKOTSKA FL 1",
-        "Scotland, League One"
+        "Scotland, League One",
+        "Škotska 3.Liga"
     ],
     "auto_slovacka_kup_1_16_finala": [
         "Slovačka - Kup",
@@ -2383,7 +2479,8 @@
         "ALŽIR  1",
         "ALŽIRSKA 1.LIGA",
         "Alžir - Liga 1",
-        "Algeria, Ligue 1"
+        "Algeria, Ligue 1",
+        "Alžir 1.Liga"
     ],
     "auto_austrija_kup_1_8_finala": [
         "Austria Cup",
@@ -2418,7 +2515,8 @@
         "DANSKA - KUP - 1/8 FINALA",
         "Danska kup",
         "DENMARK Cup",
-        "DANSKI KUP"
+        "DANSKI KUP",
+        "Denmark - Danska - Kup"
     ],
     "auto_engleska_national_league_cup_grupa_a": [
         "ENGLESKA  -  NACIONALNI  LIGA  KUP",
@@ -2440,7 +2538,9 @@
         "INDIJA - SUPERLIGA",
         "Indija 1",
         "INDIJSKA SUPERLIGA",
-        "India, ISL"
+        "India, ISL",
+        "India - Indija 1",
+        "Indija 1.Liga"
     ],
     "auto_international_clubs_concacaf_central_american_cup": [
         "CONCACAF Central American Cup",
@@ -2474,7 +2574,9 @@
         "Južna Afrika - Carling Knockout",
         "Južna Afrika kup",
         "SOUTH AFRICA Carling Knockout",
-        "South Africa Nedbank Cup"
+        "South Africa Nedbank Cup",
+        "JAR - CARLING KNOCKOUT CUP",
+        "JAR - Liga kup"
     ],
     "auto_madjarska_kup_1_16_finala": [
         "HUNGARY Cup",
@@ -2546,7 +2648,8 @@
         "Škotska 4",
         "Scotland, League Two",
         "ŠKOTSKA FL 2",
-        "Škotska - Liga Two"
+        "Škotska - Liga Two",
+        "Škotska 4.Liga"
     ],
     "auto_skotska_kup_1_64_finala": [
         "Scotland Cup",
@@ -2629,7 +2732,8 @@
         "ALBANIA 1",
         "ALBANIJA - 1. LIGA",
         "Albanija - Kategoria Superiore",
-        "ALBANIJA  1"
+        "ALBANIJA  1",
+        "ALBANSKA 1.LIGA"
     ],
     "auto_argentina_torneo_federal_a_play_off_1_8_finala": [
         "Argentina - Torneo Federal A",
@@ -2646,7 +2750,8 @@
         "AZERBAJDŽANSKA 1.LIGA",
         "Azerbejdžan - Premier Liga",
         "Azerbejdžan - Premijer Liga",
-        "Azerbejdžan 1"
+        "Azerbejdžan 1",
+        "Azerbejdžan 1.Liga"
     ],
     "auto_bahrain_kings_cup": [
         "Bahrain King's Cup",
@@ -2685,27 +2790,30 @@
         "HONDURAS  1  -  APERTURA"
     ],
     "auto_israel_liga_alef": [
-        "ISRAEL 3 North",
-        "Israel Liga Alef"
+        "Israel Liga Alef",
+        "Izrael - Liga Alef",
+        "Izrael 3"
     ],
-    "auto_italija_serie_a_z": [
-        "ITALIJA - 1.LIGA (Ž)",
-        "Italija - Serie A (Ž)",
-        "ITALIJA  1  W",
-        "Italy 1 Women",
-        "TALIJANSKA 1.LIGA (Ž)"
+    "auto_izrael_liga_alef_sjever": [
+        "ISRAEL 3 North",
+        "IZRAEL - LIGA ALEF - SJEVER",
+        "Izrael - Liga Alef North",
+        "IZRAEL  3  SEVER"
     ],
     "auto_izrael_liga_alef_jug": [
         "ISRAEL 3 South",
         "IZRAEL - LIGA ALEF - JUG",
-        "IZRAEL  3  JUG"
+        "IZRAEL  3  JUG",
+        "Izrael - Liga Alef South"
     ],
     "auto_izrael_national_liga": [
         "ISRAEL 2",
         "IZRAEL - 2.LIGA",
         "Izrael - National Liga",
         "IZRAEL  2",
-        "IZRAELSKA 2.LIGA"
+        "IZRAELSKA 2.LIGA",
+        "Izrael - Leumit Liga",
+        "Izrael 2.Liga"
     ],
     "auto_kolumbija_kup_druga_faza_play_off_1_4_finala": [
         "Colombia Cup",
@@ -2726,11 +2834,10 @@
     ],
     "auto_kuvajt_1_liga": [
         "KUVAJT - 1.LIGA",
-        "Kuwait 1"
-    ],
-    "auto_kuvajtska_1_liga": [
+        "Kuwait 1",
         "KUVAJT  1",
-        "KUVAJTSKA 1.LIGA"
+        "KUVAJTSKA 1.LIGA",
+        "Kuwait - Kuvajt 1"
     ],
     "auto_litva_2_liga": [
         "LITHUANIA 2",
@@ -2780,7 +2887,10 @@
     ],
     "auto_sjeverna_makedonija_1_mfl": [
         "SJ. MAKEDONIJA - 1.LIGA",
-        "Sjeverna Makedonija - 1. MFL"
+        "Sjeverna Makedonija - 1. MFL",
+        "NORTH MACEDONIA 1",
+        "S. Makedonija 1",
+        "Sjeverna Makedonija - S. Makedonija 1"
     ],
     "auto_skotska_challenge_cup_1_16_finala": [
         "Scotland Challenge Cup",
@@ -2790,7 +2900,11 @@
     ],
     "auto_south_africa_2": [
         "JAR 2. LIGA",
-        "SOUTH AFRICA 2"
+        "SOUTH AFRICA 2",
+        "JAR - 2.LIGA",
+        "Južna Afrika - 1. Divizija Nacional",
+        "Južna Afrika - J. Afrika 2",
+        "Južna Afrika 2"
     ],
     "auto_srbija_2_mozzartbet_prva_liga": [
         "Serbia 2",
@@ -2800,13 +2914,17 @@
         "TAJLAND - 1.LIGA",
         "Tajland - Thai League 1",
         "TAJLAND  1",
-        "THAILAND 1"
+        "THAILAND 1",
+        "TAJLANDSKA 1.LIGA",
+        "Tajland - Premijer Liga",
+        "Tajland 1.Liga"
     ],
     "auto_tanzanija_1_liga": [
         "TANZANIA 1",
         "TANZANIJA - 1.LIGA",
         "TANZANIJA  1",
-        "TANZANIJSKA 1.LIGA"
+        "TANZANIJSKA 1.LIGA",
+        "Tanzanija - Premijer Liga"
     ],
     "auto_united_arab_emirates_uae_u23": [
         "UAE - PRO LEAGUE U23",
@@ -2818,18 +2936,17 @@
         "ARGENTINA 1 Women - Apertura",
         "Argentina, Primera A Women - Clausura",
         "ARGENTINSKA 1.LIGA (Ž)",
-        "Argentina 1 Women"
+        "Argentina 1 Women",
+        "Argentina - Primera Division (Ž)",
+        "Argentina - Primera Divizija (Ž)",
+        "Argentina 1 (Ž) - Clausura",
+        "Argentina 1 Ž"
     ],
     "auto_belarus_vysshaya_liga": [
         "Belarus 1",
         "Belarus, Vysshaya Liga",
         "BJELORUSIJA - 1.LIGA",
         "BJELORUSKA 1.LIGA"
-    ],
-    "auto_bosnia_and_herzegovina_premijer_liga_bih": [
-        "BiH - PREMIJER LIGA",
-        "Bosna i Hercegovina - WWIN Liga",
-        "Bosnia and Herzegovina, Premijer Liga BiH"
     ],
     "auto_brazil_copa_parana_play_off_finale": [
         "Brazil - Copa Parana",
@@ -3037,7 +3154,11 @@
         "AUSTRALIJA - CHAMPIONSHIP - GRUPA D",
         "AUSTRALIJA  2",
         "AUSTRALIJA CHAMPIONSHIP - GRUPA A",
-        "AUSTRALIJA CHAMPIONSHIP - GRUPA D"
+        "AUSTRALIJA CHAMPIONSHIP - GRUPA D",
+        "AUSTRALIJA - CHAMPIONSHIP - PLAY OFF -  FINALE",
+        "AUSTRALIJA CHAMPIONSHIP",
+        "Australija - Australian Championship - Play Offs",
+        "Australija 2.Liga"
     ],
     "auto_azerbaijan_division_one": [
         "Azerbaijan, Division One",
@@ -3048,7 +3169,9 @@
         "KAMERUN - 1.LIGA",
         "Kamerun - Elite One",
         "KAMERUN  1",
-        "KAMERUN 1.LIGA"
+        "KAMERUN 1.LIGA",
+        "CAMEROON 1",
+        "Kamerun - Liga 1"
     ],
     "auto_egipat_kup_1_8_finala": [
         "Egipat - Kup",
@@ -3136,6 +3259,294 @@
         "EGIPAT - 2.LIGA",
         "EGIPAT  2",
         "EGIPATSKA 2.LIGA",
-        "Egypt, Division 2 - Group A"
+        "Egypt, Division 2 - Group A",
+        "EGYPT 2 - Division 2 A",
+        "Egypt 2A"
+    ],
+    "auto_alzirska_2_liga_centar_istok": [
+        "ALŽIR - 2.LIGA CENTAR - ISTOK",
+        "ALŽIRSKA 2.LIGA CENTAR - ISTOK"
+    ],
+    "auto_alzirska_2_liga_centar_zapad": [
+        "ALŽIR - 2.LIGA CENTAR - ZAPAD",
+        "ALŽIRSKA 2.LIGA CENTAR - ZAPAD"
+    ],
+    "auto_andora_primera_division": [
+        "ANDORA - PRIMERA DIVISIO",
+        "ANDORA - PRIMERA DIVISION",
+        "Andora 1"
+    ],
+    "auto_angola_girabola": [
+        "Angola - Girabola",
+        "Angola 1"
+    ],
+    "auto_bahrein_premijer_liga": [
+        "Bahrain 1",
+        "BAHREIN - 1.LIGA",
+        "Bahrein - Premier Liga",
+        "Bahrein - Premijer Liga",
+        "BAHREIN  1",
+        "BAHREIN 1.LIGA"
+    ],
+    "auto_banglades_premijer_liga": [
+        "BANGLADEŠ - 1.LIGA",
+        "Bangladeš - Premijer Liga",
+        "BANGLADEŠ  1",
+        "BANGLADEŠ 1.LIGA",
+        "BANGLADESH 1"
+    ],
+    "auto_belgium_1_women": [
+        "Belgija 1 (Ž)",
+        "BELGIUM 1 Women"
+    ],
+    "auto_bugarska_kup_1_8_finala": [
+        "Bugarska - Kup",
+        "BUGARSKA - KUP - 1/8 FINALA",
+        "Bugarska kup",
+        "BUGARSKI KUP",
+        "Bulgaria Cup"
+    ],
+    "auto_campeonato_de_portugal_group_a": [
+        "Campeonato de Portugal - Group A",
+        "PORTUGAL - 4.LIGA - GRUPA A",
+        "PORTUGALSKA 4.LIGA - GRUPA A"
+    ],
+    "auto_campeonato_de_portugal_group_b": [
+        "Campeonato de Portugal - Group B",
+        "PORTUGAL - 4.LIGA - GRUPA B",
+        "PORTUGALSKA 4.LIGA - GRUPA B"
+    ],
+    "auto_campeonato_de_portugal_group_c": [
+        "Campeonato de Portugal - Group C",
+        "PORTUGAL - 4.LIGA - GRUPA C",
+        "PORTUGALSKA 4.LIGA - GRUPA C"
+    ],
+    "auto_campeonato_de_portugal_group_d": [
+        "Campeonato de Portugal - Group D",
+        "PORTUGALSKA 4.LIGA - GRUPA D"
+    ],
+    "auto_cile_liga_de_ascenso_promotion_play_offs": [
+        "Čile - Liga de Ascenso - Promotion - Play Offs",
+        "ČILE - RAZ. ZA 1. LIGU - FINALE"
+    ],
+    "auto_engleska_amateri_premijer_liga_2": [
+        "ENGLAND Premier League 2",
+        "Engleska - Premier League 2",
+        "Engleska Amateri - Premijer Liga 2",
+        "Premijer Liga 2"
+    ],
+    "auto_francuska_4_liga_grupa_a": [
+        "France - Francuska 4 - Grupa A",
+        "FRANCUSKA - 4.LIGA - GRUPA A",
+        "FRANCUSKA 4.LIGA - GRUPA A"
+    ],
+    "auto_francuska_4_liga_grupa_b": [
+        "FRANCUSKA - 4.LIGA - GRUPA B",
+        "Francuska 4 - Grupa B",
+        "FRANCUSKA 4.LIGA - GRUPA B"
+    ],
+    "auto_francuska_4_liga_grupa_c": [
+        "Francuska 4 - Grupa C",
+        "FRANCUSKA 4.LIGA - GRUPA C",
+        "France - Francuska 4 - Grupa C"
+    ],
+    "auto_francuska_1_divizija_z": [
+        "FRANCE 1 Women",
+        "Francuska - 1. Divizija (Ž)",
+        "FRANCUSKA - 1.LIGA (Ž)",
+        "Francuska - Division 1 (Ž)",
+        "Francuska 1 (Ž)",
+        "Francuska 1 Ž"
+    ],
+    "auto_francuska_kup": [
+        "France Cup",
+        "Francuska - Kup"
+    ],
+    "auto_gibraltar_national_league": [
+        "Gibraltar - National League",
+        "GIBRALTAR 1"
+    ],
+    "auto_indonezija_liga_2": [
+        "INDONESIA 2",
+        "Indonezija - Liga 2",
+        "Indonezija 2"
+    ],
+    "auto_international_clubs_friendly_matches": [
+        "International Clubs - Friendly Matches",
+        "PRIJATELJSKE UTAKMICE - KLUBOVI"
+    ],
+    "auto_italy_campionato_primavera": [
+        "Italija - Primavera 1",
+        "Italija 1 - mladi",
+        "Italija 1 U20",
+        "Italy Campionato Primavera",
+        "ITALY Primavera 1"
+    ],
+    "auto_italy_italija_kup": [
+        "Coppa Italy",
+        "Italija - Kup",
+        "Italy - Italija - Kup",
+        "TALIJANSKI KUP"
+    ],
+    "auto_jordan_premier_league": [
+        "JORDAN - 1.LIGA",
+        "Jordan - Premier League",
+        "Jordan - Premijer Liga",
+        "Jordan 1",
+        "JORDANSKA 1.LIGA"
+    ],
+    "auto_kambodza_premier_liga": [
+        "KAMBODŽA - PREMIER LIGA",
+        "Kambodža 1"
+    ],
+    "auto_katar_liga_divizija_2": [
+        "Katar - Liga Divizija 2.",
+        "KATAR  2"
+    ],
+    "auto_kenija_premijer_liga": [
+        "Kenija - Premijer Liga",
+        "Kenija 1",
+        "KENYA 1"
+    ],
+    "auto_kipar_2_divizija": [
+        "CYPRUS 2",
+        "Kipar - 2. Divizija",
+        "Kipar 2"
+    ],
+    "auto_malezija_super_liga": [
+        "Malaysia 1",
+        "MALEZIJA - 1.LIGA",
+        "Malezija - Super Liga",
+        "Malezija 1",
+        "MALEZIJSKA 1.LIGA"
+    ],
+    "auto_medjunarodne_klubovi_fifa_interkontinentalni_kup": [
+        "FIFA INTERCONTINENTAL CUP",
+        "FIFA Interkontinentalni kup",
+        "INTERCONTINENTAL CUP (M) - 1/2 FINALA",
+        "Međunarodne - FIFA Intercontinental Cup",
+        "Međunarodne Klubovi - FIFA Interkontinentalni Kup",
+        "Međunarodne klupske - Interkontinental kup"
+    ],
+    "auto_nizozemska_kup_z_1_8_finala": [
+        "Holandija - Kup (Ž)",
+        "Netherlands Cup Women",
+        "NIZOZEMSKA - KUP (Ž) -  1/8 FINALA",
+        "NIZOZEMSKI KUP (Ž)"
+    ],
+    "auto_njemacka_am_bundesliga_z": [
+        "GERMANY 1 WOMEN",
+        "Njemačka (Am.) - Bundesliga (Ž)",
+        "NJEMAČKA - 1.LIGA (Ž)",
+        "Njemačka 1 (Ž)",
+        "NJEMAČKA 1.LIGA (Ž)"
+    ],
+    "auto_njemacka_am_regionalliga_sjeveroistok": [
+        "GERMANY 4 Nordost",
+        "Njemačka (Am.) - Regionalliga Sjeveroistok",
+        "NJEMAČKA - 4.LIGA - SJ.ISTOK",
+        "Njemačka 4 - Sjeveroistok"
+    ],
+    "auto_novi_zeland_national_league": [
+        "NOVI ZELAND - NATIONAL LEAGUE",
+        "Novi Zeland - Premiership"
+    ],
+    "auto_oman_1_liga": [
+        "OMAN - 1.LIGA",
+        "Oman - Liga",
+        "OMAN  1",
+        "OMAN 1.LIGA",
+        "Omani Liga"
+    ],
+    "auto_san_marino_campionato_sammarinese": [
+        "San Marino - Campionato Sammarinese",
+        "SAN MARINO - PREMIER LIGA"
+    ],
+    "auto_skotska_liga_kup_finale": [
+        "SCOTLAND League Cup",
+        "ŠKOTSKA  -  LIGA  KUP",
+        "ŠKOTSKA - LIGA KUP - FINALE",
+        "Škotska liga kup",
+        "ŠKOTSKI LIGA KUP"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_10": [
+        "Španija (Am.) - Tercera RFEF, Sk.10",
+        "Španija 5 - Grupa 10"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_11": [
+        "Španija (Am.) - Tercera RFEF, Sk.11",
+        "Španija - Tercera RFEF - Group 11"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_16": [
+        "Španija (Am.) - Tercera RFEF, Sk.16",
+        "Španija - Tercera RFEF - Group 16"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_4": [
+        "Španija (Am.) - Tercera RFEF, Sk.4",
+        "Španija - Tercera RFEF - Group 4"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_5": [
+        "Spain - Tercera RFEF - Group 5",
+        "Španija (Am.) - Tercera RFEF, Sk.5"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_7": [
+        "Spain - Tercera RFEF - Group 7",
+        "Španija (Am.) - Tercera RFEF, Sk.7"
+    ],
+    "auto_spanija_am_tercera_rfef_sk_8": [
+        "Spain - Španija 5 - grupa 8",
+        "Španija (Am.) - Tercera RFEF, Sk.8"
+    ],
+    "auto_talijanska_primavera_2_grupa_a": [
+        "ITALIJA - PRIMAVERA 2 - GRUPA A",
+        "TALIJANSKA PRIMAVERA 2 - GRUPA A"
+    ],
+    "auto_talijanska_primavera_2_grupa_b": [
+        "ITALIJA - PRIMAVERA 2 - GRUPA B",
+        "TALIJANSKA PRIMAVERA 2 - GRUPA B"
+    ],
+    "auto_talijanski_super_kup": [
+        "Italija - Superkup",
+        "TALIJANSKI SUPER KUP"
+    ],
+    "auto_ujedinjeni_arapski_emirati_division_1": [
+        "U A E  2",
+        "UAE - 2.LIGA",
+        "UAE - Divizija 1",
+        "UAE 2",
+        "UAE 2.LIGA",
+        "Ujedinjeni Arapski Emirati - Division 1",
+        "United Arab Emirates - UAE 2"
+    ],
+    "auto_vijetnam_2_liga": [
+        "VIJETNAM - 2.LIGA",
+        "Vijetnam 2"
+    ],
+    "auto_vijetnam_v_liga_1": [
+        "VIETNAM 1",
+        "VIJETNAM - 1.LIGA",
+        "Vijetnam - V-Liga",
+        "Vijetnam - V-Liga 1",
+        "VIJETNAM  1",
+        "VIJETNAMSKA 1.LIGA"
+    ],
+    "auto_wales_faw_kup_1_8_finala": [
+        "FAW Vels Kup",
+        "Vels - FA Cup",
+        "Vels - FAW Welsh Kup",
+        "Vels Kup",
+        "WALES - FAW KUP - 1/8 FINALA",
+        "WALES FA Cup",
+        "WALES FAW KUP"
+    ],
+    "auto_meksiko_liga_mx_z_apertura": [
+        "MEKSIČKA 1.LIGA (Ž)",
+        "MEKSIKO - 1.LIGA (Ž)",
+        "Meksiko - Liga MX (Ž), Apertura",
+        "Meksiko - Liga MX (Ž)",
+        "Mexico 1 Women",
+        "MEKSIKO - 1.LIGA (Ž) - PLAY OFF - 1/2 FINALE",
+        "Meksiko - Liga MX Women - Apertura - Play Offs",
+        "Meksiko 1.Liga (Ž)"
     ]
 }
