@@ -101,7 +101,7 @@ rather than guesses (`AGENTS.md`, trust invariants).
   D5 stamp crashed on dict-shaped surebets outside its try block (getattr
   fallback); the differential normaliser drops the server-stamped
   `consensus_odds`, and Rust stakes carry the field as null.
-- Not run: CI, Chromium tests, a real scan. Uncommitted (21 files).
+- Not run: CI, Chromium tests, a real scan. Committed and pushed at `87290d2`.
 
 ## Earlier (2026-12-11, football-only purge)
 
