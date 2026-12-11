@@ -307,6 +307,112 @@ def test_setup_failure_during_recovery_keeps_the_streak_where_it_was():
     assert quarantined_books(carried) == {"wwin"}
 
 
+# --- C1: a book that always misses peer markets can still recover --------------
+
+THREE_BOOKS = {"mbet": "MBet", "wwin": "WWIN", "sportplus": "SportPlus"}
+
+
+def _btts(gg: float, ng: float) -> Market:
+    return Market(
+        market_type=MarketType.BTTS,
+        odds=[OddsValue(label="GG", value=gg), OddsValue(label="NG", value=ng)],
+    )
+
+
+def _one_x_two() -> Market:
+    return Market(
+        market_type=MarketType.MATCH_RESULT,
+        odds=[
+            OddsValue(label="1", value=2.0),
+            OddsValue(label="X", value=3.4),
+            OddsValue(label="2", value=3.6),
+        ],
+    )
+
+
+def _listing(bookmaker: str, markets: list[Market]) -> Match:
+    listing = _match(bookmaker, 1.90, 1.90)
+    listing.markets = markets
+    return listing
+
+
+def _three_book_scan(
+    mbet_gg_ng: tuple[float, float], *, previous: dict[str, dict], now: datetime
+) -> dict[str, dict]:
+    """wwin and sportplus publish BTTS and 1X2; mbet publishes BTTS only.
+
+    1X2 is expected from mbet (two peer sources publish it), so mbet misses
+    1 of 2 expected families every scan: missing rate 0.5 > 0.35, the
+    ``missing_markets`` warning MaxBet, Formula and EVLBet carry.
+    """
+    matches = [
+        _listing("mbet", [_btts(*mbet_gg_ng)]),
+        _listing("wwin", [_btts(1.90, 1.90), _one_x_two()]),
+        _listing("sportplus", [_btts(1.90, 1.90), _one_x_two()]),
+    ]
+    return compute_feed_integrity(
+        mode="prematch",
+        bookmakers=THREE_BOOKS,
+        matches=matches,
+        groups=[_group(matches)],
+        progress={book: "done" for book in THREE_BOOKS},
+        counts={book: 1 for book in THREE_BOOKS},
+        errors=[],
+        previous=previous,
+        now=now,
+        ttl_sec=600,
+    )
+
+
+def _quarantined_mbet() -> dict[str, dict]:
+    return {
+        "mbet": {
+            "state": "quarantined",
+            "reasons": ["stale_prices"],
+            "consecutive_healthy_scans": 0,
+            "consecutive_unhealthy_scans": 1,
+        }
+    }
+
+
+def test_missing_markets_alone_does_not_trap_a_book_in_quarantine():
+    now = _now()
+    scorecard = _quarantined_mbet()
+    for step in range(1, 4):
+        scorecard = _three_book_scan(
+            (1.90, 1.90), previous=scorecard, now=now + timedelta(minutes=step)
+        )
+        assert scorecard["mbet"]["metrics"]["missing_rate"] == 0.5
+        assert scorecard["mbet"]["consecutive_healthy_scans"] == step
+        if step < 3:
+            assert scorecard["mbet"]["state"] == "quarantined"
+            assert scorecard["mbet"]["reasons"] == ["recovering", "missing_markets"]
+    # Recovered, and judged like any unquarantined book: degraded (priced)
+    # with the warning still shown, never "healthy".
+    assert scorecard["mbet"]["state"] == "degraded"
+    assert scorecard["mbet"]["reasons"] == ["missing_markets"]
+    assert quarantined_books(scorecard) == set()
+
+    # The next scan with the same warning stays degraded, as before C1.
+    after = _three_book_scan((1.90, 1.90), previous=scorecard, now=now + timedelta(minutes=4))
+    assert after["mbet"]["state"] == "degraded"
+
+
+def test_an_outlier_warning_still_resets_the_recovery_streak():
+    now = _now()
+    recovering = _three_book_scan(
+        (1.90, 1.90), previous=_quarantined_mbet(), now=now + timedelta(minutes=1)
+    )
+    assert recovering["mbet"]["consecutive_healthy_scans"] == 1
+
+    # GG 1.30 / NG 3.50 is far from the peers' 1.90 / 1.90: an outlier on one
+    # comparable market, below the 10 needed to quarantine, so a warning.
+    outlier = _three_book_scan((1.30, 3.50), previous=recovering, now=now + timedelta(minutes=2))
+    assert "outlier_rate" in outlier["mbet"]["reasons"]
+    assert outlier["mbet"]["state"] == "quarantined"
+    assert outlier["mbet"]["consecutive_healthy_scans"] == 0
+
+
 def test_setup_failure_without_a_previous_entry_keeps_todays_rule():
     scorecard = _scan(
         [_match("mbet", 1.90, 1.90)],

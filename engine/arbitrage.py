@@ -444,6 +444,12 @@ DC_CROSS_PAIRS: dict[str, list[str]] = {
     "2": ["2", "1X"],  # away win  OR  home/draw
     "X": ["X", "12"],  # draw      OR  any side wins
 }
+# The complete sets a source must quote to count toward the two-source cap:
+# the whole 1X2 and the whole Double Chance (F6).
+_DC_COMPLETE_SETS: tuple[tuple[str, ...], ...] = (
+    tuple(pair[0] for pair in DC_CROSS_PAIRS.values()),
+    tuple(pair[1] for pair in DC_CROSS_PAIRS.values()),
+)
 
 
 class ArbitrageEngine:
@@ -1010,15 +1016,18 @@ class ArbitrageEngine:
         profit_percent = (1.0 / best_implied - 1.0) * 100.0
 
         # Independent price sources, not books: two skins of one feed are one
-        # source (M9-2).
+        # source (M9-2). F6: a source supports the edge only with its own
+        # complete set at this settlement, a whole 1X2 ("1", "X", "2") or a
+        # whole Double Chance ("1X", "12", "X2"), as `_check_market` counts
+        # complete sets. A book quoting one side, or a 1X2/DC market with no
+        # usable price, is not an independent price of the partition.
         available_books = len(
             {
-                price_source(match.bookmaker)
-                for match in group.matches
+                price_source(bookmaker)
+                for bookmaker, odds in merged.items()
                 if any(
-                    market.market_type in _DC_SOURCE_TYPES
-                    and _settlement_for_market(market) == settlement
-                    for market in _priced_markets(match)
+                    all(side in odds for side in complete)
+                    for complete in _DC_COMPLETE_SETS
                 )
             }
         )

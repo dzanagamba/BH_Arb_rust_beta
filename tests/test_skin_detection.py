@@ -87,6 +87,33 @@ def test_too_little_shared_data_is_not_silently_independent():
     assert matrix["maxbet|wwin"]["shared_outcomes"] == 2
 
 
+def _half_total(line: str, over: float, under: float) -> Market:
+    return Market(
+        market_type=MarketType.FIRST_HALF_OU,
+        odds=[
+            OddsValue(label=f"Over {line}", value=over),
+            OddsValue(label=f"Under {line}", value=under),
+        ],
+    )
+
+
+def test_every_half_time_line_is_compared_not_only_the_first():
+    """F6: a half-time total is one Market per line, and ``Market`` has no
+    ``line`` field. Keyed without the line, each book kept only its first
+    half-time market, so books listing the lines in a different order shared
+    nothing and a real twin was never measured."""
+    group = _group("maxbet", "wwin", (2.40, 1.90), (2.40, 1.90))
+    group.matches[0].markets = [_half_total("0.5", 1.40, 2.80), _half_total("1.5", 2.90, 1.38)]
+    group.matches[1].markets = [_half_total("1.5", 2.90, 1.38), _half_total("0.5", 1.40, 2.80)]
+
+    matrix = measure_price_agreement([group], min_shared=4)
+
+    row = matrix["maxbet|wwin"]
+    assert row["shared_outcomes"] == 4
+    assert row["identical_outcomes"] == 4
+    assert row["classification"] == "twin"
+
+
 def test_a_measured_twin_is_one_price_source_and_cannot_price_an_arb():
     group = _group("maxbet", "wwin", (2.40, 1.90), (2.40, 1.90))
     engine = ArbitrageEngine()

@@ -806,6 +806,78 @@ def integrity_recovery() -> dict[str, Any]:
     )
 
 
+def guard_precision() -> dict[str, Any]:
+    """C1 and F6 (2026-12-11): the stricter/more precise guard rules.
+
+    - maxbet is recovering and misses a family two peers publish
+      (``missing_markets`` only): the scan counts, it recovers to ``degraded``.
+    - A one-sided third book (wwin DC "1X" alone) does not lift the
+      two-source cap on an 11.5 % cross-market DC edge.
+    - Two fixtures share the team names; the cup tie's sportplus outlier must
+      not drop the league fixture's surebet (price guard keyed by event).
+    - Two books list the same half-time lines in opposite order; every line
+      is compared in the skin measurement.
+    """
+    matches: list[dict[str, Any]] = []
+    for book, markets in (
+        ("mbet", [market("1x2", ["1", "X", "2"], [2.00, 3.40, 3.60]), market("btts", ["GG", "NG"], [1.90, 1.90])]),
+        ("wwin", [market("1x2", ["1", "X", "2"], [2.00, 3.40, 3.60]), market("btts", ["GG", "NG"], [1.90, 1.90])]),
+        ("sportplus", [market("1x2", ["1", "X", "2"], [2.00, 3.40, 3.60]), market("btts", ["GG", "NG"], [1.90, 1.90])]),
+        ("maxbet", [market("1x2", ["1", "X", "2"], [2.00, 3.40, 3.60])]),
+    ):
+        matches.append(listing(
+            book, "Recovery Home", "Recovery Away", "Premijer Liga BiH", markets,
+            event=f"c1-recovery-{book}", betradar="br:c1-recovery", kickoff="2030-01-01T18:00:00",
+        ))
+    for book, markets in (
+        ("mdshop", [market("1x2", ["1", "X", "2"], [2.70, 3.40, 2.80])]),
+        ("mbet", [market("double_chance", ["1X", "12", "X2"], [1.45, 1.25, 1.90])]),
+        ("wwin", [market("double_chance", ["1X"], [1.40])]),
+    ):
+        matches.append(listing(
+            book, "Partition Home", "Partition Away", "Test League", markets,
+            event=f"f6-dc-{book}", betradar="br:f6-dc", kickoff="2030-01-01T18:20:00",
+        ))
+    for league, kickoff, tag, rows in (
+        ("Test Cup", "2030-01-01T18:45:00", "cup", (
+            ("mbet", [2.00, 3.40, 3.60]), ("wwin", [2.05, 3.30, 3.50]), ("sportplus", [1.20, 6.00, 12.00]),
+        )),
+        ("Test League", "2030-01-01T21:45:00", "league", (
+            ("mbet", [2.25, 3.30, 3.40]), ("wwin", [2.10, 3.60, 3.50]), ("sportplus", [2.10, 3.40, 4.00]),
+        )),
+    ):
+        for book, values in rows:
+            matches.append(listing(
+                book, "Same Name Home", "Same Name Away", league,
+                [market("1x2", ["1", "X", "2"], values)],
+                event=f"f6-guard-{tag}-{book}", betradar=f"br:f6-guard-{tag}", kickoff=kickoff,
+            ))
+    low = market("first_half_ou", ["Over 0.5", "Under 0.5"], [1.40, 2.80], period="first_half")
+    high = market("first_half_ou", ["Over 1.5", "Under 1.5"], [2.90, 1.38], period="first_half")
+    for book, markets in (("evlbet", [low, high]), ("formula", [high, low])):
+        matches.append(listing(
+            book, "Half Lines Home", "Half Lines Away", "Test League", copy.deepcopy(markets),
+            event=f"f6-half-{book}", betradar="br:f6-half", kickoff="2030-01-01T19:00:00",
+        ))
+    previous = {
+        "prematch": {
+            "maxbet": {
+                "state": "quarantined",
+                "reasons": ["recovering"],
+                "consecutive_healthy_scans": 2,
+                "consecutive_unhealthy_scans": 0,
+            },
+        },
+        "live": {},
+    }
+    return scenario(
+        "guard-precision-c1-f6",
+        "prematch",
+        matches,
+        state={"feed_integrity": previous},
+    )
+
+
 def live() -> dict[str, Any]:
     matches: list[dict[str, Any]] = []
     for book_index, book in enumerate(("mbet", "wwin", "sportplus")):
@@ -887,6 +959,7 @@ def main() -> None:
         measured_source_map(),
         duplicate_outcome_markets(),
         integrity_recovery(),
+        guard_precision(),
         live(),
         late_phase_clocks(),
     ]

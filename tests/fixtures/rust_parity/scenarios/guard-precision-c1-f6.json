@@ -1,0 +1,605 @@
+{
+  "matches": [
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:c1-recovery",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "c1-recovery-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.9
+            },
+            {
+              "label": "NG",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/c1-recovery-mbet"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:c1-recovery",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "c1-recovery-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.9
+            },
+            {
+              "label": "NG",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/c1-recovery-wwin"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:c1-recovery",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "c1-recovery-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        },
+        {
+          "market_type": "btts",
+          "odds": [
+            {
+              "label": "GG",
+              "value": 1.9
+            },
+            {
+              "label": "NG",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/c1-recovery-sportplus"
+    },
+    {
+      "away_team": "Recovery Away",
+      "betradar_id": "br:c1-recovery",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "c1-recovery-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Recovery Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:00:00",
+      "league": "Premijer Liga BiH",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/c1-recovery-maxbet"
+    },
+    {
+      "away_team": "Partition Away",
+      "betradar_id": "br:f6-dc",
+      "bookmaker": "mdshop",
+      "deep_link_verified": true,
+      "event_id": "f6-dc-mdshop",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Partition Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:20:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.7
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 2.8
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mdshop/f6-dc-mdshop"
+    },
+    {
+      "away_team": "Partition Away",
+      "betradar_id": "br:f6-dc",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "f6-dc-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Partition Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:20:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.45
+            },
+            {
+              "label": "12",
+              "value": 1.25
+            },
+            {
+              "label": "X2",
+              "value": 1.9
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/f6-dc-mbet"
+    },
+    {
+      "away_team": "Partition Away",
+      "betradar_id": "br:f6-dc",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "f6-dc-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Partition Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:20:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "double_chance",
+          "odds": [
+            {
+              "label": "1X",
+              "value": 1.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/f6-dc-wwin"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-cup",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-cup-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:45:00",
+      "league": "Test Cup",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.0
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 3.6
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/f6-guard-cup-mbet"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-cup",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-cup-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:45:00",
+      "league": "Test Cup",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.05
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/f6-guard-cup-wwin"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-cup",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-cup-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T18:45:00",
+      "league": "Test Cup",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 1.2
+            },
+            {
+              "label": "X",
+              "value": 6.0
+            },
+            {
+              "label": "2",
+              "value": 12.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/f6-guard-cup-sportplus"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-league",
+      "bookmaker": "mbet",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-league-mbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.25
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/mbet/f6-guard-league-mbet"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-league",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-league-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.6
+            },
+            {
+              "label": "2",
+              "value": 3.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/f6-guard-league-wwin"
+    },
+    {
+      "away_team": "Same Name Away",
+      "betradar_id": "br:f6-guard-league",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "f6-guard-league-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Same Name Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 4.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/f6-guard-league-sportplus"
+    },
+    {
+      "away_team": "Half Lines Away",
+      "betradar_id": "br:f6-half",
+      "bookmaker": "evlbet",
+      "deep_link_verified": true,
+      "event_id": "f6-half-evlbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Half Lines Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T19:00:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.4
+            },
+            {
+              "label": "Under 0.5",
+              "value": 2.8
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.9
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.38
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/evlbet/f6-half-evlbet"
+    },
+    {
+      "away_team": "Half Lines Away",
+      "betradar_id": "br:f6-half",
+      "bookmaker": "formula",
+      "deep_link_verified": true,
+      "event_id": "f6-half-formula",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Half Lines Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T19:00:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 1.5",
+              "value": 2.9
+            },
+            {
+              "label": "Under 1.5",
+              "value": 1.38
+            }
+          ],
+          "period": "first_half"
+        },
+        {
+          "market_type": "first_half_ou",
+          "odds": [
+            {
+              "label": "Over 0.5",
+              "value": 1.4
+            },
+            {
+              "label": "Under 0.5",
+              "value": 2.8
+            }
+          ],
+          "period": "first_half"
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/formula/f6-half-formula"
+    }
+  ],
+  "mode": "prematch",
+  "name": "guard-precision-c1-f6",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  },
+  "state": {
+    "feed_integrity": {
+      "live": {},
+      "prematch": {
+        "maxbet": {
+          "consecutive_healthy_scans": 2,
+          "consecutive_unhealthy_scans": 0,
+          "reasons": [
+            "recovering"
+          ],
+          "state": "quarantined"
+        }
+      }
+    }
+  }
+}

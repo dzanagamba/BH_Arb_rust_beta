@@ -32,6 +32,11 @@ pub const FEED_INTEGRITY_MISSING_DEGRADED_RATE: f64 = 0.35;
 pub const FEED_INTEGRITY_OUTLIER_DEGRADED_RATE: f64 = 0.10;
 pub const FEED_INTEGRITY_OUTLIER_QUARANTINE_RATE: f64 = 0.25;
 pub const NOT_OBSERVED: &str = "not_observed";
+/// C1: warnings a recovering book may carry and still count the scan toward
+/// its recovery streak. Mirrors `engine.feed_integrity.RECOVERY_TOLERATED_WARNINGS`:
+/// peer-relative missing markets never put a wrong price on a slip, while an
+/// `outlier_rate` warning or any critical reason still resets the streak.
+pub const RECOVERY_TOLERATED_WARNINGS: &[&str] = &["missing_markets"];
 pub const PRICE_GUARD_THRESHOLD: f64 = 0.10;
 
 /// Runtime overrides written by [`apply_measured_twins`]. A measured override
@@ -125,11 +130,13 @@ fn append_history(history: &mut Vec<Value>, row: Value) {
 // Measured price-source twins
 // ---------------------------------------------------------------------------
 
-type SkinMarketKey = (String, String, String);
+type SkinMarketKey = (String, String, String, String);
 type SkinOdds = IndexMap<String, f64>;
 
-/// Measure one row per book pair on shared event/market/settlement/period and
-/// outcome labels. The first market for a key wins, as in the Python port.
+/// Measure one row per book pair on shared event/market/settlement/period/line
+/// and outcome labels. The first market for a key wins, as in the Python port.
+/// The line is `market_line` (a half-time total is one market per line), so
+/// every half-time line is compared, not only each book's first (F6).
 pub fn measure_price_agreement(groups: &[MatchGroup], min_shared: usize) -> Value {
     let mut counts: BTreeMap<(String, String), (usize, usize)> = BTreeMap::new();
 
@@ -142,6 +149,7 @@ pub fn measure_price_agreement(groups: &[MatchGroup], min_shared: usize) -> Valu
                     market.market_type.clone(),
                     market.settlement.clone(),
                     market.period.clone(),
+                    market_line(market),
                 );
                 markets.entry(key).or_insert_with(|| {
                     let mut odds = SkinOdds::new();
@@ -1670,6 +1678,12 @@ pub fn compute_feed_integrity(context: FeedIntegrityContext<'_>) -> Value {
 
         let was_quarantined = old.get("state").and_then(Value::as_str) == Some("quarantined");
         let healthy_scan = critical.is_empty() && warnings.is_empty();
+        // C1: during recovery a scan counts when nothing is critical and every
+        // warning is tolerated (`engine.feed_integrity.RECOVERY_TOLERATED_WARNINGS`).
+        let recovery_scan = critical.is_empty()
+            && warnings
+                .iter()
+                .all(|warning| RECOVERY_TOLERATED_WARNINGS.contains(&warning.as_str()));
         let previous_healthy = json_integer(old.get("consecutive_healthy_scans"));
         let previous_unhealthy = json_integer(old.get("consecutive_unhealthy_scans"));
         let mut reasons: Vec<String> = critical.clone();
@@ -1678,13 +1692,19 @@ pub fn compute_feed_integrity(context: FeedIntegrityContext<'_>) -> Value {
         let (state, healthy_streak, unhealthy_streak) = if !critical.is_empty() {
             ("quarantined", 0, previous_unhealthy + 1)
         } else if was_quarantined {
-            let healthy_streak = if healthy_scan {
+            let healthy_streak = if recovery_scan {
                 previous_healthy + 1
             } else {
                 0
             };
             if healthy_streak >= FEED_INTEGRITY_RECOVERY_SCANS {
-                ("healthy", healthy_streak, 0)
+                // Recovered: a tolerated warning leaves it `degraded` (priced).
+                reasons = warnings;
+                (
+                    if healthy_scan { "healthy" } else { "degraded" },
+                    healthy_streak,
+                    0,
+                )
             } else {
                 reasons = vec!["recovering".to_owned()];
                 reasons.extend(warnings);
@@ -1695,11 +1715,6 @@ pub fn compute_feed_integrity(context: FeedIntegrityContext<'_>) -> Value {
         } else {
             ("degraded", 0, 0)
         };
-        if state == "healthy" && was_quarantined && healthy_streak >= FEED_INTEGRITY_RECOVERY_SCANS
-        {
-            reasons.clear();
-        }
-
         let mut last_successful = old
             .get("last_successful_scan")
             .cloned()
@@ -1829,21 +1844,40 @@ fn leg_matches(row: &Value, stake: &crate::models::SurebetStake) -> bool {
 
 /// Drop surebets with an outlier leg, returning the Python diagnostic shape
 /// `{surebet, outlier}` for each drop. Kept surebets remain in the input vector.
+///
+/// F6: rows are matched through the event identity
+/// (`crate::arbitrage::event_identity`, the key written into
+/// `Surebet::event_key`), so a second fixture with the same team names can
+/// neither drop nor clear this one. A surebet whose `event_key` is empty or
+/// names none of these groups keeps the name-only match against every row.
+/// Mirrors `engine.price_guard.filter_price_outliers`.
 pub fn filter_price_outliers(
     surebets: &mut Vec<Surebet>,
     groups: &[MatchGroup],
     threshold: f64,
     sources: GuardSources<'_>,
 ) -> Vec<Value> {
-    let (outliers, _) = find_outliers(groups, threshold, sources);
+    let mut outliers: Vec<Value> = Vec::new();
+    let mut by_event: FxHashMap<String, Vec<Value>> = FxHashMap::default();
+    for group in groups {
+        // `find_outliers` works group by group: one call per group yields the
+        // same rows, in the same order, as one call over all groups.
+        let (rows, _) = find_outliers(std::slice::from_ref(group), threshold, sources);
+        outliers.extend(rows.iter().cloned());
+        by_event
+            .entry(crate::arbitrage::event_identity(group))
+            .or_default()
+            .extend(rows);
+    }
     if outliers.is_empty() {
         return Vec::new();
     }
     let mut dropped = Vec::new();
     surebets.retain(|surebet| {
         let match_name = format!("{} - {}", surebet.home_team, surebet.away_team);
+        let candidates = by_event.get(&surebet.event_key).unwrap_or(&outliers);
         let mut reason = None;
-        for row in &outliers {
+        for row in candidates {
             if row.get("match").and_then(Value::as_str) != Some(match_name.as_str())
                 || row.get("market").and_then(Value::as_str) != Some(surebet.market_type.as_str())
             {
@@ -2102,6 +2136,26 @@ mod tests {
         let matrix = measure_price_agreement(&[group(vec![left, right])], 4);
         assert_eq!(matrix["a|b"]["shared_outcomes"], 4);
         assert_eq!(matrix["a|b"]["identical_outcomes"], 4);
+    }
+
+    #[test]
+    fn skin_measurement_compares_every_half_time_line() {
+        // F6: a half-time total is one market per line; keyed without the line
+        // each book kept only its first, so books listing lines in another
+        // order shared nothing and a real twin went unmeasured.
+        let low = || market("first_half_ou", &[("Over 0.5", 1.4), ("Under 0.5", 2.8)]);
+        let high = || market("first_half_ou", &[("Over 1.5", 2.9), ("Under 1.5", 1.38)]);
+        let matrix = measure_price_agreement(
+            &[group(vec![
+                listing("maxbet", vec![low(), high()]),
+                listing("wwin", vec![high(), low()]),
+            ])],
+            4,
+        );
+        let row = &matrix["maxbet|wwin"];
+        assert_eq!(row["shared_outcomes"], 4);
+        assert_eq!(row["identical_outcomes"], 4);
+        assert_eq!(row["classification"], "twin");
     }
 
     #[test]
@@ -2822,6 +2876,64 @@ mod tests {
     }
 
     #[test]
+    fn price_guard_keys_outliers_by_event_not_team_names() {
+        // F6: two fixtures named "alpha - beta" (a cup tie and a league game).
+        let capabilities = capabilities();
+        let twins = MeasuredTwins::new();
+        let fixture = |league: &str, kickoff: &str, third: [f64; 3]| {
+            let mut fixture = group(vec![
+                listing(
+                    "mbet",
+                    vec![market("1x2", &[("1", 2.0), ("X", 3.4), ("2", 3.6)])],
+                ),
+                listing(
+                    "wwin",
+                    vec![market("1x2", &[("1", 2.05), ("X", 3.3), ("2", 3.5)])],
+                ),
+                listing(
+                    "sportplus",
+                    vec![market(
+                        "1x2",
+                        &[("1", third[0]), ("X", third[1]), ("2", third[2])],
+                    )],
+                ),
+            ]);
+            fixture.league = league.to_owned();
+            fixture.kickoff = Some(kickoff.to_owned());
+            fixture
+        };
+        let broken = fixture("cup", "2026-11-28T15:00:00", [1.2, 6.0, 12.0]);
+        let clean = fixture("league", "2026-12-01T15:00:00", [1.95, 3.5, 3.7]);
+        let groups = vec![broken.clone(), clean.clone()];
+        let keyed = |event_key: String| {
+            let mut bet = surebet("sportplus", "", "");
+            bet.event_key = event_key;
+            bet
+        };
+        let broken_key = crate::arbitrage::event_identity(&broken);
+        let clean_key = crate::arbitrage::event_identity(&clean);
+        assert_ne!(broken_key, clean_key);
+
+        // The cup tie's outlier does not reach the league fixture ...
+        let mut bets = vec![keyed(clean_key)];
+        let dropped =
+            filter_price_outliers(&mut bets, &groups, 0.10, sources(&capabilities, &twins));
+        assert!(dropped.is_empty());
+        assert_eq!(bets.len(), 1);
+
+        // ... but still drops its own fixture, and an empty or unknown key
+        // keeps the name-only match (never looser than before).
+        for key in [broken_key, String::new(), "betradar:404".to_owned()] {
+            let mut bets = vec![keyed(key)];
+            let dropped =
+                filter_price_outliers(&mut bets, &groups, 0.10, sources(&capabilities, &twins));
+            assert!(bets.is_empty());
+            assert_eq!(dropped.len(), 1);
+            assert_eq!(dropped[0]["outlier"]["bookmaker"], "sportplus");
+        }
+    }
+
+    #[test]
     fn feed_integrity_quarantines_stale_or_broken_books_without_mutating_groups() {
         let capabilities = capabilities();
         let twins = MeasuredTwins::new();
@@ -2894,6 +3006,94 @@ mod tests {
             }
             previous = score;
         }
+    }
+
+    /// C1 fixture: wwin and sportplus publish BTTS and 1X2, mbet BTTS only,
+    /// so mbet misses 1 of 2 expected families (rate 0.5 > 0.35) every scan.
+    fn missing_markets_scan(
+        capabilities: &Capabilities,
+        twins: &MeasuredTwins,
+        mbet_btts: &[(&str, f64)],
+        previous: &Value,
+        now: f64,
+    ) -> Value {
+        let one_x_two = || market("1x2", &[("1", 2.0), ("X", 3.4), ("2", 3.6)]);
+        let peer_btts = || market("btts", &[("GG", 1.9), ("NG", 1.9)]);
+        let matches = vec![
+            listing("mbet", vec![market("btts", mbet_btts)]),
+            listing("wwin", vec![peer_btts(), one_x_two()]),
+            listing("sportplus", vec![peer_btts(), one_x_two()]),
+        ];
+        let groups = vec![group(matches.clone())];
+        score_books(
+            capabilities,
+            twins,
+            &[
+                ("mbet", "MBet"),
+                ("wwin", "WWIN"),
+                ("sportplus", "SportPlus"),
+            ],
+            &matches,
+            &groups,
+            previous,
+            now,
+        )
+    }
+
+    #[test]
+    fn missing_markets_alone_does_not_trap_a_book_in_quarantine() {
+        let capabilities = capabilities();
+        let twins = MeasuredTwins::new();
+        let mut previous = json!({"mbet": {
+            "state": "quarantined",
+            "reasons": ["stale_prices"],
+            "consecutive_healthy_scans": 0,
+            "consecutive_unhealthy_scans": 1,
+        }});
+        let clean = [("GG", 1.9), ("NG", 1.9)];
+        for step in 1..=3 {
+            let score = missing_markets_scan(
+                &capabilities,
+                &twins,
+                &clean,
+                &previous,
+                NOW + step as f64 * 60.0,
+            );
+            assert_eq!(score["mbet"]["metrics"]["missing_rate"], 0.5);
+            assert_eq!(score["mbet"]["consecutive_healthy_scans"], step);
+            if step < 3 {
+                assert_eq!(score["mbet"]["state"], "quarantined");
+                assert_eq!(
+                    score["mbet"]["reasons"],
+                    json!(["recovering", "missing_markets"])
+                );
+            } else {
+                assert_eq!(score["mbet"]["state"], "degraded");
+                assert_eq!(score["mbet"]["reasons"], json!(["missing_markets"]));
+                assert!(quarantined_books(&score).is_empty());
+            }
+            previous = score;
+        }
+
+        // An outlier warning is about price quality: it still resets the
+        // streak of a recovering book.
+        let recovering_prev = json!({"mbet": {
+            "state": "quarantined",
+            "reasons": ["recovering"],
+            "consecutive_healthy_scans": 2,
+            "consecutive_unhealthy_scans": 0,
+        }});
+        let outlier = missing_markets_scan(
+            &capabilities,
+            &twins,
+            &[("GG", 1.3), ("NG", 3.5)],
+            &recovering_prev,
+            NOW + 60.0,
+        );
+        let reasons = outlier["mbet"]["reasons"].as_array().unwrap();
+        assert!(reasons.contains(&json!("outlier_rate")));
+        assert_eq!(outlier["mbet"]["state"], "quarantined");
+        assert_eq!(outlier["mbet"]["consecutive_healthy_scans"], 0);
     }
 
     #[test]

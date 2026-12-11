@@ -22,6 +22,7 @@ from config.settings import (
     price_source,
     register_price_source_twin,
 )
+from engine.market_consensus import market_line
 from models.schemas import MatchGroup
 
 MIN_SHARED_OUTCOMES = 200
@@ -30,11 +31,18 @@ SUSPICIOUS_RATE = 0.95
 
 
 def _market_key(market: Any) -> tuple[Any, str, str, str]:
+    """Market identity for the pair comparison: type, settlement, period, line.
+
+    ``Market`` has no ``line`` field: a half-time total is one market per line
+    (labels "Over 1.5" / "Under 1.5"), so the line comes from
+    ``market_line``. Keying without it kept only each book's first half-time
+    line and silently dropped the others from the measurement (F6).
+    """
     return (
         market.market_type,
         str(market.settlement),
         str(market.period),
-        str(market.line if hasattr(market, "line") else ""),
+        market_line(market),
     )
 
 

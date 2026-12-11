@@ -150,6 +150,56 @@ def test_three_complete_sources_still_allow_a_large_edge():
     assert surebets[0].profit_percent > 10
 
 
+def _market(market_type: MarketType, odds: dict[str, float]) -> Market:
+    return Market(
+        market_type=market_type,
+        odds=[OddsValue(label=label, value=value) for label, value in odds.items()],
+    )
+
+
+def _dc_edge_base() -> list[Match]:
+    # mdshop "1" 2.70 + mbet "X2" 1.90: 1/2.7 + 1/1.9 = 0.897, an 11.5 % edge
+    # from two sources (over MAX_TWO_SOURCE_PROFIT_PERCENT).
+    return [
+        _match("mdshop", [_market(MarketType.MATCH_RESULT, {"1": 2.70, "X": 3.40, "2": 2.80})]),
+        _match("mbet", [_market(MarketType.DOUBLE_CHANCE, {"1X": 1.45, "12": 1.25, "X2": 1.90})]),
+    ]
+
+
+def test_a_one_sided_third_book_does_not_rescue_a_two_source_dc_edge():
+    """F6: the cross-market DC cap counts only complete partitions.
+
+    wwin quotes Double Chance "1X" alone: not a complete 1X2 or DC set, so
+    not an independent price, and the 11.5 % two-source edge stays refused.
+    The old count took any book quoting a 1X2/DC market as a third source.
+    """
+    engine = ArbitrageEngine()
+    base = _dc_edge_base()
+    assert engine.find_surebets([_group(base)], min_profit=0.5, investment=100.0) == []
+    one_sided = _match("wwin", [_market(MarketType.DOUBLE_CHANCE, {"1X": 1.40})])
+    assert engine.find_surebets(
+        [_group([*base, one_sided])], min_profit=0.5, investment=100.0
+    ) == []
+
+
+def test_a_complete_third_dc_partition_still_allows_the_edge():
+    # The control: wwin quotes a complete 1X2 set, so three sources support
+    # the edge and it is served.
+    complete = _match(
+        "wwin",
+        [
+            _market(MarketType.MATCH_RESULT, {"1": 2.30, "X": 3.30, "2": 3.10}),
+            _market(MarketType.DOUBLE_CHANCE, {"X2": 1.70}),
+        ],
+    )
+    surebets = ArbitrageEngine().find_surebets(
+        [_group([*_dc_edge_base(), complete])], min_profit=0.5, investment=100.0
+    )
+    dc = [bet for bet in surebets if bet.market_type == MarketType.DOUBLE_CHANCE]
+    assert len(dc) == 1
+    assert dc[0].profit_percent > 10
+
+
 def test_two_skins_of_one_feed_are_one_source_for_the_guard():
     # mdshop and admiralbet both run on NSoft: with mbet that is two sources.
     group = _group([

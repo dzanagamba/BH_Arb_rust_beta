@@ -720,8 +720,19 @@ impl ArbitrageEngine {
             None,
             capabilities,
         );
+        let pairs = cross_partition_pairs(market_type, sport, capabilities)?;
+        // F6: the complete sets a source must quote to count toward the
+        // two-source cap: every single outcome (the whole 1X2) or every
+        // complement (the whole Double Chance).
+        let complete_sets: [Vec<String>; 2] = [
+            pairs.iter().map(|(single, _)| single.clone()).collect(),
+            pairs
+                .iter()
+                .filter_map(|(_, pair)| pair.get(1).cloned())
+                .collect(),
+        ];
         let mut best_overall: Option<(BestCombination, Vec<String>, String)> = None;
-        for (single, pair) in cross_partition_pairs(market_type, sport, capabilities)? {
+        for (single, pair) in pairs {
             let Some(best) = best_combination(&merged, &pair, context) else {
                 continue;
             };
@@ -746,8 +757,16 @@ impl ArbitrageEngine {
         }
         let (best, labels, _) = best_overall?;
         let profit = profit_percent(best.total_implied);
-        let supporting = typed
+        // F6: a source supports the edge only with its own complete 1X2 or
+        // Double Chance set at this settlement, as the fixed markets count
+        // complete sets. Mirrors `ArbitrageEngine._check_cross_market_dc`.
+        let supporting = merged
             .iter()
+            .filter(|(_, book)| {
+                complete_sets
+                    .iter()
+                    .any(|set| !set.is_empty() && set.iter().all(|label| book.contains_key(label)))
+            })
             .map(|(bookmaker, _)| context.price_source(bookmaker))
             .collect::<BTreeSet<_>>()
             .len();
@@ -2398,6 +2417,40 @@ mod tests {
             1,
             "the board is recorded before display guards"
         );
+    }
+
+    #[test]
+    fn dc_two_source_cap_counts_only_complete_partitions() {
+        // F6: mdshop "1" 2.70 + mbet "X2" 1.90 is an 11.5 % edge from two
+        // sources. A third book quoting DC "1X" alone is no independent price;
+        // one with a complete 1X2 set is.
+        let base = || {
+            vec![
+                listing("mdshop", "1x2", &[("1", 2.70), ("X", 3.40), ("2", 2.80)]),
+                listing(
+                    "mbet",
+                    "double_chance",
+                    &[("1X", 1.45), ("12", 1.25), ("X2", 1.90)],
+                ),
+            ]
+        };
+        assert!(run(group(base()), "double_chance").surebets.is_empty());
+
+        let mut one_sided = base();
+        one_sided.push(listing("wwin", "double_chance", &[("1X", 1.40)]));
+        assert!(run(group(one_sided), "double_chance").surebets.is_empty());
+
+        let mut complete = base();
+        let mut third = listing("wwin", "1x2", &[("1", 2.30), ("X", 3.30), ("2", 3.10)]);
+        third
+            .markets
+            .extend(listing("wwin", "double_chance", &[("X2", 1.70)]).markets);
+        complete.push(third);
+        let result = run(group(complete), "double_chance");
+        let [surebet] = result.surebets.as_slice() else {
+            panic!("expected the three-source DC edge")
+        };
+        assert!(surebet.profit_percent > 10.0);
     }
 
     #[test]

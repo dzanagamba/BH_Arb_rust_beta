@@ -7,7 +7,9 @@ disagreeing with the peer median is a bad price source, not a gift.
 
 Quarantine is a temporary price-source restriction. It never changes a
 certainty-gate verdict, and recovery requires several consecutive clean scans so
-one lucky scan cannot re-admit a book that is still broken.
+one lucky scan cannot re-admit a book that is still broken. A clean scan has no
+critical reason and no warning other than peer-relative missing markets
+(``RECOVERY_TOLERATED_WARNINGS``).
 """
 
 from __future__ import annotations
@@ -30,6 +32,17 @@ from models.schemas import Match, MatchGroup
 
 # SR11-6: the reason recorded for a scan that never reached the book.
 NOT_OBSERVED = "not_observed"
+
+# C1 (2026-12-11): warnings a recovering book may carry and still count the scan
+# toward its recovery streak. ``missing_markets`` is peer-relative coverage: a
+# book whose feed lists fewer market families per event than its peers (MaxBet,
+# Formula, EVLBet) carries it on every scan, so requiring a warning-free scan
+# trapped it in quarantine for good after one bad scan. A missing market is
+# simply not priced; it never puts a wrong price on a slip. Real coverage
+# breakage against the book's own history is the cardinality floor
+# (``cardinality_drop``, critical), which still resets the streak, as does any
+# ``outlier_rate`` warning, which is about price quality.
+RECOVERY_TOLERATED_WARNINGS = frozenset({"missing_markets"})
 
 
 def _age_seconds(value: datetime | None, now: datetime) -> float | None:
@@ -278,6 +291,11 @@ def compute_feed_integrity(
 
         was_quarantined = old.get("state") == "quarantined"
         healthy_scan = not critical and not warnings
+        # C1: during recovery a scan counts when nothing is critical and every
+        # warning is tolerated; the streak then counts recovery-eligible scans.
+        recovery_scan = not critical and all(
+            warning in RECOVERY_TOLERATED_WARNINGS for warning in warnings
+        )
         previous_healthy = int(old.get("consecutive_healthy_scans") or 0)
         previous_unhealthy = int(old.get("consecutive_unhealthy_scans") or 0)
         reasons = critical + warnings
@@ -287,11 +305,14 @@ def compute_feed_integrity(
             healthy_streak = 0
             unhealthy_streak = previous_unhealthy + 1
         elif was_quarantined:
-            healthy_streak = previous_healthy + 1 if healthy_scan else 0
+            healthy_streak = previous_healthy + 1 if recovery_scan else 0
             unhealthy_streak = 0
             if healthy_streak >= FEED_INTEGRITY_RECOVERY_SCANS:
-                state = "healthy"
-                reasons = []
+                # Recovered: judged like any unquarantined book from here, so
+                # a tolerated warning leaves it ``degraded`` (priced) with
+                # that warning shown.
+                state = "healthy" if healthy_scan else "degraded"
+                reasons = list(warnings)
             else:
                 state = "quarantined"
                 reasons = ["recovering", *warnings]
