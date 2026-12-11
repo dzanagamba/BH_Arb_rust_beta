@@ -14,6 +14,9 @@ WHAT THESE TESTS PROVE
   teams or kickoff is refused and named in ``last_scrape_note``.
 * The 12008 pass is required: if it fails, the book fails. A failed 12151 or
   12016 pass only leaves those markets unpriced, with a note, and is not retried.
+* E2: the passes overlap but send exactly the sequential walk's requests; the
+  optional passes wait for the required pass's first page, so a book that is
+  down still costs one request.
 * A walk that stops well short of ``Count`` fails closed.
 * "ž/" women's sides become the "(Ž)" form the normalizer reads.
 * A page that is not an object (the header-less ``[]``) is schema drift.
@@ -260,6 +263,107 @@ def test_a_failed_required_pass_fails_the_book():
     result, _scraper, route = _run(handler)
     assert isinstance(result, ScrapeError)
     assert route.call_count == 1
+
+
+# ---- E2: the three passes run concurrently ---------------------------------
+
+
+def _run_paged(monkeypatch, page) -> tuple[Any, EvlbetScraper, list[tuple[str, int]]]:
+    """Run the scrape with ``_page`` replaced by ``page(bet_type, offset)``.
+
+    Returns the outcome, the scraper and every request in send order.
+    """
+    from contextlib import asynccontextmanager
+
+    sent: list[tuple[str, int]] = []
+
+    @asynccontextmanager
+    async def fake_transport(book, mode):
+        yield object()
+
+    async def fake_page(self, client, bet_type, offset, scan_time):
+        sent.append((bet_type, offset))
+        return await page(bet_type, offset)
+
+    monkeypatch.setattr(evlbet, "transport_client", fake_transport)
+    monkeypatch.setattr(EvlbetScraper, "_page", fake_page)
+    scraper = EvlbetScraper()
+    try:
+        outcome: Any = asyncio.run(scraper.scrape())
+    except ScrapeError as exc:
+        outcome = exc
+    return outcome, scraper, sent
+
+
+def _paged(bet_type: str, offset: int, total: int) -> dict[str, Any]:
+    size = max(min(100, total - offset), 0)
+    rows = [
+        evlbet_event(bet_type=bet_type, betx_id=offset + i + 1, home=f"H{offset + i}")
+        for i in range(size)
+    ]
+    return evlbet_page(rows, count=total)
+
+
+def test_the_passes_overlap_and_send_the_same_requests(monkeypatch):
+    in_flight: set[str] = set()
+    overlapped: set[frozenset[str]] = set()
+
+    async def page(bet_type: str, offset: int) -> dict[str, Any]:
+        in_flight.add(bet_type)
+        overlapped.add(frozenset(in_flight))
+        await asyncio.sleep(0.01)
+        in_flight.discard(bet_type)
+        return _paged(bet_type, offset, 230)
+
+    matches, scraper, sent = _run_paged(monkeypatch, page)
+
+    assert isinstance(matches, list) and len(matches) == 230
+    assert any(len(group) == 3 for group in overlapped), "the passes never overlapped"
+    assert sorted(sent) == sorted(
+        (bet_type, offset) for bet_type, _ in evlbet.PASSES for offset in (0, 100, 200)
+    ), "exactly the sequential walk's 9 requests"
+    assert sent[0] == ("12008", 0), "the required pass's first page goes alone"
+    assert scraper.last_scrape_note is None
+
+
+def test_a_book_that_is_down_costs_one_request(monkeypatch):
+    async def page(bet_type: str, offset: int) -> dict[str, Any]:
+        raise ScrapeError(ScrapeKind.TRANSPORT, "down")
+
+    result, _scraper, sent = _run_paged(monkeypatch, page)
+
+    assert isinstance(result, ScrapeError)
+    assert sent == [("12008", 0)], "the optional passes never start"
+
+
+def test_a_required_pass_failing_mid_walk_fails_the_book(monkeypatch):
+    async def page(bet_type: str, offset: int) -> dict[str, Any]:
+        await asyncio.sleep(0)
+        if bet_type == "12008" and offset == 100:
+            raise ScrapeError(ScrapeKind.TRANSPORT, "page 2 broke")
+        return _paged(bet_type, offset, 230)
+
+    result, _scraper, _sent = _run_paged(monkeypatch, page)
+
+    assert isinstance(result, ScrapeError)
+    assert result.kind == ScrapeKind.TRANSPORT
+
+
+def test_failed_optional_passes_are_noted_in_pass_order(monkeypatch):
+    async def page(bet_type: str, offset: int) -> dict[str, Any]:
+        # 12016 fails first in time; the note still lists 12151 first.
+        await asyncio.sleep(0.02 if bet_type == "12151" else 0)
+        if bet_type != "12008":
+            raise ScrapeError(ScrapeKind.TIMEOUT, f"{bet_type} timed out")
+        return _paged(bet_type, offset, 1)
+
+    matches, scraper, _sent = _run_paged(monkeypatch, page)
+
+    assert isinstance(matches, list) and len(matches) == 1
+    assert scraper.last_scrape_note == (
+        "EVLBet: market pass 12151 (timeout), 12016 (timeout) failed; "
+        "those markets not priced"
+    )
 
 
 def test_a_walk_that_stops_short_of_count_fails_closed():

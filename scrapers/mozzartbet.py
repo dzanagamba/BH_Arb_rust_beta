@@ -35,7 +35,7 @@ from engine.structural_drift import observe, observe_shape
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers import native
-from scrapers.base import offload
+from scrapers.base import gather_or_cancel, offload
 from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, response_json
 from scrapers.cost import record_list_walk
 from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
@@ -129,9 +129,16 @@ ODDS_BATCH_SIZE = 50
 # batches (each already retried once per attempt inside the retry budget)
 # the scrape stops asking and keeps the matches already priced.
 ODDS_FAILURE_LIMIT = 3
-# The odds batches overlap the list walk's tail, so a small window keeps the
+# Odds batches in flight. The batches start only once the whole list is read
+# and checked against ``total`` (a partial list must cost no odds request,
+# SR11-7), so they never overlap the list walk; the small window keeps the
 # portal's sub-second responses flowing without piling up 4 MB bodies.
 ODDS_CONCURRENCY = 4
+# List pages in flight after the first page (E1). The first page goes alone and
+# names ``total``, so the remaining offsets are known and requested
+# concurrently: the same pages a sequential walk asks for, under the same
+# per-book limiter.
+LIST_CONCURRENCY = 4
 # How many fixtures the discovery probe may read before a family that priced
 # no scanner pick is reported as absent instead of probed further.
 DISCOVERY_PROBES = 5
@@ -822,31 +829,51 @@ class MozzartbetScraper:
         return await offload(_decode_odds_batch, resp, observe_kind)
 
     async def _walk_list(self, client, mode: str) -> list[dict]:
-        """The whole football fixture list, page by page, guarded by ``total``.
+        """The whole football fixture list, guarded by ``total``.
 
-        An empty page before the total is a partial offer: it fails the book
-        rather than publishing a truncated feed (SR11-7), and the walk's
-        three numbers reach the cost record first so a failed read is visible
-        there too.
+        The first page goes alone (a feed that is down costs one request) and
+        names ``total``; the remaining pages are then requested concurrently
+        at their known offsets (E1), at most ``LIST_CONCURRENCY`` in flight,
+        and a failed page cancels the queued ones (``gather_or_cancel``).
+        Every page but the last must come back full: a short or empty page
+        before the total is a partial offer, so it fails the book rather than
+        publishing a truncated feed (SR11-7), and the walk's three numbers
+        reach the cost record first so a failed read is visible there too.
         """
         first = await self._fetch_list_page(client, 0, mode)
         total: int = first["total"]
         expected_pages = (total + LIST_PAGE_SIZE - 1) // LIST_PAGE_SIZE
         matches: list[dict] = list(first["matches"])
-        pages_read = 1
-        offset = len(matches)
-        while offset < total:
-            page = await self._fetch_list_page(client, offset, mode)
-            pages_read += 1
+        if len(matches) >= total:
+            record_list_walk(expected_pages, 1, len(matches))
+            return matches
+        if not matches:
+            record_list_walk(expected_pages, 1, 0)
+            raise ScrapeError(
+                ScrapeKind.PARSE_ERROR,
+                f"mozzart.ba list stopped at offset 0 of {total}",
+            )
+        offsets = list(range(len(matches), total, LIST_PAGE_SIZE))
+        semaphore = asyncio.Semaphore(LIST_CONCURRENCY)
+
+        async def page_at(offset: int) -> dict:
+            async with semaphore:
+                return await self._fetch_list_page(client, offset, mode)
+
+        pages = await gather_or_cancel(page_at(offset) for offset in offsets)
+        pages_read = 1 + len(pages)
+        for offset, page in zip(offsets, pages, strict=True):
             rows = page["matches"]
-            if not rows:
+            matches.extend(rows)
+            if len(rows) < min(LIST_PAGE_SIZE, total - offset):
+                # A sequential walk would have asked again at this offset; the
+                # concurrent one already read past it, so the gap is a partial
+                # offer either way.
                 record_list_walk(expected_pages, pages_read, len(matches))
                 raise ScrapeError(
                     ScrapeKind.PARSE_ERROR,
-                    f"mozzart.ba list stopped at offset {offset} of {total}",
+                    f"mozzart.ba list stopped at offset {offset + len(rows)} of {total}",
                 )
-            matches.extend(rows)
-            offset += len(rows)
         record_list_walk(expected_pages, pages_read, len(matches))
         return matches
 
@@ -960,20 +987,20 @@ class MozzartbetScraper:
                     _build_pairs, matches_by_id, rows, meta, False, seen
                 )
 
-            results = await asyncio.gather(
-                *(one(index, batch) for index, batch in enumerate(batches)),
-                return_exceptions=True,
-            )
             # A drifted, rate-limited or blocked batch drops the whole book
-            # (fail closed) instead of pricing the rest.
-            for result in results:
-                if isinstance(result, ScrapeError):
-                    raise result
-                if isinstance(result, BaseException):
-                    raise ScrapeError(
-                        classify_exception(result),
-                        f"mozzart.ba odds batch failed: {result}",
-                    ) from result
+            # (fail closed) instead of pricing the rest, and cancels the
+            # batches still in flight or queued (SR10-3, M10-19).
+            try:
+                await gather_or_cancel(
+                    one(index, batch) for index, batch in enumerate(batches)
+                )
+            except ScrapeError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - classified for the caller
+                raise ScrapeError(
+                    classify_exception(exc),
+                    f"mozzart.ba odds batch failed: {exc}",
+                ) from exc
             matches, republished = collapse_republished(
                 [pair for built in built_by_batch for pair in built]
             )

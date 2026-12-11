@@ -13,7 +13,8 @@ captured 2026-11-28 (``docs/evidence/2026-11-28-formula-evlbet-capture/``):
   are read: 12008 double chance (required: it carries the 1X2), 12151 the
   book's main goal-total line, 12016 BTTS. A failed 12151 or 12016 pass leaves
   those markets unpriced and says so in ``last_scrape_note``; it never fails
-  the book or adds a retry pass.
+  the book or adds a retry pass. The passes run concurrently (E2, same
+  requests): the optional two start once the 12008 pass's first page read.
 * Outcomes are keyed by Betradar UOF keys (``1/1X2/1``,
   ``1/TOTAL_GOALS/Over?sbv=2.5``), so a price is mapped by its key, never by
   its display text. ``1/1X2`` is Betradar's regular-time 1X2.
@@ -33,6 +34,7 @@ watches the pair each scan.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import math
 import re
@@ -46,7 +48,7 @@ from engine.market_registry import has_source_id, record_unmapped
 from engine.structural_drift import observe
 from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
-from scrapers.base import fetch_pages
+from scrapers.base import fetch_pages, gather_or_cancel
 from scrapers.common import (
     betradar_id,
     not_json_error,
@@ -263,10 +265,20 @@ class EvlbetScraper:
         return validate_evlbet_page(body, book=BOOKMAKER_ID)
 
     async def _pass(
-        self, client: Any, bet_type: str, scan_time: datetime | None
+        self,
+        client: Any,
+        bet_type: str,
+        scan_time: datetime | None,
+        first_page_read: asyncio.Event | None = None,
     ) -> list[dict[str, Any]]:
-        """Every event of one ``BetTypeKey`` pass, or a classified ScrapeError."""
+        """Every event of one ``BetTypeKey`` pass, or a classified ScrapeError.
+
+        ``first_page_read`` is set once the pass's first page decoded, which
+        releases the optional passes (E2).
+        """
         first = await self._page(client, bet_type, 0, scan_time)
+        if first_page_read is not None:
+            first_page_read.set()
         total = int(first.get("Count") or 0)
         events = page_events(first)
         if total <= len(events):
@@ -302,15 +314,34 @@ class EvlbetScraper:
 
         passes: dict[str, list[dict[str, Any]]] = {}
         failed: list[str] = []
+        # E2: the three passes run concurrently (the same requests, all under
+        # the book's limiter). The optional passes wait for the required
+        # pass's first page, so a book that is down costs the one page it
+        # cost before; a required pass that fails later cancels the optional
+        # passes' queued pages (gather_or_cancel) and fails the book.
+        required_first_page = asyncio.Event()
+
+        async def run(bet_type: str, required: bool) -> list[dict[str, Any]] | None:
+            if required:
+                return await self._pass(client, bet_type, scan_time, required_first_page)
+            await required_first_page.wait()
+            try:
+                return await self._pass(client, bet_type, scan_time)
+            except ScrapeError as exc:
+                logger.warning("[EVLBet] %s pass failed: %s", bet_type, exc)
+                failed.append(f"{bet_type} ({exc.kind})")
+                return None
+
         async with transport_client(BOOKMAKER_ID, "prematch") as client:
-            for bet_type, required in PASSES:
-                try:
-                    passes[bet_type] = await self._pass(client, bet_type, scan_time)
-                except ScrapeError as exc:
-                    if required:
-                        raise
-                    logger.warning("[EVLBet] %s pass failed: %s", bet_type, exc)
-                    failed.append(f"{bet_type} ({exc.kind})")
+            results = await gather_or_cancel(
+                run(bet_type, required) for bet_type, required in PASSES
+            )
+        for (bet_type, _required), events in zip(PASSES, results, strict=True):
+            if events is not None:
+                passes[bet_type] = events
+        # The note lists failed passes in PASSES order, not completion order.
+        order = {bet_type: index for index, (bet_type, _required) in enumerate(PASSES)}
+        failed.sort(key=lambda entry: order[entry.split(" ", 1)[0]])
         matches = self.parse_passes(passes, scan_time=scan_time)
         if failed:
             note = "EVLBet: market pass " + ", ".join(failed) + " failed; those markets not priced"

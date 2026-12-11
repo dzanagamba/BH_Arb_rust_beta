@@ -99,6 +99,28 @@ def test_each_open_outcome_keeps_its_own_row_id_for_the_ticket():
     }
 
 
+def test_an_epoch_update_date_is_not_logged_as_a_dropped_kickoff(monkeypatch, caplog):
+    """The live ``updateDate`` is a ms epoch string (2026-12-11 capture).
+
+    It leaves the source time empty, as before, without ``parse_dt`` warning
+    that a listing's kickoff was dropped.
+    """
+    import scrapers.common as common
+
+    monkeypatch.setattr(common, "_UNPARSED_SHAPES", set())
+    total = _total("2.5", 1.8, 2.0)
+    for row in total["outcomes"]:
+        row["updateDate"] = "1796972749000"
+        row["providerTimestamp"] = "2026-12-11T07:05:41.000+0000"
+
+    with caplog.at_level("WARNING"):
+        [market] = parse_maxbet_odds([total])
+
+    assert {odd.label: odd.value for odd in market.odds} == {"Over 2.5": 1.8, "Under 2.5": 2.0}
+    assert all(odd.source_updated_at is None for odd in market.odds)
+    assert "unreadable kickoff" not in caplog.text
+
+
 def test_a_payload_without_row_ids_still_parses_and_leaves_the_ticket_unset():
     """A feed without ``id`` still prices; only the slip route is lost, never guessed."""
     [market] = parse_maxbet_odds([_1x2()])

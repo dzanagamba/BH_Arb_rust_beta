@@ -90,8 +90,12 @@ def test_betole_fetches_full_offers_in_batches(monkeypatch):
     assert set(offers) == {str(1000 + index) for index in range(45)}
 
 
-def test_a_failed_batch_fails_the_book(monkeypatch):
-    """SR10-4: no partial offer may be published as a successful scrape."""
+def test_a_failed_batch_leaves_only_its_events_unpriced(monkeypatch):
+    """C2 (revisits SR10-4): the failed batch's events get no row at all.
+
+    They are neither priced from the desk nor from another batch; the other
+    batch's rows are kept.
+    """
     class Response:
         def json(self):
             return [{"id": 99, "odds": {"1": 2.0}}]
@@ -107,10 +111,22 @@ def test_a_failed_batch_fails_the_book(monkeypatch):
     monkeypatch.setattr(betole_module, "fetch_with_retry", fake_fetch)
     events = [{"id": index} for index in range(40)] + [{"id": 99}]
 
+    offers = asyncio.run(_fetch_full_offers(object(), events, live=False))
+
+    assert set(offers) == {"99"}
+    assert calls["n"] == 2, "the same two batches, no extra request"
+
+
+def test_a_walk_where_every_batch_fails_fails_the_book(monkeypatch):
+    """C2: nothing priced is a failed book, never an empty success."""
+    async def fake_fetch(client, url, headers=None, params=None):
+        raise RuntimeError("batch down")
+
+    monkeypatch.setattr(betole_module, "fetch_with_retry", fake_fetch)
+    events = [{"id": index} for index in range(41)]
+
     with pytest.raises(errors.ScrapeError):
         asyncio.run(_fetch_full_offers(object(), events, live=False))
-
-    assert calls["n"] >= 1
 
 
 def _mozzart_row(game_id: int, subgame: str, value: float | None, short: str = "") -> dict:

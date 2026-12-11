@@ -166,10 +166,15 @@ field. Two envelopes wrap that map:
   `response.json()`.
 - `BetoleOfferRow` — one row of the batched full offer (`matches/by-ids`),
   `{"id": ..., "odds": {...}}`. `validate_betole_offers()` runs right after
-  `response.json()` in `_decode_offers`, which `_fetch_offer_pages` calls for
-  both the scan's `_fetch_full_offers` and a verify's `refresh_events`; a
-  drifted row or a failed batch (SR10-4) raises instead of silently keeping the
-  desk odds.
+  `response.json()` in `_decode_offers`, which `_fetch_offer_batch` calls for
+  both the scan's walk (`_fetch_offer_walk`) and a verify's `refresh_events`.
+  A drifted row, a rate-limited or a blocked batch fails the book; the desk
+  odds are never kept in its place. In a scan (C2, operator-approved
+  2026-12-11, revisits SR10-4) a transport-exhausted batch leaves only its own
+  events unpriced and says so in `last_scrape_note`; after
+  `BULK_FAILURE_LIMIT` (3) consecutive failed batches no further batch is sent,
+  and a scan in which no batch succeeds fails the book. A verify's refresh
+  still fails on any failed batch.
 
 The captured `bets` map **keys are pick codes, not field names**, so they are
 data rather than an allow-list: every code is accepted (the parser's

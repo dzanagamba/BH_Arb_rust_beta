@@ -8,6 +8,7 @@ httpx and map its numeric pick codes to markets.
 
 import asyncio
 import logging
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -17,7 +18,7 @@ from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import gather_or_cancel, offload
 from scrapers.common import not_json_error, parse_dt, response_json, spec_resolver
-from scrapers.errors import ScrapeError, classify_exception
+from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
 from scrapers.wire_schemas import (
@@ -40,6 +41,17 @@ BULK_BATCH = 40
 # Batches in flight. The batches are independent; the per-book limiter still
 # spaces every request at the configured ceiling, so this only hides latency.
 BULK_CONCURRENCY = 8
+# C2 (operator-approved 2026-12-11, revisits SR10-4; the Mozzartbet
+# ODDS_FAILURE_LIMIT pattern, SR10-7): during a scan a transport-exhausted
+# batch leaves only its own events unpriced. After this many consecutive failed
+# batches the scan stops asking, so a degrading endpoint costs fewer requests
+# than a healthy one. A scan in which no batch succeeds still fails the book.
+BULK_FAILURE_LIMIT = 3
+# Batch failures that fail the whole book at once instead of counting towards
+# the stop: a changed wire shape, a rate limiter, a challenge.
+_FAIL_BOOK_KINDS = frozenset({
+    ScrapeKind.SCHEMA_DRIFT, ScrapeKind.RATE_LIMITED, ScrapeKind.BLOCKED,
+})
 API_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -245,58 +257,143 @@ def _matches_from(events: list[dict], offers: dict[str, dict], live: bool) -> li
     return matches
 
 
+async def _fetch_offer_batch(client, chunk: list[str]) -> list[dict]:
+    """One ``by-ids`` batch, decoded and validated, or a classified ScrapeError."""
+    try:
+        response = await fetch_with_retry(
+            client,
+            BULK_URL,
+            headers=API_HEADERS,
+            params={
+                "annex": "0",
+                "desktopVersion": "2.47.6.10",
+                "locale": "ba",
+                "matchIdsToken": ",".join(chunk),
+            },
+        )
+        # SR11-2: decode and validate off the event loop.
+        return await offload(_decode_offers, response)
+    except ScrapeError:
+        raise
+    except Exception as exc:
+        # Never falls back to the desk's smaller, partial offer.
+        raise ScrapeError(
+            classify_exception(exc),
+            f"betole full-offer batch for {len(chunk)} events failed: {exc}",
+        ) from exc
+
+
+def _chunks(ids: list[str]) -> list[list[str]]:
+    return [ids[start:start + BULK_BATCH] for start in range(0, len(ids), BULK_BATCH)]
+
+
 async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
     """Every ``by-ids`` row for these ids, validated for shape and kept whole.
 
     SR11-1: the row carries the event shell — ``home``, ``away``,
     ``kickOffTime``, ``leagueName``, ``live``, ``brMatchId``, ``matchCode`` —
     not just the odds map (recorded shape ``betole|offers`` v2, 2026-11-12), so
-    one fetch serves both the scan's odds union and a verify's one-event
-    refresh. ``validate_betole_offers`` proves every row carries ``id`` and
-    ``odds`` before any parser reads it; the dicts are returned as the book sent
-    them. SR10-4: a failed batch fails the book.
+    one fetch serves a verify's one-event refresh. ``validate_betole_offers``
+    proves every row carries ``id`` and ``odds`` before any parser reads it; the
+    dicts are returned as the book sent them. SR10-4: here (the refresh) a
+    failed batch fails the whole call; the scan's own walk is
+    :func:`_fetch_offer_walk`, which leaves only that batch's events unpriced.
     """
     pages: list[dict] = []
     if not ids:
         return pages
     mode = "live" if live else "prematch"
-    chunks = [ids[start:start + BULK_BATCH] for start in range(0, len(ids), BULK_BATCH)]
     semaphore = asyncio.Semaphore(BULK_CONCURRENCY)
 
     async def one(chunk: list[str]) -> list[dict]:
         async with semaphore:
-            try:
-                response = await fetch_with_retry(
-                    client,
-                    BULK_URL,
-                    headers=API_HEADERS,
-                    params={
-                        "annex": "0",
-                        "desktopVersion": "2.47.6.10",
-                        "locale": "ba",
-                        "matchIdsToken": ",".join(chunk),
-                    },
-                )
-                # SR11-2: decode and validate off the event loop.
-                return await offload(_decode_offers, response)
-            except ScrapeError:
-                raise
-            except Exception as exc:
-                # SR10-4: a failed batch fails the book instead of falling
-                # back to the desk's smaller, partial offer.
-                raise ScrapeError(
-                    classify_exception(exc),
-                    f"betole full-offer batch for {len(chunk)} events failed: {exc}",
-                ) from exc
+            return await _fetch_offer_batch(client, chunk)
 
     # M10-19 item 10: the fetch_pages pattern (SR10-3). A failed batch fails
-    # the book at once; the siblings are cancelled and the queued batches are
+    # the call at once; the siblings are cancelled and the queued batches are
     # never requested, instead of hitting the book ~29 more times first.
-    results = await gather_or_cancel(one(chunk) for chunk in chunks)
+    results = await gather_or_cancel(one(chunk) for chunk in _chunks(ids))
     for result in results:
         pages.extend(result)
     logger.debug("[Betole] %s: %d full-offer rows", mode, len(pages))
     return pages
+
+
+@dataclass
+class OfferWalk:
+    """What the scan's full-offer walk read and what it left unpriced."""
+
+    rows: dict[str, dict] = field(default_factory=dict)
+    # Events whose batch was sent and failed (transport-exhausted).
+    failed_ids: set[str] = field(default_factory=set)
+    # Events whose batch was never sent because the walk halted.
+    unrequested_ids: set[str] = field(default_factory=set)
+    halted: bool = False
+
+
+async def _fetch_offer_walk(client, ids: list[str], live: bool) -> OfferWalk:
+    """The scan's full-offer batches, failure-tolerant (C2, revisits SR10-4).
+
+    A transport-exhausted batch leaves only its own events unpriced (they are
+    dropped, never priced from the desk or a cache) and is counted; after
+    ``BULK_FAILURE_LIMIT`` consecutive failed batches no further batch is sent
+    (SR10-7: a degrading endpoint costs fewer requests than a healthy one).
+    A drifted, rate-limited or blocked batch fails the book at once and cancels
+    its siblings, and a walk in which no batch succeeded fails the book with
+    the last batch's classified error.
+    """
+    walk = OfferWalk()
+    if not ids:
+        return walk
+    mode = "live" if live else "prematch"
+    chunks = _chunks(ids)
+    semaphore = asyncio.Semaphore(BULK_CONCURRENCY)
+    consecutive_failures = 0
+    succeeded = 0
+    last_error: list[ScrapeError] = []
+    # Filled per batch index, so the joined order never depends on completion.
+    by_batch: list[list[dict]] = [[] for _ in chunks]
+
+    async def one(index: int, chunk: list[str]) -> None:
+        nonlocal consecutive_failures, succeeded
+        async with semaphore:
+            if walk.halted:
+                walk.unrequested_ids.update(chunk)
+                return
+            try:
+                rows = await _fetch_offer_batch(client, chunk)
+            except ScrapeError as exc:
+                if exc.kind in _FAIL_BOOK_KINDS:
+                    walk.halted = True
+                    raise
+                logger.warning(
+                    "[Betole] full-offer batch of %d events failed: %s", len(chunk), exc
+                )
+                last_error[:] = [exc]
+                walk.failed_ids.update(chunk)
+                consecutive_failures += 1
+                if consecutive_failures >= BULK_FAILURE_LIMIT:
+                    walk.halted = True
+                return
+        consecutive_failures = 0
+        succeeded += 1
+        by_batch[index] = rows
+
+    # A raising batch (drift, limiter, challenge) cancels the queued siblings
+    # before their request goes out (SR10-3, M10-19).
+    await gather_or_cancel(one(index, chunk) for index, chunk in enumerate(chunks))
+    if not succeeded:
+        error = last_error[0] if last_error else None
+        raise ScrapeError(
+            error.kind if error is not None else ScrapeKind.TRANSPORT,
+            f"betole: every full-offer batch failed ({len(walk.failed_ids)} events)"
+            + (f": {error}" if error is not None else ""),
+        ) from error
+    for rows in by_batch:
+        for row in rows:
+            walk.rows[str(row.get("id"))] = row
+    logger.debug("[Betole] %s: %d full-offer rows", mode, len(walk.rows))
+    return walk
 
 
 async def _fetch_full_offers(client, events: list[dict], live: bool) -> dict[str, dict]:
@@ -304,14 +401,16 @@ async def _fetch_full_offers(client, events: list[dict], live: bool) -> dict[str
 
     The desk listing carries four complete supported families per event; this
     endpoint carries the whole offer (double chance, the 1.5/3.5/4.5/5.5 totals
-    and the first-half 1X2 already served by the desk). SR10-4: a failed batch
-    fails the book; serving only the desk odds would publish a partial offer as a
-    successful scrape. The rows are returned whole (``odds`` plus the event
-    flags) so the join can read the newer ``live``/``blocked`` state.
+    and the first-half 1X2 already served by the desk). A failed batch leaves
+    its events unpriced (C2); serving the desk odds instead would publish a
+    partial offer as a full one. The rows are returned whole (``odds`` plus the
+    event flags) so the join can read the newer ``live``/``blocked`` state.
     """
-    ids = [str(event.get("id")) for event in events if event.get("id") is not None]
-    rows = await _fetch_offer_pages(client, ids, live)
-    return {str(row.get("id")): row for row in rows}
+    return (await _fetch_offer_walk(client, _desk_ids(events), live)).rows
+
+
+def _desk_ids(events: list[dict]) -> list[str]:
+    return [str(event.get("id")) for event in events if event.get("id") is not None]
 
 
 class BetoleScraper:
@@ -319,7 +418,8 @@ class BetoleScraper:
 
     def __init__(self) -> None:
         # Read by run_scan after each scrape: events left unpriced because the
-        # full-offer response carried no row for them (a visible gap, SR10-4).
+        # full-offer response carried no row for them or their batch failed
+        # (a visible gap, SR10-4 / C2).
         self.last_scrape_note: str | None = None
 
     async def fetch_and_parse(self, live: bool = False, scan_time: datetime | None = None) -> list[Match]:
@@ -329,8 +429,9 @@ class BetoleScraper:
         event); in live mode only the in-play ones are kept. The desk listing
         itself carries only four complete supported families, so each event's
         full offer is fetched in batches before parsing (SR7-1); an event the
-        full offer does not return is left unpriced and counted in
-        ``last_scrape_note``, never priced from the desk's odds.
+        full offer does not return, or whose batch failed (C2), is left
+        unpriced and counted in ``last_scrape_note``, never priced from the
+        desk's odds; a scan in which every batch fails fails the book.
         `scan_time` is accepted for uniform window API compatibility (not used — desk feed is unwindowed).
         """
         self.last_scrape_note = None
@@ -373,13 +474,32 @@ class BetoleScraper:
                 if len(page_events) < PAGE_SIZE or new_events == 0:
                     break
 
-            offers = await _fetch_full_offers(client, events, live)
+            walk = await _fetch_offer_walk(client, _desk_ids(events), live)
+        offers = walk.rows
 
-        unpriced = sum(1 for event in events if _desk_event_id(event) not in offers)
-        if unpriced:
-            self.last_scrape_note = (
-                f"{unpriced} event(s) unpriced: no row in the full-offer response"
+        # C2: the events of a failed or never-sent batch are unpriced and
+        # dropped (never priced from the desk), and the gap is named.
+        skipped = walk.failed_ids | walk.unrequested_ids
+        unpriced = sum(
+            1 for event in events
+            if _desk_event_id(event) not in offers
+            and str(event.get("id")) not in skipped
+        )
+        notes: list[str] = []
+        if walk.halted:
+            notes.append(
+                "full-offer endpoint degraded: stopped after "
+                f"{BULK_FAILURE_LIMIT} consecutive failed batches; "
+                f"{len(skipped)} event(s) unpriced"
             )
+        elif walk.failed_ids:
+            notes.append(
+                f"{len(walk.failed_ids)} event(s) unpriced: their full-offer batch failed"
+            )
+        if unpriced:
+            notes.append(f"{unpriced} event(s) unpriced: no row in the full-offer response")
+        if notes:
+            self.last_scrape_note = "; ".join(notes)
             logger.warning("[Betole] %s", self.last_scrape_note)
 
         # SR11-2: parsing every listing's markets runs in a worker thread.

@@ -18,6 +18,12 @@ Odd types (measured 2026-10-27 against /rest/v2/odd_types and the matches feed):
 Only these four are requested (plus the prematch half totals 62/82, see
 ``HALF_TOTAL_ODD_TYPES``), so no other market can reach the parser.
 
+Type 17 (Betradar 18, ``F|TOTAL_GOALS``) is the catalogue's only full-time
+football over/under, and the feed sends it for few events (37 of 740 on
+2026-12-11). 501 "Multigolovi" (Betradar 548) is a goal-range market with no
+complementary pair, not a total, so it is not read
+(docs/evidence/2026-12-11-maxbet-ft-totals/).
+
 An outcome with ``status`` other than 0 is suspended (a 1.02 "over 0.5" in a
 game already scored in carries status 1), and is dropped like any inactive odd.
 """
@@ -139,8 +145,19 @@ def _outcome_source_updated_at(outcome: dict) -> datetime | None:
     MaxBet's raw odds carry ``updateDate``/``providerTimestamp``. The capture
     trims them, so fixtures leave this empty; a live payload that has them must
     not lose them (N0-2). Unparseable or absent values stay ``None``.
+
+    The live feed sends ``updateDate`` as a millisecond epoch string
+    (``"1796972749000"``, docs/evidence/2026-12-11-maxbet-ft-totals/). It was
+    always ``None`` here, but it went through ``parse_dt``, which logged it as
+    "Dropping a listing: unreadable kickoff" although no listing or kickoff was
+    involved. It stays ``None`` without that call: reading it would arm the
+    stale-price ``source_timestamp_stale`` rule for MaxBet, a guard change that
+    is the operator's to make.
     """
-    return parse_dt(outcome.get("updateDate") or outcome.get("providerTimestamp"))
+    raw = outcome.get("updateDate") or outcome.get("providerTimestamp")
+    if isinstance(raw, str) and raw.strip().isdigit():
+        return None
+    return parse_dt(raw)
 
 
 def parse_maxbet_half_totals(odds: list) -> list[Market]:
