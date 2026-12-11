@@ -6,6 +6,35 @@ prices only the groups a certainty gate can defend, and shows them on a PWA
 dashboard. It never logs in or places a bet. A false surebet costs the
 operator real money, so the scanner refuses rather than guesses.
 
+**Scope:** football only (basketball and tennis removed 2026-12-11) and
+prematch only (live removed 2026-12-06). Some live-mode code paths remain
+(`ScanMode` "live", the `cached_live_*` state in `server/api.py`, live parsers
+in several adapters, `live_coverage` in `config/bookmakers.py`, the live TTL
+handed to the Rust core); `run_scan("live")` is still used by the parity
+replays. Removing them is a large removal across both engines: ask first.
+
+## Product focus
+
+The product exists to help the operator find real football surebets and act
+on them before the price moves. When choosing how to do a task, or what to
+suggest next, prefer work that:
+
+1. **Proves more real matches** with better data, never a looser gate:
+   aliases and league equivalences from evidence, Betradar or other shared
+   event ids, deep-link proofs, kickoff parsing. The Diagnostics queue
+   (`/api/candidates`, `scripts/candidate_remediation.py`) ranks what would
+   close the most groups.
+2. **Reads more of the offer** from payloads the adapters already fetch
+   (more lines and markets per book, from captured evidence).
+3. **Shortens the time from scan to placed bet:** faster scrapes and
+   re-checks without extra requests, a clearer slip, alerts that reach the
+   operator, links and ticket fills that land on the right pick.
+4. **Keeps the operator informed:** why a surebet is missing, how old each
+   price is, which book failed and why.
+
+Never trade correctness for count (invariant 10). A smaller list the operator
+can trust beats a longer one they have to double-check.
+
 This file holds two kinds of rules:
 
 - **Firm rules:** "Trust invariants", "Scraper rules", "Operator state and
@@ -160,8 +189,9 @@ they are the separate manual workflow `browser.yml`.
 - **Rust core (`src/`) change:** `cargo fmt --check`,
   `cargo clippy --all-targets -- -D warnings` and
   `cargo test --locked --all-targets`, then prove the two engines equal with
-  `.venv/bin/python scripts/differential_post_scrape.py` (22/22 scenarios,
-  zero unexplained differences; Python is the oracle). `cargo test` builds
+  `.venv/bin/python scripts/differential_post_scrape.py` (21/21 scenarios
+  since the football-only purge, zero unexplained differences; Python is the
+  oracle). `cargo test` builds
   `target/debug/bh-arb-rust`, which `tests/test_rust_engine.py` needs.
 - **Engine boundary (`server/rust_engine.py`):** `tests/test_rust_engine.py`
   and `tests/test_engine_capabilities.py`. The suite pins
@@ -230,8 +260,8 @@ is on the ask-first list.)
   debugging, or comparing against the oracle by hand.
 - Check UI changes on seeded data, not a scan: fill `api.cached_surebets` /
   `api.cached_matches` and call `api.SCRAPERS.clear()`, so a Scan press
-  reaches no book. `AUTO_SCAN_PREMATCH_MINUTES` defaults to `0` (no live loop
-  starts at all), so nothing scans on its own unless a prematch schedule was
+  reaches no book. `AUTO_SCAN_PREMATCH_MINUTES` defaults to `0` (no scheduled
+  scan runs), so nothing scans on its own unless a prematch schedule was
   set from the dashboard (M12-6: saved in `cache/schedule_state.json`, it
   overrides the env value).
 - If a book's counts look short, check `cache/feed_integrity.json` first:

@@ -5,267 +5,192 @@
 <h1 align="center">BH_Arb</h1>
 
 <p align="center">
-  <strong>A surebet scanner for the Bosnian bookmaker market that only shows
-  what it can prove.</strong><br>
-  Eleven bookmakers, one dashboard, every stake worked out for you, and no
-  bet ever placed on your behalf.
+  <strong>Football surebets across eleven Bosnian bookmakers, shown only when
+  they can be proven.</strong><br>
+  One scan, one dashboard, every stake worked out for you, and no bet ever
+  placed on your behalf.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.11 | 3.12">
-  <img src="https://img.shields.io/badge/rust--core-default-orange" alt="Rust post-scrape core, Python fallback">
+  <img src="https://img.shields.io/badge/sport-football%20only-2E7D32" alt="Football only">
+  <img src="https://img.shields.io/badge/feed-prematch-1565C0" alt="Prematch">
   <img src="https://img.shields.io/badge/bookmakers-11-2E7D32" alt="11 bookmakers">
-  <img src="https://img.shields.io/badge/runs-on%20your%20computer-6A1B9A" alt="Runs on your computer">
+  <img src="https://img.shields.io/badge/rust--core-default-orange" alt="Rust post-scrape core, Python fallback">
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.11 | 3.12">
   <img src="https://img.shields.io/badge/mode-advisory%20only-555555" alt="Advisory only">
 </p>
 
 <p align="center">
-  <a href="#the-big-picture">The Big Picture</a> ·
-  <a href="#top-level-structure">Structure</a> ·
-  <a href="#how-it-fits-together--the-scan-flow">Scan flow</a> ·
-  <a href="#conventions-worth-knowing">Conventions</a> ·
-  <a href="#where-to-start">Where to start</a> ·
-  <a href="#quick-reference--key-files-by-concern">Key files</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#finding-a-surebet">Finding a surebet</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#code-tour">Code tour</a> ·
+  <a href="#documentation">Docs</a>
 </p>
 
 ---
 
-> **Running it:** `./start.sh`. This file tours the code. The full operator
-> guide — install, a betting session, settings, security, deployment, the API
-> and the certainty reference — is in [`README_FULL.md`](README_FULL.md).
+> [!IMPORTANT]
+> **Advisory only.** BH_Arb never logs in to a bookmaker, never places a bet
+> and never moves money. Odds move and books can cut or void a stake, so check
+> every price on the book's own site before you bet. The full operator guide is
+> [`README_FULL.md`](README_FULL.md).
 
-## The Big Picture
+## What it does
 
-**BH_Arb** is an **advisory arbitrage scanner** for the Bosnian bookmaker market. It scrapes odds from 11 bookmakers, groups listings that represent the same real-world match, runs a **certainty gate** that *proves* identity before pricing, and shows verified surebets on a PWA dashboard. It **never logs in, places bets, or moves money** — it's strictly advisory.
+BH_Arb reads the prematch football offer of eleven bookmakers (Admiralbet,
+Betole, EVLBet, Formula, MaxBet, MBet, MDShop, Mozzartbet, Premier Kladionica,
+SportPlus and WWIN), decides which listings are the same match, and prices
+every market where the best odds across different books add up to a
+guaranteed profit. It shows those surebets best first, with the stake for each
+leg, a link to each book and a ticket filler that puts the pick on the book's
+slip.
 
-The project is **Python-first** with a **Rust post-scrape core** that's now the default engine (Python remains the correctness oracle/fallback).
+It is deliberately strict. A surebet built on two different matches, or on a
+regulation-time market paired with an overtime one, loses real money, so a
+match is priced only after a certainty gate has proven it is one event. Matches
+it cannot prove are listed in Diagnostics with the reason, never guessed.
 
----
+## Quick start
 
-## Top-Level Structure
+You need Python 3.11 and internet access to the bookmaker sites. The Rust core
+(Rust 1.85+) is optional; without it the Python pipeline runs unchanged, only
+slower (a full scan took about 100 seconds on Python on 2026-11-28 and about
+65 seconds with the core on 2026-12-04).
+
+**Windows**
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\pip install -r requirements.lock
+cargo build --release --locked --bin bh-arb-rust   # optional, recommended
+copy .env.example .env                              # optional
+```
+
+Then double-click `Start Surebet.bat`.
+
+**Linux / macOS**
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.lock
+cargo build --release --locked --bin bh-arb-rust   # optional, recommended
+cp .env.example .env                                # optional
+./start.sh
+```
+
+The dashboard opens at <http://127.0.0.1:8000>. Press **Scan now**; on
+2026-12-11 reading the eleven books took 42 seconds before the post-scrape
+stage. Nothing scans on its own until you set a schedule in
+**Settings → Scanning**. A scan needs no browser; only the link checks need
+Chromium, installed once with `python -m playwright install chromium` from the
+virtualenv.
+
+## Finding a surebet
+
+1. **Scan.** Press **Scan now** or set the server schedule (it keeps scanning
+   with the page closed). Turn on the chime and browser alerts in
+   **Settings → Scanning** so a new surebet reaches you.
+2. **Pick one.** The Surebets tab lists every proven surebet at or above your
+   minimum profit (0.5 % by default), best first. Filter by market, book,
+   kickoff window or search. A board that just missed is listed as a near
+   miss, which is information only.
+3. **Re-check.** Open the slip: it re-reads only the books in that surebet and
+   re-prices the exact outcomes. Prices older than 10 minutes are treated as
+   history and cannot be copied or filled.
+4. **Place top to bottom.** The first leg has the longest odds, the price most
+   likely to move. **Fill ticket** opens the book and the bookmarklet puts the
+   pick (and on most books the stake) on the slip. You press the book's own bet
+   button.
+5. **Record what you got.** Type the odds and stake you actually got, press
+   **Mark placed** (the remaining stakes are re-planned), then **Log bet** to
+   keep it in the Bets tab with your balances and open stake per book.
+
+Football markets priced: 1X2, double chance, both teams to score, over/under
+0.5 to 5.5, first-half 1X2, first- and second-half over/under (0.5, 1.5, 2.5)
+and Asian handicap. A double-chance leg can pair with a 1X2 leg.
+
+## How it works
+
+```
+POST /api/scan ─► run_scan (server/api.py)
+   │
+   ├─ scrape   11 adapters in parallel over plain HTTP; a book that fails
+   │           is left out of the scan, never filled with old prices
+   │
+   ├─ analyse  Rust core (src/, default) or Python oracle (engine/):
+   │           learn aliases → group listings → certainty gate per pair
+   │           → skin / stale-price / feed-integrity guards
+   │           → price verified groups → price guard
+   │
+   └─ publish  apply to FeedState → /api/results → dashboard
+               then the Diagnostics queue and the history row
+```
+
+The scrape step reads each book over plain HTTP; on 2026-12-11 that was 198
+requests and about 325 MB for 7,792 listings, with Mozzartbet the slowest
+book (42 s). Only `verified` groups are priced. `verified` means every part of the identity
+claim is proven: sport, league, kickoff, teams, home/away orientation and each
+book's link rule. A fuzzy name score alone never proves anything. A surebet
+takes at most one leg per bookmaker and one per price source (books that share
+one odds feed count as one source). The full rule set is the "Trust
+invariants" section of [`AGENTS.md`](AGENTS.md).
+
+## Code tour
 
 ```
 BH_Arb/
-├── main.py                     # Entry point (uvicorn + config)
-├── config/                     # All configuration & declarations
-│   ├── bookmakers.py           # Single per-book declaration (adapter, transport, timeouts, etc.)
-│   ├── settings.py             # Runtime settings (env + derived)
-│   ├── bookmaker_markets.json  # Curated market IDs per book
-│   ├── bookmaker_destinations.json  # Link routes + ticket-filler proofs
-│   ├── bookmaker_deeplinks.json     # Per-event URL declarations
-│   └── generated/              # Runtime-learned state (gitignored)
-├── scrapers/                   # 11 bookmaker adapters + shared infra
-│   ├── *.py                    # One adapter per book (mozzartbet, betole, etc.)
-│   ├── protocol.py             # BookAdapter contract (no-arg init + async scrape())
-│   ├── registry.py             # Lazy adapter registry (loads on first use)
-│   ├── transport.py            # Per-book HTTP client pool (one client/book/scan)
-│   ├── retry.py, breaker.py, ratelimit.py  # Reliability (fail closed)
-│   ├── common.py               # Shared parsing, market registry access
-│   └── wire_schemas.py         # Strict JSON schemas every payload must pass
-├── engine/                     # Pure domain logic (no I/O, no web)
-│   ├── matcher.py              # Groups matches → candidate MatchGroups
-│   ├── certainty.py            # The gate: verified/suggested/rejected (hard rules)
-│   ├── normalizer.py           # 6-stage team/league canonicalization
-│   ├── market_registry.py      # Per-book market ID resolver + coverage
-│   ├── arbitrage.py            # Surebet math, stake rounding, price guards
-│   ├── deeplinks.py            # Deep-link declarations + verification
-│   ├── destinations.py         # Leg link ladder (ticket_filled > match_page > search)
-│   ├── mapping_evidence.py     # Learned aliases/equivalences (ledger)
-│   ├── mapping_learner.py      # Auto-learning from verified groups
-│   ├── price_guard.py, stale_price.py, feed_integrity.py  # Safety guards
-│   └── market_consensus.py     # Devig, outlier math
-├── src/                        # Rust post-scrape core (bh-arb-rust)
-│   ├── *.rs                    # Mirrors engine/ pipeline, driven by config/engine_capabilities.json
-│   ├── pipeline.rs             # End-to-end Rust pipeline (CLI stdin/stdout JSON)
-│   └── main.rs                 # Binary entry: read JSON → run → write JSON
-├── server/                     # FastAPI app + API routes
-│   ├── app.py                  # App factory, lifespan, middleware (auth, CSP, CORS)
-│   ├── api.py                  # All /api routes + scan orchestration (run_scan)
-│   ├── rust_engine.py          # Python↔Rust boundary (prepare/run/decode/apply)
-│   ├── scheduler.py            # Background scan loops (prematch + optional live)
-│   ├── sqlite_store.py, json_store.py  # Persistence
-│   └── observability.py        # Logging, request IDs, Prometheus metrics
-├── models/schemas.py           # Shared Pydantic types (Match, Market, Surebet, etc.)
-├── frontend/                   # Vanilla-JS PWA (served at /)
-│   ├── index.html, js/app.js, js/i18n.js, css/*
-│   └── js/bharb-fill.js        # Ticket-filler bookmarklet source
-├── scripts/                    # Operator & CI tools
-│   ├── record_scan.py, capture_har.py, capture_market_fixtures.py
-│   ├── verify_deeplinks.py, differential_post_scrape.py
-│   ├── lock_requirements.py, build_bookmarklet.py, ...
-├── tests/                      # Offline suite (fixtures in tests/fixtures/)
-├── cache/                      # Runtime state (gitignored): last scans, SQLite, link proofs
-└── docs/                       # Extensive operator & contributor docs
+├── main.py                 uvicorn on server.app:app
+├── config/                 settings.py (env), bookmakers.py (one declaration
+│                           per book), curated JSON (markets, deep links,
+│                           destinations, risk, team/league mappings);
+│                           generated/ is runtime-learned state (gitignored)
+├── scrapers/               one adapter per book + shared transport, retry,
+│                           rate limit, breaker, wire schemas, parsing
+├── engine/                 pure domain logic: names, matcher, certainty gate,
+│                           market registry, guards, arbitrage, destinations;
+│                           the correctness oracle for the Rust core
+├── src/                    Rust post-scrape core (bh-arb-rust), driven by
+│                           config/engine_capabilities.json
+├── parsers/                optional Rust extension that decodes MBet and
+│                           Mozzartbet bodies faster
+├── server/                 FastAPI app, /api routes, scheduler, storage,
+│                           bet log, alerts, rust_engine.py boundary
+├── models/schemas.py       shared Pydantic types
+├── frontend/               vanilla-JS PWA (no build step) + the ticket-filler
+│                           bookmarklet (js/bharb-fill.js)
+├── scripts/                operator and CI tools
+├── tests/                  offline suite, fixtures in tests/fixtures/
+├── cache/                  runtime state (gitignored): last scan, SQLite, proofs
+└── docs/                   operator and contributor docs, dated evidence
 ```
 
----
+| If you want to… | Start at |
+|---|---|
+| Follow one scan | `server/api.py` `run_scan`, then `server/rust_engine.py` |
+| Change how matches are grouped | `engine/matcher.py`, `engine/certainty.py`, then mirror in `src/` |
+| Change the surebet math | `engine/arbitrage.py`, `engine/pricing_invariant.py` |
+| Add a market | `config/bookmaker_markets.json`, `engine/market_registry.py`, [`docs/BOOK_ADAPTER.md`](docs/BOOK_ADAPTER.md) |
+| Add a bookmaker | [`docs/BOOK_ADAPTER.md`](docs/BOOK_ADAPTER.md), `config/bookmakers.py`, `scrapers/<book>.py` |
+| Change a leg's link or the ticket filler | `config/bookmaker_destinations.json`, `engine/destinations.py`, `frontend/js/bharb-fill.js` |
+| Change the dashboard | `frontend/js/app.js`, `frontend/index.html`, `frontend/js/i18n.js` |
 
-## How It Fits Together — The Scan Flow
+The two engines are kept output-identical: Python in `engine/` is the oracle,
+the Rust core in `src/` is the default, and
+`scripts/differential_post_scrape.py` proves them equal. Rules for changing
+the code, the test commands per area, and the shared building blocks to reuse
+are in [`AGENTS.md`](AGENTS.md).
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        SCAN ORCHESTRATION (server/api.py)                   │
-│  run_scan(mode) ──► _scan_and_publish()                                     │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                      │
-              ┌───────────────────────┼───────────────────────┐
-              ▼                       ▼                       ▼
-    ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-    │   SCRAPE PHASE  │    │  ANALYSIS PHASE │    │  PUBLISH PHASE  │
-    │                 │    │                 │    │                 │
-    │ • transport_pool│    │ • Learn aliases │    │ • Price guards  │
-    │ • 11 adapters   │    │ • Matcher groups│    │ • Surebet math  │
-    │   in parallel   │    │ • Certainty gate│    │ • Round stakes  │
-    │ • Fail closed   │    │   (verified?)   │    │ • Apply Rust    │
-    │                 │    │ • Skin/stale/   │    │   output or     │
-    │ • _scrape_book()│    │   feed guards   │    │   Python fallback│
-    └────────┬────────┘    └────────┬────────┘    └────────┬────────┘
-             │                      │                      │
-             │              ┌───────┴───────┐              │
-             │              ▼               ▼              │
-             │     ┌─────────────┐  ┌──────────────┐       │
-             │     │    RUST     │  │    PYTHON    │       │
-             │     │  CORE       │  │   PIPELINE   │       │
-             │     │ (default)   │  │  (oracle)    │       │
-             │     │             │  │              │       │
-             │     │ • matcher   │  │ • matcher    │       │
-             │     │ • certainty │  │ • certainty  │       │
-             │     │ • guards    │  │ • guards     │       │
-             │     │ • arbitrage │  │ • arbitrage  │       │
-             │     └──────┬──────┘  └──────┬───────┘       │
-             │            │                │                │
-             └────────────┴────────────────┴────────────────┘
-                                      │
-                                      ▼
-                           ┌─────────────────────┐
-                           │   APPLY TO STATE    │
-                           │  (FeedState cache,  │
-                           │   surebets, matches,│
-                           │   diagnostics)      │
-                           └─────────────────────┘
-                                      │
-                                      ▼
-                           ┌─────────────────────┐
-                           │  CANDIDATE TAIL     │
-                           │  (post-publish)     │
-                           │  • Review queue     │
-                           │  • History row      │
-                           └─────────────────────┘
-```
+## Documentation
 
-**Key integration point**: `server/rust_engine.py` — snapshots Python state, runs the Rust binary via stdin/stdout JSON, decodes canonical output, applies it to `FeedState`. `BH_ARB_ENGINE=python` pins the Python oracle.
-
----
-
-## Conventions Worth Knowing
-
-### 1. **Single Source of Truth**
-- **Bookmakers**: `config/bookmakers.py` `DECLARATIONS` — everything (adapter, transport, timeouts, live_coverage) derives from here.
-- **Market IDs**: `config/bookmaker_markets.json` + `engine/market_registry.py` (register via `spec_resolver(book)`).
-- **Deep links**: `config/bookmaker_deeplinks.json` — only a browser check sets `deep_link_verified`.
-- **Destinations**: `config/bookmaker_destinations.json` — link ladder + ticket-filler proofs with dated `confirmed` entries.
-
-### 2. **Trust Invariants (Never Weaken)**
-- Only `verified` groups reach pricing (`engine/certainty.py`)
-- `verified` = zero outstanding reasons, including the link half
-- Sport is a hard identity gate (no cross-sport pricing)
-- Settlement is part of market identity (regulation ≠ overtime)
-- One leg per bookmaker **and** one leg per price source (skins = one source via `price_source()`)
-- A false merge is worse than a split; no fuzzy score alone confirms identity
-
-### 3. **Scraper Rules (Fail Closed)**
-- Unreadable book → missing from scan (never stale/guessed prices)
-- Classified `ScrapeError` instead of `None` (prevents silent truncation)
-- Retries/limiters/breakers only **reduce** traffic, never add
-- New book/market/timestamp added from **captured payload** (`docs/BOOK_ADAPTER.md`), never from a guess
-- No evasion (no stealth, fingerprint masking, proxy rotation, account-limit evasion)
-
-### 4. **Operator State = Immutable**
-- `cache/`, `config/generated/` hold runtime state (gitignored)
-- **Never delete/reset/hand-edit** to make tests pass — redirect the test instead
-- Dated records never rewritten: `docs/evidence/`, closed roadmap rows, execution log
-
-### 5. **Imports Flow One Way**
-```
-scrapers → engine
-server → (scrapers + engine)
-scripts → (everything)
-```
-- `engine` and `scrapers` only import `server.observability` (metrics, scan_id) which imports no project module.
-
-### 6. **Testing Strategy**
-| Change Type | Run |
-|-------------|-----|
-| Any code | `python -m pytest tests/test_<touched>.py` + `ruff check .` |
-| Broad/risky | Full suite `pytest -n auto` (once at end) |
-| Matcher/normalizer/gate | `replay_mappings.py --cold --check` (must show `false_merges: 0`) |
-| Rust core (`src/`) | `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --locked --all-targets`, then `differential_post_scrape.py` (22/22, zero unexplained) |
-| Engine boundary | `test_rust_engine.py` + `test_engine_capabilities.py` |
-
----
-
-## Where to Start
-
-### If you want to understand the scan pipeline:
-1. `server/api.py` — `_scan_and_publish()` orchestrates everything
-2. `engine/matcher.py` + `engine/certainty.py` — grouping & gate
-3. `engine/arbitrage.py` — surebet math & stake rounding
-4. `server/rust_engine.py` — Rust boundary
-
-### If you want to add a bookmaker:
-1. `docs/BOOK_ADAPTER.md` — the contract
-2. Add declaration to `config/bookmakers.py`
-3. Create `scrapers/<book>.py` implementing `BookAdapter`
-4. Capture fixtures: `scripts/capture_market_fixtures.py`
-5. Add market IDs to `config/bookmaker_markets.json`
-6. Deep-link + destination proofs in `config/bookmaker_deeplinks.json` / `config/bookmaker_destinations.json`
-
-### If you want to modify the certainty gate:
-1. `engine/certainty.py` — `CertaintyGate` class
-2. **Must** run `replay_mappings.py --cold --check` (0 false merges)
-3. Mirror in Rust (`src/certainty.rs`) + `differential_post_scrape.py`
-
-### If you want to touch the frontend:
-1. `frontend/js/app.js` — dashboard logic (large, grep for feature)
-2. `frontend/js/bharb-fill.js` — ticket filler bookmarklet
-3. Rebuild: `scripts/build_bookmarklet.py` → `bharb-fill.min.js`
-
-### For debugging a real scan:
-```bash
-# Dashboard
-./start.sh              # or .venv/bin/python main.py
-
-# Record scan to JSON (restores persisted state first)
-python scripts/record_scan.py prematch --out ./my_scans
-
-# Verify deep links (needs a scan first)
-python scripts/verify_deeplinks.py mozzartbet --limit 3
-```
-
----
-
-## Quick Reference — Key Files by Concern
-
-| Concern | File(s) |
-|---------|---------|
-| **Scan entry** | `main.py`, `server/app.py:lifespan`, `server/api.py:run_scan()` |
-| **Bookmaker config** | `config/bookmakers.py`, `scrapers/registry.py` |
-| **Scraper contract** | `scrapers/protocol.py` (`BookAdapter`) |
-| **HTTP transport** | `scrapers/transport.py` (`TransportPool`, `TransportPolicy`) |
-| **Team normalization** | `engine/normalizer.py` (6-stage pipeline) |
-| **Market registry** | `engine/market_registry.py` (`registered_spec()`, `spec_resolver()`) |
-| **Matching** | `engine/matcher.py` (`MatchMatcher.group_matches`) |
-| **Certainty gate** | `engine/certainty.py` (`CertaintyGate`) |
-| **Arbitrage math** | `engine/arbitrage.py` (`ArbitrageEngine.find_surebets`) |
-| **Price guards** | `engine/price_guard.py`, `engine/stale_price.py`, `engine/feed_integrity.py` |
-| **Deep links** | `engine/deeplinks.py` (`settle_link()`, `build_event_url`) |
-| **Destinations** | `engine/destinations.py` (`build_destination()`, `build_fill()`) |
-| **Mapping ledger** | `engine/mapping_evidence.py`, `engine/mapping_learner.py` |
-| **Rust core** | `src/pipeline.rs`, `server/rust_engine.py` |
-| **API routes** | `server/api.py` (grep `_require_api_key`, `_require_scope`) |
-| **Dashboard** | `frontend/js/app.js`, `frontend/index.html` |
-| **Schemas** | `models/schemas.py` |
-
----
-
-The codebase is intentionally strict — it **refuses rather than guesses** because a false surebet costs real money. When in doubt, the code is the source of truth; docs can drift.
+| Document | For |
+|---|---|
+| [`README_FULL.md`](README_FULL.md) | The operator guide: install, a betting session, settings, security, API, the certainty reference |
+| [`docs/OPERATOR_GUIDE.md`](docs/OPERATOR_GUIDE.md) | One betting session, step by step |
+| [`docs/DESTINATIONS.md`](docs/DESTINATIONS.md) | Where each leg's link goes and how each book is filled |
+| [`docs/ACCEPTED_LIMITATIONS.md`](docs/ACCEPTED_LIMITATIONS.md) | Gaps the operator decided not to close |
+| [`AGENTS.md`](AGENTS.md) | Rules for changing the code, human or agent |
+| [`docs/SESSION_BRIEF.md`](docs/SESSION_BRIEF.md) | Where work currently stands |
+| [`ROADMAP.md`](ROADMAP.md) | Planned work and the execution log |
+| [`docs/RUST_PORT.md`](docs/RUST_PORT.md) | The Rust core, its parity harness and measurements |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed for the operator |

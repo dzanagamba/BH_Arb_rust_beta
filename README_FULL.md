@@ -5,8 +5,8 @@
 <h1 align="center">BH_Arb</h1>
 
 <p align="center">
-  <strong>A surebet scanner for the Bosnian bookmaker market that only shows
-  what it can prove.</strong><br>
+  <strong>A football surebet scanner for the Bosnian bookmaker market that only
+  shows what it can prove.</strong><br>
   Eleven bookmakers, one dashboard, every stake worked out for you, and no
   bet ever placed on your behalf.
 </p>
@@ -105,7 +105,7 @@ These rules are never relaxed to show more results. The exact rules are in
 |---|---|
 | **Bookmakers** | Eleven, all read over plain HTTP: Admiralbet, Betole, EVLBet, Formula, MaxBet, MBet, MDShop, Mozzartbet, Premier Kladionica, SportPlus and WWIN |
 | **Sports** | Football only. Basketball and tennis are not scanned (removed 2026-12-11). |
-| **Feeds** | Upcoming (prematch) and Live, scanned separately. Live covers eight of the eleven books (not Mozzartbet, Formula or EVLBet). |
+| **Feeds** | Upcoming (prematch) only. Live (in-play) matches were removed on 2026-12-06. |
 | **Football markets** | 1X2, double chance, both teams to score, over/under 0.5 to 5.5, first-half 1X2, first- and second-half over/under (0.5, 1.5 and 2.5), Asian handicap |
 | **Bet slip** | Stakes for your total, rounded to whole KM, a link to each leg, and a [ticket filler](#the-ticket-filler) that puts the pick (and, where the book allows it, the stake) on the book's slip |
 | **Interface** | Installable web dashboard in English and Bosnian, plus a JSON API with its OpenAPI schema at `/openapi.json` |
@@ -140,10 +140,10 @@ post-scrape core; without the build the Python pipeline runs unchanged. See
 yet and open the dashboard. (`.venv/bin/python main.py` starts only the
 server.)
 
-**3. Press Scan now.** On 2026-11-28 a prematch scan of all eleven books took
-about 100 seconds on the Python pipeline (about 65 seconds with the Rust core
-built, measured 2026-12-04); on 2026-11-21 a live scan took about 10–15
-seconds.
+**3. Press Scan now.** On 2026-11-28 a scan of all eleven books took about 100
+seconds on the Python pipeline (about 65 seconds with the Rust core built,
+measured 2026-12-04). On 2026-12-11, football only, reading the eleven books
+took 42 seconds before the post-scrape stage.
 Nothing scans on its own until you turn on a schedule (see
 [Configuration](#configuration)).
 
@@ -173,9 +173,14 @@ server**.
 
 ## A betting session
 
-The top bar switches between **Upcoming** and **Live**, shows the scan
-status, and has **Scan now** and **Settings**. A full walk through one
-session is in [`docs/OPERATOR_GUIDE.md`](docs/OPERATOR_GUIDE.md).
+The top bar shows the scan status and has **Scan now** and **Settings**. A
+full walk through one session is in
+[`docs/OPERATOR_GUIDE.md`](docs/OPERATOR_GUIDE.md).
+
+A good session in short: keep the server schedule on, turn on the chime and
+browser alerts at a threshold you would act on, open the best surebet, let the
+slip re-check it, fill the legs top to bottom, mark each one placed with what
+you actually got, and log the bet.
 
 ### The tabs
 
@@ -183,7 +188,7 @@ session is in [`docs/OPERATOR_GUIDE.md`](docs/OPERATOR_GUIDE.md).
 |---|---|
 | **Surebets** | Priced surebets for the selected feed, best profit first, with summary tiles (best edge, count, crossing rate, matches scanned, last scan) and filters for search, minimum profit, bookmaker and market. Boards that only just missed are listed collapsed as near misses; they would not return a profit and are not surebets. |
 | **Diagnostics** | Why a book or a match is missing: pairings the gate could not prove, with the evidence and a proposal of what would close each one, the top recurring blockers, a coverage trend, per-book health and the last scan's per-book cost. Read-only. |
-| **History** | One row per scan for both feeds: matches, groups, surebets, queue size and errors. |
+| **History** | One row per scan: matches, groups, surebets, queue size and errors. |
 | **Bets** | A manual record of bets you placed yourself: open and settled bets, open stake per bookmaker, advisory stake limits, balances you type in, and a CSV export. The scanner never reads a bookmaker account. |
 | **Evidence** | Every matched event and the proof that its listings are the same match, plus each member book's last-scan prices for a verified group. Filtered by status or search. |
 
@@ -263,8 +268,8 @@ the **BH_Arb fill** link to your bookmarks bar.
 
 Good to know:
 
-- **Prematch only**, on all eleven books, and only for markets with a dated
-  proof (44 real legs on 2026-11-28). Live legs keep their normal link.
+- **All eleven books**, and only for markets with a dated proof (44 real legs
+  on 2026-11-28).
 - **Formula** fills the pick only (**Fill pick**); type the stake yourself.
 - **SportPlus** needs two clicks: the page reloads after the first.
 - **Start from an empty slip.** Mozzartbet, WWIN, MBet, MaxBet and SportPlus
@@ -285,10 +290,9 @@ How each book is filled, and the proof per market, is in
 BH_Arb would rather show nothing than show a surebet that isn't real. That
 means:
 
-- **Prices expire.** Prematch odds count as current for 10 minutes and live
-  odds for 60 seconds. After that the list is labelled historical, copying
-  and filling are disabled, and **Re-check odds** is the only way to get
-  current prices.
+- **Prices expire.** Odds count as current for 10 minutes. After that the
+  list is labelled historical, copying and filling are disabled, and
+  **Re-check odds** is the only way to get current prices.
 - **Frozen prices are refused.** A price whose feed timestamp is older than
   that limit, or that has not moved for three scans while another book's
   price did, is not used.
@@ -307,10 +311,10 @@ means:
   competition page with its spelling to search for (SportPlus and Premier
   Kladionica, for example). [`docs/DESTINATIONS.md`](docs/DESTINATIONS.md) has
   the table per book and feed.
-- **Accepted gaps.** Live Mozzartbet, Formula and EVLBet are not covered (the
-  first is served only over Socket.IO; the other two were added for football
-  prematch only), and MBet's football three-way handicap is not priced. These
-  are recorded in
+- **Accepted gaps.** MBet's football three-way handicap is not priced, and
+  half-time totals are not read from Formula (it lists only the Over side),
+  EVLBet (it would cost extra requests) or Betole (its market ids are
+  unnamed). These are recorded in
   [`docs/ACCEPTED_LIMITATIONS.md`](docs/ACCEPTED_LIMITATIONS.md).
 - **No AI.** There is no model or AI component; nothing approves a pairing
   except the evidence the gate checks.
@@ -345,8 +349,9 @@ settings with their defaults and comments, and the engine selection is read by
 Pricing defaults are set in `config/settings.py` rather than `.env`: minimum
 profit `MIN_PROFIT_PERCENT` (0.5), default stake `DEFAULT_INVESTMENT` (100
 KM), kickoff window `KICKOFF_WINDOW_MINUTES` (120), profit sanity cap
-`MAX_SUREBET_PROFIT_PERCENT` (20) and the freshness limits `ODDS_TTL_SECONDS`
-(600) and `LIVE_ODDS_TTL_SECONDS` (60).
+`MAX_SUREBET_PROFIT_PERCENT` (20), the freshness limit `ODDS_TTL_SECONDS`
+(600) and the dust floor `DUST_PROFIT_PERCENT` (0.2), below which a crossing
+is not listed at all.
 
 ## Security
 
@@ -392,6 +397,7 @@ OpenAPI schema is at `/openapi.json`. The main entry points:
 |---|---|
 | `GET /api/results?mode=prematch` | The last scan's surebets, with freshness, feed integrity and opportunity metrics. |
 | `POST /api/scan?mode=prematch` | Start a scan in the background (`mode=live` answers 400: live matches were removed). |
+| `GET /api/status` | Whether a scan is running, and per-book progress. |
 | `POST /api/verify` | Re-check one surebet against fresh odds from its own books. |
 | `POST /api/recalculate` | Re-plan stakes for another total or rounding (`exact`, `1` or `5`). |
 | `GET /api/groups`, `GET /api/groups/{group_id}` | Matched groups and the evidence for one group. |
@@ -551,11 +557,10 @@ reachable and appears in the table.
 
 ### Diagnostics
 
-Pairings the gate refused are collected on every scan into a queue per feed,
-so one feed's scan never wipes the other's. There is no dedicated URL:
-Diagnostics is the second tab, so open `http://127.0.0.1:8000` and click
-**Diagnostics**. It is populated by `GET /api/candidates?mode=prematch|live`
-and is read-only: there is no approve or reject endpoint. Each card carries a
+Pairings the gate refused are collected on every scan into a queue.
+There is no dedicated URL: Diagnostics is the second tab, so open
+`http://127.0.0.1:8000` and click **Diagnostics**. It is populated by
+`GET /api/candidates?mode=prematch` and is read-only: there is no approve or reject endpoint. Each card carries a
 proposal of the exact aliases or league equivalence that would close it, what
 the evidence ledger already says about them, and the gate's reasons. Nothing
 in the tab applies a mapping. The ranking and denominator rules are in
@@ -569,7 +574,6 @@ so run a scan first:
 
 ```bash
 python scripts/verify_deeplinks.py mozzartbet --limit 3
-python scripts/verify_deeplinks.py --mode live --limit 20
 ```
 
 Verdicts go to `cache/deep_link_verifications.json`, and the next scan reads
@@ -592,8 +596,9 @@ decision says "a check completed" and carries no verdict.
 
 ### Regression guards
 
-Two live-mode parsing defects stay pinned by tests
-(`tests/test_market_fixtures.py`, `tests/test_live_mode.py`).
+Two parsing defects from the former live feed stay pinned by tests
+(`tests/test_market_fixtures.py`, `tests/test_live_mode.py`) while the parser
+code that carries the fixes remains.
 `premier_kladionica` reads live BTTS under its own market name,
 `NAME_BTTS_LIVE`. The NSoft live window (`mdshop`, `admiralbet`) comes from
 `nsoft_event_window` instead of `dateFrom=now`: measured on 2026-09-25, the
