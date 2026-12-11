@@ -78,6 +78,57 @@ def test_the_loop_does_nothing_when_the_feed_is_busy(monkeypatch):
     assert calls == []
 
 
+def test_a_busy_tick_retries_until_the_feed_is_free(monkeypatch):
+    """A re-check holding the feed no longer costs a whole scheduled interval."""
+    answers = iter([False, False, True])
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    async def fake_start(mode: str) -> bool:
+        return next(answers)
+
+    monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
+    assert asyncio.run(scheduler._claim_feed_for_tick("prematch", lambda: 10)) is True
+    assert sleeps == [scheduler.BUSY_RETRY_SECONDS] * 2
+
+
+def test_a_busy_tick_is_dropped_once_another_scan_finished(monkeypatch):
+    """A manual scan that finished meanwhile already refreshed the feed."""
+    starts: list[str] = []
+
+    async def fake_sleep(_seconds: float) -> None:
+        api.scan_status.last_scan_time = datetime(2026, 12, 11, 12, 0)
+
+    async def fake_start(mode: str) -> bool:
+        starts.append(mode)
+        return False
+
+    monkeypatch.setattr(api.scan_status, "last_scan_time", None)
+    monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
+    assert asyncio.run(scheduler._claim_feed_for_tick("prematch", lambda: 10)) is False
+    assert starts == ["prematch"]
+
+
+def test_a_busy_tick_gives_up_after_its_retries(monkeypatch):
+    starts: list[str] = []
+
+    async def fake_sleep(_seconds: float) -> None:
+        return None
+
+    async def fake_start(mode: str) -> bool:
+        starts.append(mode)
+        return False
+
+    monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
+    assert asyncio.run(scheduler._claim_feed_for_tick("prematch", lambda: 10)) is False
+    assert len(starts) == scheduler.BUSY_RETRY_ATTEMPTS + 1
+
+
 def test_a_failure_reading_the_slate_does_not_end_the_loop(monkeypatch):
     """Reading the schedule and the verified kickoffs used to sit outside the
     loop's `try`: one exception there stopped scheduled scans until restart."""
@@ -161,6 +212,25 @@ def test_the_breaker_cooldown_uses_the_configured_cap(monkeypatch):
             "cooldown_remaining_seconds"
         ]
         assert 0 < remaining <= 30 * 60.0
+    finally:
+        reset_breakers()
+
+
+def test_the_breaker_cooldown_follows_the_dashboard_schedule(monkeypatch):
+    """The base cooldown is the effective schedule, not the env value.
+
+    With the env at 0 and a 30-minute dashboard schedule the cooldown used to
+    be the 5-minute fallback, so an open breaker closed long before the next
+    scheduled scan. A breaker created earlier picks the new base up too.
+    """
+    monkeypatch.setattr(api, "AUTO_SCAN_PREMATCH_MINUTES", 0)
+    monkeypatch.setattr(api, "_schedule_override", None)
+    reset_breakers()
+    try:
+        assert api._breaker("prematch", "mbet").open_seconds == 5 * 60.0
+        monkeypatch.setattr(api, "_schedule_override", 30)
+        assert api._book_backoff_interval("prematch") == 30
+        assert api._breaker("prematch", "mbet").open_seconds == 30 * 60.0
     finally:
         reset_breakers()
 

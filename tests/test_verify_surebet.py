@@ -317,6 +317,42 @@ def test_a_hung_book_is_cut_at_its_adapter_deadline_and_frees_the_feed(harness, 
     assert not api._lock_for("prematch").locked()
 
 
+def test_the_books_of_a_verify_refresh_at_the_same_time(harness, monkeypatch):
+    """A re-check waits for its slowest book, not the sum of all of them.
+
+    Every fake book waits until all three have started. Refreshed one after
+    another, the first book would wait forever and hit its deadline.
+    """
+    import asyncio
+    from types import SimpleNamespace
+
+    books = _arb_books()
+    cached = _cache_surebet(books, MarketType.MATCH_RESULT)
+    for match in books:
+        harness[match.bookmaker] = [match]
+    started: set[str] = set()
+
+    class _Barrier(_FakeScraper):
+        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+            started.add(self.book)
+            while len(started) < len(books):
+                await asyncio.sleep(0.01)
+            return await super().scrape(live=live, scan_time=scan_time)
+
+    for match in books:
+        monkeypatch.setitem(
+            api.SCRAPERS, match.bookmaker, lambda book=match.bookmaker: _Barrier(book)
+        )
+    monkeypatch.setattr(
+        api, "policy_for", lambda book, mode: SimpleNamespace(adapter_deadline=5.0)
+    )
+
+    body = _verify(cached["id"])
+
+    assert body["errors"] == []
+    assert body["still_profitable"] is True
+
+
 # ─── M10-6: the route pins the cached leg's settlement and period ─────────────
 
 

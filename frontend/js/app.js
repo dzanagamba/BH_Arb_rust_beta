@@ -2325,10 +2325,12 @@ function renderSlip() {
                 <h3>${escapeHtml(tr('Bet slip'))}</h3>
                 <p>${escapeHtml(tr('Pick a surebet on the left. Its odds are re-checked first, then you get each leg in the order to place it, with the stake to type.'))}</p>
             </div>`;
+        pane.dataset.slipId = '';
         slipKickoffPhase = null;
         setSlipStatus('');
         return;
     }
+    const drafts = pane.dataset.slipId === String(sb.id) ? captureSlipDrafts(pane) : null;
     const state = slipFor(sb);
     const check = verifyState[sb.id];
     const plan = planStakes(placementOrder(currentStakes(sb, check)), state.investment, state.placed, sb.market_type);
@@ -2478,8 +2480,8 @@ function renderSlip() {
                     ${leg.placed
                         ? `<span class="placed-tag">${escapeHtml(tr('Placed at {odds} for {stake} KM', { odds: leg.takenOdds.toFixed(2), stake: stakeText }))}</span>
                            <button type="button" class="link-btn" data-action="unmark-placed" data-slip-id="${escapeHtml(sb.id)}" data-outcome-label="${escapeHtml(leg.outcome_label)}">${escapeHtml(tr('undo'))}</button>`
-                        : `<label class="placed-odds">${escapeHtml(tr('Odds taken'))} <input class="input input-narrow mono" type="number" step="0.01" min="1.01" value="${leg.odds.toFixed(2)}" data-placed-odds></label>
-                           <label class="placed-odds">${escapeHtml(tr('Stake accepted'))} <input class="input input-narrow mono" type="number" step="1" min="0.01" value="${leg.plannedStake}" data-placed-stake></label>
+                        : `<label class="placed-odds">${escapeHtml(tr('Odds taken'))} <input class="input input-narrow mono" type="number" step="0.01" min="1.01" value="${leg.odds.toFixed(2)}" data-placed-odds data-outcome-label="${escapeHtml(leg.outcome_label)}"></label>
+                           <label class="placed-odds">${escapeHtml(tr('Stake accepted'))} <input class="input input-narrow mono" type="number" step="1" min="0.01" value="${leg.plannedStake}" data-placed-stake data-outcome-label="${escapeHtml(leg.outcome_label)}"></label>
                            <button type="button" class="btn btn-secondary btn-small" data-action="mark-placed" data-slip-id="${escapeHtml(sb.id)}" data-outcome-label="${escapeHtml(leg.outcome_label)}">${escapeHtml(tr('Mark placed'))}</button>`}
                 </div>
             </div>
@@ -2562,11 +2564,45 @@ function renderSlip() {
         </div>
     `;
     applyDynamicStyles(pane);
+    pane.dataset.slipId = String(sb.id);
+    restoreSlipDrafts(pane, drafts);
     applyStatusBadge(pane.querySelector('.status-badge'), sb.status || sb.match_status);
     // The slip pane is no longer one big live region; announce only the fixture
     // the operator just opened.
     setSlipStatus(`${formatTeamName(sb.home_team)} – ${formatTeamName(sb.away_team)}`);
     slipKickoffPhase = slipPhase;
+}
+
+// A slip re-render (feed TTL crossing, re-check expiry, kickoff phase, a bets
+// refresh) must not wipe odds or a stake the operator typed but has not marked
+// placed yet: those are exactly the values typed while placing a leg.
+function captureSlipDrafts(pane) {
+    const drafts = { values: {}, focus: null };
+    pane.querySelectorAll('[data-placed-odds], [data-placed-stake]').forEach(input => {
+        if (input.value === input.defaultValue) return;
+        const kind = input.hasAttribute('data-placed-odds') ? 'odds' : 'stake';
+        const label = input.dataset.outcomeLabel || '';
+        drafts.values[label] = { ...(drafts.values[label] || {}), [kind]: input.value };
+    });
+    const active = document.activeElement;
+    if (active && pane.contains(active) && active.dataset && active.dataset.outcomeLabel !== undefined) {
+        drafts.focus = {
+            label: active.dataset.outcomeLabel,
+            kind: active.hasAttribute('data-placed-odds') ? 'odds' : 'stake',
+        };
+    }
+    return drafts;
+}
+
+function restoreSlipDrafts(pane, drafts) {
+    if (!drafts) return;
+    pane.querySelectorAll('[data-placed-odds], [data-placed-stake]').forEach(input => {
+        const kind = input.hasAttribute('data-placed-odds') ? 'odds' : 'stake';
+        const label = input.dataset.outcomeLabel || '';
+        const saved = drafts.values[label];
+        if (saved && saved[kind] !== undefined) input.value = saved[kind];
+        if (drafts.focus && drafts.focus.label === label && drafts.focus.kind === kind) input.focus();
+    });
 }
 
 // Only show a status the backend explicitly sent; never infer safety from the

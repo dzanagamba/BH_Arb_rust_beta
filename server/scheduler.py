@@ -3,8 +3,9 @@
 Off by default. The FastAPI lifespan always starts the prematch loop, which
 scans only while `AUTO_SCAN_PREMATCH_MINUTES` or the dashboard schedule is
 positive (M12-6). Live matches were removed (2026-12), so no live loop starts.
-A loop never overlaps a manual scan: it asks `start_scan_if_idle` first and
-skips the tick when the feed is already busy. Exceptions are logged and the
+A loop never overlaps a manual scan: it asks `start_scan_if_idle` first; a
+tick that finds the feed busy retries briefly and is dropped once another scan
+has finished. Exceptions are logged and the
 loop continues; a scheduler that dies on one bad scrape is worse than no
 scheduler.
 """
@@ -60,6 +61,32 @@ def next_delay_seconds(
     return base * far_multiplier
 
 
+BUSY_RETRY_SECONDS = 30.0
+BUSY_RETRY_ATTEMPTS = 4
+
+
+async def _claim_feed_for_tick(mode: str, minutes_source: Callable[[], int]) -> bool:
+    """Claim the feed for a scheduled scan, retrying briefly while it is busy.
+
+    A tick that found the feed held by a re-check (`/api/verify` holds the
+    mode lock for tens of seconds) used to be dropped for a whole interval, so
+    a 30-minute schedule could go an hour without a scan. The tick now retries
+    every `BUSY_RETRY_SECONDS`, a few times. It gives up as soon as a scan has
+    finished since the tick (a manual scan already refreshed the feed) or the
+    schedule was switched off, so it never scans more often than configured.
+    """
+    before = scan_status.last_scan_time
+    for attempt in range(BUSY_RETRY_ATTEMPTS + 1):
+        if await start_scan_if_idle(mode):
+            return True
+        if attempt == BUSY_RETRY_ATTEMPTS:
+            break
+        await asyncio.sleep(BUSY_RETRY_SECONDS)
+        if scan_status.last_scan_time != before or minutes_source() <= 0:
+            return False
+    return False
+
+
 async def scan_loop(mode: str, minutes_source: Callable[[], int]) -> None:
     """Scan on a schedule the operator can change while the loop runs.
 
@@ -89,7 +116,7 @@ async def scan_loop(mode: str, minutes_source: Callable[[], int]) -> None:
             )
             if minutes_source() <= 0:
                 continue
-            if await start_scan_if_idle(mode):
+            if await _claim_feed_for_tick(mode, minutes_source):
                 await run_scan(mode, True)
         except asyncio.CancelledError:
             raise

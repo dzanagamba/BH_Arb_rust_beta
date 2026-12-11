@@ -26,7 +26,6 @@ from config.settings import (
     API_KEY,
     APP_VERSION,
     AUTO_LEARN_MAPPINGS,
-    AUTO_SCAN_LIVE_MINUTES,
     AUTO_SCAN_PREMATCH_MINUTES,
     BOOK_BACKOFF_AFTER_FAILURES,
     BOOK_BACKOFF_MAX_MINUTES,
@@ -1429,13 +1428,17 @@ async def _collect_candidates(
 # ---------------------------------------------------------------------------
 
 def _book_backoff_interval(mode: str) -> int:
-    """The mode's scan interval in minutes, never zero.
+    """The effective scan interval in minutes, never zero.
 
-    A disabled feed (``AUTO_SCAN_*_MINUTES=0``) still needs a positive base
-    cooldown: the breaker opens when a manual scan keeps failing too.
+    The dashboard's schedule override wins over the env value
+    (`prematch_schedule_minutes`); reading the env constant alone gave a
+    5-minute cooldown under a 10-minute dashboard schedule, so an open breaker
+    was closed again before the next scheduled scan instead of skipping it.
+    A disabled schedule still needs a positive base cooldown: the breaker
+    opens when a manual scan keeps failing too.
     """
-    configured = AUTO_SCAN_LIVE_MINUTES if mode == "live" else AUTO_SCAN_PREMATCH_MINUTES
-    return configured or 5
+    del mode  # one schedule since live (in-play) matches were removed
+    return prematch_schedule_minutes() or 5
 
 
 def _breaker(mode: str, bookmaker: str) -> BookCircuitBreaker:
@@ -1444,14 +1447,21 @@ def _breaker(mode: str, bookmaker: str) -> BookCircuitBreaker:
     The base cooldown is the mode's scan interval, so an open breaker skips the
     next scheduled scans rather than firing between them; it doubles on every
     consecutive open and caps at `BOOK_BACKOFF_MAX_MINUTES`.
+
+    `breaker_for` applies options only when it creates the breaker, so the
+    base cooldown is re-applied here: a schedule changed from the dashboard
+    takes effect on the breaker's next trip.
     """
-    return breaker_for(
+    open_seconds = _book_backoff_interval(mode) * 60.0
+    breaker = breaker_for(
         mode,
         bookmaker,
         failure_threshold=BOOK_BACKOFF_AFTER_FAILURES,
-        open_seconds=_book_backoff_interval(mode) * 60.0,
+        open_seconds=open_seconds,
         max_open_seconds=BOOK_BACKOFF_MAX_MINUTES * 60.0,
     )
+    breaker.open_seconds = open_seconds
+    return breaker
 
 
 def _breaker_snapshots(mode: str) -> dict[str, dict[str, Any]]:
@@ -5182,41 +5192,52 @@ async def verify_surebet(
         }
 
         fetched_at = utcnow()
-        fresh_matches: list[Match] = []
-        errors: list[str] = []
-        for bookie_id in bookie_ids:
+
+        async def refresh_one(bookie_id: str) -> tuple[list[Match], str | None]:
+            """One book's fresh listings, or the error that kept it out."""
             scraper_class = SCRAPERS.adapter(bookie_id)
             if not scraper_class:
-                continue
+                return [], None
             # Same browser budget as a scan: a verify must not open a third
             # Chromium alongside a running deep-link check.
             sem = _browser_sem if bookie_id in PLAYWRIGHT_BOOKIES else None
             if sem:
                 await sem.acquire()
                 _metric_browser_opened(1)
+            # M9-3: the same per-adapter deadline as a scan. This runs under
+            # the mode lock, so a hung book must not wedge the feed (every scan
+            # and verify would answer "already scanning").
+            deadline = policy_for(bookie_id, req.mode).adapter_deadline
             try:
                 scraper = scraper_class()
-                # M9-3: the same per-adapter deadline as a scan. This runs
-                # under the mode lock, so a hung book must not wedge the feed
-                # (every scan and verify would answer "already scanning").
-                deadline = policy_for(bookie_id, req.mode).adapter_deadline
                 async with asyncio.timeout(deadline):
-                    fresh_matches.extend(
-                        await _refresh_book(
-                            scraper,
-                            is_live=is_live,
-                            scan_time=fetched_at,
-                            event_id=leg_event_ids.get(bookie_id, ""),
-                        )
-                    )
+                    return await _refresh_book(
+                        scraper,
+                        is_live=is_live,
+                        scan_time=fetched_at,
+                        event_id=leg_event_ids.get(bookie_id, ""),
+                    ), None
             except TimeoutError:
-                errors.append(f"{bookie_id}: adapter deadline {deadline:g}s exceeded")
+                return [], f"{bookie_id}: adapter deadline {deadline:g}s exceeded"
             except Exception as e:
-                errors.append(f"{bookie_id}: {str(e)[:150]}")
+                return [], f"{bookie_id}: {str(e)[:150]}"
             finally:
                 if sem:
                     sem.release()
                     _metric_browser_opened(-1)
+
+        # The books are independent, so they refresh at the same time: the
+        # re-check now takes as long as its slowest book instead of the sum.
+        # Each book sends exactly the requests it sent when this loop was
+        # serial, under its own rate limiter; results are collected in book
+        # order so the regrouping is unchanged.
+        outcomes = await asyncio.gather(*(refresh_one(book) for book in bookie_ids))
+        fresh_matches: list[Match] = []
+        errors: list[str] = []
+        for book_matches, error in outcomes:
+            fresh_matches.extend(book_matches)
+            if error:
+                errors.append(error)
 
     for match in fresh_matches:
         if not match.fetched_at:
