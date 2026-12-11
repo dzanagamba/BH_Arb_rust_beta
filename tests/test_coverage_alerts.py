@@ -360,16 +360,12 @@ def test_a_regression_in_a_priced_family_still_fires(monkeypatch):
 
 
 def test_a_namespaced_unknown_key_is_attributed_to_its_family(monkeypatch):
-    """MBet keys its families as `ofb:`/`lfb:`; a new key there is a real gap."""
+    """MBet keys its football family as `ofb:`; a new key there is a real gap."""
     registry_api = _empty_counters(monkeypatch)
 
     registry_api.record_unmapped("mbet", "ofb:zzz", mode="prematch")
-    registry_api.record_unmapped("mbet", "lfb:zzz", mode="live")
 
-    assert registry_api.unmapped_in_family == {
-        "mbet:ofb:zzz": 1,
-        "mbet:lfb:zzz": 1,
-    }
+    assert registry_api.unmapped_in_family == {"mbet:ofb:zzz": 1}
 
 
 def test_a_numeric_unknown_code_stays_diagnostics_only(monkeypatch):

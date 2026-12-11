@@ -47,24 +47,12 @@ def test_true_declarations_have_event_placeholders():
     for bookmaker, spec in _read_config().items():
         if spec["supports_event_id"] is True:
             assert "{event_id}" in spec["template"], f"{bookmaker} template lacks event_id"
-            if "template_live" in spec:
-                assert "{event_id}" in spec["template_live"], (
-                    f"{bookmaker} live template lacks event_id"
-                )
 
 
-def test_live_template_is_used_for_supported_book():
-    url = build_event_url(
-        "mdshop", "12345", "https://www.mdshop.ba", live=True
-    )
-    assert url == "https://www.mdshop.ba/sport-live?event=12345"
-
-
-def test_mozzartbet_live_template_uses_public_event_route():
-    url = build_event_url(
-        "mozzartbet", "73601748", "https://www.mozzartbet.ba", live=True
-    )
-    assert url == "https://www.mozzartbet.ba/sr/uzivo/mec/1/73601748"
+def test_no_declaration_keeps_a_live_template():
+    """Live (in-play) links were removed with the live feed (2026-12)."""
+    for bookmaker, spec in _read_config().items():
+        assert "template_live" not in spec, bookmaker
 
 
 def test_empty_event_id_uses_non_event_url():

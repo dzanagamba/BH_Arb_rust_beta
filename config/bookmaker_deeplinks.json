@@ -2,21 +2,18 @@
   "mdshop": {
     "supports_event_id": false,
     "template": "https://www.mdshop.ba/sport-prematch?sport=Fudbal",
-    "template_live": "https://www.mdshop.ba/sport-live",
     "note": "2026-10-20 browser re-check: ?event=<id> is inert (same page as the plain football list); match detail opens a login wall. No public per-event route — declared false, competition page is the best public link.",
     "verified_at": "2026-10-20"
   },
   "admiralbet": {
     "supports_event_id": false,
     "template": "https://www.admiralbet.ba/sport-prematch?sport=Fudbal",
-    "template_live": "https://www.admiralbet.ba/sport-live",
     "note": "2026-10-20 browser re-check: ?event=<id> is inert (same page as the plain football list); same NSoft platform as MDShop. No public per-event route — declared false, competition page is the best public link.",
     "verified_at": "2026-10-20"
   },
   "mozzartbet": {
     "supports_event_id": true,
     "template": "https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/{event_id}",
-    "template_live": "https://www.mozzartbet.ba/sr/uzivo/mec/1/{event_id}",
     "note": "2026-11-03: route pattern re-verified on 3 sampled events; the path embeds the provider event id. Per-event proof is no longer required when the id is present.",
     "route_pattern_verified": true,
     "route_pattern_checked_at": "2026-11-03",
@@ -56,7 +53,6 @@
   "maxbet": {
     "supports_event_id": true,
     "template": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
-    "template_live": "https://www.maxbet.ba/ba/sportsbook/match/{event_id}",
     "fallback": "https://www.maxbet.ba/ba",
     "note": "2026-11-03: route pattern verified on 3 sampled events; /match/<id> makes the app request /sportsbook/rest/v2/matches/<id>. Per-event proof is no longer required when the id is present. 2026-11-11 (SR9-1, operator decision): sportsbook.maxbet.ba/match/<id> and /sport/1 render blank in a browser; the template now names the page that opens the fixture, www.maxbet.ba/ba/sportsbook/match/<id> (prematch 1024788 and live 1028009 confirmed in the OpenChamber panel and headless Chromium). Event identity and route_pattern_verified are unchanged; only the declared URL moved.",
     "route_pattern_verified": true,

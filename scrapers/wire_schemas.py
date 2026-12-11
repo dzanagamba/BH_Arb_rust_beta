@@ -28,9 +28,9 @@ The ``NSoft*`` models serve MDShop and Admiralbet (and later its sibling NSoft
 books), the ``Mozzart*`` models serve Mozzartbet, the ``Betole*`` models serve
 Betole's two ExeFeed envelopes, the ``Mbet*`` models serve MBet's
 ``events_cached`` envelope, the ``Sportplus*`` models serve SportPlus's
-prematch and live offers, the ``Premier*`` models serve Premier
-Kladionica's positional PrSync tables, and the ``Wwin*`` models serve WWIN's
-prematch and live ``bets[]`` rows, and the ``Maxbet*`` models serve MaxBet's
+prematch offer, the ``Premier*`` models serve Premier
+Kladionica's positional PrSync tables, the ``Wwin*`` models serve WWIN's
+prematch ``bets[]`` rows, and the ``Maxbet*`` models serve MaxBet's
 match ``odds[]`` rows.  SR12-6 added the ``MozzartBa*`` models for the
 Bosnian Mozzart portal API that the mozzartbet adapter now reads.  Each
 follow-up row still needs its own fixture-backed test before it may reuse a
@@ -631,8 +631,7 @@ def validate_mbet_response(payload: Any, *, book: str = "mbet") -> MbetResponse:
 # SportPlus is plain HTTP.  The dated fixtures freeze one match's ``markets[]``
 # array: each block has ``id``, ``name`` and an ``odds`` list of
 # ``{"alias", "value"}`` rows.  The prematch envelope is ``{"matches": [...]}``
-# (sometimes double-serialised as a JSON string) and the live one is
-# ``{"sports": [{"name": ..., "matches": [...]}]}``; the match shells have no
+# (sometimes double-serialised as a JSON string); the match shells have no
 # capture yet and stay unmodelled.
 
 
@@ -665,23 +664,9 @@ class SportplusPrematchPage(BaseModel):
     matches: list[dict[str, Any]]
 
 
-class SportplusLivePage(BaseModel):
-    """The live offer envelope; the sport and match dicts are kept raw.
-
-    ``date`` is carried by the feed but never read, so it is declared without a
-    type claim (``Any``) purely to keep it out of the unknown-key telemetry.
-    """
-
-    model_config = MODEL_CONFIG
-
-    sports: list[dict[str, Any]]
-    date: Any = None
-
-
 _SPORTPLUS_MARKET_FIELDS = frozenset(SportplusMarket.model_fields)
 _SPORTPLUS_ODD_FIELDS = frozenset(SportplusOdd.model_fields)
 _SPORTPLUS_PREMATCH_FIELDS = frozenset(SportplusPrematchPage.model_fields)
-_SPORTPLUS_LIVE_FIELDS = frozenset(SportplusLivePage.model_fields)
 
 _SPORTPLUS_MARKETS_ADAPTER = TypeAdapter(list[SportplusMarket])
 
@@ -728,37 +713,6 @@ def validate_sportplus_prematch(
         _check_sportplus_markets(
             match.get("markets"), book=book, label=f"{book} markets"
         )
-    return page
-
-
-def validate_sportplus_live(
-    payload: Any, *, book: str = "sportplus"
-) -> SportplusLivePage:
-    """Validate the live ``{"sports": [...]}`` envelope and every market."""
-    counts: Counter[str] = Counter()
-    _count_unknown(payload, _SPORTPLUS_LIVE_FIELDS, "root", counts)
-    sports = payload.get("sports") if isinstance(payload, dict) else None
-    if isinstance(sports, list):
-        for sport in sports:
-            matches = sport.get("matches") if isinstance(sport, dict) else None
-            if isinstance(matches, list):
-                for match in matches:
-                    if isinstance(match, dict):
-                        _count_sportplus_markets(match.get("markets"), counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        page = SportplusLivePage.model_validate(payload)
-    except ValidationError as exc:
-        raise _drift(book, f"{book} live page", exc) from exc
-    for sport in page.sports:
-        matches = sport.get("matches")
-        if not isinstance(matches, list):
-            continue
-        for match in matches:
-            if isinstance(match, dict):
-                _check_sportplus_markets(
-                    match.get("markets"), book=book, label=f"{book} markets"
-                )
     return page
 
 
@@ -980,9 +934,8 @@ def validate_premier_sync(
 #
 # WWIN is a Playwright hybrid.  Its dated fixtures freeze the ``bets[]`` array
 # the parser reads (``idBt``, ``spec`` and ``odds``), not the event shell around
-# it, and the same bet row arrives in two envelopes: prematch events
-# (``{"p": [...]}`` / ``{"events": [...]}``) and live ``headerBets``
-# (``{"bets": [{"<eventId>": bet}]}``).  The event shell (teams, kickoff,
+# it, inside the prematch events envelope (``{"p": [...]}`` /
+# ``{"events": [...]}``).  The event shell (teams, kickoff,
 # competition) has no dated capture and stays unmodelled, like Mozzartbet's
 # list item.
 
@@ -1007,22 +960,11 @@ class WwinBet(BaseModel):
     odds: list[WwinOdd] = Field(default_factory=list)
 
 
-class WwinHeaderBetsPage(BaseModel):
-    """The live ``headerBets`` envelope: one bet per (event, market) pair."""
-
-    model_config = MODEL_CONFIG
-
-    bets: list[dict[str, WwinBet]]
-
-
 _WWIN_ODD_FIELDS = frozenset(WwinOdd.model_fields)
 _WWIN_BET_FIELDS = frozenset(WwinBet.model_fields)
 _WWIN_EVENTS_PAGE_FIELDS = frozenset({"p", "events", "categories"})
-_WWIN_LIVE_PAGE_FIELDS = frozenset({"events", "categories"})
-_WWIN_HEADER_BETS_FIELDS = frozenset(WwinHeaderBetsPage.model_fields)
 
 _WWIN_BETS_ADAPTER = TypeAdapter(list[WwinBet])
-_WWIN_BET_ADAPTER = TypeAdapter(WwinBet)
 
 
 def _count_wwin_bets(bets: Any, counts: Counter[str]) -> None:
@@ -1037,13 +979,11 @@ def _count_wwin_bets(bets: Any, counts: Counter[str]) -> None:
                 _count_unknown(odd, _WWIN_ODD_FIELDS, "odd", counts)
 
 
-def validate_wwin_events(
-    payload: Any, *, live: bool = False, book: str = "wwin"
-) -> list[dict[str, Any]]:
+def validate_wwin_events(payload: Any, *, book: str = "wwin") -> list[dict[str, Any]]:
     """Validate an events page and every event's ``bets`` array.
 
-    Prematch answers ``{"p": [...]}`` (historically also ``{"events": [...]}``)
-    and live answers ``{"events": [...]}``.  A missing page key, a non-list
+    Prematch answers ``{"p": [...]}`` (historically also ``{"events": [...]}``).
+    A missing page key, a non-list
     page, a non-dict event or a drifted bet row is schema drift, so the book
     drops out instead of reading a renamed envelope as an empty page.
     """
@@ -1051,19 +991,13 @@ def validate_wwin_events(
         raise ScrapeError(
             ScrapeKind.SCHEMA_DRIFT, f"{book} events response is not an object"
         )
-    if live:
-        events = payload.get("events")
-        allowed = _WWIN_LIVE_PAGE_FIELDS
-    else:
-        events = payload["p"] if "p" in payload else payload.get("events")
-        allowed = _WWIN_EVENTS_PAGE_FIELDS
+    events = payload["p"] if "p" in payload else payload.get("events")
     if not isinstance(events, list):
         raise ScrapeError(
-            ScrapeKind.SCHEMA_DRIFT,
-            f"{book} events response has no {'events' if live else 'p/events'} list",
+            ScrapeKind.SCHEMA_DRIFT, f"{book} events response has no p/events list"
         )
     counts: Counter[str] = Counter()
-    _count_unknown(payload, allowed, "root", counts)
+    _count_unknown(payload, _WWIN_EVENTS_PAGE_FIELDS, "root", counts)
     for event in events:
         if not isinstance(event, dict):
             raise ScrapeError(
@@ -1078,44 +1012,6 @@ def validate_wwin_events(
     except ValidationError as exc:
         raise _drift(book, f"{book} events", exc) from exc
     return events
-
-
-def validate_wwin_header_bets(
-    payload: Any, *, book: str = "wwin"
-) -> list[dict[str, Any]]:
-    """Validate the live ``headerBets`` envelope and every bet row.
-
-    Each item maps one event id to one bet.  The id is data, not a field name,
-    so only the bet row is typed and counted.  The raw rows are returned so the
-    adapter keeps reading the same dicts it always did.
-    """
-    if not isinstance(payload, dict):
-        raise ScrapeError(
-            ScrapeKind.SCHEMA_DRIFT, f"{book} headerBets response is not an object"
-        )
-    rows = payload.get("bets")
-    if not isinstance(rows, list):
-        raise ScrapeError(
-            ScrapeKind.SCHEMA_DRIFT, f"{book} headerBets response has no bets list"
-        )
-    counts: Counter[str] = Counter()
-    _count_unknown(payload, _WWIN_HEADER_BETS_FIELDS, "root", counts)
-    for item in rows:
-        if not isinstance(item, dict):
-            raise ScrapeError(
-                ScrapeKind.SCHEMA_DRIFT, f"{book} headerBets item is not an object"
-            )
-        for bet in item.values():
-            _count_wwin_bets([bet], counts)
-    _record_unknown_keys(counts, book=book)
-    try:
-        page = WwinHeaderBetsPage.model_validate(payload)
-        for item in page.bets:
-            for bet in item.values():
-                _WWIN_BET_ADAPTER.validate_python(bet, strict=True)
-        return rows
-    except ValidationError as exc:
-        raise _drift(book, f"{book} headerBets", exc) from exc
 
 
 # ---- MaxBet (SR4-3j) ------------------------------------------------------
@@ -1452,12 +1348,10 @@ __all__ = [
     "PremierSetTip",
     "PremierSetTipTip",
     "PremierSetTipVar",
-    "SportplusLivePage",
     "SportplusMarket",
     "SportplusOdd",
     "SportplusPrematchPage",
     "WwinBet",
-    "WwinHeaderBetsPage",
     "WwinOdd",
     "unknown_key_counts",
     "validate_betole_desk",
@@ -1469,8 +1363,6 @@ __all__ = [
     "validate_mbet_response",
     "validate_premier_sync",
     "validate_response",
-    "validate_sportplus_live",
     "validate_sportplus_prematch",
     "validate_wwin_events",
-    "validate_wwin_header_bets",
 ]

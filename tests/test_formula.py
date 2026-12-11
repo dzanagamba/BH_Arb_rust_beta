@@ -151,7 +151,7 @@ def test_home_and_away_come_from_competitor_type_not_list_order():
     assert match.league == "Njemačka 1.Liga"  # already names its country
     assert match.kickoff == datetime(2030, 1, 1, 18, 0)
     assert match.url.endswith("/3721848-x")
-    assert match.is_live is False and match.deep_link_verified is False
+    assert match.deep_link_verified is False
 
 
 def test_an_event_without_one_home_and_one_away_competitor_is_not_listed():
@@ -237,9 +237,8 @@ def test_a_meta_catalogue_without_tournaments_is_schema_drift():
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
-def test_live_and_other_sports_send_no_request():
+def test_other_sports_send_no_request():
     import asyncio
 
     scraper = FormulaScraper()
-    assert asyncio.run(scraper.scrape(live=True)) == []
     assert asyncio.run(scraper.scrape(sports_wanted=["basketball"])) == []

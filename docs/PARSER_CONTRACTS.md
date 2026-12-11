@@ -73,7 +73,7 @@ operator re-captures on the first of the following, whichever comes first:
 1. `/api/health.parser_contracts.stale_count > 0` — a fixture crossed the
    policy;
 2. a contract diff in CI or in a manual `--check`;
-3. a book's live scan starts returning `parse_error`/`empty_feed` while peers
+3. a book's scan starts returning `parse_error`/`empty_feed` while peers
    still populate.
 
 A re-capture is a dated event. Keep the capture date in the fixture, review the
@@ -99,18 +99,11 @@ build.
 All eleven enabled books have at least one dated contract
 (`tests/fixtures/markets/contracts.json`):
 
-- 9 books have a contract in both modes: Mozzartbet, MDShop, Admiralbet,
-  Betole, MBet, SportPlus, Premier Kladionica, WWIN and MaxBet. Betole's live
-  contract was added with its live pricing (SR8-1, captured 2026-11-11).
-- Formula and EVLBet (added 2026-11-28, football prematch only) have a
-  **prematch** contract only; neither book's live offer has been captured, and
-  both are declared `live_coverage=False` (`docs/ACCEPTED_LIMITATIONS.md`).
-  `/api/health.parser_contracts.missing_modes` lists their missing `live`
-  mode.
+- All 11 books have a **prematch** contract. The live contracts and their
+  captures were removed with live mode (2026-12-11).
 - Registry rows a capture does not exercise are declared, with the reason, in
-  `UNCOVERED_ROWS` in `tests/test_market_fixtures.py` (today: Mozzartbet live
-  1.5/3.5 totals, Premier Kladionica live totals, EVLBet prematch 1.5/3.5
-  totals, whose feed serves one main line per event).
+  `UNCOVERED_ROWS` in `tests/test_market_fixtures.py` (today: EVLBet prematch 1.5/3.5 totals, whose feed serves one main line
+  per event).
 - EVLBet was dropped on 2026-11-13 because its flat offer feed only ever
   served an empty list; it returned on 2026-11-28 on the SportsOfferApi v3 feed
   with a captured payload.

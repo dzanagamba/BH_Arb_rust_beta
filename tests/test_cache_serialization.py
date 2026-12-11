@@ -95,12 +95,10 @@ def test_health_reports_the_cache_size_budget(monkeypatch, tmp_path: Path):
     prematch = tmp_path / "last_scan.json"
     prematch.write_bytes(b"x" * 10)
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(prematch))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     monkeypatch.setattr(api, "CACHE_SIZE_BUDGET_BYTES", 5)
 
     body = TestClient(app).get("/api/health").json()
 
     assert body["cache"]["prematch_bytes"] == 10
-    assert body["cache"]["live_bytes"] == 0
     assert body["cache"]["budget_bytes"] == 5
     assert body["cache"]["over_budget"] is True

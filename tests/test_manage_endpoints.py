@@ -47,15 +47,12 @@ def _iso(offset_days: float = 0) -> str:
 def test_status_serves_each_feed(monkeypatch, tmp_path):
     client, _ = _client(monkeypatch, tmp_path)
     monkeypatch.setattr(api, "scan_status", ScanStatus(total_matches=11))
-    monkeypatch.setattr(api, "live_status", ScanStatus(mode="live", total_matches=4))
 
     prematch = client.get("/api/status").json()
-    live = client.get("/api/status?mode=live").json()
 
     assert prematch["mode"] == "prematch"
     assert prematch["total_matches"] == 11
-    assert live["mode"] == "live"
-    assert live["total_matches"] == 4
+    assert client.get("/api/status?mode=live").status_code == 422
 
 
 def test_history_days_zero_serves_the_in_memory_list(monkeypatch, tmp_path):

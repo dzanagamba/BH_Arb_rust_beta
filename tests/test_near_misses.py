@@ -40,8 +40,8 @@ def test_results_serve_near_misses_separately(monkeypatch):
 
 
 def test_results_serve_an_empty_list_before_a_scan(monkeypatch):
-    monkeypatch.delitem(api._near_misses_by_mode, "live", raising=False)
+    monkeypatch.delitem(api._near_misses_by_mode, "prematch", raising=False)
 
-    body = TestClient(app).get("/api/results?mode=live").json()
+    body = TestClient(app).get("/api/results?mode=prematch").json()
 
     assert body["near_misses"] == []

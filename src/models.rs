@@ -98,8 +98,6 @@ pub struct Match {
     #[serde(default)]
     pub is_swapped: bool,
     #[serde(default)]
-    pub is_live: bool,
-    #[serde(default)]
     pub fetched_at: Option<String>,
     #[serde(default)]
     pub source_updated_at: Option<String>,
@@ -142,7 +140,6 @@ impl Match {
             deep_link_verified: self.deep_link_verified,
             category_tags: self.category_tags.clone(),
             is_swapped: self.is_swapped,
-            is_live: self.is_live,
             fetched_at: self.fetched_at.clone(),
             source_updated_at: self.source_updated_at.clone(),
         }
@@ -463,7 +460,6 @@ mod tests {
             "deep_link_verified": true,
             "category_tags": ["Reserve"],
             "is_swapped": true,
-            "is_live": true,
             "fetched_at": "2026-11-28T17:59:00",
             "source_updated_at": "2026-11-28T17:58:00"
         }))

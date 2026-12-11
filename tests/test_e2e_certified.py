@@ -225,7 +225,6 @@ def _mbet_match() -> Match:
             "odds": data["bets"],
         },
         set(),
-        live=False,
     )
     assert parsed is not None, "the captured MBet event produced no Match"
     return parsed
@@ -252,7 +251,7 @@ def _wwin_match() -> Match:
         away_team="FK Sarajevo",
         league="Premijer Liga BiH",
         kickoff=KICKOFF,
-        markets=_build_markets_from_bets(data["bets"], mode="prematch"),
+        markets=_build_markets_from_bets(data["bets"]),
         url="https://wwin.ba/kladjenje/",
         match_code="4620444",
         event_id="4620444",
@@ -776,7 +775,7 @@ def stubbed_scrapers(monkeypatch):
             def __init__(self, *args: Any, **kwargs: Any) -> None:
                 self._matches = matches
 
-            async def scrape(self, live: bool = False, scan_time: Any = None, sports_wanted: Any = None) -> list[Match]:
+            async def scrape(self, *, scan_time: Any = None, sports_wanted: Any = None) -> list[Match]:
                 return [m.model_copy(deep=True) for m in self._matches]
 
         return _Scraper
@@ -835,7 +834,7 @@ def stubbed_route_scrapers(monkeypatch):
             def __init__(self, *args: Any, **kwargs: Any) -> None:
                 self._matches = matches
 
-            async def scrape(self, live: bool = False, scan_time: Any = None, sports_wanted: Any = None) -> list[Match]:
+            async def scrape(self, *, scan_time: Any = None, sports_wanted: Any = None) -> list[Match]:
                 return [m.model_copy(deep=True) for m in self._matches]
 
         return _Scraper

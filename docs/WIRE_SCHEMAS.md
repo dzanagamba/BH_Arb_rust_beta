@@ -8,7 +8,8 @@ between `response.json()` and the parser, one book at a time.
 MDShop was the first book: direct HTTP, one JSON envelope
 (`{"events": [...]}`) and no browser session. Its schema lives in
 `scrapers/wire_schemas.py` and is validated in
-`scrapers/mdshop.py::MDShopScraper._parse_sport` before the per-event loop.
+`scrapers/nsoft.py::decode_events` (the NSoft path MDShop and Admiralbet share,
+F4) before the per-event loop.
 SR4-3b added Mozzartbet, then a Playwright hybrid; its capture froze the odds
 rows rather than an event envelope. SR12-6 (2026-11-21) moved it to the Mozzart
 portal API and added the `MozzartBa*` models (see below). SR4-3c reuses the
@@ -132,12 +133,12 @@ Admiralbet is direct HTTP (since SR12-6; it was a Playwright hybrid before)
 and serves the **same NSoft `getwebevents` envelope** as MDShop, so it reuses
 `NSoftResponse` / `NSoftEvent` / `NSoftBet` / `NSoftOutcome` instead of
 defining a second shape. Reuse was allowed only after Admiralbet's own dated
-captures (prematch and live) passed the strict schema with no unknown keys,
-which `tests/test_wire_schemas_admiralbet.py` pins.
+captures passed the strict schema with no unknown keys, which
+`tests/test_wire_schemas_admiralbet.py` pins for the prematch capture.
 
-`validate_response()` runs in `_checked_events`, right after
-`_decoded_events` decodes the body and before any event is parsed. The
-adapter's historical bare-list form (the payload being the events array
+`validate_response()` runs in the shared `scrapers.nsoft.decode_events`, right
+after the body is decoded and before any event is parsed. The
+adapter's historical bare-list form (`NSoftFeed.bare_list`) (the payload being the events array
 itself) is wrapped as `{"events": [...]}` first, so both shapes get the same
 schema. A non-JSON body or a drifted row is
 `schema_drift` and drops the book.
@@ -219,16 +220,14 @@ Tests: `tests/test_wire_schemas_mbet.py`.
 SportPlus is plain HTTP. Its dated fixtures freeze one match's `markets[]`
 array: each block is `{"id", "name", "odds": [{"alias", "value"}, ...]}`, and
 those three block fields plus the two price fields are the allow-list
-(`SportplusMarket` / `SportplusOdd`). Two envelopes wrap the array:
+(`SportplusMarket` / `SportplusOdd`). One envelope wraps the array (the live
+envelope and its validator were removed with live matches, 2026-12):
 
 - `SportplusPrematchPage` — `{"matches": [match, ...]}`;
   `validate_sportplus_prematch()` runs in `_parse_prematch` after the optional
   double-serialised decode (`resp.json()` returning a JSON *string*).
-- `SportplusLivePage` — `{"sports": [{"name": ..., "matches": [...]}]}`, with a
-  `date` key that is declared (untyped) but never read so it stays out of the
-  unknown-key telemetry. `validate_sportplus_live()` runs in `_fetch_live`.
 
-Both envelope keys (`matches`, `sports`) are required, so a renamed envelope
+The envelope key (`matches`) is required, so a renamed envelope
 key fails instead of reading as an empty offer. `odds` is required but nullable
 because the parser already treats a block with no odds as empty; `value` and
 `alias` are required but nullable, so a renamed price field or a string price
@@ -277,23 +276,22 @@ Tests: `tests/test_wire_schemas_premier.py`; the real delta envelope is
 WWIN is direct HTTP against the sport-livecontent API (since SR12-6; it was a
 Playwright hybrid before). The dated fixtures freeze the `bets[]` array the
 parser reads — `idBt`, `spec`, and `odds[]` with `t`/`va`/`isv` — not the event
-shell around it. The same row arrives in three envelopes:
+shell around it. The rows arrive in the prematch events envelope
+(`{"p": [...]}`, historically `{"events": [...]}`); the live `headerBets`
+envelope and its validator were removed with live matches (2026-12):
 
 - `WwinOdd` — `t` and `va` are required (`va` must already be a number),
-  `isv` is optional because the documented live `headerBets` row is `{va, t}`.
+  `isv` is optional (the former live `headerBets` row was `{va, t}`).
 - `WwinBet` — `idBt` (int), `spec` (the line specifier), `odds`.
-- `WwinHeaderBetsPage` — `{"bets": [{"<eventId>": bet}]}`; the event id is data,
-  not a field name.
 
 `validate_wwin_events` runs on
-each events page (it requires the mode's page key and validates every event's
-`bets`) and `validate_wwin_header_bets` on each live `headerBets` page, all
-immediately after the body is decoded. Response bodies are classified by shape
+each events page (it requires the page key and validates every event's
+`bets`), immediately after the body is decoded. Response bodies are classified by shape
 (SR4-11): a **0-byte body is "no rows for that slice"** and does not drop the
 book (measured 2026-11-08: days 8–9 of the 15-day prematch walk answer HTTP 200
 with an empty body for every bet group); an HTML page is `blocked` (a
 challenge); any other non-JSON body, a missing page key, a non-object
-event/header item or a drifted bet row raises `SCHEMA_DRIFT` and the book drops
+event or a drifted bet row raises `SCHEMA_DRIFT` and the book drops
 out. Unknown keys are counted at `level="root"` for the envelopes and
 `level="bet"`/`"odd"` for the rows. The event shell (teams, kickoff,
 competition) has no dated capture and stays unmodelled.

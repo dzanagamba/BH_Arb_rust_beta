@@ -100,26 +100,21 @@ def test_every_tab_exposes_its_state_and_panel():
         assert f'data-tab="{tab}"' in HTML
         tabs += 1
     assert tabs == 5
-    # Five view tabs plus the one feed-mode tab (Upcoming) in the top bar; the
-    # Live tab was removed with live matches and the Other sports tab with
-    # basketball and tennis (2026-12-11).
-    assert HTML.count('role="tab"') == 6
-    assert HTML.count("aria-selected=") >= 6
-    assert HTML.count("aria-controls=") >= 7
+    # Only the five view tabs. The top-bar feed-mode tabs went with live
+    # matches (2026-12-06) and the other sports (2026-12-11): a single
+    # "Upcoming" tab switched nothing.
+    assert HTML.count('role="tab"') == 5
+    assert HTML.count("aria-selected=") >= 5
+    assert HTML.count("aria-controls=") >= 5
     assert HTML.count('role="tabpanel"') == 5
 
 
-def test_the_feed_mode_tabs_control_their_panel_with_a_roving_tabindex():
-    """The top-bar tabs had aria-selected but no aria-controls or roving tabindex."""
-    assert 'id="mode-live"' not in HTML, "live matches were removed"
-    for mode, tabindex in (("prematch", "0"),):
-        tag = re.search(rf'<button[^>]*id="mode-{mode}"[^>]*>', HTML, re.S)
-        assert tag is not None, mode
-        assert 'aria-controls="surebets-panel"' in tag.group(0), mode
-        assert f'tabindex="{tabindex}"' in tag.group(0), mode
-        assert 'data-action="switch-mode"' in tag.group(0), mode
-    assert "handleModeTabKeydown" in JS
-    assert "button.tabIndex = currentMode === mode ? 0 : -1" in JS
+def test_there_is_no_feed_mode_toggle_left():
+    """Prematch is the only feed, so no control pretends to switch it."""
+    assert 'id="mode-toggle"' not in HTML
+    assert 'data-action="switch-mode"' not in HTML
+    assert "switchMode" not in JS
+    assert "handleModeTabKeydown" not in JS
 
 
 def test_every_control_has_a_programmatic_name():

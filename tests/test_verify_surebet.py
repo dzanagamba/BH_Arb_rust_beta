@@ -82,7 +82,7 @@ class _FakeScraper:
         self.book = book
 
     async def scrape(
-        self, live: bool = False, scan_time: datetime | None = None, sports_wanted: object = None
+        self, *, scan_time: datetime | None = None, sports_wanted: object = None
     ) -> list[Match]:
         return [m.model_copy(deep=True) for m in self.feeds.get(self.book, [])]
 
@@ -94,16 +94,16 @@ class _Refresher(_FakeScraper):
     scrape_calls: list[str] = []
     fail: dict[str, Exception] = {}
 
-    async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+    async def scrape(self, *, scan_time=None, sports_wanted=None):
         type(self).scrape_calls.append(self.book)
-        return await super().scrape(live=live, scan_time=scan_time)
+        return await super().scrape(scan_time=scan_time)
 
-    async def refresh_events(self, event_ids, *, live, scan_time):
+    async def refresh_events(self, event_ids, *, scan_time):
         type(self).refresh_calls.append((self.book, list(event_ids)))
         failure = type(self).fail.get(self.book)
         if failure is not None:
             raise failure
-        return await super().scrape(live=live, scan_time=scan_time)
+        return await super().scrape(scan_time=scan_time)
 
 
 @pytest.fixture
@@ -302,7 +302,7 @@ def test_a_hung_book_is_cut_at_its_adapter_deadline_and_frees_the_feed(harness, 
         harness[match.bookmaker] = [match]
 
     class _Hung(_FakeScraper):
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             await asyncio.sleep(3600)
             return []
 
@@ -333,11 +333,11 @@ def test_the_books_of_a_verify_refresh_at_the_same_time(harness, monkeypatch):
     started: set[str] = set()
 
     class _Barrier(_FakeScraper):
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             started.add(self.book)
             while len(started) < len(books):
                 await asyncio.sleep(0.01)
-            return await super().scrape(live=live, scan_time=scan_time)
+            return await super().scrape(scan_time=scan_time)
 
     for match in books:
         monkeypatch.setitem(

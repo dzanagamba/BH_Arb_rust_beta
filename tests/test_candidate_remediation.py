@@ -46,7 +46,6 @@ def _isolated_candidate_state(monkeypatch, tmp_path):
         api, "SUPPRESSED_CANDIDATES_FILE", str(tmp_path / "suppressed.json")
     )
     monkeypatch.setattr(api, "pending_candidates", {})
-    monkeypatch.setattr(api, "pending_live_candidates", {})
     monkeypatch.setattr(api, "_suppressed_candidates", {})
     monkeypatch.setattr(api, "_suppressed_premises", {})
 

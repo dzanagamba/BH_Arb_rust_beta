@@ -29,13 +29,11 @@ def _route_books() -> set[str]:
 @pytest.fixture(autouse=True)
 def reset_candidate_state(monkeypatch, tmp_path):
     original_pending = api.pending_candidates.copy()
-    original_live_pending = api.pending_live_candidates.copy()
     original_report = api.cached_match_groups_report.copy()
     original_matches = api.cached_matches.copy()
     original_unmapped = api.unmapped_markets.copy()
     original_suppressed = dict(api._suppressed_candidates)
     api.pending_candidates.clear()
-    api.pending_live_candidates.clear()
     api._suppressed_candidates.clear()
     # Clear at setup too: an opt-in replay earlier in the session (the
     # Mozzartbet HAR, under BH_ARB_TEST_BROWSER=1) records real unmapped
@@ -48,8 +46,6 @@ def reset_candidate_state(monkeypatch, tmp_path):
     yield
     api.pending_candidates.clear()
     api.pending_candidates.update(original_pending)
-    api.pending_live_candidates.clear()
-    api.pending_live_candidates.update(original_live_pending)
     api.cached_match_groups_report[:] = original_report
     api.cached_matches[:] = original_matches
     api.unmapped_markets.clear()
@@ -116,9 +112,9 @@ def test_candidates_list_empty_initially():
 
 def test_candidates_list_serializes_pending_candidates():
     candidate = _candidate()
-    api.pending_live_candidates[candidate.id] = candidate
+    api.pending_candidates[candidate.id] = candidate
 
-    r = client.get("/api/candidates?mode=live")
+    r = client.get("/api/candidates")
 
     assert r.status_code == 200
     body = r.json()
@@ -177,10 +173,7 @@ def test_health_includes_new_diagnostics():
         "scanning",
         "surebets_cached",
         "matches_cached",
-        "live_surebets_cached",
-        "live_matches_cached",
         "prematch",
-        "live",
         "odds_ttl_sec",
         "deep_link_declarations",
     ):
@@ -404,22 +397,8 @@ def test_candidate_payload_carries_both_sides_and_the_link_state():
     assert body["alias_actionable"] is True
 
 
-def test_live_and_prematch_queues_are_separate():
-    prematch = _candidate()
-    live = _candidate().model_copy(update={"id": "live-only-candidate"})
-    api.pending_candidates[prematch.id] = prematch
-    api.pending_live_candidates[live.id] = live
-    try:
-        prematch_ids = {c["id"] for c in client.get("/api/candidates").json()["candidates"]}
-        live_body = client.get("/api/candidates?mode=live").json()
-        assert prematch.id in prematch_ids and live.id not in prematch_ids
-        assert live_body["mode"] == "live"
-        assert [c["id"] for c in live_body["candidates"]] == [live.id]
-        assert prematch.id in api.pending_candidates
-    finally:
-        api.pending_live_candidates.pop(live.id, None)
-        api._suppressed_candidates.pop(live.id, None)
-        api._suppressed_premises.pop(live.id, None)
+def test_the_candidates_route_refuses_the_removed_live_feed():
+    assert client.get("/api/candidates?mode=live").status_code == 422
 
 
 def test_legacy_approval_routes_are_absent():

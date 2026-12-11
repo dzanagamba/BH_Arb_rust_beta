@@ -319,7 +319,6 @@ def build_targets(
     matches: list[Any],
     bookmaker: str,
     base_url: str,
-    live: bool = False,
     limit: int | None = None,
     offset: int = 0,
     settled: Collection[str] = (),
@@ -365,7 +364,7 @@ def build_targets(
         if undecided_seen <= start:
             continue
         targets.append(
-            LinkTarget(event_id=event_id, url=build_event_url(bookmaker, event_id, base_url, live))
+            LinkTarget(event_id=event_id, url=build_event_url(bookmaker, event_id, base_url))
         )
         if limit is not None and len(targets) >= limit:
             break
@@ -514,7 +513,6 @@ async def verify_bookmaker(
     bookmaker: str,
     matches: list[Any],
     mode: str = "prematch",
-    live: bool | None = None,
     limit: int | None = None,
     base_url: str | None = None,
     offset: int = 0,
@@ -548,12 +546,8 @@ async def verify_bookmaker(
             skip_reason=f"{bookmaker} declares no declared event route — nothing to verify",
         )
 
-    if live is None:
-        live = mode == "live"
     base_url = base_url or str(BOOKMAKERS[bookmaker]["base_url"])
-    available = build_targets(
-        matches, bookmaker, base_url, live=live, offset=offset, settled=settled
-    )
+    available = build_targets(matches, bookmaker, base_url, offset=offset, settled=settled)
     if not available:
         # Nothing to check: report it instead of paying for a browser launch.
         return LinkReport(

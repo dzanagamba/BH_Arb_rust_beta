@@ -223,7 +223,7 @@ def test_an_unpriced_cell_yields_no_leg_and_does_not_drop_the_event():
         if isinstance(batch[0]["kodds"].get(str(sid)), dict):
             batch[0]["kodds"][str(sid)] = None
 
-    matches = mozzart_module._build_matches(shells, batch, meta, False, set())
+    matches = mozzart_module._build_matches(shells, batch, meta, set())
 
     assert matches
     first = next(m for m in matches if str(m.event_id) == str(batch[0]["id"]))

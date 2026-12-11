@@ -27,10 +27,10 @@ Market decoding (football sport id = 2):
 
 Supported (name-based, verified):
   "UTAKMICA"             -> 1X2 (kods 1/X/2) + double chance (1X/X2/12)
-  "OBA DAJU GOL"         -> BTTS (kods da/ne or o-da/o-ne); live: "OBA TIMA DAJU GOL"
+  "OBA DAJU GOL"         -> BTTS (kods da/ne or o-da/o-ne)
   "ZBROJ GOLOVA"         -> O/U goals; line from setTipVar; half-goal lines
                             0.5 through 5.5 are mapped (all observed offers).
-In-play markets are prefixed "LIVE - " (used for live mode). All other
+In-play markets are prefixed "LIVE - " and are never read. All other
 markets (handicaps, halves, HT/FT, correct score, corners, cards, "NAČIN
 PROLAZA", player markets, combos) are excluded.
 """
@@ -47,7 +47,12 @@ from engine.structural_drift import observe
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.base import gather_or_cancel, offload
-from scrapers.common import half_ou_markets, not_json_error, response_json, spec_resolver
+from scrapers.common import (
+    half_ou_markets,
+    not_json_error,
+    response_json,
+    spec_resolver,
+)
 from scrapers.errors import ScrapeError, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
@@ -75,9 +80,6 @@ ODDS_CHUNK = 150
 # Verified football market names (setTip name, normalised).
 NAME_1X2 = "UTAKMICA"
 NAME_BTTS = "OBA DAJU GOL"
-# The in-play feed spells the same block differently ("LIVE - OBA TIMA DAJU GOL"
-# once the prefix is stripped), so BTTS is matched per mode.
-NAME_BTTS_LIVE = "OBA TIMA DAJU GOL"
 NAME_OU = "ZBROJ GOLOVA"
 NAME_FH_1X2 = "1. POLUVRIJEME"
 # First-half total goals appear under a few name forms:
@@ -185,12 +187,10 @@ class PremierKladionicaScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
         scan_time: datetime | None = None,
         only_ids: frozenset[str] | None = None,
     ) -> list[Match]:
-        mode = "live" if live else "prematch"
-        async with transport_client(BOOKMAKER_ID, mode) as client:
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
             sync = await self._full_sync(client)
             if not sync:
                 return []
@@ -199,7 +199,7 @@ class PremierKladionicaScraper:
             # matches are pure CPU, so both run in a worker thread; the requests
             # stay on the event loop in the same order.
             prepared = await offload(
-                self._index_sync, sections, live, scan_time, only_ids
+                self._index_sync, sections, scan_time, only_ids
             )
             if prepared is None:
                 return []
@@ -220,13 +220,11 @@ class PremierKladionicaScraper:
                 set_tip,
                 set_tip_var,
                 set_tip_tip,
-                live,
             )
 
     def _index_sync(
         self,
         sections: list,
-        live: bool,
         scan_time: datetime | None,
         only_ids: frozenset[str] | None,
     ) -> tuple[list[dict], dict, dict, dict] | None:
@@ -287,13 +285,8 @@ class PremierKladionicaScraper:
             if not row[10]:  # naPon (on offer)
                 continue
             kickoff_ms = row[13] if isinstance(row[13], int | float) else None
-            is_in_play = kickoff_ms is not None and kickoff_ms <= now_ms
-            if live != is_in_play:
-                continue
-            if live:
-                name_l = f"{home} {away}".lower()
-                if "srl" in name_l or "virtual" in name_l:
-                    continue
+            if kickoff_ms is not None and kickoff_ms <= now_ms:
+                continue  # in play: live matches were removed
             events.append({
                 "id": dog_id,
                 "home": home,
@@ -310,7 +303,7 @@ class PremierKladionicaScraper:
             events = [event for event in events if str(event["id"]) in only_ids]
 
         if not events:
-            logger.info(f"[PremierKladionica] No {'live' if live else 'prematch'} football events in sync")
+            logger.info("[PremierKladionica] No prematch football events in sync")
             return None
 
         return events, set_tip, set_tip_var, set_tip_tip
@@ -322,7 +315,6 @@ class PremierKladionicaScraper:
         set_tip: dict,
         set_tip_var: dict,
         set_tip_tip: dict,
-        live: bool,
     ) -> list[Match]:
         """Join the delta chunks' odds rows to the events (worker thread, SR11-2)."""
         odds_by_event: dict[int, list[list]] = {}
@@ -344,7 +336,7 @@ class PremierKladionicaScraper:
             rows = odds_by_event.get(event["id"])
             if not rows:
                 continue
-            markets = self._build_markets(rows, set_tip, set_tip_var, set_tip_tip, live=live)
+            markets = self._build_markets(rows, set_tip, set_tip_var, set_tip_tip)
             if not markets:
                 continue
             kickoff = None
@@ -361,14 +353,13 @@ class PremierKladionicaScraper:
                 match_code=str(event["id"]),
                 event_id=str(event["id"]),
                 deep_link_verified=False,
-                is_live=live,
                 fetched_at=utcnow(),
             ))
 
-        logger.info(f"[PremierKladionica] {'Live' if live else 'Prematch'} total: {len(matches)} matches")
+        logger.info(f"[PremierKladionica] Prematch total: {len(matches)} matches")
         return matches
 
-    def _build_markets(self, rows: list[list], set_tip, set_tip_var, set_tip_tip, live: bool) -> list[Market]:
+    def _build_markets(self, rows: list[list], set_tip, set_tip_var, set_tip_tip) -> list[Market]:
         """Group dogTipK rows into markets by (setTipID, varID) and classify."""
         # dedupe: keep the latest koef per (setTipID, varID, tipID)
         seen: dict[tuple[int, int, int], tuple[float, int]] = {}
@@ -396,21 +387,17 @@ class PremierKladionicaScraper:
             )
 
         for set_tip_id, vars_map in grouped.items():
-            name = _norm_name(set_tip.get((FOOTBALL_SPORT_ID, set_tip_id), ""))
-            is_live_market = name.startswith("LIVE -")
-            if live != is_live_market:
-                continue
-            base_name = name[len("LIVE -"):].strip() if is_live_market else name
+            base_name = _norm_name(set_tip.get((FOOTBALL_SPORT_ID, set_tip_id), ""))
+            if base_name.startswith("LIVE -"):
+                continue  # an in-play block
 
             for var_id, tips in vars_map.items():
                 if base_name == NAME_1X2:
-                    source_prefix = "LIVE_UTAKMICA" if live else "UTAKMICA_1X2"
                     mr_spec = _registered_spec(
-                        "live" if live else "prematch", source_prefix, MarketType.MATCH_RESULT
+                        "prematch", "UTAKMICA_1X2", MarketType.MATCH_RESULT
                     )
-                    dc_source = "LIVE_UTAKMICA_DC" if live else "UTAKMICA_DC"
                     dc_spec = _registered_spec(
-                        "live" if live else "prematch", dc_source, MarketType.DOUBLE_CHANCE
+                        "prematch", "UTAKMICA_DC", MarketType.DOUBLE_CHANCE
                     )
                     by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
                               for tip_id, koef, _n in tips}
@@ -433,11 +420,8 @@ class PremierKladionicaScraper:
                         ]
                         if len(dc) >= dc_spec.min_legs:
                             add_market(MarketType.DOUBLE_CHANCE, dc, str(set_tip_id))
-                elif base_name == (NAME_BTTS_LIVE if live else NAME_BTTS):
-                    source_id = "LIVE_OBA_DAJU_GOL" if live else "OBA_DAJU_GOL"
-                    spec = _registered_spec(
-                        "live" if live else "prematch", source_id, MarketType.BTTS
-                    )
+                elif base_name == NAME_BTTS:
+                    spec = _registered_spec("prematch", "OBA_DAJU_GOL", MarketType.BTTS)
                     by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
                               for tip_id, koef, _n in tips}
                     gg = by_kod.get("da") or by_kod.get("o-da") or by_kod.get("GG")
@@ -454,7 +438,7 @@ class PremierKladionicaScraper:
                         and actual.issubset(spec.labels)
                     ):
                         add_market(MarketType.BTTS, btts_odds, str(set_tip_id))
-                elif base_name == NAME_FH_1X2 and not live:
+                elif base_name == NAME_FH_1X2:
                     by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
                               for tip_id, koef, _n in tips}
                     fh_result = [OddsValue(label=k, value=v) for k, v in
@@ -462,7 +446,7 @@ class PremierKladionicaScraper:
                                  if v]
                     if len(fh_result) == 3 and {o.label for o in fh_result} == {"1", "X", "2"}:
                         add_market(MarketType.FIRST_HALF_1X2, fh_result, str(set_tip_id))
-                elif not live and (half := _half_ou_kind(base_name)) is not None:
+                elif (half := _half_ou_kind(base_name)) is not None:
                     # One market per line (2026-11-28). The outcome codes are
                     # exact: anything else in the block fails the whole line.
                     half_type, over_code, under_code = half
@@ -489,10 +473,7 @@ class PremierKladionicaScraper:
                         continue
                     market_type = OU_LINES[line]
                     spec = _registered_spec(
-                        "live" if live else "prematch",
-                        "LIVE_ZBROJ_GOLOVA" if live else "ZBROJ_GOLOVA",
-                        market_type,
-                        line=float(line),
+                        "prematch", "ZBROJ_GOLOVA", market_type, line=float(line)
                     )
                     by_kod = {str(set_tip_tip.get((FOOTBALL_SPORT_ID, set_tip_id, tip_id), "?")): koef
                               for tip_id, koef, _n in tips}
@@ -562,19 +543,19 @@ class PremierKladionicaScraper:
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         # SR6-2: part of the shared adapter contract; the PrSync call fetches the
         # whole offer, so the filter is accepted and unused.
-        return await self.fetch_and_parse(live=live, scan_time=scan_time)
+        return await self.fetch_and_parse(scan_time=scan_time)
 
     async def refresh_events(
-        self, event_ids: list[str], *, live: bool, scan_time: datetime
+        self, event_ids: list[str], *, scan_time: datetime
     ) -> list[Match]:
         """SR11-1: one full sync (identity) plus one delta chunk (odds)."""
         ids = frozenset(str(event_id) for event_id in event_ids if str(event_id))
         if not ids:
             return []
-        return await self.fetch_and_parse(live=live, scan_time=scan_time, only_ids=ids)
+        return await self.fetch_and_parse(scan_time=scan_time, only_ids=ids)

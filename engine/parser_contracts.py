@@ -30,6 +30,8 @@ from engine.timeutil import utcnow
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures" / "markets"
 CONTRACTS_PATH = FIXTURE_DIR / "contracts.json"
+# The feed modes a book's fixtures must cover.
+CONTRACT_MODES = frozenset({"prematch"})
 
 # Keys every capture must keep, whatever the book. A payload that loses one is
 # no longer a usable dated capture. SR4-2 added the metadata header:
@@ -514,6 +516,8 @@ def coverage(
 ) -> dict[str, Any]:
     """Which enabled books have a dated contract, and which modes are missing.
 
+    Prematch is the only mode a book is read in (live matches were removed).
+
     A missing book is a declared gap, never an implicit one: the health payload
     lists it so an operator can see it without reading the test suite.
     """
@@ -525,9 +529,9 @@ def coverage(
         modes.setdefault(book, []).append(str(contract.get("mode") or ""))
     missing_books = [book for book in enabled if book not in books]
     missing_modes = {
-        book: sorted({"prematch", "live"} - set(modes.get(book, [])))
+        book: sorted(CONTRACT_MODES - set(modes.get(book, [])))
         for book in enabled
-        if book in books and {"prematch", "live"} - set(modes.get(book, []))
+        if book in books and CONTRACT_MODES - set(modes.get(book, []))
     }
     return {
         "enabled_books": enabled,

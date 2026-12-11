@@ -7,8 +7,7 @@ MBet is plain HTTP on the Alea platform.  Its envelope is
 keys (data, like Betole's pick codes) and whose values are either a typed entry
 object or a bare number.  The raw JSON is validated before the parser sees it.
 
-* Both dated fixtures (prematch and live) satisfy the entry schema with no
-  unknown keys.
+* The dated prematch fixture satisfies the entry schema with no unknown keys.
 * A renamed ``value`` and a string price are ``schema_drift``: the real
   ``scrape()`` raises ``ScrapeError`` and contributes no legs.
 * An unknown key is kept (``extra="allow"``) and counted in
@@ -44,7 +43,7 @@ from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
 API_PREFIX = "https://api.mbet.ba/events_cached"
-MODES = ("prematch", "live")
+MODES = ("prematch",)
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +79,7 @@ def _entry(key: str, value: Any) -> dict[str, Any]:
     }
 
 
-def _scrape(events: Any = None, *, live: bool = False, raw: bytes | None = None):
+def _scrape(events: Any = None, *, raw: bytes | None = None):
     """Run the real ``scrape()`` against a mocked ``events_cached`` endpoint."""
     from scrapers.mbet import MBetScraper
 
@@ -94,7 +93,7 @@ def _scrape(events: Any = None, *, live: bool = False, raw: bytes | None = None)
     async def scenario():
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             mock.get(url__startswith=API_PREFIX).mock(side_effect=side_effect)
-            return await MBetScraper().scrape(live=live)
+            return await MBetScraper().scrape()
 
     return asyncio.run(scenario())
 
@@ -123,7 +122,7 @@ def test_unknown_keys_are_kept_counted_and_logged(caplog):
 def test_the_real_scrape_emits_the_families_the_capture_declares(mode):
     capture = _capture(mode)
 
-    matches = _scrape([_event(capture["bets"])], live=(mode == "live"))
+    matches = _scrape([_event(capture["bets"])])
 
     assert [match.bookmaker for match in matches] == ["mbet"]
     emitted = {market.market_type.value for market in matches[0].markets}
@@ -150,7 +149,7 @@ def test_schema_drift_drops_the_book_and_contributes_zero_legs(mode):
     capture["bets"][key]["value"] = "5"
 
     with pytest.raises(ScrapeError) as caught:
-        _scrape([_event(capture["bets"])], live=(mode == "live"))
+        _scrape([_event(capture["bets"])])
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 

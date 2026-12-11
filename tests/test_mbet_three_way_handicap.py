@@ -58,7 +58,7 @@ def _parse_captured_football() -> Match:
         "odds": data["bets"],
     }
     scraper = MBetScraper()
-    match = scraper._parse_event(event, set(), live=False)
+    match = scraper._parse_event(event, set())
     assert match is not None
     return match
 

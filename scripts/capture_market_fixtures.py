@@ -146,19 +146,14 @@ NSOFT_DROPPED_OUTCOME = [
     "useParticipiantName", "resultStatus", "isEarlyPayoutPossible", "externalId",
 ]
 
-# (market type, betTypeId) the registry maps for each NSoft mode, read from the
+# (market type, betTypeId) the registry maps for NSoft prematch, read from the
 # registry itself so the capture cannot drift from it.
 NSOFT_PREMATCH_IDS = {
     "MATCH_RESULT": None,     # book-specific: 135 (mdshop) / 1639 (admiralbet)
     "DOUBLE_CHANCE": 152,
     "BTTS": 151,
 }
-# NSoft live reads the match total only (id 22). Its 1X2 / double chance / BTTS
-# (6, 18, 42, 995) disagreed with every other book on 2026-10-20 and are kept in
-# the fixture as excluded controls, never as expected markets.
-NSOFT_LIVE_IDS: dict[str, Any] = {}
 NSOFT_PREMATCH_EXCLUDED = [136, 148, 140, 166]
-NSOFT_LIVE_EXCLUDED = [6, 42, 995, 24, 261, 56, 41]
 # NSoft spells the totals legs in the site's language; both books use the
 # "Manje"/"Više" pair, MDShop also serves the ASCII "Vise" spelling.
 NSOFT_OU_LEGS = {"manje": "under", "vise": "over", "više": "over", "over": "over", "under": "under"}
@@ -214,24 +209,13 @@ async def capture_nsoft(client: httpx.AsyncClient, bookmaker: str, mode: str) ->
         result_id = 1639
 
     now = datetime.now(UTC)
-    ids: dict[str, Any]
-    if mode == "prematch":
-        date_from, date_to = now, now + timedelta(days=14)
-        ids = dict(NSOFT_PREMATCH_IDS)
-        ids["MATCH_RESULT"] = result_id
-        ou_ids: tuple[int, ...]
-        ou_ids, ou_lines, excluded = (137, 138), ("1.5", "2.5", "3.5"), NSOFT_PREMATCH_EXCLUDED
-    else:
-        # The live feed only returns events whose kickoff falls inside the
-        # window, so the window has to START BEFORE now or already-started
-        # in-play games are filtered out of the response entirely.
-        date_from, date_to = now - timedelta(hours=12), now
-        ids = dict(NSOFT_LIVE_IDS)
-        # 28 is "Domaćin ukupno" (the HOME team's goals): never the match total.
-        ou_ids, ou_lines, excluded = (22,), ("1.5", "2.5", "3.5"), NSOFT_LIVE_EXCLUDED
+    date_from, date_to = now, now + timedelta(days=14)
+    ids: dict[str, int | None] = dict(NSOFT_PREMATCH_IDS)
+    ids["MATCH_RESULT"] = result_id
+    ou_ids, ou_lines, excluded = (137, 138), ("1.5", "2.5", "3.5"), NSOFT_PREMATCH_EXCLUDED
 
     url = (
-        f"{base}?sportId=1&isLive={'true' if mode == 'live' else 'false'}"
+        f"{base}?sportId=1&isLive=false"
         f"&dateFrom={date_from.strftime(NSOFT_DT_FMT)}&dateTo={date_to.strftime(NSOFT_DT_FMT)}"
         "&eventMappingTypes=1,2,3,4,5"
     )
@@ -256,27 +240,16 @@ async def capture_nsoft(client: httpx.AsyncClient, bookmaker: str, mode: str) ->
         bets = event.get("bets", []) or []
         by_id = {b.get("betTypeId"): b for b in bets}
         wanted: list[tuple[int, Any]] = []
-        for market_type_name, candidates in ids.items():
-            if isinstance(candidates, tuple):
-                # Either live double-chance ID satisfies the row; the feed serves
-                # 42 (all three legs) far more often than the 1.p variant 18.
-                present = [c for c in candidates if c in by_id]
-                candidates = next(
-                    (c for c in reversed(present)
-                     if _nsoft_bet_ok(by_id[c], _nsoft_spec(bookmaker, mode, c, market_type_name))),
-                    None,
-                )
-            else:
-                candidates = candidates if candidates in by_id else None
-            if candidates is None:
+        for market_type_name, bet_id in ids.items():
+            if bet_id is None or bet_id not in by_id:
                 wanted = []
                 break
-            spec = _nsoft_spec(bookmaker, mode, candidates, market_type_name)
-            if spec is None or not _nsoft_bet_ok(by_id[candidates], spec):
+            spec = _nsoft_spec(bookmaker, mode, bet_id, market_type_name)
+            if spec is None or not _nsoft_bet_ok(by_id[bet_id], spec):
                 wanted = []
                 break
-            wanted.append((candidates, spec))
-        if not wanted and mode != "live":
+            wanted.append((bet_id, spec))
+        if not wanted:
             continue
         ou_pairs = {
             str(b.get("sBV")): b
@@ -293,11 +266,10 @@ async def capture_nsoft(client: httpx.AsyncClient, bookmaker: str, mode: str) ->
             match = next((b for b in bets if b.get("betTypeId") == excluded_id), None)
             if match is not None:
                 kept.append(_trim_nsoft_bet(match))
-                if mode != "live":
-                    break
-        exercised = ["over_under_1_5", "over_under_2_5", "over_under_3_5"]
-        if mode == "prematch":
-            exercised = ["1x2", "double_chance", "btts"] + exercised
+                break
+        exercised = [
+            "1x2", "double_chance", "btts", "over_under_1_5", "over_under_2_5", "over_under_3_5",
+        ]
         _finish(
             {
                 "bookmaker": bookmaker,
@@ -360,70 +332,39 @@ async def capture_wwin(_client: httpx.AsyncClient, _bookmaker: str, mode: str) -
     playwright, browser, context = await launch_browser()
     try:
         # WWIN's events endpoint takes at most two bet ids per call, so the
-        # prematch capture issues the same two requests the scraper does.
-        if mode == "prematch":
-            page = await context.new_page()
-            await page.goto("https://wwin.ba/kladjenje/", wait_until="domcontentloaded", timeout=60000)
-            await page.wait_for_timeout(6000)
-            now = datetime.now(UTC)
-            day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            window = {"key": "bs", "spid": "2"}
-            urls: list[str] = []
-            for offset in range(3):
-                day = day0 + timedelta(days=offset)
-                params = {
-                    **window,
-                    "tfrom": int((day - timedelta(hours=1)).timestamp()),
-                    "tto": int((day + timedelta(days=1, hours=2)).timestamp()),
-                }
-                for group in ("95,6", "3,11", "4,7"):
-                    urls.append(
-                        f"{WWIN_API}/PrematchEvents/events?bets={group}&"
-                        + "&".join(f"{k}={v}" for k, v in params.items())
-                    )
-            headers = {"Accept": "application/json, text/plain, */*", "Referer": "https://wwin.ba/kladjenje/"}
-            by_id: dict[str, dict[str, Any]] = {}
-            for url in urls:
-                response = _pw_ok(await page.request.get(url, headers=headers))
-                body = await response.json()
-                for event in body.get("p") or body.get("events") or []:
-                    slot = by_id.setdefault(str(event["id"]), {"id": event["id"], "bets": []})
-                    slot["bets"].extend(event.get("bets", []) or [])
-            endpoint = " + ".join(urls)
-            pool = list(by_id.values())
-        else:
-            page = await context.new_page()
-            await page.goto("https://wwin.ba/kladjenje-uzivo/", wait_until="domcontentloaded", timeout=60000)
-            await page.wait_for_timeout(6000)
-            headers = {"Accept": "application/json, text/plain, */*", "Referer": "https://wwin.ba/kladjenje-uzivo/"}
-            response = _pw_ok(await page.request.get(
-                f"{WWIN_API}/LiveEvents/events",
-                params={"key": "bs", "bets": "", "bet": "", "pbet": ""},
-                headers=headers,
-            ))
-            events = (await response.json()).get("events", [])
-            ids = [
-                str(e.get("idEvent")) for e in events
-                if isinstance(e, dict) and e.get("ids") == 2 and e.get("idEvent")
-            ][:30]
-            if not ids:
-                _skip("wwin", mode, "the live feed listed no in-play football events")
-                return
-            endpoint = f"{WWIN_API}/LiveEvents/headerBets?bets=95,6,3,11,4,7&ids={len(ids)} football event ids"
-            response = _pw_ok(await page.request.get(
-                f"{WWIN_API}/LiveEvents/headerBets",
-                params={"bets": "95,6,3,11,4,7", "ids": ",".join(ids)},
-                headers=headers,
-            ))
-            grouped: dict[str, list[dict[str, Any]]] = {}
-            for item in (await response.json()).get("bets", []):
-                for event_id, bet in item.items():
-                    grouped.setdefault(str(event_id), []).append(bet)
-            pool = [{"id": eid, "bets": bets} for eid, bets in grouped.items()]
+        # capture issues the same two requests the scraper does.
+        page = await context.new_page()
+        await page.goto("https://wwin.ba/kladjenje/", wait_until="domcontentloaded", timeout=60000)
+        await page.wait_for_timeout(6000)
+        now = datetime.now(UTC)
+        day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        window = {"key": "bs", "spid": "2"}
+        urls: list[str] = []
+        for offset in range(3):
+            day = day0 + timedelta(days=offset)
+            params = {
+                **window,
+                "tfrom": int((day - timedelta(hours=1)).timestamp()),
+                "tto": int((day + timedelta(days=1, hours=2)).timestamp()),
+            }
+            for group in ("95,6", "3,11", "4,7"):
+                urls.append(
+                    f"{WWIN_API}/PrematchEvents/events?bets={group}&"
+                    + "&".join(f"{k}={v}" for k, v in params.items())
+                )
+        headers = {"Accept": "application/json, text/plain, */*", "Referer": "https://wwin.ba/kladjenje/"}
+        by_id: dict[str, dict[str, Any]] = {}
+        for url in urls:
+            response = _pw_ok(await page.request.get(url, headers=headers))
+            body = await response.json()
+            for event in body.get("p") or body.get("events") or []:
+                slot = by_id.setdefault(str(event["id"]), {"id": event["id"], "bets": []})
+                slot["bets"].extend(event.get("bets", []) or [])
+        endpoint = " + ".join(urls)
+        pool = list(by_id.values())
 
-        # prematch spells the O/U line "total=2,5", live spells it "total=2.5"
-        separator = "," if mode == "prematch" else "."
-        wanted_specs = [f"total={line.replace('.', separator)}" for line in ("1.5", "2.5", "3.5")]
+        # prematch spells the O/U line "total=2,5"
+        wanted_specs = [f"total={line.replace('.', ',')}" for line in ("1.5", "2.5", "3.5")]
         for event in pool:
             bets = event.get("bets", []) or []
             kept: list[dict[str, Any]] = []
@@ -472,8 +413,7 @@ async def capture_wwin(_client: httpx.AsyncClient, _bookmaker: str, mode: str) -
                     "payload_kind": "wwin_bets",
                     "provenance": (
                         f"bets[] of one football event (id {event['id']!r}) from the live WWIN"
-                        f" {'PrematchEvents/events' if mode == 'prematch' else 'LiveEvents/headerBets'}"
-                        " response, hand-trimmed to idBt 95/6/3 plus idBt 11 for the three"
+                        " PrematchEvents/events response, hand-trimmed to idBt 95/6/3 plus idBt 11 for the three"
                         " declared totals, and one excluded idBt."
                     ),
                     "dropped_bet_fields": ["id", "idmSt", "fav", "sty", "mxb", "mxbv", "mne"],
@@ -497,10 +437,9 @@ async def capture_wwin(_client: httpx.AsyncClient, _bookmaker: str, mode: str) -
 # --------------------------------------------------------------------------
 
 PREMIER_SYNC = "https://svc-web.premier-kladionica.com/PrSync/PrSync.ashx"
-# Premier names the plain both-teams-to-score market differently per mode. The
-# prematch spelling is what scrapers/premier_kladionica.py matches (NAME_BTTS);
-# the live spelling is NOT, which is the defect the fixture keeps as evidence.
-PREMIER_BTTS_NAMES = {"prematch": "OBA DAJU GOL", "live": "OBA TIMA DAJU GOL"}
+# The plain both-teams-to-score block, as scrapers/premier_kladionica.py
+# matches it (NAME_BTTS).
+PREMIER_BTTS_NAME = "OBA DAJU GOL"
 PREMIER_HEADERS = {"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"}
 
 
@@ -535,11 +474,10 @@ async def capture_premier(client: httpx.AsyncClient, _bookmaker: str, mode: str)
         if not info or info[0] != 2 or not row[7] or not row[8] or not row[10]:
             continue
         kickoff = row[13] if isinstance(row[13], int | float) else None
-        in_play = kickoff is not None and kickoff <= now_ms
-        if in_play == (mode == "live"):
+        if kickoff is None or kickoff > now_ms:  # not yet in play
             ids.append(row[0])
     if not ids:
-        _skip("premier_kladionica", mode, "the full sync listed no football events in this mode")
+        _skip("premier_kladionica", mode, "the full sync listed no prematch football events")
         return
 
     rows_by_event: dict[int, list] = {}
@@ -556,50 +494,22 @@ async def capture_premier(client: httpx.AsyncClient, _bookmaker: str, mode: str)
     set_tip = [r for r in sections[7] or [] if isinstance(r, list) and len(r) >= 3 and r[0] == 2]
     name_of = {(r[0], r[1]): r[2] for r in set_tip}
 
-    def base_name(tip: int) -> str:
-        raw = str(name_of.get((2, tip), ""))
-        return raw[len("LIVE -"):].strip() if raw.startswith("LIVE -") else raw
-
-    def is_live_tip(tip: int) -> bool:
-        return str(name_of.get((2, tip), "")).startswith("LIVE - ")
-
-    def _is_fulltime_btts(base: str) -> bool:
-        """True for the plain both-teams-to-score block, in either mode's spelling.
-
-        Matched by exact name, not by substring, because a Premier event also
-        carries half-time and combined variants that contain "DAJU GOL" -- "1.
-        POLUVRIJEME - OBA DAJU GOL", "UTAKMICA I OBA DAJU GOL", "DVOZNAK I OBA
-        DAJU GOL" -- and those are NOT kept. A substring match would sweep them
-        in; the comment at the call site records what that costs.
-
-        The plain block is the one that matters precisely because its two
-        spellings differ by mode: "OBA DAJU GOL" prematch, "OBA TIMA DAJU GOL"
-        live, with the parser matching only the former. That is the defect
-        tests/test_market_fixtures.py guards with a strict xfail.
-        """
-        return base.upper() in (PREMIER_BTTS_NAMES["prematch"], PREMIER_BTTS_NAMES["live"])
-
     for event_id, rows in rows_by_event.items():
         by_name: dict[str, set[int]] = {}
         for tip in {row[2] for row in rows}:
-            by_name.setdefault(base_name(tip), set()).add(tip)
+            name = str(name_of.get((2, tip), ""))
+            if not name.startswith("LIVE -"):  # in-play blocks are never read
+                by_name.setdefault(name, set()).add(tip)
         # UTAKMICA carries 1X2 + double chance; the "both teams to score" block
-        # carries BTTS; ZBROJ GOLOVA carries the three declared totals (prematch
-        # only -- the parser resolves that branch against the prematch registry).
-        required = {"UTAKMICA"} | ({"ZBROJ GOLOVA"} if mode == "prematch" else set())
+        # carries BTTS; ZBROJ GOLOVA carries the three declared totals.
+        required = {"UTAKMICA", "ZBROJ GOLOVA"}
         if not required <= set(by_name):
             continue
         keep_tips = set().union(*(by_name[name] for name in required))
-        # Keep the plain full-time BTTS block, EVEN IN LIVE MODE where the feed
-        # spells it "OBA TIMA DAJU GOL" rather than the parser's NAME_BTTS of
-        # "OBA DAJU GOL". That mismatch is a real defect and this block is its
-        # only evidence: without it in the fixture the defect would live in prose
-        # alone, and a future parser fix would have nothing to turn green.
-        # tests/test_market_fixtures.py xfails on it with strict=True.
-        #
-        # The half-time and combined variants ("LIVE - 1. POLUVRIJEME - OBA DAJU
-        # GOL", "LIVE - 1. POLUVRIJEME I OBA DAJU GOL", "DVOZNAK I OBA DAJU
-        # GOL", ...) are NOT kept. Measured, not assumed: capturing one event
+        # Keep the plain full-time BTTS block, matched by exact name rather than
+        # by substring: an event also carries half-time and combined variants
+        # that contain "DAJU GOL" ("1. POLUVRIJEME - OBA DAJU GOL", "DVOZNAK I
+        # OBA DAJU GOL", ...), and those are NOT kept. Measured, not assumed: capturing one event
         # both ways changes the emitted markets not at all -- still 1x2 + double
         # chance, because none of the variants is a registered market -- while
         # adding one record_unmapped entry per variant to the process-wide
@@ -607,43 +517,25 @@ async def capture_premier(client: httpx.AsyncClient, _bookmaker: str, mode: str)
         # fixture has to carry. They are unregistered markets, so excluding them
         # keeps the fixture minimal and keeps the diagnostic honest about what
         # the registry genuinely fails to map.
-        keep_tips |= {
-            tip
-            for name, tips in by_name.items()
-            if _is_fulltime_btts(name)
-            for tip in tips
-            if is_live_tip(tip) == (mode == "live")
+        btts_tips = {
+            tip for name, tips in by_name.items()
+            if name.upper() == PREMIER_BTTS_NAME for tip in tips
         }
-        # Only the RETAINED blocks have to be live: an in-play event still
-        # carries its prematch blocks, which the parser skips anyway.
-        if mode == "live" and any(not is_live_tip(tip) for tip in keep_tips):
-            continue
-        # The keep-set and `exercised` deliberately answer DIFFERENT questions,
-        # so they are not the same predicate: the keep-set retains whichever
-        # spelling this mode uses (_is_fulltime_btts accepts both), while
-        # `exercised` counts BTTS only when the block carries the parser's own
-        # prematch spelling, because that is the only one it can read. In live
-        # mode the two therefore differ on purpose -- "OBA TIMA DAJU GOL" is
-        # kept as evidence of the defect but is not emitted, so it is not
-        # claimed as exercised.
+        keep_tips |= btts_tips
         exercised = ["1x2", "double_chance"]
         # A block listed with only its header row offers nothing to read, so the
-        # claim needs at least two priced outcomes under the mode's spelling.
-        btts_tips = by_name.get(PREMIER_BTTS_NAMES[mode], set())
+        # claim needs at least two priced outcomes.
         priced = [
             row for row in rows
             if row[2] in btts_tips and row[4] != 0 and _active(row[5])
         ]
         if len(priced) >= 2:
             exercised.append("btts")
-        elif mode == "live":
-            continue  # keep looking for an in-play event that really offers BTTS
-        if mode == "prematch":
-            exercised += ["over_under_1_5", "over_under_2_5", "over_under_3_5"]
+        exercised += ["over_under_1_5", "over_under_2_5", "over_under_3_5"]
         # An excluded market carried by the same event, kept as a control.
-        keyword = "LIVE - HENDIKEP" if mode == "live" else "HENDIKEP"
         for tip in sorted({row[2] for row in rows}):
-            if keyword in str(name_of.get((2, tip), "")):
+            name = str(name_of.get((2, tip), ""))
+            if "HENDIKEP" in name and not name.startswith("LIVE -"):
                 keep_tips.add(tip)
                 break
         rows_kept = [row for row in rows if row[2] in keep_tips]
@@ -665,17 +557,6 @@ async def capture_premier(client: httpx.AsyncClient, _bookmaker: str, mode: str)
                     " exactly the setTip ids those odds belong to. All rows are stored verbatim"
                     " because PrSync is positional: setTipVar's line is column 9, setTipTip's"
                     " outcome code is column 4 and dogTipK's price is column 5."
-                    + (
-                        ""
-                        if "btts" in exercised
-                        else " KNOWN DEFECT, kept as evidence: the live BTTS block is named "
-                        "'LIVE - OBA TIMA DAJU GOL' while the parser's NAME_BTTS is "
-                        "'OBA DAJU GOL', so the parser cannot match it and the registry's "
-                        "live LIVE_OBA_DAJU_GOL row is unreachable. Prematch really is "
-                        "'OBA DAJU GOL', so the fix is to make NAME_BTTS mode-aware, NOT to "
-                        "rename the registry row. See the xfail marker in "
-                        "tests/test_market_fixtures.py."
-                    )
                 ),
                 "dropped_fields": [],
                 "excluded_ids_present": [
@@ -700,7 +581,7 @@ async def capture_premier(client: httpx.AsyncClient, _bookmaker: str, mode: str)
         return
     _skip(
         "premier_kladionica", mode,
-        "no in-play football event carried LIVE - UTAKMICA (and OBA DAJU GOL) at capture time",
+        "no prematch football event carried UTAKMICA and ZBROJ GOLOVA at capture time",
     )
 
 
@@ -718,15 +599,7 @@ MBET_PREMATCH_WANT = {
     "over_under_2_5": ["ofb:tg:3+", "ofb:tg:0-2"],
     "over_under_3_5": ["ofb:tg:4+", "ofb:tg:0-3"],
 }
-MBET_LIVE_WANT = {
-    "1x2": ["lfb:ft:1", "lfb:ft:X", "lfb:ft:2"],
-    "double_chance": ["lfb:dc:1X", "lfb:dc:12", "lfb:dc:X2"],
-    "btts": ["lfb:bttsny:Yes", "lfb:bttsny:No"],
-    "over_under_1_5": ["lfb:tg:over|1.5", "lfb:tg:under|1.5"],
-    "over_under_2_5": ["lfb:tg:over|2.5", "lfb:tg:under|2.5"],
-    "over_under_3_5": ["lfb:tg:over|3.5", "lfb:tg:under|3.5"],
-}
-MBET_CONTROL_PREFIXES = ("ofb:fts:", "ofb:sh:", "ofb:dnb:", "lfb:tg1sth:")
+MBET_CONTROL_PREFIXES = ("ofb:fts:", "ofb:sh:", "ofb:dnb:")
 
 
 def _mbet_three_way_handicap_sample(odds: dict[str, Any]) -> dict[str, Any]:
@@ -769,7 +642,7 @@ async def capture_mbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) ->
     now = datetime.now(UTC)
     fmt = "%Y-%m-%dT%H:%M:%S.%fZ"
     url = (
-        f"{MBET_API}?live={'true' if mode == 'live' else 'false'}&offer_plan=true&fields=all"
+        f"{MBET_API}?live=false&offer_plan=true&fields=all"
         f"&lang=ba&limit=100&offset=0&start={now.strftime(fmt)}"
         f"&end={(now + timedelta(days=14)).strftime(fmt)}&orderBy=startTimeAsc"
     )
@@ -778,7 +651,7 @@ async def capture_mbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) ->
     )
     response.raise_for_status()
     events = response.json().get("events", [])
-    want = MBET_LIVE_WANT if mode == "live" else MBET_PREMATCH_WANT
+    want = MBET_PREMATCH_WANT
     for event in events:
         if event.get("id_sport") != "fb" or event.get("finished"):
             continue
@@ -794,8 +667,7 @@ async def capture_mbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) ->
         ):
             continue
         keep = {key: {f: odds[key].get(f) for f in MBET_FIELDS} for key in flat}
-        if mode == "prematch":
-            keep.update(_mbet_three_way_handicap_sample(odds))
+        keep.update(_mbet_three_way_handicap_sample(odds))
         control = next((k for k in odds if k.startswith(MBET_CONTROL_PREFIXES)), None)
         if control is not None:
             keep[control] = {f: odds[control].get(f) for f in MBET_FIELDS}
@@ -811,24 +683,16 @@ async def capture_mbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) ->
                     f"odds{{}} of one football event (id {event.get('id')!r}) from the live MBet"
                     " events_cached response, filtered to the oddtype keys the registry maps"
                     " plus one excluded market family."
-                    + (
-                        " One complete `ofb:hc` line group is kept as well: it is a"
-                        " three-way handicap (H1/HX/H2), not an Asian line, and the"
-                        " scanner prices neither (SR10-5)."
-                        if mode == "prematch"
-                        else ""
+                    " One complete `ofb:hc` line group is kept as well: it is a"
+                    " three-way handicap (H1/HX/H2), not an Asian line, and the"
+                    " scanner prices neither (SR10-5)."
+                ),
+                "unpriced_families": {
+                    "ofb:hc": (
+                        "three-way handicap keyed by the home line; not priced — the "
+                        "operator declined new market types (SR10-8)"
                     )
-                ),
-                "unpriced_families": (
-                    {
-                        "ofb:hc": (
-                            "three-way handicap keyed by the home line; not priced — the "
-                            "operator declined new market types (SR10-8)"
-                        )
-                    }
-                    if mode == "prematch"
-                    else {}
-                ),
+                },
                 "dropped_fields": [
                     "extras", "manual_status", "special_value", "special_value_order",
                     "keyboard_code_oddtype", "special_value_history", "result", "settlement",
@@ -854,14 +718,6 @@ async def capture_mbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) ->
 SPORTPLUS_BET_FIELDS = ("id", "name")
 SPORTPLUS_ODD_FIELDS = ("alias", "value")
 SPORTPLUS_PREMATCH_IDS = [1, 6, 768, 800, 802]
-SPORTPLUS_LIVE_NAMES = [
-    "Pobjednik",
-    "Dvostruka Prilika (1X - 12 - X2)",
-    "Oba daju gol",
-    "Zbroj golova 1.5",
-    "Zbroj golova 2.5",
-    "Zbroj golova 3.5",
-]
 
 
 def _trim_sportplus_market(market: dict[str, Any]) -> dict[str, Any]:
@@ -877,11 +733,7 @@ def _sportplus_ok(market: dict[str, Any], min_odds: int) -> bool:
 
 
 async def capture_sportplus(client: httpx.AsyncClient, _bookmaker: str, mode: str) -> None:
-    url = (
-        "https://www.sportplus.ba/api/v1/live/offer"
-        if mode == "live"
-        else "https://www.sportplus.ba/api/v1/prematch/offer"
-    )
+    url = "https://www.sportplus.ba/api/v1/prematch/offer"
     response = await client.get(
         url,
         headers={
@@ -894,49 +746,30 @@ async def capture_sportplus(client: httpx.AsyncClient, _bookmaker: str, mode: st
     data = response.json()
     if isinstance(data, str):
         data = json.loads(data)
-    if mode == "live":
-        pool = [
-            match
-            for sport in data.get("sports", [])
-            if str(sport.get("name", "")).upper() == "NOGOMET"
-            for match in sport.get("matches", [])
-        ]
-    else:
-        pool = [
-            m for m in data.get("matches", [])
-            if str(m.get("sportName", "")).upper() == "NOGOMET"
-        ]
+    pool = [
+        m for m in data.get("matches", [])
+        if str(m.get("sportName", "")).upper() == "NOGOMET"
+    ]
 
     for match in pool:
         markets = match.get("markets", []) or []
         kept: list[dict[str, Any]] = []
         control: dict[str, Any] | None = None
-        if mode == "prematch":
-            by_id = {m.get("id"): m for m in markets}
-            if not all(mid in by_id for mid in SPORTPLUS_PREMATCH_IDS):
-                continue
-            for mid in SPORTPLUS_PREMATCH_IDS:
-                if not _sportplus_ok(by_id[mid], 6 if mid == 1 else 2):
-                    break
-                kept.append(_trim_sportplus_market(by_id[mid]))
-            else:
-                # 800 and 802 are two halves of one goal-range market: 800 holds
-                # 01/02/3+/4+ and 802 holds 2+/03, so 1.5 and 3.5 only resolve
-                # when BOTH blocks are present.
-                pairs = {(m.get("id"), str(o.get("alias"))) for m in markets for o in m.get("odds", []) or []}
-                if not {(800, "01"), (800, "3+"), (800, "02"), (800, "4+"), (802, "2+"), (802, "03")} <= pairs:
-                    continue
-                control = next((m for m in markets if m.get("id") == 178), None)
+        by_id = {m.get("id"): m for m in markets}
+        if not all(mid in by_id for mid in SPORTPLUS_PREMATCH_IDS):
+            continue
+        for mid in SPORTPLUS_PREMATCH_IDS:
+            if not _sportplus_ok(by_id[mid], 6 if mid == 1 else 2):
+                break
+            kept.append(_trim_sportplus_market(by_id[mid]))
         else:
-            by_name = {str(m.get("name")): m for m in markets}
-            if not all(name in by_name for name in SPORTPLUS_LIVE_NAMES):
+            # 800 and 802 are two halves of one goal-range market: 800 holds
+            # 01/02/3+/4+ and 802 holds 2+/03, so 1.5 and 3.5 only resolve
+            # when BOTH blocks are present.
+            pairs = {(m.get("id"), str(o.get("alias"))) for m in markets for o in m.get("odds", []) or []}
+            if not {(800, "01"), (800, "3+"), (800, "02"), (800, "4+"), (802, "2+"), (802, "03")} <= pairs:
                 continue
-            for name in SPORTPLUS_LIVE_NAMES:
-                if not _sportplus_ok(by_name[name], 3 if name == "Pobjednik" else 2):
-                    break
-                kept.append(_trim_sportplus_market(by_name[name]))
-            else:
-                control = next((m for m in markets if str(m.get("name")) == "Azijski hendikep"), None)
+            control = next((m for m in markets if m.get("id") == 178), None)
         if not kept:
             continue
         if control is not None:
@@ -1014,12 +847,12 @@ async def capture_mozzartbet(_client: httpx.AsyncClient, _bookmaker: str, mode: 
     try:
         page = await context.new_page()
         await page.goto(
-            f"https://www.mozzartbet.ba/sr/{'uzivo' if mode == 'live' else 'kladjenje'}",
+            "https://www.mozzartbet.ba/sr/kladjenje",
             wait_until="domcontentloaded",
             timeout=60000,
         )
         await page.wait_for_timeout(4000)
-        date_filter = "live" if mode == "live" else "all_days"
+        date_filter = "all_days"
         response = _pw_ok(await page.request.post(
             MOZZART_API,
             data={
@@ -1126,14 +959,12 @@ def _maxbet_open(market: dict[str, Any]) -> bool:
 
 async def capture_maxbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) -> None:
     url = f"{MAXBET_API}?sportId=1&ot=1&ot=10&ot=27&ot=17&ln=cnr"
-    if mode == "live":
-        url += "&status=Live"
     response = await client.get(
         url, headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"}
     )
     response.raise_for_status()
     events = response.json()
-    wanted_status = 3 if mode == "live" else 1
+    wanted_status = 1  # not started; 3 is in play
 
     best: tuple[int, dict[str, Any], list[dict[str, Any]], list[str]] | None = None
     for event in events if isinstance(events, list) else []:
@@ -1352,18 +1183,6 @@ async def capture_evlbet(client: httpx.AsyncClient, _bookmaker: str, mode: str) 
 # --------------------------------------------------------------------------
 
 BETOLE_API = "https://www.betole.ba/restapi/offer/ba/sport/S/desk"
-# SR8-1: the live offer the adapter actually reads is the batched full offer, not
-# the trimmed live desk. Pick codes and their labels were proven against the
-# site's own match page on 2026-11-11 (docs/evidence/2026-11-11-betole-live.md).
-BETOLE_BULK = "https://www.betole.ba/restapi/offer/ba/matches/by-ids"
-BETOLE_LIVE_CODES = {
-    "1x2": ("1", "2", "3"),
-    "double_chance": ("7", "8", "9"),
-    "btts": ("272", "273"),
-    "over_under_1_5": ("242", "21"),
-    "over_under_2_5": ("24", "22"),
-    "over_under_3_5": ("25", "219"),
-}
 # Pick codes present on the prematch desk feed today. The feed does not carry
 # double chance or the 1.5/3.5 totals there, so those registry rows stay
 # uncovered and are declared in tests/test_market_fixtures.py.
@@ -1373,82 +1192,7 @@ BETOLE_EXPERIMENTAL = ("first_half_1x2",)
 BETOLE_UNCOVERED = ("double_chance", "over_under_1_5", "over_under_3_5")
 
 
-async def _capture_betole_live(client: httpx.AsyncClient, desk_url: str) -> None:
-    """Capture one live event's full offer, the payload the adapter prices."""
-    try:
-        response = await client.get(
-            desk_url,
-            headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"},
-            params={"desktopVersion": "2.47.6.7", "locale": "ba", "from": "0"},
-        )
-        response.raise_for_status()
-    except Exception as error:  # noqa: BLE001 - never let a host failure read as drift
-        _skip("betole", "live", f"host unreachable: {type(error).__name__}: {error}")
-        return
-    live = [
-        event
-        for event in (response.json() or {}).get("esMatches") or []
-        if event.get("live") and not event.get("blocked") and event.get("id") is not None
-    ]
-    for event in live:
-        offer = await client.get(
-            BETOLE_BULK,
-            headers={"User-Agent": UA, "Accept": "application/json, text/plain, */*"},
-            params={
-                "annex": "0",
-                "desktopVersion": "2.47.6.10",
-                "locale": "ba",
-                "matchIdsToken": str(event["id"]),
-            },
-        )
-        rows = offer.json() if offer.status_code == 200 else []
-        if not isinstance(rows, list) or not rows:
-            continue
-        odds = rows[0].get("odds") or {}
-        trimmed = {
-            code: odds[code]
-            for codes in BETOLE_LIVE_CODES.values()
-            for code in codes
-            if code in odds
-        }
-        exercised = [
-            family
-            for family, codes in BETOLE_LIVE_CODES.items()
-            if all(_active(odds.get(code)) for code in codes)
-        ]
-        if not exercised:
-            continue
-        _finish(
-            {
-                "bookmaker": "betole",
-                "mode": "live",
-                "captured_at": CAPTURE_DATE,
-                "endpoint": f"{BETOLE_BULK}?matchIdsToken={event['id']}",
-                "source": "live_api_response",
-                "payload_kind": "betole_live_offer_odds",
-                "provenance": (
-                    f"odds{{}} of one live football event (id {event['id']!r}, "
-                    f"{event.get('home')!r} v {event.get('away')!r}) from Betole's "
-                    "full-offer endpoint, the payload the adapter reads in live mode. "
-                    "Trimmed to the live pick codes whose labels were proven against "
-                    "the site's own match page on 2026-11-11 "
-                    "(docs/evidence/2026-11-11-betole-live.md)."
-                ),
-                "dropped_fields": ["all pick codes without a proven live label"],
-                "excluded_ids_present": [],
-                "bets": trimmed,
-                "experimental_markets": [],
-            },
-            exercised,
-        )
-        return
-    _skip("betole", "live", "no live event carried a proven pick-code family")
-
-
 async def capture_betole(client: httpx.AsyncClient, _bookmaker: str, mode: str) -> None:
-    if mode == "live":
-        await _capture_betole_live(client, BETOLE_API)
-        return
     url = BETOLE_API
     try:
         response = await client.get(
@@ -1481,8 +1225,7 @@ async def capture_betole(client: httpx.AsyncClient, _bookmaker: str, mode: str) 
                     f"{event.get('home')!r} v {event.get('away')!r}) from the live Betole "
                     "desk feed, trimmed to the pick codes the prematch desk actually serves "
                     "for 1X2, BTTS, the 2.5 total and the experimental first-half 1X2. "
-                    "The prematch desk carries no double chance or 1.5/3.5 totals; the "
-                    "live capture exercises those families from the full-offer payload."
+                    "The prematch desk carries no double chance or 1.5/3.5 totals."
                 ),
                 "dropped_fields": ["all unregistered pick codes"],
                 "excluded_ids_present": [],
@@ -1514,10 +1257,6 @@ CAPTORS = {
     "formula": capture_formula,
     "evlbet": capture_evlbet,
 }
-BOTH_MODES = {
-    "mdshop", "admiralbet", "wwin", "premier_kladionica",
-    "mbet", "sportplus", "mozzartbet", "maxbet", "betole",
-}
 
 
 async def main() -> int:
@@ -1538,8 +1277,7 @@ async def main() -> int:
     ) as client:
         for book in books:
             print(f"== {book}")
-            for mode in (("prematch", "live") if book in BOTH_MODES else ("prematch",)):
-                await CAPTORS[book](client, book, mode)
+            await CAPTORS[book](client, book, "prematch")
     return 0
 
 

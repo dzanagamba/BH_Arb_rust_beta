@@ -165,7 +165,7 @@ def stub_scan_inputs(monkeypatch):
     monkeypatch.setattr(api, "MatchMatcher", FakeMatcher)
 
     class FakeScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             kickoff = datetime.now(UTC).replace(tzinfo=None)
             return [match.model_copy(update={"kickoff": kickoff})
                     for match in _ambiguous_pair()]
@@ -333,32 +333,11 @@ def test_the_next_scan_waits_for_the_previous_tail(stub_scan_inputs, monkeypatch
     assert order == ["scan", "tail", "scan", "tail"]
 
 
-def test_a_live_scan_leaves_the_prematch_queue_alone(stub_scan_inputs, monkeypatch):
-    from models.schemas import ScanStatus
-
-    # Fresh live state so the run touches nothing a later test reads.
-    monkeypatch.setattr(api, "live_status", ScanStatus(mode="live"))
-    for name in ("cached_live_surebets", "cached_live_matches", "cached_live_match_groups_report"):
-        monkeypatch.setattr(api, name, [])
-    monkeypatch.setattr(api, "cached_live_per_bookie", {})
-    monkeypatch.setattr(api, "pending_live_candidates", {})
-
-    api.pending_candidates.clear()
-    run(api.run_scan("prematch"))
-    prematch_queue = dict(api.pending_candidates)
-    assert prematch_queue
-
-    run(api.run_scan("live"))
-
-    assert api.pending_candidates == prematch_queue
-    assert api.pending_live_candidates
-
-
 def test_a_book_that_returns_nothing_is_flagged_while_others_return_data(
     stub_scan_inputs, monkeypatch
 ):
     class EmptyScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return []
 
     monkeypatch.setitem(api.SCRAPERS, "mbet", EmptyScraper)

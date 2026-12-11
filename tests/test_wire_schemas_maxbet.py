@@ -43,7 +43,7 @@ from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
 MATCHES_URL = "https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches"
-MODES = ("prematch", "live")
+MODES = ("prematch",)
 
 
 @pytest.fixture(autouse=True)
@@ -58,14 +58,14 @@ def _capture(mode: str = "prematch") -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _matches_page(bets: Any, *, live: bool = False) -> list[dict[str, Any]]:
+def _matches_page(bets: Any) -> list[dict[str, Any]]:
     return [
         {
             "id": 985993,
             "eventType": "Match",
             "antepost": False,
             "sportId": 1,
-            "status": 3 if live else 1,
+            "status": 1,
             "name": "Home FC v Away FC",
             "startDate": "2030-01-01T18:00:00",
             "leagueName": "Test League",
@@ -76,7 +76,7 @@ def _matches_page(bets: Any, *, live: bool = False) -> list[dict[str, Any]]:
     ]
 
 
-def _scrape(payload: Any, *, live: bool = False, raw: bytes | None = None):
+def _scrape(payload: Any, *, raw: bytes | None = None):
     """Run the real ``scrape()`` against a mocked MaxBet endpoint."""
     from scrapers.maxbet import MaxBetScraper
 
@@ -89,7 +89,7 @@ def _scrape(payload: Any, *, live: bool = False, raw: bytes | None = None):
     async def scenario():
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             mock.get(url__startswith=MATCHES_URL).mock(return_value=response)
-            return await MaxBetScraper().scrape(live=live)
+            return await MaxBetScraper().scrape()
 
     return asyncio.run(scenario())
 
@@ -98,7 +98,7 @@ def _scrape(payload: Any, *, live: bool = False, raw: bytes | None = None):
 def test_the_matches_envelope_accepts_the_captured_odds(mode):
     capture = _capture(mode)
 
-    events = validate_maxbet_events(_matches_page(capture["bets"], live=(mode == "live")))
+    events = validate_maxbet_events(_matches_page(capture["bets"]))
 
     assert len(events) == 1
     assert "bh_wire_unknown_keys_total" not in metrics.render()
@@ -128,7 +128,7 @@ def test_an_event_without_odds_is_allowed_as_an_empty_match():
 def test_the_real_scrape_emits_the_families_the_capture_declares(mode):
     capture = _capture(mode)
 
-    matches = _scrape(_matches_page(capture["bets"], live=(mode == "live")), live=(mode == "live"))
+    matches = _scrape(_matches_page(capture["bets"]))
 
     assert [match.bookmaker for match in matches] == ["maxbet"]
     emitted = {market.market_type.value for market in matches[0].markets}
@@ -142,7 +142,7 @@ def test_a_string_price_in_the_real_scrape_drops_the_book(mode):
     bets[0]["outcomes"][0]["oddValue"] = "4.0"
 
     with pytest.raises(ScrapeError) as caught:
-        _scrape(_matches_page(bets, live=(mode == "live")), live=(mode == "live"))
+        _scrape(_matches_page(bets))
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 

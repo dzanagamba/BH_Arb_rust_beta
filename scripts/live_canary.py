@@ -1,4 +1,4 @@
-"""SR4-9: the daily live canary.
+"""SR4-9: the daily live canary (real requests to each book, prematch).
 
 WHAT THIS IS
 ------------
@@ -15,8 +15,7 @@ report under the report directory (default ``cache/live_canary/``).
 
 USAGE
 -----
-    python scripts/live_canary.py                  # every book, prematch
-    python scripts/live_canary.py --live           # every book, live
+    python scripts/live_canary.py                  # every book
     python scripts/live_canary.py --books mbet,mdshop
 
 ``--books all`` leaves out a book turned off in the dashboard (Settings ->
@@ -61,14 +60,12 @@ MIN_MARKETS = 5
 DEFAULT_REPORT_DIR = REPO_ROOT / "cache" / "live_canary"
 
 
-async def probe_one(
-    bookmaker: str, scraper_class: type, live: bool, timeout: float
-) -> dict[str, Any]:
+async def probe_one(bookmaker: str, scraper_class: type, timeout: float) -> dict[str, Any]:
     """Run one adapter and report what it published (moved here from the retired
     `scripts/probe_feeds.py`, SR4-9: the canary is the only caller)."""
     started = time.monotonic()
     try:
-        matches = await asyncio.wait_for(scraper_class().scrape(live=live), timeout=timeout)
+        matches = await asyncio.wait_for(scraper_class().scrape(), timeout=timeout)
     except Exception as exc:  # a probe reports failure, it does not crash the run
         return {
             "bookmaker": bookmaker,
@@ -192,7 +189,6 @@ def _previous_book(report: dict[str, Any] | None, bookmaker: str) -> dict[str, A
 async def run(
     books: str,
     *,
-    live: bool = False,
     timeout: float = 180.0,
     scrapers: Mapping[str, Any] | None = None,
     report_dir: Path | None = None,
@@ -202,7 +198,7 @@ async def run(
     """Probe every selected book once and write the dated report.
 
     ``scrapers`` is the test seam: a mapping of book id to a class with
-    ``async scrape(live=...)``. Production passes ``None`` and uses the real
+    ``async scrape()``. Production passes ``None`` and uses the real
     registry. ``disabled`` is the books turned off in the dashboard; ``None``
     reads them from the state file (production) or, with injected
     ``scrapers``, turns nothing off.
@@ -234,7 +230,7 @@ async def run(
                 "duration_seconds": 0.0,
             }
         else:
-            result = await probe_one(bookmaker, scraper_class, live, timeout)
+            result = await probe_one(bookmaker, scraper_class, timeout)
         previous = _previous_book(previous_report, bookmaker)
         result["reasons"] = compare(previous, result)
         result["new_market_types"] = new_market_types(previous, result)
@@ -243,7 +239,6 @@ async def run(
 
     report = {
         "generated_at": datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds"),
-        "live": live,
         "alarms": alarms,
         "previous": previous_report.get("generated_at") if previous_report else None,
         "books": results,
@@ -257,7 +252,7 @@ async def run(
 
 def summarise(report: dict[str, Any], report_path: Path) -> str:
     lines = [
-        f"live canary {report['generated_at']} (live={report['live']}), "
+        f"live canary {report['generated_at']}, "
         f"{report['alarms']} alarm(s): {report_path}"
     ]
     if report.get("skipped_disabled"):
@@ -284,7 +279,6 @@ def summarise(report: dict[str, Any], report_path: Path) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--books", default="all", help="comma-separated ids, or all")
-    parser.add_argument("--live", action="store_true")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument(
         "--report-dir", default=str(DEFAULT_REPORT_DIR), help="where the dated JSON goes"
@@ -297,7 +291,6 @@ def main(argv: list[str] | None = None) -> int:
     report, report_path = asyncio.run(
         run(
             args.books,
-            live=args.live,
             timeout=args.timeout,
             report_dir=Path(args.report_dir),
         )

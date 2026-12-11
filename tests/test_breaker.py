@@ -220,7 +220,7 @@ def test_health_reports_one_breaker_for_every_book_and_feed():
         breakers = payload["scheduler"]["breakers"]
         expected = {
             f"{mode}/{book}"
-            for mode in ("prematch", "live")
+            for mode in ("prematch",)
             for book in api.BOOKMAKERS
         }
         assert set(breakers) == expected

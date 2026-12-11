@@ -4,8 +4,7 @@ WHAT THESE TESTS PROVE
 ----------------------
 * ``prematch_markets_param`` names the football prefix and fails safe
   (no filter) when a wanted sport has no known prefix.
-* The real prematch ``scrape()`` sends ``markets=ofb`` on every page;
-  live sends no ``markets`` parameter (it was not probed).
+* The real prematch ``scrape()`` sends ``markets=ofb`` on every page.
 * Parse identity: for every committed MBet fixture, dropping every odds key
   outside the football prefix (what the server does with ``markets=``) yields
   the same parsed listing.
@@ -87,7 +86,7 @@ def test_param_fails_safe_to_no_filter(wanted):
     assert prematch_markets_param(wanted) is None
 
 
-def _requested_urls(live: bool) -> list[httpx.URL]:
+def _requested_urls() -> list[httpx.URL]:
     seen: list[httpx.URL] = []
 
     def side_effect(request: httpx.Request) -> httpx.Response:
@@ -97,23 +96,17 @@ def _requested_urls(live: bool) -> list[httpx.URL]:
     async def scenario():
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             mock.get(url__startswith=API_PREFIX).mock(side_effect=side_effect)
-            await MBetScraper().scrape(live=live, sports_wanted=ENABLED_SPORTS)
+            await MBetScraper().scrape(sports_wanted=ENABLED_SPORTS)
 
     asyncio.run(scenario())
     return seen
 
 
 def test_prematch_pages_send_the_markets_filter():
-    urls = _requested_urls(live=False)
+    urls = _requested_urls()
     assert urls
     assert all(url.params.get("markets") == "ofb" for url in urls)
     assert all(url.params.get("fields") == "all" for url in urls)
-
-
-def test_live_pages_send_no_markets_filter():
-    urls = _requested_urls(live=True)
-    assert urls
-    assert all("markets" not in url.params for url in urls)
 
 
 @pytest.mark.parametrize(
@@ -127,9 +120,9 @@ def test_fixture_parse_identity_under_the_filter(path):
     scraper = MBetScraper()
     wanted = set(ENABLED_SPORTS)
 
-    before = scraper._parse_event(_event("fb", full), set(), live=False, wanted=wanted)
+    before = scraper._parse_event(_event("fb", full), set(), wanted=wanted)
     after = scraper._parse_event(
-        _event("fb", _filtered(copy.deepcopy(full), "ofb")), set(), live=False, wanted=wanted
+        _event("fb", _filtered(copy.deepcopy(full), "ofb")), set(), wanted=wanted
     )
 
     assert _signature(before) == _signature(after)

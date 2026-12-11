@@ -54,7 +54,7 @@ def _install(monkeypatch, behaviour):
         def __init__(self, book):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return await behaviour(self.book)
 
     for book in ("mbet", "mdshop"):

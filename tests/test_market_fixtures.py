@@ -35,11 +35,10 @@ WHAT THESE TESTS DO NOT PROVE
     ``test_a_gap_without_a_capture_requires_a_declared_bookless_book`` covers
     the rule on a synthetic book.
   - ``KNOWN_DEFECT_ROWS`` -- the feed *does* send it and the code cannot read
-    it, each guarded by a strict xfail. Empty today: the one entry it held,
-    ``premier_kladionica/live/btts`` (live block ``LIVE - OBA TIMA DAJU GOL``
-    against a prematch-only ``NAME_BTTS``), was fixed by making the name
-    mode-aware, and ``test_premier_live_btts_is_emitted_from_the_live_block``
-    now keeps it fixed.
+    it, each guarded by a strict xfail. Empty today.
+
+Only prematch is read (live matches were removed in 2026-12), so only the
+prematch registry rows are checked here.
 
 """
 
@@ -78,18 +77,6 @@ CORE_MARKET_TYPES = (
 # Registry rows deliberately NOT exercised by a captured payload, each with the
 # reason.  Adding a row here is a claim about the feed, so it needs a reason.
 UNCOVERED_ROWS: dict[tuple[str, str, str], str] = {
-    ("mozzartbet", "live", "over_under_1_5"): "same as prematch on the live feed.",
-    ("mozzartbet", "live", "over_under_3_5"): "same as prematch on the live feed.",
-    **{
-        ("premier_kladionica", "live", f"over_under_{line}"): (
-            "'LIVE - ZBROJ GOLOVA' is declared since 2026-10-20 (it used to be read "
-            "through the prematch rows). The 2026-09-25 live capture has no such "
-            "block, so the row is unproven against a payload. Its prices agreed with "
-            "mbet/wwin/mdshop on the 2026-10-19 live scan, but re-capture it and run "
-            "scripts/price_check.py --live before trusting it."
-        )
-        for line in ("1_5", "2_5", "3_5")
-    },
     **{
         ("evlbet", "prematch", f"over_under_{line}"): (
             "EVLBet's 12151 pass serves one total per event, the book's main line; "
@@ -102,7 +89,7 @@ UNCOVERED_ROWS: dict[tuple[str, str, str], str] = {
 
 # Books that must have at least one captured payload, so a book cannot quietly
 # lose its coverage. Empty in the committed tree: every declared book has a
-# payload in both modes. A book that serves no offer at all belongs here with
+# prematch payload. A book that serves no offer at all belongs here with
 # the reason, and `test_a_gap_without_a_capture_requires_a_declared_bookless_book`
 # keeps the branch exercised on a synthetic book.
 BOOKS_WITHOUT_FIXTURES: dict[str, str] = {}
@@ -188,23 +175,21 @@ def _run_parser(data: dict[str, Any]) -> list[Market]:
     bets = data["bets"]
 
     if book in ("mdshop", "admiralbet"):
-        from scrapers.common import parse_nsoft_bets, parse_nsoft_live_bets
+        from scrapers.common import parse_nsoft_bets
 
-        if mode == "live":
-            return parse_nsoft_live_bets(bets, bookmaker=book)
-        return parse_nsoft_bets(bets, bookmaker=book, mode="prematch")
+        return parse_nsoft_bets(bets, bookmaker=book, mode=mode)
 
     if book == "wwin":
         from scrapers.wwin import _build_markets_from_bets
 
-        return _build_markets_from_bets(bets, mode=mode)
+        return _build_markets_from_bets(bets)
 
     if book == "premier_kladionica":
         from scrapers.premier_kladionica import PremierKladionicaScraper
 
         set_tip, set_tip_var, set_tip_tip = _premier_lookups(data)
         return PremierKladionicaScraper()._build_markets(
-            bets, set_tip, set_tip_var, set_tip_tip, live=(mode == "live")
+            bets, set_tip, set_tip_var, set_tip_tip
         )
 
     if book == "mbet":
@@ -220,16 +205,13 @@ def _run_parser(data: dict[str, Any]) -> list[Market]:
             "competitors": [{"name": "Fixture Home"}, {"name": "Fixture Away"}],
             "odds": bets,
         }
-        match = MBetScraper()._parse_event(event, set(), live=(mode == "live"))
+        match = MBetScraper()._parse_event(event, set())
         return match.markets if match is not None else []
 
     if book == "sportplus":
         from scrapers.sportplus import SportPlusScraper
 
-        scraper = SportPlusScraper()
-        if mode == "live":
-            return scraper._parse_live_markets(bets)
-        return scraper._parse_markets(bets)
+        return SportPlusScraper()._parse_markets(bets)
 
     if book == "mozzartbet":
         from scrapers.mozzartbet import _parse_markets
@@ -351,7 +333,7 @@ def test_fixture_records_its_provenance(path: Path):
     assert data["source"] == "live_api_response", (
         f"{path.name} is marked {data['source']!r}; only a live capture is useful here"
     )
-    assert data["bookmaker"] and data["mode"] in ("prematch", "live")
+    assert data["bookmaker"] and data["mode"] == "prematch"
     assert data["endpoint"].startswith(("http", "POST http")), f"{path.name} records no endpoint"
     assert len(data["provenance"]) > 60, f"{path.name} has no usable provenance note"
     # fromisoformat raises ValueError on anything that is not an ISO date, so a
@@ -427,7 +409,7 @@ def test_coverage_gaps_are_declared_rather_than_ignored():
     declared = {
         (book, mode, market_type.value)
         for book in books
-        for mode in ("prematch", "live")
+        for mode in ("prematch",)
         for market_type in CORE_MARKET_TYPES
         if registry.ids_for(book, mode, market_type)
     } - covered
@@ -518,7 +500,7 @@ def test_a_gap_without_a_capture_requires_a_declared_bookless_book(monkeypatch):
     declared one is a legitimate skip.
     """
     sentinel = "book_with_a_capture_in_one_mode_only"
-    gap = {(sentinel, "live", "1x2"): "synthetic gap row with no capture to check"}
+    gap = {(sentinel, "prematch", "1x2"): "synthetic gap row with no capture to check"}
 
     # 1. Undeclared book with no capture: the guard must fire.
     monkeypatch.setattr(MODULE, "UNCOVERED_ROWS", gap)
@@ -535,7 +517,7 @@ def test_a_gap_without_a_capture_requires_a_declared_bookless_book(monkeypatch):
     #    nothing and the committed directory is untouched. Step 2 completing at
     #    all is itself the proof that the no-fixture branch was taken: had it not
     #    been, _load() would have raised FileNotFoundError on the missing file.
-    assert not _fixture_for(sentinel, "live").exists()
+    assert not _fixture_for(sentinel, "prematch").exists()
 
 
 def _all_registry_books() -> list[str]:
@@ -550,36 +532,6 @@ def _fixture_for(book: str, mode: str) -> Path:
     return FIXTURE_DIR / f"{book}_{mode}.json"
 
 
-# --- the premier live BTTS block ---------------------------------------------
-#
-# The live feed names the both-teams-to-score block 'LIVE - OBA TIMA DAJU GOL';
-# prematch is 'OBA DAJU GOL'. The parser once compared both modes against the
-# prematch spelling, so the registry's live LIVE_OBA_DAJU_GOL row was
-# unreachable. The fix made the name mode-aware (NAME_BTTS / NAME_BTTS_LIVE);
-# the registry row was deliberately NOT renamed, because prematch genuinely uses
-# the other spelling. These two tests keep both halves of that true.
-
-PREMIER_LIVE_BTTS_NAME = "LIVE - OBA TIMA DAJU GOL"
-
-
-def test_premier_live_fixture_carries_the_btts_block():
-    """The evidence stays in the fixture, so the test below reads a real block."""
-    data = _load(_fixture_for("premier_kladionica", "live"))
-    names = {row[2] for row in data["lookup"]["set_tip"]}
-    assert PREMIER_LIVE_BTTS_NAME in names, (
-        "the premier live capture no longer carries the "
-        f"{PREMIER_LIVE_BTTS_NAME!r} block; re-check whether the feed changed"
-    )
-    assert "btts" in data["expected_markets"]
-
-
-def test_premier_live_btts_is_emitted_from_the_live_block():
-    data = _load(_fixture_for("premier_kladionica", "live"))
-    assert "btts" in _emitted(data), (
-        "the captured 'LIVE - OBA TIMA DAJU GOL' block produces no BTTS market"
-    )
-
-
 def test_premier_prematch_btts_still_reads_the_prematch_spelling():
     data = _load(_fixture_for("premier_kladionica", "prematch"))
     assert "btts" in _emitted(data)
@@ -589,7 +541,7 @@ def test_an_unregistered_id_is_counted_not_dropped():
     """The one global constraint the exact-set test cannot see on its own.
 
     An id that is neither mapped nor excluded must be recorded in the
-    process-wide diagnostic rather than vanish. Every id the live captures carry
+    process-wide diagnostic rather than vanish. Every id the captures carry
     is now registered or excluded, so a synthetic id is spliced into a real
     payload: only the id is invented, the surrounding bets are the capture.
     """
@@ -598,9 +550,9 @@ def test_an_unregistered_id_is_counted_not_dropped():
     from engine.market_registry import unmapped_markets
 
     fake_id = "99999"
-    data = copy.deepcopy(_load(_fixture_for("admiralbet", "live")))
+    data = copy.deepcopy(_load(_fixture_for("admiralbet", "prematch")))
     registry = MarketRegistry()
-    assert not registry.has_source_id("admiralbet", "live", fake_id)
+    assert not registry.has_source_id("admiralbet", "prematch", fake_id)
     assert not _is_excluded("admiralbet", fake_id)
     data["bets"].append(
         {

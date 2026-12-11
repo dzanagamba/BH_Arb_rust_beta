@@ -3,8 +3,8 @@
 WHAT THESE TESTS PROVE
 ----------------------
 Every book's declared class satisfies ``scrapers.protocol.BookAdapter``: no-arg
-construction, an async ``scrape()``, and the three keywords ``run_scan`` passes
-(``live``, ``scan_time``, ``sports_wanted``). ``SCRAPERS.adapter()`` is typed
+construction, an async ``scrape()``, and the two keywords ``run_scan`` passes
+(``scan_time``, ``sports_wanted``). ``SCRAPERS.adapter()`` is typed
 ``type[BookAdapter] | None``, so the scan's ``scrape()`` call is checked by mypy
 instead of going through ``Any``. Two tests build throwaway modules and run mypy
 with the project's own config: every declared class type-checks, and a
@@ -38,7 +38,7 @@ CONFIG_FILE = REPO_ROOT / "pyproject.toml"
 MYPY_TIMEOUT_SECONDS = 300
 
 #: The keyword arguments ``run_scan`` passes to every adapter.
-SCRAPE_KEYWORDS = ("live", "scan_time", "sports_wanted")
+SCRAPE_KEYWORDS = ("scan_time", "sports_wanted")
 
 
 def _run_mypy(files: list[Path]) -> subprocess.CompletedProcess[str]:
@@ -106,12 +106,12 @@ def test_every_declared_adapter_matches_the_protocol():
         for name in SCRAPE_KEYWORDS:
             assert name in parameters, (book, name)
             assert parameters[name].default is not inspect.Parameter.empty, (book, name)
-        assert parameters["live"].default is False, book
+        # Live matches were removed (2026-12): the contract no longer takes it.
+        assert "live" not in parameters, book
         assert parameters["scan_time"].default is None, book
         assert parameters["sports_wanted"].default is None, book
 
         hints = get_type_hints(adapter.scrape)
-        assert hints["live"] is bool, (book, hints["live"])
         assert hints["scan_time"] == datetime | None, (book, hints["scan_time"])
         assert hints["sports_wanted"] == tuple[str, ...] | list[str] | None, book
         assert hints["return"] == list[Match], (book, hints["return"])
@@ -156,7 +156,7 @@ def test_mypy_rejects_broken_adapters(tmp_path: Path):
             '"""Mistake: returns names, not matches."""\n'
             "from scrapers.protocol import BookAdapter\n\n\n"
             "class WrongReturn:\n"
-            "    async def scrape(self, live: bool = False) -> list[str]:\n"
+            "    async def scrape(self) -> list[str]:\n"
             "        return []\n\n\n"
             "declared: type[BookAdapter] = WrongReturn\n"
         ),

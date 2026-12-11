@@ -353,15 +353,12 @@ def _fallback_url(bookmaker: str, base_url: str) -> str:
     return fallback if isinstance(fallback, str) and fallback else _base_url(base_url)
 
 
-def _event_template(bookmaker: str, live: bool) -> str:
-    """Return the event template for a mode, or an empty string when none exists."""
+def _event_template(bookmaker: str) -> str:
+    """Return the declared event template; a missing one is a config error."""
     cfg = _declared_config(bookmaker)
-    key = "template_live" if live else "template"
-    template = cfg.get(key)
-    if template is None and live:
-        return ""
+    template = cfg.get("template")
     if not isinstance(template, str) or not template:
-        raise ValueError(f"Deep-link config for {bookmaker} is missing {key}")
+        raise ValueError(f"Deep-link config for {bookmaker} is missing template")
     if "{event_id}" not in template:
         raise ValueError(
             f"Deep-link config for {bookmaker} must contain an event_id placeholder"
@@ -373,20 +370,17 @@ def build_event_url(
     bookmaker: str,
     event_id: str | None,
     base_url: str,
-    live: bool = False,
 ) -> str:
     """Build a declared per-event URL, or a non-event fallback when unavailable."""
     cfg = _declared_config(bookmaker)
     normalized_event_id = "" if event_id is None else str(event_id)
     if not cfg.get("supports_event_id"):
-        template = (cfg.get("template_live") if live else None) or cfg.get("template")
+        template = cfg.get("template")
         return template if isinstance(template, str) and template else _base_url(base_url)
     if not normalized_event_id:
         return _fallback_url(bookmaker, base_url)
 
-    template = _event_template(bookmaker, live)
-    if not template:
-        return _fallback_url(bookmaker, base_url)
+    template = _event_template(bookmaker)
     encoded_event_id = quote(normalized_event_id, safe="")
     try:
         return template.format(event_id=encoded_event_id)

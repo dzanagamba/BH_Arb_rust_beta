@@ -45,9 +45,8 @@ from server.observability import metrics
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
 WIRE_FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "wire"
 SYNC_URL = "https://svc-web.premier-kladionica.com/PrSync/PrSync.ashx"
-MODES = ("prematch", "live")
+MODES = ("prematch",)
 FUTURE_MS = 1_900_000_000_000
-PAST_MS = 1_000_000
 
 
 @pytest.fixture(autouse=True)
@@ -67,11 +66,11 @@ def _delta_capture() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _full_sync(capture: dict[str, Any], *, live: bool = False) -> list:
+def _full_sync(capture: dict[str, Any]) -> list:
     """A 15-slot full-sync `sections` list around the capture's lookup rows."""
     sections: list = [None] * 15
     dog_id = capture["bets"][0][0]
-    kickoff = PAST_MS if live else FUTURE_MS
+    kickoff = FUTURE_MS
     sections[0] = [[0, 0, 0, 0, 1304349777]]
     sections[2] = [[2, 0, "Fudbal"]]
     sections[3] = [[10, 0, 2, 0, 0, "Test League"]]
@@ -112,7 +111,6 @@ def _delta_sync(capture: dict[str, Any], rows: Any = None) -> list:
 def _scrape(
     capture: dict[str, Any],
     *,
-    live: bool = False,
     full: list | None = None,
     rows: Any = None,
     raw: bytes | None = None,
@@ -121,7 +119,7 @@ def _scrape(
     """Run the real ``scrape()`` against a mocked PrSync endpoint."""
     from scrapers.premier_kladionica import PremierKladionicaScraper
 
-    full_sections = full if full is not None else _full_sync(capture, live=live)
+    full_sections = full if full is not None else _full_sync(capture)
     delta_sections = delta if delta is not None else _delta_sync(capture, rows)
 
     def side_effect(request: httpx.Request) -> httpx.Response:
@@ -136,7 +134,7 @@ def _scrape(
     async def scenario():
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             mock.post(SYNC_URL).mock(side_effect=side_effect)
-            return await PremierKladionicaScraper().scrape(live=live)
+            return await PremierKladionicaScraper().scrape()
 
     return asyncio.run(scenario())
 
@@ -145,7 +143,7 @@ def _scrape(
 def test_the_envelopes_accept_the_captured_tables(mode):
     capture = _capture(mode)
 
-    full = validate_premier_sync([_full_sync(capture, live=(mode == "live"))], kind="full")
+    full = validate_premier_sync([_full_sync(capture)], kind="full")
     delta = validate_premier_sync([_delta_sync(capture)], kind="delta")
 
     assert len(full) == 15
@@ -187,7 +185,7 @@ def test_a_non_sections_envelope_is_drift():
 def test_the_real_scrape_emits_the_families_the_capture_declares(mode):
     capture = _capture(mode)
 
-    matches = _scrape(capture, live=(mode == "live"))
+    matches = _scrape(capture)
 
     assert [match.bookmaker for match in matches] == ["premier_kladionica"]
     emitted = {market.market_type.value for market in matches[0].markets}
@@ -201,7 +199,7 @@ def test_a_string_price_in_the_delta_drops_the_book_and_yields_no_legs(mode):
     rows[0][5] = "3.55"
 
     with pytest.raises(ScrapeError) as caught:
-        _scrape(capture, live=(mode == "live"), rows=rows)
+        _scrape(capture, rows=rows)
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 

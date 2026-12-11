@@ -113,11 +113,6 @@ def _football_markets(
             for book in _ENABLED_BOOKS
             if ids_for(book, "prematch", market_type)
         )
-        declared_live = sorted(
-            book
-            for book in _ENABLED_BOOKS
-            if ids_for(book, "live", market_type)
-        )
         if market in MEASURED_FOOTBALL_LINES:
             evidence = dict(lines_evidence)
             measured = measured_rows.get(market) or {}
@@ -149,7 +144,6 @@ def _football_markets(
             "settlement": sports.settlement_for(sports.FOOTBALL, market_type),
             "declared_books": {
                 "prematch": declared_prematch,
-                "live": declared_live,
             },
             "evidence": evidence,
             "note": note,

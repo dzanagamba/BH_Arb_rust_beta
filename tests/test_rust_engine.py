@@ -41,7 +41,7 @@ def test_run_scan_can_publish_rust_output_through_the_existing_api(monkeypatch):
         def __init__(self, book):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return [match.model_copy(deep=True) for match in matches if match.bookmaker == self.book]
 
     for book in books:
@@ -287,21 +287,20 @@ def rust_scan(monkeypatch):
     for name, value in {
         "scan_history": [],
         "pending_candidates": {},
-        "pending_live_candidates": {},
         "_opportunity_by_mode": {},
         "_opportunity_history": [],
         "_near_misses_by_mode": {},
-        "_crossing_lifetimes": {"prematch": {}, "live": {}},
-        "_first_seen": {"prematch": {}, "live": {}},
-        "_feed_integrity": {"prematch": {}, "live": {}},
-        "_skin_detection": {"prematch": {}, "live": {}},
+        "_crossing_lifetimes": {"prematch": {}},
+        "_first_seen": {"prematch": {}},
+        "_feed_integrity": {"prematch": {}},
+        "_skin_detection": {"prematch": {}},
         "_deep_link_verifications": {},
         "last_learning_report": {},
     }.items():
         monkeypatch.setattr(api, name, value)
     saved_enabled = dict(api._bookmaker_enabled)
     saved: dict[str, Any] = {}
-    for mode in ("prematch", "live"):
+    for mode in ("prematch",):
         state = api._state_for(mode)
         saved[mode] = (
             list(state.surebets),
@@ -322,8 +321,8 @@ def rust_scan(monkeypatch):
             def __init__(self, book: str):
                 self.book = book
 
-            async def scrape(self, live=False, scan_time=None, sports_wanted=None):
-                rows = feeds.get("live" if live else "prematch") or []
+            async def scrape(self, *, scan_time=None, sports_wanted=None):
+                rows = feeds.get("prematch") or []
                 return [match.model_copy(deep=True) for match in rows if match.bookmaker == self.book]
 
         for book in books:
@@ -335,7 +334,7 @@ def rust_scan(monkeypatch):
 
     api._bookmaker_enabled.clear()
     api._bookmaker_enabled.update(saved_enabled)
-    for mode in ("prematch", "live"):
+    for mode in ("prematch",):
         state = api._state_for(mode)
         surebets, matches, report, per_bookie, status = saved[mode]
         state.surebets[:] = surebets
@@ -405,19 +404,17 @@ def test_rust_scan_with_a_review_queue_serves_candidates_health_history_and_tren
     assert _counter("bh_scans_completed_total", mode="prematch") == completed_before + 2
 
 
-def test_concurrent_rust_scans_serialise_and_keep_both_feeds_state(rust_scan, monkeypatch):
+def test_concurrent_rust_scans_serialise_and_keep_earlier_state(rust_scan, monkeypatch):
     from models.schemas import CandidateReview
 
     monkeypatch.setattr(api, "utcnow", lambda: NOW)
-    rust_scan(
-        {
-            "prematch": _rows("review-candidate-diagnostics"),
-            "live": _rows("live-end-to-end"),
-        }
-    )
+    # Two same-feed scans contend on the feed's tail lock, which binds that
+    # asyncio.Lock to this test's event loop; a private dict keeps it from
+    # leaking into a later test's loop.
+    monkeypatch.setattr(api, "_scan_tail_locks", {})
+    rust_scan({"prematch": _rows("review-candidate-diagnostics")})
     # State another scan wrote earlier must survive both applies.
     sentinel = {"scan_time": "2030-01-01T16:00:00", "flag_count": 0}
-    api._coverage_trend["live"].append(dict(sentinel))
     api._coverage_trend["prematch"].append(dict(sentinel))
 
     running = {"now": 0, "max": 0}
@@ -434,29 +431,26 @@ def test_concurrent_rust_scans_serialise_and_keep_both_feeds_state(rust_scan, mo
     monkeypatch.setattr(rust_engine, "run_pipeline", tracked)
 
     async def both() -> None:
-        await asyncio.gather(api.run_scan("prematch"), api.run_scan("live"))
+        await asyncio.gather(api.run_scan("prematch"), api.run_scan("prematch"))
 
     asyncio.run(both())
 
     assert running["max"] == 1, "the Rust post-scrape section must be serialised"
     # SportPlus has no prematch rows in these fixtures; that scrape-side error
     # is expected. Nothing may fail in the core, the apply or the tail.
-    for status in (api.scan_status, api.live_status):
-        assert [e for e in status.errors if "returned no matches" not in e] == []
-        assert status.last_scan_time == NOW
+    assert [e for e in api.scan_status.errors if "returned no matches" not in e] == []
+    assert api.scan_status.last_scan_time == NOW
     assert api.pending_candidates
-    for mode in ("prematch", "live"):
-        assert all(
-            isinstance(candidate, CandidateReview)
-            for candidate in api._candidates_for(mode).values()
-        )
-        assert api._coverage_trend[mode][0] == sentinel
-        assert len(api._coverage_trend[mode]) == 2
-        assert len(api._pairing_trend[mode]) == 1
-        assert api._feed_integrity[mode], mode
-        assert api._opportunity_by_mode[mode]["mode"] == mode
-    assert sorted(row["mode"] for row in api.scan_history) == ["live", "prematch"]
-    assert sorted(summary["mode"] for summary in api._opportunity_history) == ["live", "prematch"]
+    assert all(isinstance(candidate, CandidateReview) for candidate in api.pending_candidates.values())
+    assert api._coverage_trend["prematch"][0] == sentinel
+    assert len(api._coverage_trend["prematch"]) == 3
+    # Both scans finish at the same frozen clock, so the second pairing point
+    # replaces the first (`_push_trend_point`) instead of counting it twice.
+    assert len(api._pairing_trend["prematch"]) == 1
+    assert api._feed_integrity["prematch"]
+    assert api._opportunity_by_mode["prematch"]["mode"] == "prematch"
+    assert [row["mode"] for row in api.scan_history] == ["prematch", "prematch"]
+    assert set(api._feed_integrity) == {"prematch"}
 
 
 def test_late_phase_clocks_refuse_the_same_stale_rows(tmp_path):
@@ -508,7 +502,7 @@ def test_late_phase_clocks_refuse_the_same_stale_rows(tmp_path):
         assert oracle(name, data)["surebets"] == [], name
         assert rust(data)["surebets"] == [], name
 
-    # Integrity at +2 min and pricing at +3 min exceed the 60 s live TTL: the
+    # Integrity at +2 min and pricing at +3 min exceed the 60 s TTL: the
     # group still verifies, but neither side prices it.
     late_python = oracle("late", scenario)
     late_rust = rust(scenario)

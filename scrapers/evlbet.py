@@ -168,7 +168,10 @@ def parse_evlbet_markets(offers: list[dict[str, Any]], mode: str = "prematch") -
             # A family the registry does not price is counted, never guessed.
             record_unmapped(BOOKMAKER_ID, source_id, mode=mode)
             continue
-        for odd in offer.get("Odds") or []:
+        odds = offer.get("Odds")
+        if not isinstance(odds, list):
+            continue  # a malformed odds list prices nothing
+        for odd in odds:
             if not isinstance(odd, dict) or odd.get("Active") is not True:
                 continue
             known = _classify(str(odd.get("UofKey") or ""))
@@ -298,15 +301,10 @@ class EvlbetScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         self.last_scrape_note = None
-        if live:
-            # Prematch only (operator scope 2026-11-28); the declaration says
-            # live_coverage=False, so run_scan never asks.
-            return []
         if sports_wanted is not None and sports.FOOTBALL not in {
             sports.normalize_sport(value) or value for value in sports_wanted
         }:
@@ -422,7 +420,6 @@ class EvlbetScraper:
                 event_id=event_id,
                 betradar_id=tracker,
                 deep_link_verified=False,
-                is_live=False,
                 fetched_at=fetched_at,
             ))
         if skipped:
@@ -437,13 +434,11 @@ class EvlbetScraper:
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
-        return await self.fetch_and_parse(
-            live=live, scan_time=scan_time, sports_wanted=sports_wanted
-        )
+        return await self.fetch_and_parse(scan_time=scan_time, sports_wanted=sports_wanted)
 
 
 __all__ = ["EvlbetScraper", "page_events", "parse_evlbet_markets", "team_name"]

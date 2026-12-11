@@ -408,21 +408,6 @@ def test_sportplus_a_generic_fetch_error_fails_the_book(monkeypatch):
     asyncio.run(scenario())
 
 
-def test_sportplus_live_a_generic_fetch_error_fails_the_book(monkeypatch):
-    """SR10-4: the live feed's generic branch fails closed too."""
-    _install_quiet_policy(monkeypatch, "sportplus")
-
-    async def scenario() -> None:
-        with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
-            mock.get("https://www.sportplus.ba/api/v1/live/offer").mock(
-                side_effect=RuntimeError("socket died")
-            )
-            with pytest.raises(errors.ScrapeError):
-                await _scraper("sportplus").scrape(live=True)
-
-    asyncio.run(scenario())
-
-
 def test_betole_a_failed_full_offer_batch_fails_the_book(monkeypatch):
     """SR10-4: a failed full-offer batch must not fall back to desk odds."""
     _install_quiet_policy(monkeypatch, "betole")

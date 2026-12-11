@@ -134,7 +134,7 @@ def test_pk_markets_classified_correctly():
         [4432174, 2, 1437, 1, 1, 1.50, 1, 0, 1],
         [4432174, 2, 1437, 1, 2, 2.70, 1, 0, 1],
     ]
-    markets = scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip, live=False)
+    markets = scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip)
     by_type = {m.market_type: m for m in markets}
     assert set(by_type) == {
         MarketType.MATCH_RESULT,
@@ -151,7 +151,7 @@ def test_pk_markets_classified_correctly():
     assert {o.label for o in by_type[MarketType.OVER_UNDER_3_5].odds} == {"Over 3.5", "Under 3.5"}
 
 
-def test_pk_live_markets_require_live_prefix():
+def test_pk_live_blocks_are_never_read():
     scraper = PremierKladionicaScraper()
     set_tip = {(2, 2338): "LIVE - UTAKMICA", (2, 1546): "UTAKMICA"}
     set_tip_var = {}
@@ -167,10 +167,9 @@ def test_pk_live_markets_require_live_prefix():
         [1, 2, 1546, 1, 2, 3.40, 1, 0, 1],
         [1, 2, 1546, 1, 3, 3.85, 1, 0, 1],
     ]
-    live_markets = scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip, live=True)
-    assert [m.market_type for m in live_markets] == [MarketType.MATCH_RESULT]
-    prematch_markets = scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip, live=False)
-    assert [m.market_type for m in prematch_markets] == [MarketType.MATCH_RESULT]
+    markets = scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip)
+    assert [m.market_type for m in markets] == [MarketType.MATCH_RESULT]
+    assert {o.label: o.value for o in markets[0].odds} == {"1": 2.05, "X": 3.40, "2": 3.85}
 
 
 def test_pk_advance_market_rejected():
@@ -184,4 +183,4 @@ def test_pk_advance_market_rejected():
         [1, 2, 1435, 1, 10, 1.40, 1, 0, 1],
         [1, 2, 1435, 1, 20, 2.80, 1, 0, 1],
     ]
-    assert scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip, live=False) == []
+    assert scraper._build_markets(rows, set_tip, set_tip_var, set_tip_tip) == []

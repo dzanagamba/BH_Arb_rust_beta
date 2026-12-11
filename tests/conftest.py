@@ -51,12 +51,10 @@ EXAMPLE_ROUTE_BOOKS = {
     "mdshop": {
         "supports_event_id": True,
         "template": "https://www.mdshop.ba/sport-prematch?sport=Fudbal&event={event_id}",
-        "template_live": "https://www.mdshop.ba/sport-live?event={event_id}",
     },
     "admiralbet": {
         "supports_event_id": True,
         "template": "https://www.admiralbet.ba/sport-prematch?sport=Fudbal&event={event_id}",
-        "template_live": "https://www.admiralbet.ba/sport-live?event={event_id}",
     },
 }
 
@@ -138,7 +136,6 @@ _API_RUNTIME_FILES = {
     "_HISTORY_FILE": "scan_history.json",
     "_LINK_SWEEP_FILE": "link_sweeps.json",
     "_PREMATCH_CACHE_FILE": "last_scan.json",
-    "_LIVE_CACHE_FILE": "last_live_scan.json",
     "_OPPORTUNITY_METRICS_FILE": "opportunity_metrics.json",
     "_FEED_INTEGRITY_FILE": "feed_integrity.json",
     "_COVERAGE_BUDGET_FILE": "coverage_budget.json",
@@ -300,36 +297,36 @@ def _isolated_runtime_state(
         monkeypatch.setattr(api, attribute, None)
     # N0-2 runtime state is per-test too: a previous test's price observations
     # must not decide whether this test's rows are frozen.
-    monkeypatch.setattr(api, "_stale_price_store", {"prematch": {}, "live": {}})
-    monkeypatch.setattr(api, "_stale_price_evidence", {"prematch": [], "live": []})
-    monkeypatch.setattr(api, "_stale_price_checked_at", {"prematch": "", "live": ""})
-    monkeypatch.setattr(api, "_closing_capture", {"prematch": {}, "live": {}})
+    monkeypatch.setattr(api, "_stale_price_store", {"prematch": {}})
+    monkeypatch.setattr(api, "_stale_price_evidence", {"prematch": []})
+    monkeypatch.setattr(api, "_stale_price_checked_at", {"prematch": ""})
+    monkeypatch.setattr(api, "_closing_capture", {"prematch": {}})
     # N1-2 coverage diagnostics are per-test too: a previous test's trend or
     # consecutive zero counter must not decide whether this test alerts.
-    monkeypatch.setattr(api, "_coverage_budget", {"prematch": {}, "live": {}})
-    monkeypatch.setattr(api, "_coverage_history", {"prematch": [], "live": []})
-    monkeypatch.setattr(api, "_cardinality", {"prematch": {}, "live": {}})
+    monkeypatch.setattr(api, "_coverage_budget", {"prematch": {}})
+    monkeypatch.setattr(api, "_coverage_history", {"prematch": []})
+    monkeypatch.setattr(api, "_cardinality", {"prematch": {}})
     monkeypatch.setattr(
-        api, "_cardinality_history", {"prematch": [], "live": []}
+        api, "_cardinality_history", {"prematch": []}
     )
-    monkeypatch.setattr(api, "_mapping_coverage", {"prematch": {}, "live": {}})
-    monkeypatch.setattr(api, "_coverage_trend", {"prematch": [], "live": []})
-    monkeypatch.setattr(api, "_zero_result_streaks", {"prematch": {}, "live": {}})
-    monkeypatch.setattr(api, "_scan_cost", {"prematch": {}, "live": {}})
+    monkeypatch.setattr(api, "_mapping_coverage", {"prematch": {}})
+    monkeypatch.setattr(api, "_coverage_trend", {"prematch": []})
+    monkeypatch.setattr(api, "_zero_result_streaks", {"prematch": {}})
+    monkeypatch.setattr(api, "_scan_cost", {"prematch": {}})
     monkeypatch.setattr(api, "_scan_cost_history", [])
-    # M10-12/M12-1 opportunity rows are per-test too: a previous test's live
+    # M10-12/M12-1 opportunity rows are per-test too: a previous test's
     # scan must not decide which mode's metrics or near misses this test sees.
     monkeypatch.setattr(api, "_opportunity_by_mode", {})
     monkeypatch.setattr(api, "_opportunity_history", [])
     monkeypatch.setattr(api, "_near_misses_by_mode", {})
-    monkeypatch.setattr(api, "_crossing_lifetimes", {"prematch": {}, "live": {}})
-    monkeypatch.setattr(api, "_first_seen", {"prematch": {}, "live": {}})
+    monkeypatch.setattr(api, "_crossing_lifetimes", {"prematch": {}})
+    monkeypatch.setattr(api, "_first_seen", {"prematch": {}})
     # N2-3 trends are per-test: a previous test's queue must not appear in this
     # test's recurring-blocker panel or strict-miss trend.
     monkeypatch.setattr(api, "_pairing_summary", {})
-    monkeypatch.setattr(api, "_pairing_trend", {"prematch": [], "live": []})
+    monkeypatch.setattr(api, "_pairing_trend", {"prematch": []})
     monkeypatch.setattr(
-        api, "_candidate_blocker_trend", {"prematch": [], "live": []}
+        api, "_candidate_blocker_trend", {"prematch": []}
     )
     # M2-4: the found/retained numbers belong to the scan that produced them, so
     # a previous test's queue must not decide this test's denominator.

@@ -118,8 +118,9 @@ ENABLED_MARKETS = [
     "second_half_ou",
     "asian_handicap",
     # Admitted 2026-11-04 from measured label/structure classification and
-    # cross-book price consensus (docs/MULTISPORT_EVIDENCE.md). The 0.5/4.5/5.5
-    # lines are complete two-way partitions and price with the same math.
+    # cross-book price consensus (docs/evidence/2026-11-04-football-lines.json).
+    # The 0.5/4.5/5.5 lines are complete two-way partitions and price with the
+    # same math.
     "over_under_0_5",
     "over_under_4_5",
     "over_under_5_5",
@@ -205,10 +206,8 @@ MAX_SUREBET_PROFIT_PERCENT = 20.0  # Sanity cap — reject higher profits (likel
 # something to compare against.
 MAX_TWO_SOURCE_PROFIT_PERCENT = 10.0
 # Freshness policy, shared by the pricing engine and the API/dashboard. A scan
-# is current only while every leg it serves is inside its feed's budget. Live
-# prices move far faster than prematch, so the live budget is deliberately tight.
-ODDS_TTL_SECONDS = 600         # Prematch: max age of odds before considered stale (10 min)
-LIVE_ODDS_TTL_SECONDS = 60     # Live: in-play odds expire after one minute
+# is current only while every leg it serves is inside this budget.
+ODDS_TTL_SECONDS = 600         # Max age of odds before considered stale (10 min)
 
 # --- Frozen-price quarantine (N0-2) ---
 # A book's row is refused when its own feed timestamp says the price is older
@@ -381,17 +380,15 @@ API_KEY = os.getenv("API_KEY", "").strip()
 # Max scan triggers per minute per client IP (0 disables the limit)
 SCAN_RATE_LIMIT = int(os.getenv("SCAN_RATE_LIMIT", "3"))
 # Scheduled scans (0 = off). The dashboard's prematch schedule (M12-6,
-# cache/schedule_state.json) overrides AUTO_SCAN_PREMATCH_MINUTES; the live
-# schedule is set only here and needs a restart.
+# cache/schedule_state.json) overrides AUTO_SCAN_PREMATCH_MINUTES.
 AUTO_SCAN_PREMATCH_MINUTES = int(os.getenv("AUTO_SCAN_PREMATCH_MINUTES", "0"))
-AUTO_SCAN_LIVE_MINUTES = int(os.getenv("AUTO_SCAN_LIVE_MINUTES", "0"))
 # E6 (operator, 2026-12-11): listings that kick off more than this many days
 # after the scan are dropped before matching and pricing, and WWIN stops asking
 # for day windows past it. 0 = no cap. A listing without a kickoff is kept (the
 # certainty gate refuses it as `kickoff_missing`).
 PREMATCH_HORIZON_DAYS = max(0, int(os.getenv("PREMATCH_HORIZON_DAYS", "9")))
 # M10-11: opt-in. With no near kickoff, wait this whole multiple of the interval
-# (1 = today's behaviour, and the maximum is 6). Live is never stretched.
+# (1 = today's behaviour, and the maximum is 6).
 AUTO_SCAN_FAR_MULTIPLIER = max(1, min(6, int(os.getenv("AUTO_SCAN_FAR_MULTIPLIER", "1"))))
 AUTO_SCAN_NEAR_WINDOW_HOURS = max(0.5, float(os.getenv("AUTO_SCAN_NEAR_WINDOW_HOURS", "3")))
 # Learn team/league/market claims from each real scan before matching. Tiny
@@ -492,7 +489,7 @@ CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "cache")
 # report it.
 CACHE_SIZE_BUDGET_BYTES = int(os.getenv("CACHE_SIZE_BUDGET_BYTES", str(40 * 1024 * 1024)))
 # M2-3: /api/health recomputes its diagnostics on every poll; the summary is
-# cached for this many seconds (0 disables the cache). The live fields are
-# always computed per request.
+# cached for this many seconds (0 disables the cache). The scan-state fields
+# are always computed per request.
 HEALTH_CACHE_SECONDS = float(os.getenv("HEALTH_CACHE_SECONDS", "2.0"))
 

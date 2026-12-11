@@ -95,13 +95,13 @@ class _HangingScraper:
     def __init__(self, name: str) -> None:
         self.name = name
 
-    async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+    async def scrape(self, *, scan_time=None, sports_wanted=None):
         await asyncio.sleep(3600)
         return []  # pragma: no cover - the deadline always wins
 
 
 class _FastScraper:
-    async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+    async def scrape(self, *, scan_time=None, sports_wanted=None):
         await asyncio.sleep(0)
         return [_fake_match("mdshop", scan_time)]
 
@@ -172,7 +172,7 @@ def test_cancellation_closes_a_browser_book_and_releases_its_slot(
     resources = FakeResources()
 
     class BrowserScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             try:
                 await asyncio.sleep(3600)
             finally:
@@ -197,7 +197,7 @@ def test_a_scheduled_scan_skips_a_book_with_an_open_breaker(
     calls: list[int] = []
 
     class WouldRun:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             calls.append(1)
             return []
 

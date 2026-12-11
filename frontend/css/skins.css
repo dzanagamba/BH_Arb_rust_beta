@@ -119,8 +119,6 @@
 :root[data-ui="terminal"] .brand-mark { border-radius: 0; background: none; box-shadow: none; color: var(--accent); border: 1px solid var(--accent); }
 :root[data-ui="terminal"] .brand-name::before { content: '> '; color: var(--accent); }
 :root[data-ui="terminal"] .btn,
-:root[data-ui="terminal"] .segmented,
-:root[data-ui="terminal"] .segment,
 :root[data-ui="terminal"] .status-pill,
 :root[data-ui="terminal"] .mchip,
 :root[data-ui="terminal"] .chip,
@@ -129,7 +127,6 @@
 :root[data-ui="terminal"] .book-dot,
 :root[data-ui="terminal"] .mkt,
 :root[data-ui="terminal"] .row-check,
-:root[data-ui="terminal"] .status-badge,
 :root[data-ui="terminal"] .scan-bookie,
 :root[data-ui="terminal"] .feed-integrity-badge,
 :root[data-ui="terminal"] .book-tag,
@@ -212,8 +209,6 @@
 :root[data-ui="sportsbook"] .brand-mark { border-radius: 50%; }
 :root[data-ui="sportsbook"] .btn { font-weight: 700; border-radius: 99px; }
 :root[data-ui="sportsbook"] .btn-primary { text-transform: uppercase; letter-spacing: .03em; }
-:root[data-ui="sportsbook"] .segmented { border-radius: 99px; }
-:root[data-ui="sportsbook"] .segment { border-radius: 99px; }
 :root[data-ui="sportsbook"] .results-tabs { gap: 6px; border-bottom: 0; }
 :root[data-ui="sportsbook"] .tab-btn { margin-bottom: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); text-transform: uppercase; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
 :root[data-ui="sportsbook"] .tab-btn.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -345,8 +340,7 @@
 :root[data-ui="contrast"] .slip-pane,
 :root[data-ui="contrast"] .leg,
 :root[data-ui="contrast"] .leg-pill,
-:root[data-ui="contrast"] .mchip,
-:root[data-ui="contrast"] .segmented { border-width: 2px; }
+:root[data-ui="contrast"] .mchip { border-width: 2px; }
 :root[data-ui="contrast"] .btn-ghost { border-color: transparent; color: var(--text); }
 :root[data-ui="contrast"] .btn-primary,
 :root[data-ui="contrast"] .btn-primary:hover:not(:disabled) { background: var(--accent); box-shadow: none; }
@@ -372,7 +366,6 @@
 :root[data-ui="contrast"] .sb-row:focus-visible,
 :root[data-ui="contrast"] .chip:focus-visible,
 :root[data-ui="contrast"] .mchip:focus-visible,
-:root[data-ui="contrast"] .segment:focus-visible,
 :root[data-ui="contrast"] .tab-btn:focus-visible,
 :root[data-ui="contrast"] .input:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 

@@ -919,11 +919,10 @@ BH_ARB_ENGINE=python ./start.sh                    # pin the Python engine
 - The output is decoded into the server's own types (the review queue into
   `CandidateReview`, the feed-diagnostic reports, the price-guard drop count)
   inside the fallback boundary, before anything is applied.
-- Prematch and live scans scrape concurrently, but the snapshot → Rust run →
-  apply section is serialised across modes (`_rust_post_scrape_lock` in
-  `server/api.py`). A snapshot is therefore never older than the last applied
+- The snapshot → Rust run → apply section is serialised
+  (`_rust_post_scrape_lock` in `server/api.py`). A snapshot is therefore never older than the last applied
   Rust output, and scraping is not slowed.
-- Apply is per mode: only this feed's entries of the shared diagnostic maps
+- Apply is per feed: only this feed's entries of the shared diagnostic maps
   are replaced; the shared opportunity history gets this scan's summary
   prepended, as in Python; the in-memory pairing trend is sent with the
   snapshot and extended, not restarted.
@@ -944,7 +943,7 @@ BH_ARB_ENGINE=python ./start.sh                    # pin the Python engine
 - `tests/test_rust_engine.py` runs seeded Rust-mode scans through `run_scan`:
   `/api/results`, a non-empty review queue through `/api/candidates` and
   `/api/health`, the history row and candidate-trend point, trend continuity
-  across two scans, and a concurrent prematch + live pair.
+  across two scans, and two concurrent prematch scans.
 
 ## One-scan shadow evidence
 

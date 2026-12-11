@@ -62,12 +62,9 @@ def _row(
 @pytest.fixture(autouse=True)
 def restore_reports():
     saved = list(api.cached_match_groups_report)
-    saved_live = list(api.cached_live_match_groups_report)
     api.cached_match_groups_report.clear()
-    api.cached_live_match_groups_report.clear()
     yield
     api.cached_match_groups_report[:] = saved
-    api.cached_live_match_groups_report[:] = saved_live
 
 
 def test_default_list_is_bounded_and_paginated():
@@ -144,11 +141,5 @@ def test_debug_report_is_a_low_limit_compatibility_alias():
     assert len(body["groups"]) == 50
 
 
-def test_live_mode_reads_the_live_report():
-    api.cached_live_match_groups_report[:] = [_row(7, sport="tennis")]
-
-    body = client.get("/api/groups?mode=live").json()
-
-    assert body["mode"] == "live"
-    assert body["total"] == 1
-    assert body["groups"][0]["sport"] == "tennis"
+def test_the_removed_live_feed_is_refused():
+    assert client.get("/api/groups?mode=live").status_code == 422

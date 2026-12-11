@@ -73,7 +73,7 @@ def test_a_scan_leaves_far_listings_out_with_a_note(monkeypatch):
         def __init__(self, book):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return [_listing(self.book, soon, "soon"), _listing(self.book, later, "later")]
 
     for book in ("mdshop", "mbet"):

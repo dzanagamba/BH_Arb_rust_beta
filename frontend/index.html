@@ -29,12 +29,6 @@
         <h1 class="brand-name">Surebet <span>BiH</span></h1>
     </div>
 
-    <div class="segmented" id="mode-toggle" role="tablist" aria-label="Match mode" data-i18n-aria-label="Match mode">
-        <button class="segment active" id="mode-prematch" role="tab" aria-selected="true"
-                aria-controls="surebets-panel" tabindex="0" data-action="switch-mode"
-                data-mode="prematch" data-i18n="Upcoming">Upcoming</button>
-    </div>
-
     <div class="topbar-right">
         <div class="status-pill" id="status-pill">
             <span class="status-dot"></span>
@@ -161,7 +155,6 @@
 
                 <div class="results-grid" id="results-grid" role="listbox" tabindex="0" aria-label="Surebets" data-i18n-aria-label="Surebets"></div>
                 <p class="list-hint" id="filter-hidden-note" hidden></p>
-                <p class="list-hint" id="list-loading" role="status" hidden></p>
                 <p class="list-hint" id="list-hint" hidden data-i18n-html="true" data-i18n="&lt;kbd&gt;J&lt;/kbd&gt; &lt;kbd&gt;K&lt;/kbd&gt; move through the list · click a surebet to open its bet slip"><kbd>J</kbd> <kbd>K</kbd> move through the list · click a surebet to open its bet slip</p>
 
                 <div class="empty-state" id="empty-state">
@@ -295,7 +288,7 @@
         <div class="table-wrap">
             <table class="history-table">
                 <thead>
-                    <tr><th data-i18n="Feed">Feed</th><th data-i18n="Time">Time</th><th data-i18n="Matches">Matches</th><th data-i18n="Groups">Groups</th><th data-i18n="Surebets">Surebets</th><th data-i18n="Queue">Queue</th><th data-i18n="Errors">Errors</th></tr>
+                    <tr><th data-i18n="Time">Time</th><th data-i18n="Matches">Matches</th><th data-i18n="Groups">Groups</th><th data-i18n="Surebets">Surebets</th><th data-i18n="Queue">Queue</th><th data-i18n="Errors">Errors</th></tr>
                 </thead>
                 <tbody id="history-body"></tbody>
             </table>
@@ -515,10 +508,6 @@
         <div class="sweep-control">
             <label class="field"><span data-i18n="Link sweep book">Link sweep book</span>
                 <select class="input" id="sweep-book"></select></label>
-            <label class="field"><span data-i18n="Feed">Feed</span>
-                <select class="input" id="sweep-mode">
-                    <option value="prematch" data-i18n="Prematch">Prematch</option>
-                </select></label>
             <button class="btn btn-secondary btn-small" data-action="sweep-links" data-i18n="Sweep links">Sweep links</button>
             <p class="hint" id="sweep-status" aria-live="polite" data-i18n="Calls verify-links until every event is decided.">Calls verify-links until every event is decided.</p>
         </div>

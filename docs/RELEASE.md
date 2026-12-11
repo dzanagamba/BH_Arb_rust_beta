@@ -90,9 +90,8 @@ changes the Playwright pin, also run `browser.yml` and re-run
 not use Chromium).
 
 The FastAPI 0.162, MyPy 2.x, Ruff 0.17 and dev-only `httpx2` TestClient moves
-were applied on 2026-11-11 (M4-5).
-[`docs/DEPENDENCY_UPGRADES.md`](DEPENDENCY_UPGRADES.md) keeps their plan, the
-measured dry run and each upgrade's acceptance and rollback as the record.
+were applied on 2026-11-11 (M4-5); their plan and record are in git history
+(`git show 9502124:docs/DEPENDENCY_UPGRADES.md`).
 
 ## Notes and limits
 

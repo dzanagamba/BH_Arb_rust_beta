@@ -7,11 +7,11 @@ dashboard. It never logs in or places a bet. A false surebet costs the
 operator real money, so the scanner refuses rather than guesses.
 
 **Scope:** football only (basketball and tennis removed 2026-12-11) and
-prematch only (live removed 2026-12-06). Some live-mode code paths remain
-(`ScanMode` "live", the `cached_live_*` state in `server/api.py`, live parsers
-in several adapters, `live_coverage` in `config/bookmakers.py`, the live TTL
-handed to the Rust core); `run_scan("live")` is still used by the parity
-replays. Removing them is a large removal across both engines: ask first.
+prematch only (live refused 2026-12-06, its code removed from both engines,
+the adapters and the dashboard 2026-12-11). `ScanMode` is `"prematch"`;
+`run_scan` and the API refuse any other mode. The per-mode keyed state in
+`server/api.py` (`{"prematch": …}`) keeps its shape because tests and the
+Rust envelope index it; old cache files with a `"live"` key still load.
 
 ## Product focus
 
@@ -176,8 +176,8 @@ they are the separate manual workflow `browser.yml`.
 - **Rust core (`src/`) change:** `cargo fmt --check`,
   `cargo clippy --all-targets -- -D warnings` and
   `cargo test --locked --all-targets`, then prove the two engines equal with
-  `.venv/bin/python scripts/differential_post_scrape.py` (23/23 scenarios
-  since the football-only purge, zero unexplained differences; Python is the
+  `.venv/bin/python scripts/differential_post_scrape.py` (22/22 scenarios
+  since the live removal of 2026-12-11, zero unexplained differences; Python is the
   oracle). `cargo test` builds
   `target/debug/bh-arb-rust`, which `tests/test_rust_engine.py` needs.
 - **Engine boundary (`server/rust_engine.py`):** `tests/test_rust_engine.py`
@@ -237,9 +237,8 @@ current data, not in a loop "to see what happens".
 - Scan through the app (dashboard or `POST /api/scan`) or with
   `python scripts/record_scan.py prematch --out <dir>`, which restores
   the persisted state first and writes `prematch-scan.json`. Live (in-play)
-  matches were removed (2026-12-06, `8de6753`): every API entry point and the
-  scripts that call `run_scan` directly refuse `live`; `run_scan` itself still
-  takes it only for the parity replays.
+  matches were removed (refused 2026-12-06, code removed 2026-12-11): every
+  API entry point and `run_scan` refuse any mode but `prematch`.
 - A scan runs the Rust core when its release binary is built and the Python
   pipeline otherwise (one info log line, no scan note). Pin
   `BH_ARB_ENGINE=python` for a scan that must run the Python pipeline —
@@ -387,8 +386,8 @@ or by test seams a copy would bypass.
 - `config/bookmakers.py` `DECLARATIONS` is the one per-book declaration
   (module, class, transport, enabled, timeouts).
 - `scrapers.protocol.BookAdapter` is the one adapter contract: no-arg
-  construction and an async `scrape(live=, scan_time=, sports_wanted=)`.
-  `run_scan` and `/api/verify` always pass all three, so adapters and test
+  construction and an async `scrape(scan_time=, sports_wanted=)`.
+  `run_scan` and `/api/verify` always pass both, so adapters and test
   fakes accept them even when unused. Read a class through
   `SCRAPERS.adapter(book)` so mypy checks it; `SCRAPERS.get()` is `Any`.
 - `scrapers.retry.retry_call` is the one retry loop; it never retries a 4xx

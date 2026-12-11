@@ -5,7 +5,7 @@ WHAT THESE TESTS PROVE
 Admiralbet is a Playwright hybrid that serves the same NSoft ``getwebevents``
 envelope as MDShop, so the NSoft models are **reused**, not rewritten.  That is
 only allowed because this file pins the reuse against Admiralbet's own dated
-captures: both ``bets`` arrays (prematch and live) satisfy the strict schema
+capture: its ``bets`` array satisfies the strict schema
 with no unknown keys, and the real ``scrape()`` reads them into the market
 families each capture declares.
 
@@ -36,6 +36,7 @@ from typing import Any
 import pytest
 
 from scrapers import admiralbet as admiralbet_module
+from scrapers import nsoft as nsoft_module
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.wire_schemas import (
     unknown_key_counts,
@@ -44,7 +45,7 @@ from scrapers.wire_schemas import (
 from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
-MODES = ("prematch", "live")
+MODES = ("prematch",)
 
 
 @pytest.fixture(autouse=True)
@@ -87,7 +88,7 @@ class _FakeResponse:
         return self._payload
 
 
-def _scrape_with(monkeypatch, payload: Any, *, live: bool = False):
+def _scrape_with(monkeypatch, payload: Any):
     """Run the real ``scrape()`` against a faked transport and one payload."""
     from contextlib import asynccontextmanager
 
@@ -101,13 +102,13 @@ def _scrape_with(monkeypatch, payload: Any, *, live: bool = False):
     async def fake_fetch_with_retry(client, url, headers=None, **kwargs):
         return response
 
-    monkeypatch.setattr(admiralbet_module, "transport_client", fake_transport)
+    monkeypatch.setattr(nsoft_module, "transport_client", fake_transport)
     monkeypatch.setattr(
         admiralbet_module, "fetch_with_retry", fake_fetch_with_retry
     )
 
     async def scenario():
-        return await admiralbet_module.AdmiralbetScraper().scrape(live=live)
+        return await admiralbet_module.AdmiralbetScraper().scrape()
 
     return asyncio.run(scenario())
 
@@ -123,7 +124,8 @@ def test_the_response_envelope_accepts_the_captured_event_shell():
 
 def test_the_lowercase_sbv_spelling_is_accepted_and_priced(monkeypatch):
     """SR8-2: the feed moved from ``sBV`` to ``sbv``; schema and parser read both."""
-    capture = _capture("live")
+    capture = _capture()
+    assert any("sBV" in bet for bet in capture["bets"])
     for bet in capture["bets"]:
         if "sBV" in bet:
             bet["sbv"] = bet.pop("sBV")
@@ -131,7 +133,7 @@ def test_the_lowercase_sbv_spelling_is_accepted_and_priced(monkeypatch):
     # Modelled, not an unknown extra: both spellings are consumed.
     assert unknown_key_counts(_envelope(capture["bets"])) == {}
 
-    matches = _scrape_with(monkeypatch, _envelope(capture["bets"]), live=True)
+    matches = _scrape_with(monkeypatch, _envelope(capture["bets"]))
 
     emitted = {market.market_type.value for market in matches[0].markets}
     assert emitted == set(capture["expected_markets"])
@@ -141,9 +143,7 @@ def test_the_lowercase_sbv_spelling_is_accepted_and_priced(monkeypatch):
 def test_the_real_scrape_emits_the_families_the_capture_declares(monkeypatch, mode):
     capture = _capture(mode)
 
-    matches = _scrape_with(
-        monkeypatch, _envelope(capture["bets"]), live=(mode == "live")
-    )
+    matches = _scrape_with(monkeypatch, _envelope(capture["bets"]))
 
     assert [match.bookmaker for match in matches] == ["admiralbet"]
     emitted = {market.market_type.value for market in matches[0].markets}
@@ -173,7 +173,7 @@ def test_schema_drift_drops_the_book_and_contributes_zero_legs(
         outcome["odd"] = "2.81"
 
     with pytest.raises(ScrapeError) as caught:
-        _scrape_with(monkeypatch, _envelope(capture["bets"]), live=(mode == "live"))
+        _scrape_with(monkeypatch, _envelope(capture["bets"]))
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 

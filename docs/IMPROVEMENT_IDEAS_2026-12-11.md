@@ -43,6 +43,9 @@ Done so far, each with tests:
 | E2 | Done: EVLBet's three passes concurrent, optional passes wait for the required pass's first page |
 | E4, E6 | Done together (operator: "no surebets too far in the future"): `PREMATCH_HORIZON_DAYS` (default 9, 0 = off) drops listings past the horizon in `server/api._scrape_succeeded` (after the book's health is classified, with a scan note), so both engines see the trimmed list; WWIN requests `horizon + 1` day windows (`wwin.prematch_day_windows`, 60 → 40 requests). The 2026-12-11 05:23 cache showed WWIN does list fixtures to day 12 (54 past 9 days), so days 10–14 were not empty; beyond 9 days: EVLBet 109, WWIN 54, MaxBet 46, Premier 39, SportPlus 30, 1 of 27 surebets. Largest per-book cut 9 % (EVLBet), far under the 50 % cardinality floor. The suite pins the cap off (`tests/conftest.py`); `tests/test_prematch_horizon.py` |
 | F6 | Done in both engines (approved): skin key uses `market_line`, price guard keys by event identity (name fallback), DC cap counts complete partitions only; new differential scenario `guard-precision-c1-f6` (22/22) |
+| F1 | Done (cleanup pass, 2026-12-11): live removed from the dashboard, adapters (`refuse_live` gone, the `live=` kwarg dropped from the adapter contract), server (`ScanMode` is `"prematch"`), config (`live_coverage`, live timeouts, `LIVE_ODDS_TTL_SECONDS`, `AUTO_SCAN_LIVE_MINUTES`, live registry/destination/deep-link rows), both engines (live TTL, `is_live`) and the parity corpus (`live-end-to-end` deleted, 22/22); `config/team_alias_reviewed.json` deleted. The per-mode keyed server state keeps its shape (F2-sized) |
+| F3 (part) | Done: one `slipPlan(sb)` for the five `planStakes(placementOrder(...))` copies; the health bar uses `formatAgo`. No module split |
+| F4 | Done: `scrapers/nsoft.py` shared by MDShop and Admiralbet; fixtures parse byte-identically |
 
 Everything else in the tables below is still open, in the suggested order.
 

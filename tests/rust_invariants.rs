@@ -72,7 +72,7 @@ fn price(groups: &[MatchGroup]) -> Vec<bh_arb_core::models::Surebet> {
     let settings = PricingSettings {
         min_profit_percent: 0.2,
         investment: 100.0,
-        allow_past_kickoffs: false,
+        odds_ttl_seconds: 600,
         enabled_markets: Some(config.capabilities.markets.keys().cloned().collect()),
         mode: "prematch".to_owned(),
     };
@@ -231,7 +231,7 @@ fn a_new_bet_type_is_a_capability_entry_not_an_engine_change() {
     let settings = PricingSettings {
         min_profit_percent: 0.2,
         investment: 100.0,
-        allow_past_kickoffs: false,
+        odds_ttl_seconds: 600,
         enabled_markets: Some(BTreeSet::from(["parity_total".to_owned()])),
         mode: "prematch".to_owned(),
     };
@@ -255,7 +255,6 @@ fn certainty_and_guard_thresholds_were_not_lowered() {
     assert_eq!(thresholds.max_surebet_profit_percent, 20.0);
     assert_eq!(thresholds.max_two_source_profit_percent, 10.0);
     assert_eq!(thresholds.odds_ttl_seconds, 600);
-    assert_eq!(thresholds.live_odds_ttl_seconds, 60);
     assert_eq!(thresholds.stale_unchanged_scans, 3);
     assert_eq!(thresholds.dust_profit_percent, 0.2);
     assert_eq!(thresholds.price_guard_threshold, 0.10);

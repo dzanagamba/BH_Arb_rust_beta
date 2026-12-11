@@ -40,7 +40,6 @@ def test_thresholds_match_the_python_constants():
         "expiry_buffer_minutes": settings.EXPIRY_BUFFER_MINUTES,
         "prematch_expiry_buffer_minutes": settings.PREMATCH_EXPIRY_BUFFER_MINUTES,
         "odds_ttl_seconds": settings.ODDS_TTL_SECONDS,
-        "live_odds_ttl_seconds": settings.LIVE_ODDS_TTL_SECONDS,
         # Env-overridable; the server also sends the live value per scan.
         "stale_unchanged_scans": settings.STALE_PRICE_UNCHANGED_SCANS,
         "auto_learn_mappings": settings.AUTO_LEARN_MAPPINGS,

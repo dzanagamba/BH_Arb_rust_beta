@@ -116,8 +116,7 @@ def test_the_arrow_keys_move_the_list_only_from_the_list():
 
 _POLL_STUBS = """
 let pollingInterval = 1;
-let activeScanMode = 'prematch';
-let currentMode = 'prematch';
+const currentMode = 'prematch';
 let statusPollFailures = 0;
 let statusPollInFlight = false;
 const STATUS_POLL_MAX_FAILURES = 90;

@@ -8,7 +8,6 @@
       "event_id": "peer-movement-mbet",
       "fetched_at": "2030-01-01T17:00:00",
       "home_team": "Peer Movement Home",
-      "is_live": false,
       "kickoff": "2030-01-01T18:00:00",
       "league": "Premijer Liga BiH",
       "leg": "",
@@ -39,7 +38,6 @@
       "event_id": "peer-movement-wwin",
       "fetched_at": "2030-01-01T17:00:00",
       "home_team": "Peer Movement Home",
-      "is_live": false,
       "kickoff": "2030-01-01T18:00:00",
       "league": "Premijer Liga BiH",
       "leg": "",
@@ -74,15 +72,12 @@
   "state": {
     "stale_price_state": {
       "checked_at": {
-        "live": "",
         "prematch": "2030-01-01T16:59:00"
       },
       "evidence": {
-        "live": [],
         "prematch": []
       },
       "stores": {
-        "live": {},
         "prematch": {
           "mbet|betradar:br:peer-movement|btts|full_time|full_time|GG": {
             "board": "betradar:br:peer-movement|btts|full_time|full_time|GG",

@@ -77,8 +77,7 @@ or 60 minutes and `POST /api/config/schedule` saves it. The value overrides
 `AUTO_SCAN_PREMATCH_MINUTES` for as long as it is set, is kept in
 `cache/schedule_state.json` (restored on restart) and applies without a
 restart - the loop re-reads it every turn, and Off simply parks the loop.
-Live (in-play) matches were removed (2026-12), so no live loop starts and
-`AUTO_SCAN_LIVE_MINUTES` has no effect.
+Live (in-play) matches were removed (2026-12), so there is no live loop.
 
 ### Health and metrics
 

@@ -193,24 +193,8 @@ def test_a_read_resolves_and_caches_the_declared_class():
     assert first.__name__ == DECLARATIONS["mbet"].class_name
 
 
-def test_live_coverage_is_on_unless_a_written_limitation_switches_it_off():
-    """SR8-1: the one live gap is declared in code and in the written record.
-
-    A new book is covered in live by default, so shipping one cannot silently
-    lose a feed. Turning coverage off requires an entry in
-    ``docs/ACCEPTED_LIMITATIONS.md``; this test fails if the two disagree.
-    """
-    spec_field = next(
-        field for field in fields(AdapterDeclaration) if field.name == "live_coverage"
-    )
-    assert spec_field.default is True
-
-    uncovered = {book for book, spec in DECLARATIONS.items() if not spec.live_coverage}
-    assert uncovered == {"mozzartbet", "formula", "evlbet"}, (
-        "only a dated accepted limitation may drop a book's live coverage"
-    )
-    record = (REPO_ROOT / "docs" / "ACCEPTED_LIMITATIONS.md").read_text(encoding="utf-8")
-    assert "Live Mozzartbet is not covered" in record
-    assert "Live Formula is not covered" in record
-    assert "Live EVLBet is not covered" in record
-    assert "live_coverage=False" in record
+def test_declarations_carry_only_the_prematch_feed():
+    """Live (in-play) matches were removed (2026-12): no live flag, no live cap."""
+    assert "live_coverage" not in {field.name for field in fields(AdapterDeclaration)}
+    for book, spec in DECLARATIONS.items():
+        assert set(spec.timeouts) == {"prematch"}, book

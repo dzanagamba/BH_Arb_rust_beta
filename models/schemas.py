@@ -118,7 +118,6 @@ class Match(BaseModel):
     deep_link_verified: bool = False
     category_tags: list[str] = []
     is_swapped: bool = False
-    is_live: bool = False
     fetched_at: datetime | None = None  # naive UTC wall-clock when odds were fetched (P0-1)
     # When the book last moved its prices, when its feed publishes that fact.
     # Never inferred from ``fetched_at`` or the scan clock (N0-2).
@@ -397,7 +396,7 @@ class Surebet(BaseModel):
 
 class ScanStatus(BaseModel):
     """Current status of the scanning process."""
-    mode: str = "prematch"  # 'prematch' | 'live'
+    mode: str = "prematch"  # the one feed since live was removed (2026-12)
     is_scanning: bool = False
     current_bookmaker: str = ""
     bookmakers_done: list[str] = []
@@ -407,7 +406,6 @@ class ScanStatus(BaseModel):
     # M10-8: per-stage wall time of the last scan, in seconds. A stage with
     # no mark is absent; the keys are stable so a dashboard can chart them.
     stage_seconds: dict[str, float] = {}
-    # opportunities and publishes no live surebet.
     errors: list[str] = []
     # Not failures: what the scan did to protect the operator (a price-guard
     # drop, a wide odds-age spread). The dashboard shows these as information so

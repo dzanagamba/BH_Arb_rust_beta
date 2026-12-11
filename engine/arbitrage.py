@@ -26,7 +26,6 @@ from itertools import permutations
 from config.settings import (
     DEFAULT_INVESTMENT,
     EXPIRY_BUFFER_MINUTES,
-    LIVE_ODDS_TTL_SECONDS,
     MAX_SUREBET_PROFIT_PERCENT,
     MAX_TWO_SOURCE_PROFIT_PERCENT,
     MIN_PROFIT_PERCENT,
@@ -79,8 +78,9 @@ def _too_good_for_two_sources(
     """Reject a large edge that only two independent price sources support.
 
     A 13% edge between two books is far more often one stale or suspended price
-    than a placeable bet (research cited in docs/MULTISPORT_EVIDENCE.md). The
-    rule does not lower the global cap and does not touch three-source edges.
+    than a placeable bet (published research on stale lines puts the suspicious
+    band above 5%). The rule does not lower the global cap and does not touch
+    three-source edges.
     """
     sources = {price_source(bookmaker) for bookmaker, _ in odds_map.values()}
     return (
@@ -159,7 +159,7 @@ def _evidence_summary(group: MatchGroup) -> list[str]:
 # One `find_surebets` pass asks for the same listing's priced markets once per
 # market type (~165k calls on a real scan). The answer cannot change inside the
 # pass, so it is memoised for the pass; a context variable keeps two concurrent
-# passes (prematch and live workers) apart. The value holds the listing so its
+# passes (a scan and a verify call) apart. The value holds the listing so its
 # id cannot be reused while the memo lives.
 _PRICED_MEMO: contextvars.ContextVar[dict[int, tuple[Match, list[Market]]] | None] = (
     contextvars.ContextVar("priced_markets_memo", default=None)
@@ -485,7 +485,6 @@ class ArbitrageEngine:
         groups: list[MatchGroup],
         min_profit: float = MIN_PROFIT_PERCENT,
         investment: float = DEFAULT_INVESTMENT,
-        allow_past_kickoffs: bool = False,
         enabled_markets: set[str] | None = None,
         mode: str = "prematch",
         metrics: ScanMetrics | None = None,
@@ -493,9 +492,6 @@ class ArbitrageEngine:
         """
         Scan all match groups for arbitrage opportunities.
         Returns list of Surebet objects sorted by profit_percent descending.
-
-        `allow_past_kickoffs=True` (live mode) keeps in-play groups whose
-        kickoff has already passed — in-play odds are still live and valid.
 
         `enabled_markets` restricts detection to the given market ids (strings).
         When None, all markets defined in REQUIRED_LABELS are checked (used by
@@ -508,7 +504,6 @@ class ArbitrageEngine:
                 groups,
                 min_profit=min_profit,
                 investment=investment,
-                allow_past_kickoffs=allow_past_kickoffs,
                 enabled_markets=enabled_markets,
                 mode=mode,
                 metrics=metrics,
@@ -522,14 +517,13 @@ class ArbitrageEngine:
         *,
         min_profit: float,
         investment: float,
-        allow_past_kickoffs: bool,
         enabled_markets: set[str] | None,
         mode: str,
         metrics: ScanMetrics | None,
     ) -> list[Surebet]:
         surebets: list[Surebet] = []
         now_utc_naive = utcnow()
-        ttl = LIVE_ODDS_TTL_SECONDS if allow_past_kickoffs else ODDS_TTL_SECONDS
+        ttl = ODDS_TTL_SECONDS
         if metrics is not None:
             metrics.groups_total = len(groups)
 
@@ -547,17 +541,11 @@ class ArbitrageEngine:
                 continue
             if metrics is not None:
                 metrics.groups_verified += 1
-            # Skip matches whose latest member kickoff has already passed
-            # (prematch mode only; live matches are in play right now and
-            # remain actionable). The two-minute buffer is clock tolerance, not
-            # a window to keep pricing a match that has started.
+            # Skip matches whose latest member kickoff has already passed. The
+            # two-minute buffer is clock tolerance, not a window to keep pricing
+            # a match that has started.
             latest_kickoff = self._latest_kickoff(group)
-            if (
-                not allow_past_kickoffs
-                and self._is_expired(
-                    latest_kickoff, buffer_minutes=PREMATCH_EXPIRY_BUFFER_MINUTES
-                )
-            ):
+            if self._is_expired(latest_kickoff, buffer_minutes=PREMATCH_EXPIRY_BUFFER_MINUTES):
                 if metrics is not None:
                     metrics.groups_expired += 1
                 logger.debug(
@@ -1078,7 +1066,7 @@ class ArbitrageEngine:
     ) -> dict | None:
         """
         Evaluate the current best combination for a market without profit filtering.
-        Used by the live odds verification endpoint. Returns
+        Used by the odds re-check endpoint (`/api/verify`). Returns
         {margin, profit_percent, odds: {label: {bookmaker, odds}}} or None.
 
         `labels` pins the evaluation to one exact outcome set — the one a cached

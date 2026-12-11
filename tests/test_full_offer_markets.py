@@ -8,7 +8,12 @@ import pytest
 
 from scrapers import betole as betole_module
 from scrapers import errors
-from scrapers.betole import _desk_candidate, _fetch_full_offers, _parse_betole_markets
+from scrapers.betole import (
+    _desk_candidate,
+    _desk_ids,
+    _fetch_offer_walk,
+    _parse_betole_markets,
+)
 from scrapers.mozzartbet import _parse_markets
 
 
@@ -83,7 +88,7 @@ def test_betole_fetches_full_offers_in_batches(monkeypatch):
     monkeypatch.setattr(betole_module, "fetch_with_retry", fake_fetch)
     events = [{"id": 1000 + index} for index in range(45)]
 
-    offers = asyncio.run(_fetch_full_offers(object(), events, live=False))
+    offers = asyncio.run(_fetch_offer_walk(object(), _desk_ids(events))).rows
 
     assert [len(call["matchIdsToken"].split(",")) for call in calls] == [40, 5]
     assert all(call["annex"] == "0" for call in calls)
@@ -111,7 +116,7 @@ def test_a_failed_batch_leaves_only_its_events_unpriced(monkeypatch):
     monkeypatch.setattr(betole_module, "fetch_with_retry", fake_fetch)
     events = [{"id": index} for index in range(40)] + [{"id": 99}]
 
-    offers = asyncio.run(_fetch_full_offers(object(), events, live=False))
+    offers = asyncio.run(_fetch_offer_walk(object(), _desk_ids(events))).rows
 
     assert set(offers) == {"99"}
     assert calls["n"] == 2, "the same two batches, no extra request"
@@ -126,7 +131,7 @@ def test_a_walk_where_every_batch_fails_fails_the_book(monkeypatch):
     events = [{"id": index} for index in range(41)]
 
     with pytest.raises(errors.ScrapeError):
-        asyncio.run(_fetch_full_offers(object(), events, live=False))
+        asyncio.run(_fetch_offer_walk(object(), _desk_ids(events)))
 
 
 def _mozzart_row(game_id: int, subgame: str, value: float | None, short: str = "") -> dict:
@@ -178,8 +183,7 @@ def test_mozzart_does_not_emit_an_incomplete_first_half_market():
 
 def test_betole_filters_events_before_the_full_offer_fetch():
     prematch = {"home": "A", "away": "B", "live": False, "blocked": False}
-    assert _desk_candidate(prematch, live=False) is True
-    assert _desk_candidate({**prematch, "live": True}, live=False) is False
-    assert _desk_candidate({**prematch, "blocked": True}, live=False) is False
-    assert _desk_candidate({**prematch, "home": " "}, live=False) is False
-    assert _desk_candidate({"live": True, "home": "A", "away": "B"}, live=True) is True
+    assert _desk_candidate(prematch) is True
+    assert _desk_candidate({**prematch, "live": True}) is False
+    assert _desk_candidate({**prematch, "blocked": True}) is False
+    assert _desk_candidate({**prematch, "home": " "}) is False

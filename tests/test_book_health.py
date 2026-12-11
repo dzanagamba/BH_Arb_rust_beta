@@ -134,7 +134,7 @@ def test_the_health_endpoint_reports_every_state_per_feed(monkeypatch):
             for book, kind in kinds.items()
         }
     }
-    monkeypatch.setattr(api, "_scan_cost", {"prematch": scan_cost, "live": {}})
+    monkeypatch.setattr(api, "_scan_cost", {"prematch": scan_cost})
     monkeypatch.setattr(api, "_scan_cost_history", [])
     monkeypatch.setattr(
         api,
@@ -170,5 +170,4 @@ def test_the_health_endpoint_reports_every_state_per_feed(monkeypatch):
     assert prematch["mbet"]["state"] == DRIFTED
     assert prematch["mdshop"]["state"] == DISABLED
     assert prematch["maxbet"]["state"] == OPEN
-    # The live feed has no scan cost entry, so every enabled book is unproven.
-    assert body["book_health"]["live"]["mozzartbet"]["state"] == DEGRADED
+    assert set(body["book_health"]) == {"prematch"}

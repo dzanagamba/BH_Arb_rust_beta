@@ -26,12 +26,11 @@ def test_registry_looks_up_admiralbet_bookmaker_specific_id():
     assert spec.market_type == MarketType.MATCH_RESULT
 
 
-def test_registry_distinguishes_prematch_from_live_ids():
+def test_registry_lookups_are_scoped_to_their_mode():
     r = MarketRegistry()
     assert r.lookup("mdshop", "prematch", 135) is not None
+    # Live (in-play) rows were removed with the live feed (2026-12).
     assert r.lookup("mdshop", "live", 135) is None
-    assert r.lookup("mdshop", "live", 22) is not None
-    assert r.lookup("mdshop", "live", 6) is None  # rest-of-match: not read
 
 
 def test_registry_rejects_unmapped_id():
@@ -43,29 +42,14 @@ def test_every_enabled_book_has_at_least_one_1x2_mode():
     from config.settings import BOOKMAKERS
 
     r = MarketRegistry()
-    from config.bookmakers import DECLARATIONS
 
     for bid in BOOKMAKERS:
         assert r.has_mode(bid, "prematch"), f"{bid} missing prematch registry mode"
-        # A book whose live feed is a written limitation (live_coverage=False
-        # and an ACCEPTED_LIMITATIONS entry) may have no live rows; Mozzartbet
-        # keeps the ones it had before SR8-1.
-        if DECLARATIONS[bid].live_coverage:
-            assert r.has_mode(bid, "live"), f"{bid} missing live registry mode"
+        assert not r.has_mode(bid, "live"), f"{bid} still declares live registry rows"
     for bid, cfg in BOOKMAKERS.items():
         if not cfg.get("enabled"):
             continue
-        assert any(
-            r.ids_for(bid, mode, MarketType.MATCH_RESULT)
-            for mode in ("prematch", "live")
-        ), f"{bid} has no 1X2 registry entry"
-
-
-def test_every_enabled_book_prices_its_live_full_time_result():
-    r = MarketRegistry()
-    # Betole live was empty until SR8-1 proved its live pick codes against the
-    # site's own match page (2026-11-11); every declared book now has live rows.
-    assert r.ids_for("betole", "live", MarketType.MATCH_RESULT) == {1, 2, 3}
+        assert r.ids_for(bid, "prematch", MarketType.MATCH_RESULT), f"{bid} has no 1X2 registry entry"
 
 
 def test_nsoft_parser_uses_registry_min_legs(monkeypatch):
@@ -244,7 +228,6 @@ def test_registry_can_reject_a_bookmakers_core_market_id(monkeypatch):
         set_tip={(2, 1546): "UTAKMICA"},
         set_tip_var={},
         set_tip_tip={(2, 1546, 1): "1", (2, 1546, 2): "X", (2, 1546, 3): "2"},
-        live=False,
     )
     assert premier_markets == []
 
@@ -259,60 +242,6 @@ def test_registry_can_reject_a_bookmakers_core_market_id(monkeypatch):
         {"1": 2.0, "2": 2.0, "3": 2.0}
     )
     assert betole_markets == []
-
-
-def test_wwin_live_request_includes_every_supported_live_market_id():
-    from scrapers.wwin import _request_market_ids
-
-    assert set(_request_market_ids("live")) == {95, 6, 3, 11}
-
-
-def test_wwin_live_parser_keeps_dc_btts_and_ou():
-    from scrapers.wwin import _build_markets_from_bets
-
-    markets = _build_markets_from_bets([
-        {"idBt": 6, "odds": [
-            {"t": label, "va": 2.0, "isv": 1} for label in ("1X", "12", "X2")
-        ]},
-        {"idBt": 3, "odds": [
-            {"t": "Yes", "va": 2.0, "isv": 1},
-            {"t": "No", "va": 1.8, "isv": 1},
-        ]},
-        {"idBt": 11, "spec": "total=2,5", "odds": [
-            {"t": "Over", "va": 1.9, "isv": 1},
-            {"t": "Under", "va": 1.9, "isv": 1},
-        ]},
-    ], mode="live")
-    assert {market.market_type for market in markets} == {
-        MarketType.DOUBLE_CHANCE,
-        MarketType.BTTS,
-        MarketType.OVER_UNDER_2_5,
-    }
-
-
-def test_premier_live_double_chance_resolves_and_is_not_unmapped():
-    from scrapers.premier_kladionica import PremierKladionicaScraper
-
-    unmapped_markets.pop("premier_kladionica:LIVE_UTAKMICA_DC", None)
-    scraper = PremierKladionicaScraper()
-    set_tip = {(2, 2338): "LIVE - UTAKMICA"}
-    set_tip_tip = {
-        (2, 2338, 1): "1",
-        (2, 2338, 2): "X",
-        (2, 2338, 3): "2",
-        (2, 2338, 4): "1X",
-        (2, 2338, 5): "X2",
-        (2, 2338, 6): "12",
-    }
-    rows = [
-        [1, 2, 2338, 1, tip_id, odd, 1, 0, 1]
-        for tip_id, odd in (
-            (1, 2.0), (2, 3.0), (3, 3.5), (4, 1.4), (5, 1.6), (6, 1.3)
-        )
-    ]
-    markets = scraper._build_markets(rows, set_tip, {}, set_tip_tip, live=True)
-    assert any(market.market_type == MarketType.DOUBLE_CHANCE for market in markets)
-    assert "premier_kladionica:LIVE_UTAKMICA_DC" not in unmapped_markets
 
 
 def test_betole_shared_parser_files_unknown_ids_under_betole():
@@ -442,7 +371,8 @@ def test_replacing_the_registry_after_import_reaches_every_parser(monkeypatch):
 
     assert admissibility_ids_for("mdshop", "prematch", MarketType.MATCH_RESULT) == set()
     assert _spec_for("prematch", 424244, None) is None
-    assert _request_market_ids("live") == []
+    # With no registry rows only the ids the adapter adds itself remain.
+    assert _request_market_ids() == [2, 446, 710]
     assert _resolve_mbet_market(
         "fb", {"ofb:fs:1": 2.0, "ofb:fs:X": 3.0, "ofb:fs:2": 4.0}
     ) == {}

@@ -40,7 +40,6 @@ def _state(setup_failed: set[str], costs: dict, per_bookie: dict):
 
     state = api._ScrapeState(
         mode="prematch",
-        is_live=False,
         scheduled=False,
         scan_started_at=datetime.now(UTC).replace(tzinfo=None),
         scan_costs=costs,

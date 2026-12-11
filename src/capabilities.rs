@@ -26,7 +26,6 @@ pub struct Thresholds {
     pub expiry_buffer_minutes: i64,
     pub prematch_expiry_buffer_minutes: i64,
     pub odds_ttl_seconds: i64,
-    pub live_odds_ttl_seconds: i64,
     pub stale_unchanged_scans: usize,
     #[serde(default = "default_deep_link_ttl")]
     pub deep_link_verification_ttl_seconds: i64,
@@ -46,8 +45,6 @@ pub struct BookCapability {
     #[serde(default)]
     pub name: String,
     pub price_source: String,
-    #[serde(default)]
-    pub live_coverage: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

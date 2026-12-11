@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from config.settings import LIVE_ODDS_TTL_SECONDS, ODDS_TTL_SECONDS
+from config.settings import ODDS_TTL_SECONDS
 from engine.arbitrage import ArbitrageEngine
 from models.schemas import Market, MarketType, Match, MatchGroup, OddsValue
 from server import api
@@ -39,8 +39,9 @@ def _set_scan(
     scan_age_sec: float | None,
     rows: list[dict],
 ) -> None:
-    status = api.live_status if mode == "live" else api.scan_status
-    matches = api.cached_live_matches if mode == "live" else api.cached_matches
+    del mode  # one feed since live was removed
+    status = api.scan_status
+    matches = api.cached_matches
     status.last_scan_time = (
         None if scan_age_sec is None else _now() - timedelta(seconds=scan_age_sec)
     )
@@ -51,21 +52,14 @@ def _set_scan(
 def restore_state():
     saved = {
         "prematch_time": api.scan_status.last_scan_time,
-        "live_time": api.live_status.last_scan_time,
         "matches": list(api.cached_matches),
-        "live_matches": list(api.cached_live_matches),
         "surebets": list(api.cached_surebets),
-        "live_surebets": list(api.cached_live_surebets),
     }
     api.cached_surebets.clear()
-    api.cached_live_surebets.clear()
     yield
     api.scan_status.last_scan_time = saved["prematch_time"]
-    api.live_status.last_scan_time = saved["live_time"]
     api.cached_matches[:] = saved["matches"]
-    api.cached_live_matches[:] = saved["live_matches"]
     api.cached_surebets[:] = saved["surebets"]
-    api.cached_live_surebets[:] = saved["live_surebets"]
 
 
 def _results(mode: str = "prematch") -> dict:
@@ -142,17 +136,6 @@ def test_a_single_stale_book_makes_the_feed_stale():
     assert freshness["stale_books"] == ["wwin"]
     assert freshness["per_book"]["mdshop"]["stale"] is False
     assert freshness["per_book"]["wwin"]["stale"] is True
-
-
-def test_live_uses_the_tighter_sixty_second_budget():
-    _set_scan("live", scan_age_sec=30, rows=[_row("mbet", 30)])
-    assert _results("live")["freshness"]["ttl_sec"] == LIVE_ODDS_TTL_SECONDS
-    assert _results("live")["freshness"]["stale"] is False
-
-    _set_scan("live", scan_age_sec=LIVE_ODDS_TTL_SECONDS + 10, rows=[_row("mbet", 70)])
-    stale = _results("live")["freshness"]
-    assert stale["stale"] is True
-    assert stale["ttl_sec"] == LIVE_ODDS_TTL_SECONDS
 
 
 def test_never_scanned_is_explicit_and_not_current():

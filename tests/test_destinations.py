@@ -128,9 +128,8 @@ def test_coverage_names_every_enabled_football_book():
     config = _config()
     assert set(config["books"]) == ENABLED_FOOTBALL
     for book, spec in config["books"].items():
-        assert set(spec["modes"]) == {"prematch", "live"}, book
+        assert set(spec["modes"]) == {"prematch"}, book
         assert spec["modes"]["prematch"]["routes"], book
-        assert spec["modes"]["live"]["routes"], book
 
 
 def test_every_route_carries_a_dated_proof_or_recorded_attempts():
@@ -276,30 +275,13 @@ def test_wwin_prematch_match_page_is_confirmed_by_the_operator():
     assert destination.url == "https://wwin.ba/kladjenje/#/top-bets/match/4730200"
 
 
-def test_wwin_live_match_page_is_confirmed_by_the_operator():
-    """SR9-2: the operator opened #/match/<live id> (the panel shows a shell)."""
-    match = Match(
-        bookmaker="wwin",
-        home_team="Z.Podbrezova",
-        away_team="Z.Moravce",
-        event_id="4732588",
-    )
-    destination = build_destination(
-        match, _stake(bookmaker="wwin"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "match_page"
-    assert destination.url == "https://wwin.ba/kladjenje-uzivo/#/match/4732588"
-    assert destination.proof_checked_at == "2026-11-11"
-
-
-@pytest.mark.parametrize("mode", ["prematch", "live"])
-def test_maxbet_match_page_uses_the_site_shell_path(mode):
+def test_maxbet_match_page_uses_the_site_shell_path():
     """SR9-1: /ba/sportsbook/match/<id> opens the fixture; the old hosts do not."""
     match = Match(
         bookmaker="maxbet", home_team="America MG", away_team="Avai", event_id="1024788"
     )
     destination = build_destination(
-        match, _stake(bookmaker="maxbet"), MarketType.MATCH_RESULT, mode=mode
+        match, _stake(bookmaker="maxbet"), MarketType.MATCH_RESULT, mode="prematch"
     )
     assert destination.kind == "match_page"
     assert destination.url == "https://www.maxbet.ba/ba/sportsbook/match/1024788"
@@ -327,57 +309,6 @@ def test_maxbet_ticket_without_the_outcome_row_id_falls_to_the_match_page():
     assert destination.fallback_reason == "ticket parameters missing"
 
 
-def test_maxbet_live_ticket_uses_the_live_row_id():
-    """SR9-2: the live list response carries the same per-row id."""
-    destination = build_destination(
-        _maxbet_match(), _stake("1", "maxbet"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "ticket_filled"
-    assert destination.url == (
-        "https://www.maxbet.ba/ba/sportsbook/match/1027619?outcome=147294305"
-    )
-    assert destination.proof_checked_at == "2026-11-11"
-
-
-def test_mbet_live_uses_the_live_query_route():
-    """SR9-1: single-live?id= is a 404 now; the site navigates to /live?id=."""
-    match = Match(
-        bookmaker="mbet",
-        home_team="Czech Republic U19",
-        away_team="Netherlands U19",
-        event_id="e:fb:cze-net:0001",
-    )
-    destination = build_destination(
-        match, _stake(bookmaker="mbet"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "match_page"
-    assert destination.url == "https://mbet.ba/live?id=e:fb:cze-net:0001"
-    assert "single-live" not in destination.url
-
-
-def test_mozzartbet_live_never_links_the_prematch_id_as_a_live_match():
-    """SR9-1: the adapter's live rows carry the prematch id, which the live page cannot open."""
-    match = Match(
-        bookmaker="mozzartbet",
-        home_team="Italy U19",
-        away_team="Romania U19",
-        event_id="10108850",
-    )
-    destination = build_destination(
-        match, _stake(bookmaker="mozzartbet"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "competition"
-    assert "10108850" not in (destination.url or "")
-
-
-def test_sportplus_live_fallback_is_the_live_betting_page():
-    match = Match(bookmaker="sportplus", home_team="Češka", away_team="Nizozemska", event_id="74723528")
-    destination = build_destination(
-        match, _stake(bookmaker="sportplus"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.url == "https://www.sportplus.ba/live/betting"
-
-
 def test_betole_prematch_uses_the_desk_event_id_not_the_match_code():
     match = Match(
         bookmaker="betole",
@@ -389,24 +320,6 @@ def test_betole_prematch_uses_the_desk_event_id_not_the_match_code():
     destination = _destination(match, _stake(bookmaker="betole"))
     assert destination.kind == "match_page"
     assert destination.url == "https://www.betole.ba/match-special/91367737"
-
-
-def test_betole_live_failed_route_falls_to_competition():
-    match = Match(
-        bookmaker="betole",
-        home_team="Shakhtar Donetsk",
-        away_team="Sporting CP",
-        event_id="91367387",
-        match_code="116",
-    )
-    destination = build_destination(
-        match, _stake(bookmaker="betole"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "search"
-    assert destination.url == ""
-    assert destination.search_text
-    assert "ticket" not in destination.label.lower()
-    assert "live-special" not in destination.url
 
 
 def test_selection_line_is_extracted_for_line_markets():
@@ -534,15 +447,6 @@ def test_sportplus_ticket_script_uses_the_parser_ids_and_planned_stake():
     assert "stake:10.0" in destination.ticket_script
     assert "manual, not a link" in destination.ticket_script_label
     assert destination.kind != "ticket_filled"
-
-
-def test_sportplus_ticket_script_is_prematch_only():
-    match = _sportplus_match()
-    destination = build_destination(
-        match, _stake("1", bookmaker="sportplus"), MarketType.MATCH_RESULT, mode="live"
-    )
-    assert destination.kind == "competition"
-    assert destination.ticket_script == ""
 
 
 def test_sportplus_ticket_script_is_absent_without_the_ids():
@@ -693,14 +597,13 @@ FILL_BOOKS = {
 }
 
 
-def test_every_book_has_a_proven_prematch_filler_and_no_live_one():
+def test_every_book_has_a_proven_prematch_filler():
     from engine.destinations import _event_values, _template_fields
 
     config = _config()
     for book in FILL_BOOKS:
         modes = config["books"][book]["modes"]
         fill = modes["prematch"]["fill"]
-        assert "live" not in modes or "fill" not in modes["live"], book
         assert fill["url_template"].startswith("https://"), book
         known = set(_event_values(_nsoft_match(), _stake(), MarketType.MATCH_RESULT))
         assert _template_fields(fill["url_template"]) <= known, book
@@ -755,14 +658,6 @@ def test_fill_needs_a_confirmed_populated_slip_proof_for_that_market():
     assert pattern is not None and pattern.stake_supported and pattern.leg["outcome_id"] == "9"
     exact_off = _fill_coverage({"over_under_*": over, "over_under_3_5": {"result": "failed"}})
     assert build_fill(ou_match, ou_stake, MarketType.OVER_UNDER_3_5, coverage=exact_off) is None
-
-
-def test_live_never_borrows_the_prematch_filler():
-    from engine.destinations import build_fill
-
-    ok = {"result": "confirmed", "ticket_confirmed": True}
-    coverage = _fill_coverage({"1x2": ok}, mode="prematch")
-    assert build_fill(_nsoft_match(), _stake("1"), MarketType.MATCH_RESULT, mode="live", coverage=coverage) is None
 
 
 def test_cross_market_double_chance_leg_names_its_source_market():

@@ -8,7 +8,7 @@ still parse into *something*.  These tests put the schema at the transport
 boundary instead: the raw JSON is validated with pydantic ``strict=True`` before
 any parser sees it.
 
-* Both MDShop fixtures satisfy the schema with no unknown keys.
+* The MDShop fixture satisfies the schema with no unknown keys.
 * A renamed price field and a string price are ``schema_drift``: ``scrape()``
   raises ``ScrapeError`` and contributes no legs.
 * An unknown key is kept (``extra="allow"``) and counted in
@@ -39,7 +39,7 @@ from scrapers.wire_schemas import (
 from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
-MODES = ("prematch", "live")
+MODES = ("prematch",)
 
 
 @pytest.fixture(autouse=True)

@@ -392,11 +392,10 @@ def test_mbet_pages_parse_to_the_same_matches(monkeypatch):
     expected_events, native_events = _both(monkeypatch, mbet._decode_page, _Resp(body), 0)
     assert calls, "the native path was not taken"
     scraper = mbet.MBetScraper()
-    for live in (False, True):
-        expected = scraper._parse_events(expected_events, set(), live, {"football"})
-        actual = scraper._parse_events(native_events, set(), live, {"football"})
-        assert expected or live, "the synthetic page must produce matches"
-        assert _dump(actual) == _dump(expected)
+    expected = scraper._parse_events(expected_events, set(), {"football"})
+    actual = scraper._parse_events(native_events, set(), {"football"})
+    assert expected, "the synthetic page must produce matches"
+    assert _dump(actual) == _dump(expected)
 
 
 def test_mozzart_batches_build_the_same_matches(monkeypatch):
@@ -412,8 +411,8 @@ def test_mozzart_batches_build_the_same_matches(monkeypatch):
     assert native_rows == expected_rows
     meta = mozzartbet.learn_family_table(_mozzart_discovery())
     assert meta
-    expected = mozzartbet._build_pairs(shells, expected_rows, meta, False, set())
-    actual = mozzartbet._build_pairs(shells, native_rows, meta, False, set())
+    expected = mozzartbet._build_pairs(shells, expected_rows, meta, set())
+    actual = mozzartbet._build_pairs(shells, native_rows, meta, set())
     assert [k for k, _ in actual] == [k for k, _ in expected]
     assert _dump([m for _, m in actual]) == _dump([m for _, m in expected])
 

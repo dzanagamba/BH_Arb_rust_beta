@@ -36,7 +36,12 @@ from engine.timeutil import utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers import native
 from scrapers.base import gather_or_cancel, offload
-from scrapers.common import half_ou_from_ranges, not_json_error, parse_dt, response_json
+from scrapers.common import (
+    half_ou_from_ranges,
+    not_json_error,
+    parse_dt,
+    response_json,
+)
 from scrapers.cost import record_list_walk
 from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
@@ -463,7 +468,7 @@ def _parse_markets(
     return markets
 
 
-def _event_to_match(event: dict, seen: set, live: bool = False) -> Match | None:
+def _event_to_match(event: dict, seen: set) -> Match | None:
     home, away = _extract_teams(event)
     if not home or not away:
         return None
@@ -475,15 +480,14 @@ def _event_to_match(event: dict, seen: set, live: bool = False) -> Match | None:
     seen.add(code)
     league = _extract_league(event)
     kickoff = _extract_kickoff(event)
-    markets = _parse_markets(event, mode="live" if live else "prematch")
+    markets = _parse_markets(event, mode="prematch")
     if not markets:
         return None
     return Match(
         bookmaker=BOOKMAKER_ID, home_team=home, away_team=away, league=league,
         kickoff=kickoff, markets=markets,
-        url=f"{BASE_URL}/sr/{'uzivo' if live else 'kladjenje'}/sport/1", match_code=mid,
+        url=f"{BASE_URL}/sr/kladjenje/sport/1", match_code=mid,
         event_id=mid, deep_link_verified=False,
-        is_live=live,
         fetched_at=utcnow(),
     )
 
@@ -719,18 +723,16 @@ def collapse_republished(
 
 
 def _build_matches(
-    matches_by_id: dict[str, dict], rows: list, meta: dict, live: bool,
-    seen: set[str],
+    matches_by_id: dict[str, dict], rows: list, meta: dict, seen: set[str],
 ) -> list[Match]:
     """Every batch row as a ``Match``, in batch order (worker thread)."""
     return [
-        match for _key, match in _build_pairs(matches_by_id, rows, meta, live, seen)
+        match for _key, match in _build_pairs(matches_by_id, rows, meta, seen)
     ]
 
 
 def _build_pairs(
-    matches_by_id: dict[str, dict], rows: list, meta: dict, live: bool,
-    seen: set[str],
+    matches_by_id: dict[str, dict], rows: list, meta: dict, seen: set[str],
 ) -> list[tuple[tuple | None, Match]]:
     """Every batch row as a ``(republish key, Match)`` pair, in batch order.
 
@@ -765,7 +767,7 @@ def _build_pairs(
                 f"mozzart.ba row for event {event.get('id')} has no teams, "
                 "kickoff or competition",
             )
-        match = _event_to_match(event, seen, live=live)
+        match = _event_to_match(event, seen)
         if match is not None:
             matches.append((_republish_key(event, raw), match))
     return matches
@@ -841,9 +843,7 @@ class MozzartbetScraper:
             ) from exc
         return await offload(_decode_odds_batch, resp, observe_kind)
 
-    async def fetch_and_parse(
-        self, live: bool = False, scan_time: datetime | None = None
-    ) -> list[Match]:
+    async def fetch_and_parse(self) -> list[Match]:
         """The football offer: list pages, the family discovery and odds batches.
 
         E1: the first list page goes alone (a feed that is down costs one
@@ -856,12 +856,6 @@ class MozzartbetScraper:
         fails the book (SR11-7): ``gather_or_cancel`` cancels everything still
         queued or in flight, so nothing from a partial list is published.
         """
-        if live:
-            # SR8-1 (operator decision 2026-11-12): the live desk is
-            # Socket.IO-only, so this adapter never serves a live feed.
-            raise ScrapeError(
-                ScrapeKind.SKIPPED, "mozzartbet live is not covered (SR8-1)"
-            )
         mode = "prematch"
         matches: list[Match] = []
         self.last_scrape_note = None
@@ -992,7 +986,7 @@ class MozzartbetScraper:
                 if len(rows) < len(batch):
                     short_note.append(f"{len(rows)}/{len(batch)}")
                 built[key] = await offload(
-                    _build_pairs, matches_by_id, rows, meta, False, seen
+                    _build_pairs, matches_by_id, rows, meta, seen
                 )
 
             async def price(page_index: int, ids: list[int]) -> None:
@@ -1071,7 +1065,7 @@ class MozzartbetScraper:
         return matches
 
     async def refresh_events(
-        self, event_ids: list[str], *, live: bool, scan_time: datetime
+        self, event_ids: list[str], *, scan_time: datetime
     ) -> list[Match]:
         """Re-read just these events from the portal API (SR11-3).
 
@@ -1080,16 +1074,11 @@ class MozzartbetScraper:
         the same two reads the scrape does, scoped to the requested ids. An
         event the portal no longer lists is dropped, so the verify reports it
         missing; any request, body or schema failure raises ``ScrapeError``
-        and never returns cached odds. Live is not covered for this book
-        (SR8-1), so a live refresh raises.
+        and never returns cached odds. A live refresh is refused.
         """
         ids = [str(event_id) for event_id in event_ids if str(event_id)]
         if not ids:
             return []
-        if live:
-            raise ScrapeError(
-                ScrapeKind.SKIPPED, "mozzartbet live is not covered (SR8-1)"
-            )
         mode = "prematch"
         wanted = set(ids)
         async with transport_client(BOOKMAKER_ID, mode) as client:
@@ -1155,7 +1144,7 @@ class MozzartbetScraper:
             batch = [int(key) for key in shells]
             rows = await self._fetch_odds_batch(client, batch, mode)
             refreshed = await offload(
-                _build_matches, shells, rows, meta, False, set()
+                _build_matches, shells, rows, meta, set()
             )
         logger.info(
             "[Mozzartbet] %d of %d events refreshed", len(refreshed), len(ids)
@@ -1164,11 +1153,12 @@ class MozzartbetScraper:
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         # SR6-2: the shared adapter contract carries `sports_wanted`; this feed
         # walks the football list it is given, so the filter is accepted and
         # unused (the scan passed it nowhere before, with the same result).
-        return await self.fetch_and_parse(live=live, scan_time=scan_time)
+        # The list walk is unwindowed, so ``scan_time`` is unused too.
+        return await self.fetch_and_parse()

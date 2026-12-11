@@ -2,8 +2,8 @@
 
 The pairing audit asks "did we miss a pair?". This asks "did we miss a whole
 feed?". Counts are compared with a rolling median per book/sport/market, but a
-drop is only a failure when peer books still publish that market. A night with
-no live games is legitimately empty and must not page anyone.
+drop is only a failure when peer books still publish that market. A quiet slate
+is legitimately empty and must not page anyone.
 """
 
 from __future__ import annotations

@@ -44,7 +44,7 @@ def _replay(book: str, fixture: Path) -> tuple[int, int]:
         adapter = SCRAPERS.adapter(book)
         assert adapter is not None
         async with browser_pool(har_path=str(fixture)):
-            return await adapter().scrape(live=False, scan_time=scan_time)
+            return await adapter().scrape(scan_time=scan_time)
 
     matches = asyncio.run(scenario())
     return len(matches), sum(len(match.markets) for match in matches)

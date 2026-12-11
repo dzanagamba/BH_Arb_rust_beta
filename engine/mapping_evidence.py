@@ -1,8 +1,8 @@
 """Machine evidence ledger for mapping claims.
 
-The ledger is the durable trust record for the autonomy plan. It replaces
-``config/team_alias_reviewed.json`` and the human write path into
-``config/team_alias_allowlist.json``: a claim authorizes a pairing only because
+The ledger is the durable trust record for the autonomy plan. It replaced the
+human reviewed-alias file (M11-6; deleted 2026-12-11) and the human write path
+into ``config/team_alias_allowlist.json``: a claim authorizes a pairing only because
 it carries evidence that proves it, not because a person or a hand edit said so.
 
 A claim has a kind, a canonical key, a status, the evidence that produced it and

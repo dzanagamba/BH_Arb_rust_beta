@@ -73,8 +73,7 @@ __all__ = [
 ]
 
 def _load_cached_matches(mode: str) -> list[dict]:
-    # Only prematch remains (live matches were removed, 2026-12); a leftover
-    # live cache must not drive browser checks against the books.
+    # Only the prematch cache exists since live was removed (2026-12).
     path = os.path.join(CACHE_DIR, "last_scan.json")
     try:
         with open(path, encoding="utf-8") as file:

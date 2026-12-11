@@ -3,8 +3,7 @@
     python scripts/record_scan.py prematch --out docs/evidence/2026-11-11-scan
 
 Live (in-play) matches were removed from the app (2026-12), so ``prematch`` is
-the only mode; ``run_scan`` itself still takes ``live`` for the parity replays,
-which is why the refusal lives here and not there.
+the only mode.
 
 The scan uses the configured feeds and the same ``run_scan`` path as the
 dashboard. Persisted runtime state is restored first, exactly as the app's
@@ -88,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         nargs="+",
         metavar="mode",
         choices=("prematch",),
-        help="the feed to scan (live matches were removed; only prematch remains)",
+        help="the feed to scan (only prematch)",
     )
     parser.add_argument(
         "--out",

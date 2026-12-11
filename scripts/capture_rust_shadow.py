@@ -81,8 +81,6 @@ def _install_capture_hook(input_path: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    # Live (in-play) matches were removed (2026-12); this calls run_scan
-    # directly, past the server's refusal, so it refuses live itself.
     parser.add_argument("mode", choices=["prematch"])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rust", type=Path, default=rust_engine.default_binary("release"))

@@ -6,8 +6,9 @@ strings. ``BookAdapter`` is the shape those classes must have, so the registry
 can type a resolved class as ``AdapterClass`` and mypy checks the ``scrape()``
 call sites (and a deliberately broken adapter in the suite) against it.
 
-The signature is the widest one the scan uses: ``run_scan`` passes all three
-keywords. An adapter that has no use for ``sports_wanted`` still accepts it and
+The signature is the widest one the scan uses: ``run_scan`` passes both
+keywords (``scan_time`` and ``sports_wanted``; the ``live`` flag went with live
+matches, 2026-12). An adapter that has no use for ``sports_wanted`` still accepts it and
 ignores it, exactly as the old ``TypeError`` fallback in ``server/api.py`` made
 it run before this module existed, so no feed asks for fewer events.
 """
@@ -28,7 +29,7 @@ class BookAdapter(Protocol):
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]: ...
@@ -53,7 +54,7 @@ class EventRefresher(Protocol):
     """
 
     async def refresh_events(
-        self, event_ids: list[str], *, live: bool, scan_time: datetime
+        self, event_ids: list[str], *, scan_time: datetime
     ) -> list[Match]: ...
 
 

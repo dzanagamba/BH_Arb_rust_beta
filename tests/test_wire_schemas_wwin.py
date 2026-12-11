@@ -4,13 +4,10 @@ WHAT THESE TESTS PROVE
 ----------------------
 WWIN's dated fixtures freeze the ``bets[]`` array the parser reads (``idBt``,
 ``spec``, ``odds[]`` with ``t``/``va``/``isv``), so that array is what the
-schema types. The same row arrives in three envelopes:
+schema types. The rows arrive in the prematch envelope ``{"p": [...]}``
+(historically ``{"events": [...]}``).
 
-* prematch ``{"p": [...]}`` / ``{"events": [...]}``,
-* live ``{"events": [...]}``,
-* live ``headerBets`` ``{"bets": [{"<eventId>": bet}]}``.
-
-``tests/fixtures/markets/wwin_{prematch,live}.json`` pass the strict schema.
+``tests/fixtures/markets/wwin_prematch.json`` passes the strict schema.
 A string price, a renamed price field, a bet without its ``spec`` and a missing
 page key are ``schema_drift``: the real ``scrape()`` raises ``ScrapeError`` and
 contributes no legs. An integer price is accepted, and unknown bet/odd keys are
@@ -35,16 +32,11 @@ import pytest
 
 import scrapers.wwin as wwin_module
 from scrapers.errors import ScrapeError, ScrapeKind
-from scrapers.wire_schemas import (
-    validate_wwin_events,
-    validate_wwin_header_bets,
-)
+from scrapers.wire_schemas import validate_wwin_events
 from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
-MODES = ("prematch", "live")
 SCAN_TIME = datetime(2026, 11, 8, 12, 0, tzinfo=UTC)
-EVENT_ID = "4680901"
 PREMATCH_EVENT_ID = 4679952
 
 
@@ -55,8 +47,8 @@ def _fresh_metrics():
     metrics.reset_values()
 
 
-def _capture(mode: str = "prematch") -> dict[str, Any]:
-    path = FIXTURE_DIR / f"wwin_{mode}.json"
+def _capture() -> dict[str, Any]:
+    path = FIXTURE_DIR / "wwin_prematch.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -71,29 +63,6 @@ def _prematch_event(bets: Any) -> dict[str, Any]:
         "brid": 12345,
         "bets": bets,
     }
-
-
-def _live_events(bets: Any) -> dict[str, Any]:
-    return {
-        "categories": [{"id": 1, "cname": "Testland"}],
-        "events": [
-            {
-                "ids": 2,
-                "idEvent": EVENT_ID,
-                "hname": "Home FC",
-                "aname": "Away FC",
-                "tname": "Test League",
-                "startTime": int(SCAN_TIME.timestamp()),
-                "brid": 12345,
-                "bets": bets,
-            },
-            {"ids": 1, "idEvent": "other-sport"},
-        ],
-    }
-
-
-def _header_bets(bets: Any) -> dict[str, Any]:
-    return {"bets": [{EVENT_ID: bet} for bet in bets]}
 
 
 def _prematch_tfrom0() -> str:
@@ -117,16 +86,13 @@ class _FakeResponse:
 def _scrape(
     monkeypatch,
     *,
-    live: bool,
     payload: Any,
-    header: Any = None,
     content_type: str = "text/plain; charset=utf-8",
 ):
     """Run the real ``scrape()`` against a faked transport and the given payloads."""
     from contextlib import asynccontextmanager
 
     response = _FakeResponse(payload, content_type)
-    header_response = _FakeResponse(header, content_type)
 
     @asynccontextmanager
     async def fake_transport(book, mode):
@@ -134,9 +100,7 @@ def _scrape(
         yield object()
 
     async def fake_fetch_with_retry(client, url, params=None, headers=None, **kwargs):
-        if live and url.endswith("/LiveEvents/headerBets"):
-            return header_response
-        if not live and params.get("tfrom") != _prematch_tfrom0():
+        if params.get("tfrom") != _prematch_tfrom0():
             return _FakeResponse({"p": []}, content_type)
         return response
 
@@ -144,25 +108,17 @@ def _scrape(
     monkeypatch.setattr(wwin_module, "fetch_with_retry", fake_fetch_with_retry)
 
     async def scenario():
-        return await wwin_module.WWINScraper().scrape(live=live, scan_time=SCAN_TIME)
+        return await wwin_module.WWINScraper().scrape(scan_time=SCAN_TIME)
 
     return asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_every_wwin_envelope_accepts_the_captured_rows(mode):
-    capture = _capture(mode)
+def test_the_prematch_envelope_accepts_the_captured_rows():
+    capture = _capture()
 
-    if mode == "prematch":
-        page = {"p": [_prematch_event(capture["bets"])]}
-    else:
-        page = _live_events(capture["bets"])
-
-    events = validate_wwin_events(page, live=(mode == "live"))
-    header = validate_wwin_header_bets(_header_bets(capture["bets"]))
+    events = validate_wwin_events({"p": [_prematch_event(capture["bets"])]})
 
     assert events
-    assert len(header) == len(capture["bets"])
     assert "bh_wire_unknown_keys_total" not in metrics.render()
 
 
@@ -182,13 +138,6 @@ def test_a_missing_prematch_page_key_is_drift():
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
-def test_a_missing_live_events_key_is_drift():
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_events({"p": []}, live=True)
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
 def test_a_non_object_page_is_drift():
     with pytest.raises(ScrapeError) as caught:
         validate_wwin_events([{"id": 1}])
@@ -203,87 +152,48 @@ def test_a_non_object_event_is_drift():
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
-def test_a_header_bets_page_without_bets_is_drift():
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_header_bets({"rows": []})
+def test_the_real_scrape_emits_the_families_the_capture_declares(monkeypatch):
+    capture = _capture()
 
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-def test_a_header_bets_item_that_is_not_an_event_map_is_drift():
-    with pytest.raises(ScrapeError) as caught:
-        validate_wwin_header_bets({"bets": ["not-a-map"]})
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-
-
-@pytest.mark.parametrize("mode", MODES)
-def test_the_real_scrape_emits_the_families_the_capture_declares(mode, monkeypatch):
-    capture = _capture(mode)
-
-    if mode == "prematch":
-        matches = _scrape(
-            monkeypatch, live=False, payload={"p": [_prematch_event(capture["bets"])]}
-        )
-    else:
-        matches = _scrape(
-            monkeypatch,
-            live=True,
-            payload=_live_events([]),
-            header=_header_bets(capture["bets"]),
-        )
+    matches = _scrape(monkeypatch, payload={"p": [_prematch_event(capture["bets"])]})
 
     assert [match.bookmaker for match in matches] == ["wwin"]
     emitted = {market.market_type.value for market in matches[0].markets}
     assert emitted == set(capture["expected_markets"])
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_a_string_price_in_the_real_scrape_drops_the_book(mode, monkeypatch):
-    capture = _capture(mode)
+def test_a_string_price_in_the_real_scrape_drops_the_book(monkeypatch):
+    capture = _capture()
     rows = [dict(bet) for bet in capture["bets"]]
     rows[0] = {**rows[0], "odds": [dict(odd) for odd in rows[0]["odds"]]}
     rows[0]["odds"][0]["va"] = "8.0"
 
     with pytest.raises(ScrapeError) as caught:
-        if mode == "prematch":
-            _scrape(monkeypatch, live=False, payload={"p": [_prematch_event(rows)]})
-        else:
-            _scrape(
-                monkeypatch,
-                live=True,
-                payload=_live_events([]),
-                header=_header_bets(rows),
-            )
+        _scrape(monkeypatch, payload={"p": [_prematch_event(rows)]})
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_a_non_json_body_is_schema_drift(mode, monkeypatch):
+def test_a_non_json_body_is_schema_drift(monkeypatch):
     with pytest.raises(ScrapeError) as caught:
-        _scrape(monkeypatch, live=(mode == "live"), payload=b"not json at all")
+        _scrape(monkeypatch, payload=b"not json at all")
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_an_empty_body_is_no_rows_not_drift(mode, monkeypatch):
+def test_an_empty_body_is_no_rows_not_drift(monkeypatch):
     """SR4-11: days past the published horizon answer 200 with a 0-byte body."""
-    assert _scrape(monkeypatch, live=(mode == "live"), payload=b"") == []
+    assert _scrape(monkeypatch, payload=b"") == []
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_a_whitespace_body_is_no_rows_not_drift(mode, monkeypatch):
-    assert _scrape(monkeypatch, live=(mode == "live"), payload=b"  \n") == []
+def test_a_whitespace_body_is_no_rows_not_drift(monkeypatch):
+    assert _scrape(monkeypatch, payload=b"  \n") == []
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_an_html_challenge_page_is_blocked(mode, monkeypatch):
+def test_an_html_challenge_page_is_blocked(monkeypatch):
     with pytest.raises(ScrapeError) as caught:
         _scrape(
             monkeypatch,
-            live=(mode == "live"),
             payload=b"<html><body>Just a moment...</body></html>",
             content_type="text/html; charset=utf-8",
         )

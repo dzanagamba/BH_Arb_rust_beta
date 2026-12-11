@@ -82,8 +82,8 @@ def _patch(monkeypatch, feed) -> None:
     monkeypatch.setattr(sportplus, "transport_client", factory)
 
 
-def _scrape(live: bool = False):
-    return asyncio.run(sportplus.SportPlusScraper().fetch_and_parse(live=live))
+def _scrape():
+    return asyncio.run(sportplus.SportPlusScraper().fetch_and_parse())
 
 
 def test_a_blank_body_is_retried_and_the_next_offer_parses(monkeypatch):
@@ -124,13 +124,3 @@ def test_a_non_json_body_names_the_envelope(monkeypatch):
     assert f"{len(HTML_BODY)} bytes" in message
     assert "head=b'<html>" in message
     assert feed.calls == 1, "a non-JSON body is a real answer: one attempt"
-
-
-def test_a_live_blank_body_is_retried_too(monkeypatch):
-    feed = _Feed(blanks=1, body=json.dumps({"date": "", "sports": []}).encode())
-    _patch(monkeypatch, feed)
-
-    matches = _scrape(live=True)
-
-    assert feed.calls == 2
-    assert matches == []

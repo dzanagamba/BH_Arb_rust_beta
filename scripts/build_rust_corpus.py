@@ -90,7 +90,6 @@ def build(cache_root: Path, repo: Path = REPO) -> dict:
             "investment": thresholds["default_investment"],
             "dust_profit_percent": thresholds["dust_profit_percent"],
             "odds_ttl_seconds": thresholds["odds_ttl_seconds"],
-            "live_odds_ttl_seconds": thresholds["live_odds_ttl_seconds"],
             "stale_unchanged_scans": thresholds["stale_unchanged_scans"],
             "closing_capture_cutoff_minutes": 0,
             "candidate_queue_max": 2000,

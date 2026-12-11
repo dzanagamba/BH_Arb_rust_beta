@@ -5,7 +5,7 @@ Uses the events_cached API with offset pagination.
 Direct HTTP calls via httpx — no browser needed.
 
 Endpoint: GET https://api.mbet.ba/events_cached
-Parameters: live, offer_plan, fields, lang, limit, offset, start, end, orderBy,
+Parameters: live (always false), offer_plan, fields, lang, limit, offset, start, end, orderBy,
 and on prematch pages markets=<sport prefixes> (SR11-8 step 1)
 """
 
@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from engine import sports
-from engine.market_registry import lookup_type, record_unmapped
+from engine.market_registry import record_unmapped
 from engine.structural_drift import observe, observe_shape
 from engine.timeutil import aware_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
@@ -58,7 +58,6 @@ BASE_API = "https://api.mbet.ba/events_cached"
 # ``markets=<prefixes>`` is the site's own filter: the server keeps every event
 # and drops only the odds whose key prefix is not listed (probe 2026-11-18:
 # same 100 events, identical ofb/obb/otn odds maps, 23.6 % fewer bytes).
-# Live was not probed and keeps the unfiltered URL.
 PREMATCH_MARKET_PREFIX: dict[str, str] = {
     sports.FOOTBALL: "ofb",
 }
@@ -303,127 +302,6 @@ def _resolve_mbet_market(raw_sport_id: str, odds_dict: dict) -> dict[str, list[O
     return markets
 
 
-def _resolve_mbet_live_market(odds_dict: dict) -> dict[str, list[OddsValue]]:
-    """
-    Resolve MBet's live ``lfb:`` market prefixes through the live registry.
-    Other live market families (period/team totals) are intentionally ignored.
-    """
-    markets: dict[str, list[OddsValue]] = {}
-    for key in odds_dict:
-        if not isinstance(key, str) or not key.startswith("lfb:"):
-            continue
-        market_prefix = key[len("lfb:"):].split(":", 1)[0]
-        if market_prefix not in {"ft", "dc", "bttsny", "tg"}:
-            record_unmapped("mbet", f"lfb:{market_prefix}", mode="live")
-
-    spec = _registered_spec("live", "lfb:ft", MarketType.MATCH_RESULT)
-    k1, kX, k2 = "lfb:ft:1", "lfb:ft:X", "lfb:ft:2"
-    if spec is not None and k1 in odds_dict:
-        values = {
-            "1": _get_active_value(odds_dict.get(k1)),
-            "X": _get_active_value(odds_dict.get(kX)),
-            "2": _get_active_value(odds_dict.get(k2)),
-        }
-        result = [
-            OddsValue(label=label, value=value)
-            for label, value in values.items()
-            if value is not None and label in spec.labels
-        ]
-        if len(result) >= spec.min_legs and {o.label for o in result}.issubset(spec.labels):
-            markets["1X2"] = result
-
-    spec = _registered_spec("live", "lfb:dc", MarketType.DOUBLE_CHANCE)
-    dc_odds = []
-    for label in ("1X", "X2", "12"):
-        odd = _get_active_value(odds_dict.get(f"lfb:dc:{label}"))
-        if odd and spec is not None and label in spec.labels:
-            dc_odds.append(OddsValue(label=label, value=odd))
-    if spec is not None and len(dc_odds) >= spec.min_legs:
-        markets["DC"] = dc_odds
-
-    spec = _registered_spec("live", "lfb:bttsny", MarketType.BTTS)
-    btts_yes = _get_active_value(odds_dict.get("lfb:bttsny:Yes"))
-    btts_no = _get_active_value(odds_dict.get("lfb:bttsny:No"))
-    btts_odds = [
-        OddsValue(label=label, value=value)
-        for label, value in (("GG", btts_yes), ("NG", btts_no))
-        if value is not None
-    ]
-    actual = {odd.label for odd in btts_odds}
-    if (
-        spec is not None
-        and btts_yes
-        and btts_no
-        and len(actual) >= spec.min_legs
-        and actual.issubset(spec.labels)
-    ):
-        markets["BTTS"] = btts_odds
-
-    ou_mappings = {
-        "1.5": (MarketType.OVER_UNDER_1_5, "Over 1.5", "Under 1.5"),
-        "2.5": (MarketType.OVER_UNDER_2_5, "Over 2.5", "Under 2.5"),
-        "3.5": (MarketType.OVER_UNDER_3_5, "Over 3.5", "Under 3.5"),
-        "4.5": (MarketType.OVER_UNDER_4_5, "Over 4.5", "Under 4.5"),
-        "5.5": (MarketType.OVER_UNDER_5_5, "Over 5.5", "Under 5.5"),
-    }
-    for key, entry in odds_dict.items():
-        if not isinstance(key, str) or not key.startswith("lfb:tg:"):
-            continue
-        suffix = key[len("lfb:tg:"):]
-        if "|" not in suffix:
-            continue
-        direction, _, line_text = suffix.partition("|")
-        mapping = ou_mappings.get(line_text)
-        if mapping is None:
-            continue
-        market_type, over_label, under_label = mapping
-        spec = _registered_spec("live", "lfb:tg", market_type, line=float(line_text))
-        if spec is None:
-            continue
-        value = _get_active_value(entry)
-        if value is None:
-            continue
-        target_label = over_label if direction == "over" else under_label if direction == "under" else None
-        if target_label is None or target_label not in spec.labels:
-            continue
-        markets.setdefault(market_type.value, [])
-        existing = next((o for o in markets[market_type.value] if o.label == target_label), None)
-        if existing is None:
-            markets[market_type.value].append(OddsValue(label=target_label, value=value))
-        elif value > existing.value:
-            existing.value = value
-
-    for market_key, odds in list(markets.items()):
-        source_id, market_enum = {
-            "1X2": ("lfb:ft", MarketType.MATCH_RESULT),
-            "DC": ("lfb:dc", MarketType.DOUBLE_CHANCE),
-            "BTTS": ("lfb:bttsny", MarketType.BTTS),
-            "over_under_1_5": ("lfb:tg", MarketType.OVER_UNDER_1_5),
-            "over_under_2_5": ("lfb:tg", MarketType.OVER_UNDER_2_5),
-            "over_under_3_5": ("lfb:tg", MarketType.OVER_UNDER_3_5),
-            "over_under_4_5": ("lfb:tg", MarketType.OVER_UNDER_4_5),
-            "over_under_5_5": ("lfb:tg", MarketType.OVER_UNDER_5_5),
-        }.get(market_key, (None, None))
-        line = {
-            "over_under_1_5": 1.5,
-            "over_under_2_5": 2.5,
-            "over_under_3_5": 3.5,
-            "over_under_4_5": 4.5,
-            "over_under_5_5": 5.5,
-        }.get(market_key)
-        spec = (
-            lookup_type(
-                "mbet", "live", source_id, market_enum, line=line
-            )
-            if source_id is not None and market_enum is not None
-            else None
-        )
-        if spec is None or len(odds) < spec.min_legs:
-            del markets[market_key]
-
-    return markets
-
-
 def _decode_page(resp: Any, offset: int) -> list:
     """One events page: JSON, structural fingerprint, wire schema (SR11-2).
 
@@ -459,7 +337,6 @@ class MBetScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
@@ -475,17 +352,15 @@ class MBetScraper:
         future_str = future.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
         seen_codes: set[tuple] = set()
-        markets = None if live else prematch_markets_param(wanted)
+        markets = prematch_markets_param(wanted)
         markets_query = f"&markets={markets}" if markets else ""
 
-        async with transport_client(
-            BOOKMAKER_ID, "live" if live else "prematch"
-        ) as client:
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
 
             async def fetch_page(index: int) -> list | None:
                 offset = index * 100
                 url = (
-                    f"{self.base_url}?live={'true' if live else 'false'}&offer_plan=true&fields=all"
+                    f"{self.base_url}?live=false&offer_plan=true&fields=all"
                     f"&lang=ba&limit=100&offset={offset}"
                     f"&start={now_str}&end={future_str}"
                     f"&orderBy=startTimeAsc{markets_query}"
@@ -509,24 +384,23 @@ class MBetScraper:
             raw_events = await fetch_pages(fetch_page, page_size=100, max_pages=200)
 
         all_matches = await offload(
-            self._parse_events, raw_events, seen_codes, live, wanted
+            self._parse_events, raw_events, seen_codes, wanted
         )
 
-        logger.info(f"[MBet] Total {'live' if live else 'prematch'}: {len(all_matches)} matches")
+        logger.info(f"[MBet] Total prematch: {len(all_matches)} matches")
         return all_matches
 
     def _parse_events(
         self,
         raw_events: list,
         seen_codes: set,
-        live: bool,
         wanted: set[str],
     ) -> list[Match]:
         """Parse every validated event, in page order (runs in a worker thread)."""
         matches: list[Match] = []
         for e in raw_events:
             try:
-                match = self._parse_event(e, seen_codes, live=live, wanted=wanted)
+                match = self._parse_event(e, seen_codes, wanted=wanted)
                 if match:
                     matches.append(match)
             except Exception as ex:
@@ -539,7 +413,6 @@ class MBetScraper:
         self,
         e: dict,
         seen_codes: set,
-        live: bool = False,
         wanted: set[str] | None = None,
     ) -> Match | None:
         wanted = wanted or {sports.FOOTBALL}
@@ -547,9 +420,6 @@ class MBetScraper:
         sport_name = sports.normalize_sport(SPORT_MAP.get(raw_sport_id) or raw_sport_id)
         if sport_name not in wanted:
             return None
-
-        if live and e.get("finished"):
-            return None  # Finished live events carry stale/closed odds
 
         competitors = e.get("competitors", [])
         if len(competitors) < 2:
@@ -577,33 +447,18 @@ class MBetScraper:
 
         markets: list[Market] = []
         if sport_name == sports.FOOTBALL:
-            market_dicts = (
-                _resolve_mbet_live_market(raw_odds)
-                if live
-                else _resolve_mbet_market(raw_sport_id, raw_odds)
-            )
-            source_ids = (
-                {
-                    "1X2": "lfb:ft",
-                    "DC": "lfb:dc",
-                    "BTTS": "lfb:bttsny",
-                    "over_under_1_5": "lfb:tg",
-                    "over_under_2_5": "lfb:tg",
-                    "over_under_3_5": "lfb:tg",
-                }
-                if live
-                else {
-                    "1X2": "ofb:fs",
-                    "DC": "ofb:dc",
-                    "BTTS": "ofb:gg",
-                    "first_half_1x2": "ofb:ht",
-                    "over_under_1_5": "ofb:tg",
-                    "over_under_2_5": "ofb:tg",
-                    "over_under_3_5": "ofb:tg",
-                    "over_under_4_5": "ofb:tg",
-                    "over_under_5_5": "ofb:tg",
-                }
-            )
+            market_dicts = _resolve_mbet_market(raw_sport_id, raw_odds)
+            source_ids = {
+                "1X2": "ofb:fs",
+                "DC": "ofb:dc",
+                "BTTS": "ofb:gg",
+                "first_half_1x2": "ofb:ht",
+                "over_under_1_5": "ofb:tg",
+                "over_under_2_5": "ofb:tg",
+                "over_under_3_5": "ofb:tg",
+                "over_under_4_5": "ofb:tg",
+                "over_under_5_5": "ofb:tg",
+            }
             for key, odds_list in market_dicts.items():
                 source_id = source_ids.get(key, "")
                 if key == "1X2":
@@ -624,8 +479,7 @@ class MBetScraper:
                     markets.append(Market(market_type=MarketType.OVER_UNDER_4_5, odds=odds_list, source_id=source_id))
                 elif key == "over_under_5_5":
                     markets.append(Market(market_type=MarketType.OVER_UNDER_5_5, odds=odds_list, source_id=source_id))
-            if not live:
-                markets += _half_totals(raw_sport_id, raw_odds)
+            markets += _half_totals(raw_sport_id, raw_odds)
 
         if not markets:
             return None
@@ -649,17 +503,14 @@ class MBetScraper:
             match_code=event_id,
             event_id=event_id,
             deep_link_verified=False,
-            is_live=live,
             fetched_at=utcnow(),
         )
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
-        """Compatibility wrapper."""
-        return await self.fetch_and_parse(
-            live=live, scan_time=scan_time, sports_wanted=sports_wanted
-        )
+        """The adapter contract."""
+        return await self.fetch_and_parse(scan_time=scan_time, sports_wanted=sports_wanted)

@@ -206,7 +206,7 @@ def test_a_dropped_kickoff_leaves_the_listing_unpriced():
         },
     }
 
-    match = MBetScraper()._parse_event(event, set(), live=False)
+    match = MBetScraper()._parse_event(event, set())
 
     assert match is not None
     assert match.kickoff is None

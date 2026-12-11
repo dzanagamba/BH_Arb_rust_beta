@@ -56,10 +56,6 @@ def _empty_feed_state(monkeypatch) -> None:
     monkeypatch.setattr(api, "cached_surebets", [])
     monkeypatch.setattr(api, "cached_match_groups_report", [])
     monkeypatch.setattr(api, "cached_per_bookie", {})
-    monkeypatch.setattr(api, "cached_live_matches", [])
-    monkeypatch.setattr(api, "cached_live_surebets", [])
-    monkeypatch.setattr(api, "cached_live_match_groups_report", [])
-    monkeypatch.setattr(api, "cached_live_per_bookie", {})
 
 
 def test_a_seeded_scan_cost_row_survives_the_script(monkeypatch):
@@ -109,9 +105,8 @@ def test_a_prematch_run_restores_once_and_writes_its_report(monkeypatch, tmp_pat
 
 
 def test_the_removed_live_feed_is_refused_before_any_scan(monkeypatch, capsys):
-    """Live matches were removed (2026-12); this script calls `run_scan`
-    directly, past every server refusal, so it must refuse `live` itself or
-    it would still send in-play requests to every book."""
+    """Live matches were removed (2026-12): the script refuses `live` at the
+    command line, before any state is restored or any book is asked."""
     events: list[str] = []
 
     async def fake_run_scan(mode: str) -> None:

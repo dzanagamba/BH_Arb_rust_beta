@@ -28,8 +28,7 @@ def _run(
     shown = f"{{ last_scan_time: {json.dumps(shown_scan_time)} }}" if snapshot else "null"
     script = "\n".join([
         f"let pollingInterval = {json.dumps(polling)};",
-        "let currentMode = 'prematch';",
-        "let activeScanMode = null;",
+        "const currentMode = 'prematch';",
         f"let resultsSnapshot = {shown};",
         "const calls = { loads: 0, polls: 0, progress: 0, fetches: 0, silent: null };",
         "const button = { disabled: false };",
@@ -44,7 +43,7 @@ def _run(
         "function scanModeText() { return ''; }",
         _js_function(JS, "parseKickoff"),
         "async " + _js_function(JS, "syncWithServerScan"),
-        "syncWithServerScan().then(() => process.stdout.write(JSON.stringify({ ...calls, disabled: button.disabled, activeScanMode })));",
+        "syncWithServerScan().then(() => process.stdout.write(JSON.stringify({ ...calls, disabled: button.disabled })));",
     ])
     result = subprocess.run(
         [str(NODE), "-e", script],
@@ -82,7 +81,6 @@ def test_a_running_scan_is_followed_with_the_normal_poll():
     assert out["polls"] == 1
     assert out["progress"] == 1
     assert out["disabled"] is True
-    assert out["activeScanMode"] == "prematch"
     assert out["loads"] == 0
 
 

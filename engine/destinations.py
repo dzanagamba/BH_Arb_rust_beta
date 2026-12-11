@@ -481,7 +481,6 @@ def build_fill(
         "outcome_id": values["outcome_id"] or None,
         "source_id": str(market.source_id or "") or None,
         "source_context": context,
-        "live": mode == "live",
     }
     return TicketFill(
         url=url,

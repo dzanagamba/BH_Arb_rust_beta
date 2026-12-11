@@ -2,8 +2,7 @@
 
 A surebet nine days out locks the stake for nine days, so the operator can
 leave far kickoffs out of the list. The window is off by default, never hides
-a started or unreadable kickoff, is ignored in live mode, and every row a
-filter hides is counted in `#filter-hidden-note` (SR9-4: never hide silently).
+a started or unreadable kickoff, and every row a filter hides is counted in `#filter-hidden-note` (SR9-4: never hide silently).
 
 The pure functions are lifted out of the shipped `app.js` and run in node.
 """
@@ -69,11 +68,12 @@ def test_hidden_count() -> None:
     assert _run("hiddenByFilters(2, 5)") == 0
 
 
-def test_the_filter_is_off_in_live_mode() -> None:
+def test_the_filter_reads_the_window_select() -> None:
     body = _js_function(JS, "applyFilters")
     lines = [line for line in body.splitlines() if "filter-window" in line]
     assert lines, "applyFilters must read #filter-window"
-    assert any("currentMode === 'live'" in line for line in lines)
+    # Live matches were removed, so no feed mode switches the window off.
+    assert not any("'live'" in line for line in lines)
 
 
 def test_reset_clears_the_window() -> None:

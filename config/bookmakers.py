@@ -40,10 +40,6 @@ class AdapterDeclaration:
     base_url: str
     soccer_url: str
     color: str
-    # False when the book does not serve this mode over the transport we use, so
-    # a live scan skips it instead of spending requests and reporting a failure.
-    # Only ever set with a dated note in `docs/ACCEPTED_LIMITATIONS.md`.
-    live_coverage: bool = True
     # One cap per feed; the shared TransportPolicy applies it to every phase.
     timeouts: dict[str, float] = field(default_factory=dict, repr=False)
 
@@ -59,13 +55,10 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         # mozzartbet.ba, so the shared browser is no longer needed.
         transport="http",
         enabled=True,
-        # SR8-1, operator decision 2026-11-12: the live desk is Socket.IO-only,
-        # so the HTTP path can never return an in-play item. Accepted limitation.
-        live_coverage=False,
         base_url="https://www.mozzartbet.ba",
         soccer_url="https://www.mozzartbet.ba/sr/kladjenje",
         color="#FF6B00",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "mdshop": AdapterDeclaration(
         bookmaker="mdshop",
@@ -77,7 +70,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.mdshop.ba",
         soccer_url="https://www.mdshop.ba/sport-prematch?sport=Fudbal",
         color="#1B5E20",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "admiralbet": AdapterDeclaration(
         bookmaker="admiralbet",
@@ -91,7 +84,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.admiralbet.ba",
         soccer_url="https://www.admiralbet.ba/sport-prematch?sport=Fudbal",
         color="#0D47A1",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "betole": AdapterDeclaration(
         bookmaker="betole",
@@ -103,7 +96,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.betole.ba",
         soccer_url="https://www.betole.ba",
         color="#B71C1C",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "mbet": AdapterDeclaration(
         bookmaker="mbet",
@@ -115,7 +108,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.mbet.ba",
         soccer_url="https://www.mbet.ba",
         color="#E91E63",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "sportplus": AdapterDeclaration(
         bookmaker="sportplus",
@@ -127,8 +120,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.sportplus.ba",
         soccer_url="https://www.sportplus.ba/prematch/betting",
         color="#FF5722",
-        # Its prematch feed has always used a wider cap than live.
-        timeouts={"prematch": 120.0, "live": 60.0},
+        timeouts={"prematch": 120.0},
     ),
     "premier_kladionica": AdapterDeclaration(
         bookmaker="premier_kladionica",
@@ -140,7 +132,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://www.premier-kladionica.com",
         soccer_url="https://www.premier-kladionica.com/ponuda/",
         color="#16A34A",
-        timeouts={"prematch": 60.0, "live": 60.0},
+        timeouts={"prematch": 60.0},
     ),
     "wwin": AdapterDeclaration(
         bookmaker="wwin",
@@ -154,7 +146,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         base_url="https://wwin.ba",
         soccer_url="https://wwin.ba/kladjenje/",
         color="#EF4444",
-        timeouts={"prematch": 30.0, "live": 30.0},
+        timeouts={"prematch": 30.0},
     ),
     "maxbet": AdapterDeclaration(
         bookmaker="maxbet",
@@ -168,7 +160,7 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         # unverified until scripts/verify_deeplinks.py proves its links.
         soccer_url="https://sportsbook.maxbet.ba/sport/1",
         color="#0F766E",
-        timeouts={"prematch": 60.0, "live": 60.0},
+        timeouts={"prematch": 60.0},
     ),
     "formula": AdapterDeclaration(
         bookmaker="formula",
@@ -177,14 +169,12 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         class_name="FormulaScraper",
         transport="http",
         enabled=True,
-        # Added 2026-11-28, football prematch only (operator scope). The live
-        # offer was never captured; see docs/ACCEPTED_LIMITATIONS.md.
-        live_coverage=False,
+        # Added 2026-11-28, football prematch only (operator scope).
         base_url="https://www.formula.ba",
         soccer_url="https://www.formula.ba/prematch/1-ponuda/18-nogomet",
         color="#7C3AED",
         # The football list is ~2.8 MB; the catalogue ~1 MB.
-        timeouts={"prematch": 60.0, "live": 60.0},
+        timeouts={"prematch": 60.0},
     ),
     "evlbet": AdapterDeclaration(
         bookmaker="evlbet",
@@ -195,13 +185,12 @@ DECLARATIONS: dict[str, AdapterDeclaration] = {
         enabled=True,
         # Re-added 2026-11-28 on the SportsOfferApi v3 feed, football prematch
         # only (operator scope); its own price source by operator decision,
-        # not a Betole skin. Live is an accepted limitation.
-        live_coverage=False,
+        # not a Betole skin.
         base_url="https://evlbet.com",
         soccer_url="https://evlbet.com",
         color="#0EA5E9",
         # Three passes of ~18 pages each (~0.3 s and ~0.7 MB per page).
-        timeouts={"prematch": 90.0, "live": 60.0},
+        timeouts={"prematch": 90.0},
     ),
 }
 

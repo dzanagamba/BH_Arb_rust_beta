@@ -122,7 +122,7 @@ def isolated_scan(monkeypatch):
         def __init__(self, bookmaker: str):
             self.bookmaker = bookmaker
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return [_fake_match(self.bookmaker, scan_time)]
 
     for book in ("mbet", "mdshop"):
@@ -198,11 +198,11 @@ def test_a_scan_increments_the_counters_and_gauges(isolated_scan):
 
 def test_empty_and_failed_books_are_counted_separately(isolated_scan, monkeypatch):
     class EmptyScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return []
 
     class BrokenScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             raise RuntimeError("feed down")
 
     monkeypatch.setitem(api.SCRAPERS, "mbet", lambda: EmptyScraper())
@@ -219,7 +219,7 @@ def test_empty_and_failed_books_are_counted_separately(isolated_scan, monkeypatc
 
 def test_a_timeout_book_is_recorded_with_the_timeout_kind(isolated_scan, monkeypatch):
     class TimeoutScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             raise httpx.ReadTimeout("feed did not answer")
 
     monkeypatch.setitem(api.SCRAPERS, "mbet", lambda: TimeoutScraper())
@@ -241,7 +241,7 @@ def test_a_scan_shares_one_transport_client_and_closes_it(isolated_scan, monkeyp
     clients = []
 
     class ClientScraper:
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             async with transport_client("mbet", "prematch") as first:
                 async with transport_client("mbet", "prematch") as second:
                     assert first is second

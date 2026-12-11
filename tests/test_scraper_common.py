@@ -71,9 +71,8 @@ def test_normalize_outcome_bosnian_home_away():
 
 
 def test_mdshop_dedup_by_event_id():
-    from scrapers.mdshop import MDShopScraper
+    from scrapers import mdshop, nsoft
 
-    scraper = MDShopScraper()
     seen: set = set()
     bets = [
         {
@@ -91,10 +90,10 @@ def test_mdshop_dedup_by_event_id():
            "dateTime": "2026-08-22T18:00:00", "bets": bets}
 
     # Same event ID twice → second occurrence must be dropped
-    assert scraper._parse_event(ev1, "football", seen) is not None
-    assert scraper._parse_event(ev1, "football", seen) is None
+    assert nsoft.event_to_match(ev1, mdshop.FEED, "football", seen) is not None
+    assert nsoft.event_to_match(ev1, mdshop.FEED, "football", seen) is None
     # Same teams, different event ID (2nd meeting in the window) → kept
-    assert scraper._parse_event(ev2, "football", seen) is not None
+    assert nsoft.event_to_match(ev2, mdshop.FEED, "football", seen) is not None
 
 
 def test_parse_local_dt_reads_naive_values_as_sarajevo_time():

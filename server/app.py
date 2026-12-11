@@ -70,8 +70,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     tasks: list[asyncio.Task] = []
     # M12-6: the prematch loop always runs, reading its interval through the
     # api each turn, so the dashboard can switch it on and off without a
-    # restart. Live (in-play) matches were removed, so no live loop starts,
-    # whatever AUTO_SCAN_LIVE_MINUTES says.
+    # restart.
     tasks.append(
         asyncio.create_task(scan_loop("prematch", api_module.prematch_schedule_minutes))
     )

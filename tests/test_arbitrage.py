@@ -124,17 +124,14 @@ def test_a_later_member_kickoff_keeps_the_group_alive():
     assert len(engine.find_surebets([group], min_profit=0.5, investment=100.0)) == 1
 
 
-def test_live_mode_still_prices_a_started_match():
+def test_a_started_match_is_never_priced():
+    """Live (in-play) pricing was removed (2026-12): a started match is expired."""
     ten_minutes_ago = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=10)
     group = _group(
         {"mdshop": (2.40, 1.90), "mbet": (2.20, 1.85)}, kickoff=ten_minutes_ago
     )
     engine = ArbitrageEngine()
-    assert len(
-        engine.find_surebets(
-            [group], min_profit=0.5, investment=100.0, allow_past_kickoffs=True
-        )
-    ) == 1
+    assert engine.find_surebets([group], min_profit=0.5, investment=100.0) == []
 
 
 def test_expiry_uses_utc_not_local_time():

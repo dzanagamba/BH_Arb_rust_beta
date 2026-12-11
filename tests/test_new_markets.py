@@ -253,7 +253,6 @@ def test_premier_parses_fh_1x2():
         set_tip={(2, 1): "1. POLUVRIJEME"},
         set_tip_var={(2, 1, 10): ""},
         set_tip_tip={(2, 1, 1): "1", (2, 1, 2): "X", (2, 1, 3): "2"},
-        live=False,
     )
     fh = [m for m in markets if m.market_type == MarketType.FIRST_HALF_1X2]
     assert len(fh) == 1
@@ -271,7 +270,6 @@ def test_premier_parses_fh_ou():
         set_tip_var={(2, 1, 10): "(-1,5+)"},
         # The captured codes (docs/evidence/2026-11-28-half-totals/).
         set_tip_tip={(2, 1, 1): "1p-v", (2, 1, 2): "1p-m"},
-        live=False,
     )
     fh = [m for m in markets if m.market_type == MarketType.FIRST_HALF_OU]
     assert len(fh) == 1
@@ -285,7 +283,6 @@ def test_premier_excludes_parity_variant():
         set_tip={(2, 1): "1. POLUVRIJEME - ZBROJ GOLOVA - PAR/NEPAR"},
         set_tip_var={(2, 1, 10): "(-0,5+)"},
         set_tip_tip={(2, 1, 1): "v", (2, 1, 2): "m"},
-        live=False,
     )
     assert not any(m.market_type == MarketType.FIRST_HALF_OU for m in markets)
 

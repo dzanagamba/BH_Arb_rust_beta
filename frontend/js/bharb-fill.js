@@ -206,9 +206,8 @@ async function fill_mdshop(leg) {
   if (!ours()) {
     if (slipOutcomes().length || domItems().length)
       return res(false, null, false, "slip holds other picks; clear it (BRIŠI TIKET) and run again");
-    const path = /#\/betting\/live/.test(win.location.hash) || leg.live ? "/betting/live" : "/betting/prematch";
     const q = "sport=Fudbal&ticketItems=" + encodeURIComponent(JSON.stringify([ids.map(Number)])) + "&_f=" + Date.now();
-    win.location.hash = "#" + path + "?" + q;
+    win.location.hash = "#/betting/prematch?" + q;
     for (let i = 0; i < 40 && !(ours() && domItems().length); i++) await sleep(250);
     if (!ours()) return res(false, null, false, "site did not add the selection (event or market closed?)");
   }
@@ -351,8 +350,7 @@ async function fill_betole(leg) {
   return res(true, odds, stakeSet && winOk, msg);
 }
 
-// MBet (Alea platform, React) ticket fill. Runs on https://mbet.ba/single?id={event_id}
-// (prematch) or https://mbet.ba/live?id={event_id} (live, unverified).
+// MBet (Alea platform, React) ticket fill. Runs on https://mbet.ba/single?id={event_id}.
 // Puts ONE selection on the slip and types the stake. Never touches "Uplati"/"Freebet".
 async function fill_mbet(leg) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -592,8 +590,8 @@ async function fill_sportplus(leg) {
   }
 }
 
-// Premier Kladionica ticket fill. Runs on https://www.premier-kladionica.com/ponuda
-// (prematch) or /live. Never touches a submit control: the only buttons/cells it
+// Premier Kladionica ticket fill. Runs on https://www.premier-kladionica.com/ponuda.
+// Never touches a submit control: the only buttons/cells it
 // clicks are the menu "add" icon (span[data-what=addRm]), the "+N" all-markets
 // toggle (td[data-what=tglSpec]), the odds cell (td[data-what=dogTipK]) and,
 // only when leg.clear_slip is true, "Ukloni sve stavke sa listića"
@@ -607,8 +605,8 @@ async function fill_premier_kladionica(leg) {
   const eid = String(leg.event_id || "");
   const setTipID = String(leg.source_id || "");
   if (!/^\d+$/.test(eid) || !/^\d+$/.test(setTipID)) return res(false, null, false, "leg needs numeric event_id and source_id (setTipID)");
-  if (!/premier-kladionica\.com$/.test(location.hostname) || !/^\/(ponuda|live)\/?$/.test(location.pathname))
-    return res(false, null, false, "open https://www.premier-kladionica.com/ponuda (or /live) first");
+  if (!/premier-kladionica\.com$/.test(location.hostname) || !/^\/ponuda\/?$/.test(location.pathname))
+    return res(false, null, false, "open https://www.premier-kladionica.com/ponuda first");
   const prikaz = document.querySelector("#prPrikaz");
   if (!prikaz) return res(false, null, false, "offer view (#prPrikaz) not found");
 
@@ -736,8 +734,7 @@ async function fill_premier_kladionica(leg) {
   return res(stakeSet, slipOdds, stakeSet, stakeSet ? "filled: odds " + slipOdds + ", stake " + stake.toFixed(2) : "filled: odds " + slipOdds + "; stake NOT confirmed");
 }
 
-// WWIN ticket fill. Runs on https://wwin.ba/kladjenje/#/top-bets/match/{event_id}
-// (prematch) or https://wwin.ba/kladjenje-uzivo/#/match/{event_id} (live).
+// WWIN ticket fill. Runs on https://wwin.ba/kladjenje/#/top-bets/match/{event_id}.
 // Puts ONE selection on the slip and types the stake. It never touches a
 // submit control ("Prijavi se", "Uplati", "Uplati u poslovnici", ...): the only
 // controls it clicks are the odds cell and the slip's trash icon
@@ -766,23 +763,18 @@ async function fill_wwin(leg) {
   if (!new RegExp("/match/" + eid + "(?:[/?]|$)").test(location.hash))
     return res(false, null, false, "not filled: open the WWIN match page for event " + eid);
 
-  // 1. The match header must show this fixture. Prematch: one
-  //    [data-testid="match-detail-teams"] "Home - Away"; live: two
-  //    [data-testid="match-details-team"][data-side=home|away].
+  // 1. The match header must show this fixture: one
+  //    [data-testid="match-detail-teams"] "Home - Away".
   const want = norm(leg.home) + " - " + norm(leg.away);
   const shown = await waitFor(() => {
     const pre = document.querySelector('[data-testid="match-detail-teams"]');
-    if (pre) return norm(pre.textContent);
-    const h = document.querySelector('[data-testid="match-details-team"][data-side="home"]');
-    const a = document.querySelector('[data-testid="match-details-team"][data-side="away"]');
-    if (h && a) return norm(h.textContent) + " - " + norm(a.textContent);
-    return null;
+    return pre ? norm(pre.textContent) : null;
   });
   if (!shown) return res(false, null, false, "not filled: match page did not render");
   if (shown !== want)
     return res(false, null, false, "not filled: page shows '" + shown + "', expected '" + leg.home + " - " + leg.away + "'");
-  // The live page also lists other matches (with their own 1X2 cells): only
-  // the single match-detail odds pane is searched.
+  // Only the single match-detail odds pane is searched, never another
+  // match's cells elsewhere on the page.
   const pane = await waitFor(() => {
     const p = document.querySelectorAll(".live-matchsingle__odds__wrapper");
     return p.length === 1 ? p[0] : null;
@@ -817,7 +809,7 @@ async function fill_wwin(leg) {
           const wrap = c.closest(".msport-bet-odds__single-odd");
           const sib = wrap && (outcome === "Over" ? wrap.nextElementSibling : wrap.previousElementSibling);
           const spec = sib && sib.classList.contains("wmspecifier") ? sib.querySelector(".wmspecifier__txt") : null;
-          if (!spec || num(spec.textContent) !== line) return; // "2,5" prematch, "2.5" live
+          if (!spec || num(spec.textContent) !== line) return; // "2,5" on the page
         }
         out.push({ cell: c, market: mk });
       });
@@ -1188,7 +1180,7 @@ const BOOKS = [
 ];
 const PREFIX = 'bharb1:';
 const LEG_KEYS = new Set(['book', 'mode', 'url', 'event_id', 'betradar_id', 'home', 'away', 'market_type',
-  'label', 'odds', 'stake', 'outcome_id', 'source_id', 'source_context', 'clear_slip', 'live', 'surebet_id']);
+  'label', 'odds', 'stake', 'outcome_id', 'source_id', 'source_context', 'clear_slip', 'surebet_id']);
 const prim = (v) => v === null || ['string', 'number', 'boolean'].includes(typeof v);
 const decodeLeg = (text) => {
   const s = String(text || '').trim();

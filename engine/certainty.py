@@ -438,8 +438,9 @@ class CertaintyGate:
 
         ``alias_source`` is ``""`` for an exact match, ``"ledger"`` for a
         machine-proven claim, and ``"allowlist"`` for a legacy allowlisted fuzzy
-        pair. (The deprecated human reviewed file went with M11-6; its data stays
-        in ``config/team_alias_reviewed.json`` for the operator.)
+        pair. (The deprecated human reviewed file went with M11-6; its data
+        file, ``config/team_alias_reviewed.json``, was deleted 2026-12-11 and
+        stays in git history.)
         """
         if not (left_raw and left_normalized and right_raw and right_normalized):
             return False, ""
