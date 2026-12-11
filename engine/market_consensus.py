@@ -37,14 +37,6 @@ HALF_OU_TYPES = frozenset({MarketType.FIRST_HALF_OU, MarketType.SECOND_HALF_OU})
 HALF_OU_LINES = ("0.5", "1.5", "2.5")
 
 
-def complete_market_spec(market_type: MarketType) -> tuple[frozenset[str], int] | None:
-    """The required labels and winner count for a complete market, if defined.
-
-    A half-time total has no fixed label set (its labels carry the line); use
-    :func:`market_complete_spec` with the market itself.
-    """
-    return _COMPLETE.get(market_type)
-
 
 def market_line(market: Market) -> str:
     """The line a half-time total market is quoted at, else ``""``.

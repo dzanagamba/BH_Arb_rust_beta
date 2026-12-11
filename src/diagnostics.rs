@@ -46,7 +46,6 @@ pub const ZERO_RESULT_ALERT_REASONS: &[&str] = &["stale_data", "no_priced_boards
 
 pub const MAX_KICKOFF_MINUTES: i64 = 15;
 pub const MIN_TEAM_SIMILARITY: f64 = 0.80;
-pub const DEFAULT_MAX_MISS_RATE: f64 = 0.02;
 pub const PAIRING_TREND_MAX: usize = 100;
 
 pub const NEAR_MISS_LOW: f64 = 1.0;
@@ -1858,19 +1857,6 @@ impl DiagnosticsState {
         // No wrapper `json!` object here: it would deep-clone every listing and
         // group just to hand the audit two references it can take directly.
         match pairing_audit_parts(matches, groups, Some(25), None) {
-            Ok(pairing) => Ok(self.finish_pairing(mode, pairing, scan_time)),
-            Err(error) => Err(self.fail_pairing(mode, error)),
-        }
-    }
-
-    /// The caller supplies the refresh clock; no wall clock is read implicitly.
-    pub fn refresh_pairing_from_cache(
-        &mut self,
-        mode: &str,
-        cache: &Value,
-        scan_time: f64,
-    ) -> Result<Value, String> {
-        match audit(cache) {
             Ok(pairing) => Ok(self.finish_pairing(mode, pairing, scan_time)),
             Err(error) => Err(self.fail_pairing(mode, error)),
         }

@@ -1,6 +1,5 @@
 use indexmap::IndexMap;
 use serde::Deserialize;
-use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -134,10 +133,6 @@ impl Capabilities {
         self.sport(sport)
             .map(|spec| spec.families.iter().cloned().collect())
             .unwrap_or_default()
-    }
-
-    pub fn unknown_fields(value: &Value) -> Map<String, Value> {
-        value.as_object().cloned().unwrap_or_default()
     }
 }
 

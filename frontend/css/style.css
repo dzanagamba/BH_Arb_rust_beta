@@ -237,8 +237,6 @@ kbd {
 }
 .segment:hover { color: var(--text); }
 .segment.active { background: var(--panel-3); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .2), 0 0 0 1px var(--line); }
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
-.segment.active .live-dot { animation: pulse 1.6s infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); }
 
 .topbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 

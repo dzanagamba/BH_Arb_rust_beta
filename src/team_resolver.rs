@@ -25,10 +25,6 @@ impl AliasEdge {
     }
 }
 
-pub fn accepted_alias_edges(ledger: &MappingLedger) -> Vec<AliasEdge> {
-    accepted_alias_edges_at(ledger, crate::evidence::now_epoch())
-}
-
 pub fn accepted_alias_edges_at(ledger: &MappingLedger, now: f64) -> Vec<AliasEdge> {
     ledger
         .claims
@@ -137,15 +133,6 @@ fn shortest_path(
         }
     }
     None
-}
-
-/// Revoke the weakest alias on every path between listed opponents.  Returns
-/// the revoked `left|right` claim keys in revocation order.
-pub fn revoke_contradictions(
-    ledger: &mut MappingLedger,
-    opponent_pairs: &BTreeSet<BTreeSet<String>>,
-) -> Result<Vec<String>, String> {
-    revoke_contradictions_at(ledger, opponent_pairs, crate::evidence::now_epoch())
 }
 
 pub fn revoke_contradictions_at(

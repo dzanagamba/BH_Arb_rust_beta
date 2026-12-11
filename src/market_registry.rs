@@ -495,16 +495,6 @@ impl MarketRegistry {
         }
     }
 
-    pub fn prices_type(&self, bookmaker: &str, mode: &str, market_type: &str) -> bool {
-        self.by_type
-            .get(&(
-                bookmaker.to_owned(),
-                mode.to_owned(),
-                market_type.to_owned(),
-            ))
-            .is_some_and(|ids| !ids.is_empty())
-    }
-
     pub fn prices_namespace(&self, bookmaker: &str, mode: &str, namespace: &str) -> bool {
         self.by_type.iter().any(|((book, feed, _), ids)| {
             book == bookmaker
@@ -787,61 +777,9 @@ fn unmapped_markets() -> RwLockWriteGuard<'static, IndexMap<String, u64>> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-fn unmapped_in_family() -> RwLockWriteGuard<'static, IndexMap<String, u64>> {
-    static IN_FAMILY: OnceLock<RwLock<IndexMap<String, u64>>> = OnceLock::new();
-    IN_FAMILY
-        .get_or_init(|| RwLock::new(IndexMap::new()))
-        .write()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
-
-pub fn excluded_market_patterns(bookmaker: &str) -> BTreeSet<String> {
-    excluded_markets()
-        .get(bookmaker)
-        .cloned()
-        .unwrap_or_default()
-}
-
-pub fn excluded_markets_snapshot() -> BTreeMap<String, BTreeSet<String>> {
-    excluded_markets().clone()
-}
-
 pub fn is_excluded(bookmaker: &str, source_id: impl Into<SourceId>, context: Option<&str>) -> bool {
     let patterns = excluded_markets().get(bookmaker).cloned();
     excluded_in(patterns.as_ref(), &source_id.into().key(), context)
-}
-
-pub fn record_unmapped(bookmaker: &str, source_id: impl Into<SourceId>, context: Option<&str>) {
-    record_unmapped_with_options(bookmaker, source_id, context, None, None);
-}
-
-pub fn record_unmapped_with_options(
-    bookmaker: &str,
-    source_id: impl Into<SourceId>,
-    context: Option<&str>,
-    mode: Option<&str>,
-    market_type: Option<&str>,
-) {
-    let source_id = source_id.into();
-    if is_excluded(bookmaker, source_id.clone(), context) {
-        return;
-    }
-    let in_family = mode.is_some_and(|mode| {
-        if let Some(market_type) = market_type {
-            registry().prices_type(bookmaker, mode, market_type)
-        } else {
-            let text = source_id.key();
-            let Some((namespace, _)) = text.split_once(':') else {
-                return false;
-            };
-            registry().prices_namespace(bookmaker, mode, &format!("{namespace}:"))
-        }
-    });
-    let key = format!("{bookmaker}:{source_id}");
-    *unmapped_markets().entry(key.clone()).or_default() += 1;
-    if in_family {
-        *unmapped_in_family().entry(key).or_default() += 1;
-    }
 }
 
 pub fn unmapped_by_book() -> BTreeMap<String, IndexMap<String, u64>> {
@@ -862,14 +800,6 @@ pub fn unmapped_by_book() -> BTreeMap<String, IndexMap<String, u64>> {
             .insert(source_id.to_owned(), count);
     }
     grouped
-}
-
-pub fn unmapped_market_counts() -> IndexMap<String, u64> {
-    unmapped_markets().clone()
-}
-
-pub fn unmapped_in_family_counts() -> IndexMap<String, u64> {
-    unmapped_in_family().clone()
 }
 
 static GLOBAL_REGISTRY: OnceLock<RwLock<Option<Arc<MarketRegistry>>>> = OnceLock::new();
@@ -906,22 +836,6 @@ pub fn registry() -> Arc<MarketRegistry> {
         });
     install_global_registry(Arc::clone(&loaded));
     loaded
-}
-
-pub fn registered_spec(
-    bookmaker: &str,
-    mode: &str,
-    source_id: impl Into<SourceId>,
-    market_type: &str,
-    line: Option<f64>,
-) -> Option<MarketSpec> {
-    let source_id = source_id.into();
-    let current = registry();
-    let spec = current.lookup_type(bookmaker, mode, source_id.clone(), market_type, line);
-    if spec.is_none() && !current.has_source_id(bookmaker, mode, source_id.clone()) {
-        record_unmapped_with_options(bookmaker, source_id, None, Some(mode), Some(market_type));
-    }
-    spec
 }
 
 #[cfg(test)]

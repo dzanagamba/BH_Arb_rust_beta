@@ -127,7 +127,6 @@ _BET_FIELDS = frozenset(NSoftBet.model_fields)
 _OUTCOME_FIELDS = frozenset(NSoftOutcome.model_fields)
 
 
-
 def _count_unknown(
     value: Any,
     allowed: frozenset[str],
@@ -230,115 +229,6 @@ def validate_response(payload: Any, *, book: str = "mdshop") -> NSoftResponse:
 # recorded in ``docs/WIRE_SCHEMAS.md``.
 
 
-class MozzartGame(BaseModel):
-    """One market group ("Konačan ishod", "Ukupno golova", ...).
-
-    The three fields are required (but may be null): the dated captures always
-    carry them, so a renamed ``id``/``name``/``shortName`` is drift rather than
-    a row that quietly disappears.
-    """
-
-    model_config = MODEL_CONFIG
-
-    id: int | str | None
-    name: str | None
-    shortName: str | None
-
-
-class MozzartSubgame(BaseModel):
-    """One pick inside a market group ("1", "X", "3+", "0-2", ...)."""
-
-    model_config = MODEL_CONFIG
-
-    name: str | None
-
-
-class MozzartOdd(BaseModel):
-    """One price row.
-
-    ``value`` is null while a pick is suspended, and the live feed leaves the
-    key out entirely for such a pick (measured 2026-11-08: 105 of one offer's
-    518 rows omit it, with the same keys otherwise; SR4-10). ``game`` and
-    ``subgame`` stay required, and a number stays a number: a string price is
-    still schema drift. A renamed ``value`` is caught on the list page, where a
-    page always carries priced rows.
-    """
-
-    model_config = MODEL_CONFIG
-
-    game: MozzartGame | None
-    subgame: MozzartSubgame | None
-    value: float | None = None
-
-
-class MozzartNamed(BaseModel):
-    """A ``{"id", "name"}`` object of the per-event offer (team, competition, sport)."""
-
-    model_config = MODEL_CONFIG
-
-    id: int | None = None
-    name: str | None = None
-
-
-class MozzartOfferFilter(BaseModel):
-    """The offer's echo of its own query; ``offerType`` is ``PRE_MATCH`` prematch."""
-
-    model_config = MODEL_CONFIG
-
-    offerType: str | None = None
-
-
-class MozzartMatch(BaseModel):
-    """The ``match`` object of the per-event offer.
-
-    SR11-3: the whole-response capture of 2026-11-18
-    (``tests/fixtures/event_offers/mozzartbet_prematch_offer.json``) carries the
-    event shell next to ``odds``. The shell fields are typed but optional: the
-    scan reads only ``odds`` here, so a missing shell never drops a scan, while a
-    shell of the wrong type is drift. ``MozzartbetScraper.refresh_events``
-    requires them present.
-    """
-
-    model_config = MODEL_CONFIG
-
-    id: int | None = None
-    startTime: int | None = None
-    home: MozzartNamed | None = None
-    visitor: MozzartNamed | None = None
-    competition: MozzartNamed | None = None
-    sport: MozzartNamed | None = None
-    filter: MozzartOfferFilter | None = None
-    odds: list[MozzartOdd] = Field(default_factory=list)
-
-
-class MozzartOffer(BaseModel):
-    """The ``POST /betting/match/{id}`` response; a per-event error has no match."""
-
-    model_config = MODEL_CONFIG
-
-    match: MozzartMatch | None = None
-
-
-class MozzartMatchesPage(BaseModel):
-    """The ``POST /betting/matches`` list envelope.
-
-    ``items`` keeps the raw item dicts: the item shell (teams, kickoff,
-    competition) has no dated capture, so it is deliberately not typed yet.
-    """
-
-    model_config = MODEL_CONFIG
-
-    items: list[dict[str, Any]] = Field(default_factory=list)
-    totalPages: int | None = None
-
-
-
-
-
-
-
-
-
 def _drift(book: str, label: str, exc: ValidationError | ValueError) -> ScrapeError:
     if isinstance(exc, ValidationError):
         message = _drift_message(label, exc)
@@ -347,12 +237,6 @@ def _drift(book: str, label: str, exc: ValidationError | ValueError) -> ScrapeEr
     logger.warning("[%s] %s", book, message)
     metrics.inc("bh_schema_drift_total", 1, book=book)
     return ScrapeError(ScrapeKind.SCHEMA_DRIFT, message)
-
-
-
-
-
-
 
 
 # ---- Mozzart.ba portal API (SR12-6) ---------------------------------------
@@ -627,8 +511,6 @@ _BETOLE_ODDS_ADAPTER = TypeAdapter(dict[str, float | None])
 _BETOLE_OFFERS_ADAPTER = TypeAdapter(list[BetoleOfferRow])
 
 
-
-
 def validate_betole_desk(payload: Any, *, book: str = "betole") -> BetoleDeskPage:
     """Validate the desk listing envelope and every event's odds map.
 
@@ -715,8 +597,6 @@ def _count_mbet_odds(odds: Any, counts: Counter[str]) -> None:
         return
     for entry in odds.values():
         _count_unknown(entry, _MBET_ODD_FIELDS, "odd", counts)
-
-
 
 
 def validate_mbet_response(payload: Any, *, book: str = "mbet") -> MbetResponse:
@@ -826,8 +706,6 @@ def _check_sportplus_markets(markets: Any, *, book: str, label: str) -> None:
         _SPORTPLUS_MARKETS_ADAPTER.validate_python(markets, strict=True)
     except ValidationError as exc:
         raise _drift(book, label, exc) from exc
-
-
 
 
 def validate_sportplus_prematch(
@@ -1129,20 +1007,6 @@ class WwinBet(BaseModel):
     odds: list[WwinOdd] = Field(default_factory=list)
 
 
-class WwinEventsPage(BaseModel):
-    """A prematch or live events page; the event dicts are kept raw.
-
-    The parser accepts both ``p`` and ``events`` for prematch and only
-    ``events`` for live, so both keys are optional here and the validator
-    requires the right one per mode.
-    """
-
-    model_config = MODEL_CONFIG
-
-    p: list[dict[str, Any]] | None = None
-    events: list[dict[str, Any]] | None = None
-
-
 class WwinHeaderBetsPage(BaseModel):
     """The live ``headerBets`` envelope: one bet per (event, market) pair."""
 
@@ -1171,8 +1035,6 @@ def _count_wwin_bets(bets: Any, counts: Counter[str]) -> None:
         if isinstance(odds, list):
             for odd in odds:
                 _count_unknown(odd, _WWIN_ODD_FIELDS, "odd", counts)
-
-
 
 
 def validate_wwin_events(
@@ -1325,8 +1187,6 @@ def _count_maxbet_odds(rows: Any, counts: Counter[str]) -> None:
         if isinstance(outcomes, list):
             for outcome in outcomes:
                 _count_unknown(outcome, _MAXBET_OUTCOME_FIELDS, "outcome", counts)
-
-
 
 
 def validate_maxbet_events(
@@ -1567,8 +1427,6 @@ def validate_evlbet_page(payload: Any, *, book: str = "evlbet") -> dict[str, Any
     return payload
 
 
-
-
 __all__ = [
     "METRIC_UNKNOWN_KEYS",
     "BetoleDeskPage",
@@ -1586,12 +1444,6 @@ __all__ = [
     "MaxbetSpecifiers",
     "MbetOdd",
     "MbetResponse",
-    "MozzartGame",
-    "MozzartMatch",
-    "MozzartMatchesPage",
-    "MozzartOdd",
-    "MozzartOffer",
-    "MozzartSubgame",
     "NSoftBet",
     "NSoftEvent",
     "NSoftOutcome",
@@ -1605,7 +1457,6 @@ __all__ = [
     "SportplusOdd",
     "SportplusPrematchPage",
     "WwinBet",
-    "WwinEventsPage",
     "WwinHeaderBetsPage",
     "WwinOdd",
     "unknown_key_counts",

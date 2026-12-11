@@ -1397,16 +1397,6 @@ fn walk_unit(
     }
 }
 
-/// Production candidates carry remediation; older ones fall back to aliases.
-pub fn candidate_closeable(candidate: &CandidateReview) -> bool {
-    candidate
-        .remediation
-        .as_ref()
-        .map_or(candidate.alias_actionable, |remediation| {
-            remediation.closeable
-        })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -37,39 +37,6 @@ impl LinkSettlement {
     }
 }
 
-/// Provenance of the declaration map currently in force.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct DeclarationSource {
-    pub path: String,
-    pub loaded_at: Option<String>,
-    pub source_mtime: Option<f64>,
-    pub current_mtime: Option<f64>,
-    pub source_size: Option<u64>,
-    pub stale: bool,
-    pub error: Option<String>,
-}
-
-/// The declaration answer exposed for one book by the health/effective map.
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct EffectiveDeclaration {
-    pub loaded_at: Option<String>,
-    pub source_mtime: Option<f64>,
-    pub stale: bool,
-    pub configured: bool,
-    pub supports_event_id: Option<bool>,
-    pub declared_no_event_id: bool,
-}
-
-/// One row of the dated declaration audit.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct DeclarationAudit {
-    pub bookmaker: String,
-    pub verified_at: String,
-    pub age_days: Option<i64>,
-    pub max_age_days: i64,
-    pub stale: bool,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct FileSignature {
     modified: SystemTime,
@@ -212,12 +179,6 @@ impl Deeplinks {
             == Some(true)
     }
 
-    /// The declaration's manually checked date, or an empty string.
-    pub fn declaration_verified_at(&self, bookmaker: &str) -> String {
-        let state = self.load_state();
-        declaration_verified_at_from(&state.declarations, bookmaker)
-    }
-
     /// Build a declared event URL, or the declared non-event fallback.
     ///
     /// The error strings mirror the Python `ValueError`s.  Event ids are quoted
@@ -302,14 +263,6 @@ fn declared_config<'a>(
         .get(bookmaker)
         .and_then(Value::as_object)
         .unwrap_or(&EMPTY)
-}
-
-fn declaration_verified_at_from(declarations: &Map<String, Value>, bookmaker: &str) -> String {
-    declared_config(declarations, bookmaker)
-        .get("verified_at")
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .to_owned()
 }
 
 fn file_signature(path: &Path) -> Result<FileSignature, String> {

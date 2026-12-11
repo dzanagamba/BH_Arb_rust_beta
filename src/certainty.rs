@@ -216,11 +216,6 @@ impl CertaintyGate {
             .unwrap_or_else(|error| error.into_inner()) = None;
     }
 
-    /// Replace league equivalences for a hypothetical what-if evaluation.
-    pub fn set_league_equivalences(&mut self, equivalences: BTreeSet<(String, String)>) {
-        self.league_equivalences = equivalences;
-    }
-
     /// Add one hypothetical league equivalence on top of the gate's own set.
     /// Cheaper than copying the whole set for every what-if evaluation, and it
     /// leaves the configured equivalences in place.
@@ -800,11 +795,6 @@ impl CertaintyGate {
     pub fn teams_ok(&self, a: &Match, b: &Match) -> (bool, bool, &'static str) {
         let (ok, is_swapped, _) = self.teams_match_details(a, b);
         (ok, is_swapped, if ok { "" } else { "team_unresolved" })
-    }
-
-    /// Return the source that carried a non-exact team match, if any.
-    pub fn teams_alias_source(&self, a: &Match, b: &Match) -> &'static str {
-        self.teams_match_details(a, b).2
     }
 
     /// The unchanged absolute-score and margin decision for provider-id pairs.

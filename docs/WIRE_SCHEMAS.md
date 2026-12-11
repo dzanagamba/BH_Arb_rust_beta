@@ -116,14 +116,13 @@ parser. A row that names an event outside its batch, or a row without teams,
 kickoff or competition, is `schema_drift`. A drifted, rate-limited or blocked
 batch drops the whole book instead of leaving the other events priced.
 
-The SR4-3b models (`MozzartGame` / `MozzartSubgame` / `MozzartOdd`, and the
-`MozzartMatch` / `MozzartOffer` / `MozzartMatchesPage` envelopes) froze the
-mozzartbet.ba endpoints the browser era called (`POST /betting/match/{id}` and
-`POST /betting/matches`). The adapter no longer calls those endpoints; the
-models stay as the frozen schema of the platform's odds row, which the re-keyed
-rows reuse in shape. That era's measurement stands: an unpriced pick omitted
-the `value` key entirely (measured 2026-11-08: 105 of 518 rows in one offer;
-SR4-10). Its list *item* shell was never captured or modelled.
+The SR4-3b models for the mozzartbet.ba endpoints the browser era called
+(`POST /betting/match/{id}` and `POST /betting/matches`) were removed as
+unused declarations; the adapter no longer calls those endpoints. The
+platform odds-row shape they froze (game id, `subgame.name`, `value`) is
+still what `_build_pairs` re-keys onto. That era's measurement stands: an
+unpriced pick omitted the `value` key entirely (measured 2026-11-08: 105 of
+518 rows in one offer; SR4-10). Its list *item* shell was never captured.
 
 Tests: `tests/test_wire_schemas_mozzart_ba.py` (portal API).
 
@@ -278,8 +277,6 @@ shell around it. The same row arrives in three envelopes:
 - `WwinOdd` — `t` and `va` are required (`va` must already be a number),
   `isv` is optional because the documented live `headerBets` row is `{va, t}`.
 - `WwinBet` — `idBt` (int), `spec` (the line specifier), `odds`.
-- `WwinEventsPage` — prematch `{"p": [...]}` (historically also
-  `{"events": [...]}`) or live `{"events": [...]}`; the event dicts stay raw.
 - `WwinHeaderBetsPage` — `{"bets": [{"<eventId>": bet}]}`; the event id is data,
   not a field name.
 

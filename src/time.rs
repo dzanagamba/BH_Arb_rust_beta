@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
+use chrono::{DateTime, NaiveDateTime, Utc};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The production clock: UTC epoch seconds, the same scale [`parse_timestamp`]
@@ -46,13 +46,6 @@ pub fn format_naive_seconds(epoch: f64) -> String {
         .to_string()
 }
 
-pub fn format_naive_minutes(epoch: f64) -> String {
-    datetime_utc(epoch)
-        .naive_utc()
-        .format("%Y-%m-%dT%H:%M")
-        .to_string()
-}
-
 pub fn format_naive_iso(epoch: f64) -> String {
     let datetime = datetime_utc(epoch).naive_utc();
     let mut rendered = datetime.format("%Y-%m-%dT%H:%M:%S").to_string();
@@ -61,23 +54,6 @@ pub fn format_naive_iso(epoch: f64) -> String {
         rendered.push_str(&format!(".{micros:06}"));
     }
     rendered
-}
-
-pub fn format_utc_z(epoch: f64) -> String {
-    datetime_utc(epoch).to_rfc3339_opts(SecondsFormat::AutoSi, true)
-}
-
-pub fn format_utc_offset(epoch: f64) -> String {
-    datetime_utc(epoch).to_rfc3339_opts(SecondsFormat::AutoSi, false)
-}
-
-pub fn format_naive_micros(epoch: f64) -> String {
-    let datetime = datetime_utc(epoch).naive_utc();
-    format!(
-        "{}.{:06}",
-        datetime.format("%Y-%m-%dT%H:%M:%S"),
-        datetime.and_utc().timestamp_subsec_micros()
-    )
 }
 
 /// Python's round is ties-to-even and decimal-correct. Rust's fixed-precision
@@ -97,12 +73,6 @@ pub fn py_round(value: f64, digits: i32) -> f64 {
 
 pub fn py_round_int(value: f64) -> f64 {
     py_round(value, 0)
-}
-
-pub fn naive_utc_text(value: &str) -> String {
-    parse_timestamp(value)
-        .map(format_naive_iso)
-        .unwrap_or_else(|| value.to_owned())
 }
 
 #[cfg(test)]

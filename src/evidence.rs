@@ -236,10 +236,6 @@ impl MappingClaim {
         now - last > self.ttl_days as f64 * 86_400.0
     }
 
-    pub fn is_stale(&self) -> bool {
-        self.is_stale_at(now_epoch())
-    }
-
     pub fn is_authoritative_at(&self, now: f64) -> bool {
         self.status == ACCEPTED && !self.is_stale_at(now)
     }

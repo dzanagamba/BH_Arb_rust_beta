@@ -1626,11 +1626,6 @@ pub fn kickoff_window(kickoff: Option<&str>, window: f64) -> Option<i64> {
     Some((epoch / 60.0 / window).floor() as i64)
 }
 
-/// Python-compatible private spelling retained for parity tests and tooling.
-pub fn _kickoff_window(kickoff: Option<&str>, window: f64) -> Option<i64> {
-    kickoff_window(kickoff, window)
-}
-
 fn flip_label(market_type: &str, label: &str) -> String {
     if market_type == "asian_handicap" {
         return flip_ah_label(label);

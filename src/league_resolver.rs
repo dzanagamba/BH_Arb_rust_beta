@@ -67,16 +67,6 @@ impl<'a> LeagueResolver<'a> {
         }
     }
 
-    pub fn with_normalizer(mut self, normalizer: TeamNormalizer) -> Self {
-        self.normalizer = normalizer;
-        self.team_cache.clear();
-        self
-    }
-
-    pub fn teams_for(&mut self, league: &str) -> BTreeSet<String> {
-        self.teams_for_at(league, crate::evidence::now_epoch())
-    }
-
     pub fn teams_for_at(&mut self, league: &str, now: f64) -> BTreeSet<String> {
         if self.ledger.is_none() || league.is_empty() {
             return BTreeSet::new();

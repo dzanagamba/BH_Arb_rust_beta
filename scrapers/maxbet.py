@@ -199,7 +199,8 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
         if odd_type_id is None or odd_type_id in HALF_TOTAL_ODD_TYPES:
             continue
         line: float | None = None
-        total = (market.get("specifiers") or {}).get("total")
+        specifiers = market.get("specifiers")
+        total = specifiers.get("total") if isinstance(specifiers, dict) else None
         if total is not None:
             try:
                 line = float(str(total))
@@ -253,21 +254,6 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
                 outcome_ids=outcome_ids,
             ))
     return markets
-
-
-_TOTAL_UNDER = ("manje", "under", "up-", "-", "1(m)")
-_TOTAL_OVER = ("više", "vise", "over", "up+", "+", "2(v)")
-
-
-def _outcome_side(outcome: dict) -> str:
-    text = str(outcome.get("outcome") or "").strip().casefold()
-    for token in _TOTAL_UNDER:
-        if text.startswith(token):
-            return "under"
-    for token in _TOTAL_OVER:
-        if text.startswith(token):
-            return "over"
-    return ""
 
 
 def _teams(event: dict) -> tuple[str, str]:

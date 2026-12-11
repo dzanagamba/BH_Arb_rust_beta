@@ -15,7 +15,6 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
-pub const MIN_SHARED_OUTCOMES: usize = 200;
 pub const TWIN_RATE: f64 = 0.99;
 pub const SUSPICIOUS_RATE: f64 = 0.95;
 
@@ -1765,16 +1764,6 @@ pub fn compute_feed_integrity(context: FeedIntegrityContext<'_>) -> Value {
         );
     }
     Value::Object(result)
-}
-
-pub fn is_recovering(entry: &Value) -> bool {
-    entry.get("state").and_then(Value::as_str) == Some("quarantined")
-        && entry
-            .get("reasons")
-            .and_then(Value::as_array)
-            .and_then(|reasons| reasons.first())
-            .and_then(Value::as_str)
-            == Some("recovering")
 }
 
 pub fn quarantined_books(scorecard: &Value) -> BTreeSet<String> {
