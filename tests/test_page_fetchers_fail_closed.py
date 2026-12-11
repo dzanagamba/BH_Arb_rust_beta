@@ -20,6 +20,7 @@ import pytest
 from scrapers import admiralbet as admiralbet_module
 from scrapers import errors
 from scrapers import mozzartbet as mozzart_module
+from scrapers import nsoft as nsoft_module
 from scrapers.transport import POLICIES, policy_for
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "markets"
@@ -64,7 +65,7 @@ def test_admiralbet_a_failed_request_fails_the_book(monkeypatch):
     async def fake_fetch_with_retry(client, url, headers=None, **kwargs):
         raise RuntimeError("football feed broke")
 
-    monkeypatch.setattr(admiralbet_module, "transport_client", fake_transport)
+    monkeypatch.setattr(nsoft_module, "transport_client", fake_transport)
     monkeypatch.setattr(
         admiralbet_module, "fetch_with_retry", fake_fetch_with_retry
     )
@@ -113,7 +114,7 @@ def _admiralbet_scrape(monkeypatch, events_by_sport: dict[int, list[dict]], want
         sport_id = int(url.split("sportId=")[1].split("&")[0])
         return _FakeResponse({"events": events_by_sport.get(sport_id, [])})
 
-    monkeypatch.setattr(admiralbet_module, "transport_client", fake_transport)
+    monkeypatch.setattr(nsoft_module, "transport_client", fake_transport)
     monkeypatch.setattr(admiralbet_module, "fetch_with_retry", fake_fetch_with_retry)
 
     async def scenario():
@@ -243,7 +244,7 @@ def test_wwin_a_refused_day_window_cancels_the_queued_windows(monkeypatch):
 
     asyncio.run(scenario())
 
-    windows = 15 * len(range(0, len(wwin_module._request_market_ids("prematch")), 2))
+    windows = 15 * len(range(0, len(wwin_module._request_market_ids()), 2))
     assert windows > 20
     # The first wave of six (the adapter's semaphore) plus at most the one
     # window the failed request's released slot let through.
@@ -275,7 +276,7 @@ def test_premier_a_failed_odds_chunk_cancels_its_siblings(monkeypatch):
     async def fake_full_sync(self, client):
         return [[[0, 0, 0, 0, 7]]]
 
-    def fake_index(self, sections, live, scan_time, only_ids):
+    def fake_index(self, sections, scan_time, only_ids):
         return events, {}, {}, {}
 
     async def scenario() -> None:

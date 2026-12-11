@@ -15,8 +15,9 @@
 'use strict';
 
 // ─── State ────────────────────────────────────────────────────────────────────
-let currentMode = 'prematch';       // always 'prematch' (upcoming): live matches were removed
-let activeScanMode = null;          // mode of the currently running scan
+// The only feed the dashboard reads. Live (in-play) matches were removed
+// (2026-12-06), so every /api call asks for the prematch (upcoming) feed.
+const currentMode = 'prematch';
 let activeTab = 'surebets';         // 'surebets' | 'review' | 'history' | 'bets' | 'evidence'
 let candidateApiKey = (() => { try { return sessionStorage.getItem('apiKey') || ''; } catch (e) { return ''; } })();
 let candidateApiKeyDeclined = false; // a cancelled prompt stops background re-asks
@@ -106,7 +107,6 @@ function applyLanguage() {
 // repaint the views that are already on screen. Network-backed views reload;
 // the local ones re-render from the snapshots they already hold.
 function refreshLocalizedViews() {
-    if (typeof updateModeToggleUI === 'function') updateModeToggleUI();
     if (typeof updateThemeButton === 'function') updateThemeButton();
     // Repaint through the same path a filter change uses, so the list, the KPI
     // counts and filteredSurebets cannot disagree. A repaint must not count as
@@ -121,7 +121,7 @@ function refreshLocalizedViews() {
     if (typeof renderAlertPrompt === 'function') renderAlertPrompt();
     if (typeof renderFeedIntegrity === 'function') renderFeedIntegrity();
     if (typeof refreshNoSurebetState === 'function') refreshNoSurebetState();
-    if (typeof loadCandidates === 'function' && typeof currentMode !== 'undefined') loadCandidates();
+    if (typeof loadCandidates === 'function') loadCandidates();
     if (typeof activeTab !== 'undefined' && activeTab === 'history' && typeof loadHistory === 'function') loadHistory();
     if (typeof activeTab !== 'undefined' && activeTab === 'evidence' && typeof loadEvidence === 'function') loadEvidence();
     if (typeof activeTab !== 'undefined' && activeTab === 'bets' && typeof loadBets === 'function') loadBets();
@@ -430,7 +430,7 @@ function restoreSlipState() {
 }
 
 // How long a re-check counts as fresh enough to place on.
-const VERIFY_FRESH_SECONDS = { prematch: 120, live: 30 };
+const VERIFY_FRESH_SECONDS = 120;
 
 // Reviewer-facing wording for deterministic gate codes. Keep the raw code in
 // the rendered title attribute so diagnostics remain available to operators.
@@ -485,12 +485,6 @@ const FEED_REASON_LABELS = Object.freeze({
     not_observed: 'not read this scan (browser did not start)',
 });
 
-const SUREBET_STATUS_LABELS = Object.freeze({
-    verified: { label: 'Verified pairing', ariaLabel: 'Verified match pairing' },
-    suggested: { label: 'Suggested pairing', ariaLabel: 'Suggested match pairing' },
-    rejected: { label: 'Rejected pairing', ariaLabel: 'Rejected match pairing' },
-});
-
 const BOOKMAKER_COLORS = {
     mozzartbet: '#FF6B00',
     mdshop:     '#22c55e',
@@ -521,10 +515,6 @@ const MARKET_LABELS = {
     'asian_handicap': 'Asian Hcp',
 };
 
-const SPORT_LABELS = {
-    football: 'Football',
-};
-
 // Every label table is keyed by English source text; `tr()` resolves it to the
 // active language. Keeping the tables English makes them readable and makes the
 // catalog coverage test exact.
@@ -538,10 +528,6 @@ function feedReasonLabel(reason) {
 
 function marketLabel(market) {
     return tr(MARKET_LABELS[market] || market);
-}
-
-function sportLabel(sport) {
-    return tr(SPORT_LABELS[sport] || sport);
 }
 
 // A group's gate status as the evidence tab shows it. Literal tr() calls, so the
@@ -581,7 +567,6 @@ function outcomeDescription(label, marketType) {
 document.addEventListener('DOMContentLoaded', async () => {
     restorePreferences();
     restoreSlipState();
-    restoreMode();
     applyLanguage();
     updateThemeButton();
     updateUiStyleButtons();
@@ -603,8 +588,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadBalances();
     const tabs = document.querySelector('.results-tabs');
     if (tabs) tabs.addEventListener('keydown', handleTabKeydown);
-    const modeTabs = document.getElementById('mode-toggle');
-    if (modeTabs) modeTabs.addEventListener('keydown', handleModeTabKeydown);
     document.addEventListener('keydown', handleGlobalKeydown);
     // M9-11: the settings drawer is a modal dialog, so Tab must cycle inside it.
     const settingsDrawer = document.getElementById('settings-drawer');
@@ -634,7 +617,6 @@ function handleDataAction(event) {
         : null;
     if (!element) return;
     switch (element.dataset.action) {
-        case 'switch-mode': switchMode(element.dataset.mode); break;
         case 'reset-filters': resetFilters(); break;
         case 'cycle-theme': cycleTheme(); break;
         case 'set-ui-style': setUiStyle(element.dataset.uiStyle); break;
@@ -729,26 +711,6 @@ function handleDataChange(event) {
     }
 }
 
-function restoreMode() {
-    try {
-        const saved = localStorage.getItem('currentMode');
-        // Live (in-play) matches were removed; a saved 'live' falls back to upcoming.
-        if (saved === 'live') localStorage.setItem('currentMode', 'prematch');
-        currentMode = 'prematch';
-    } catch (e) { /* localStorage unavailable */ }
-    updateModeToggleUI();
-}
-
-function updateModeToggleUI() {
-    for (const mode of ['prematch', 'live']) {
-        const button = document.getElementById(`mode-${mode}`);
-        if (!button) continue;
-        button.classList.toggle('active', currentMode === mode);
-        button.setAttribute('aria-selected', String(currentMode === mode));
-        button.tabIndex = currentMode === mode ? 0 : -1;
-    }
-}
-
 function restorePreferences() {
     let savedRescan = 0;
     try {
@@ -810,7 +772,7 @@ async function loadConfig() {
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
 function switchTab(tab) {
-    const target = ['review', 'history', 'evidence', 'other', 'bets'].includes(tab) ? tab : 'surebets';
+    const target = ['review', 'history', 'evidence', 'bets'].includes(tab) ? tab : 'surebets';
     activeTab = target;
     document.querySelectorAll('.results-tabs [role="tab"]').forEach(button => {
         const isActive = button.dataset.tab === target;
@@ -827,24 +789,6 @@ function switchTab(tab) {
     if (target === 'history') loadHistory();
     if (target === 'evidence') loadEvidence(true);
     if (target === 'bets') loadBets();
-}
-
-function handleModeTabKeydown(event) {
-    const tab = event.target.closest('[role="tab"]');
-    if (!tab || !tab.closest('#mode-toggle')) return;
-    const tabs = [...document.querySelectorAll('#mode-toggle [role="tab"]')];
-    const currentIndex = tabs.indexOf(tab);
-    if (currentIndex < 0) return;
-    let nextIndex = null;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % tabs.length;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-    else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = tabs.length - 1;
-    if (nextIndex === null) return;
-    event.preventDefault();
-    const next = tabs[nextIndex];
-    next.focus();
-    switchMode(next.dataset.mode);
 }
 
 function handleTabKeydown(event) {
@@ -897,59 +841,6 @@ function handleGlobalKeydown(event) {
     const next = Math.min(filteredSurebets.length - 1, Math.max(0, index + step));
     selectSurebet(filteredSurebets[next].id);
     focusSurebetGrid(filteredSurebets[next].id);
-}
-
-function switchMode(mode) {
-    if (mode !== 'prematch') return; // live matches were removed
-    if (mode === currentMode) return;
-    currentMode = mode;
-    try { localStorage.setItem('currentMode', mode); } catch (e) { /* ignore */ }
-    updateModeToggleUI();
-    hideError();
-    // A slip belongs to the feed it was opened on. Leaving it open would hide
-    // the list behind a placeholder on a phone with no way back.
-    if (document.body.classList.contains('slip-open')) closeSlip();
-    selectedSurebetId = null;
-    // The previous feed's rows are not this feed's rows: clear them and say the
-    // new one is loading instead of re-labelling stale matches.
-    allSurebets = [];
-    filteredSurebets = [];
-    resultsSnapshot = null;
-    freshnessSnapshot = null;
-    showResultsLoading();
-    loadResults(true);
-    loadHealth();
-    if (activeTab === 'review') loadCandidates();
-    if (activeTab === 'evidence') loadEvidence(true);
-}
-
-// While a switch is in flight the list must not fall through to a diagnostic
-// that describes a scan for the feed that is no longer on screen.
-function showResultsLoading() {
-    const grid = document.getElementById('results-grid');
-    if (grid) { grid.innerHTML = ''; grid.hidden = true; }
-    const loading = document.getElementById('list-loading');
-    if (loading) {
-        loading.textContent = tr('Loading the {mode} feed…', { mode: tr(currentMode === 'live' ? 'live' : 'prematch') });
-        loading.hidden = false;
-    }
-    const empty = document.getElementById('empty-state');
-    if (empty) empty.hidden = true;
-    const noResults = document.getElementById('no-results');
-    if (noResults) noResults.hidden = true;
-    setText('stat-matches', '—');
-    setText('stat-groups', '—');
-    setText('stat-time', tr('never'));
-    setText('surebets-count', '0');
-    renderKpis([]);
-    renderFreshnessBanner();
-    renderFeedIntegrity();
-    renderSlip();
-}
-
-function hideResultsLoading() {
-    const loading = document.getElementById('list-loading');
-    if (loading) { loading.hidden = true; loading.textContent = ''; }
 }
 
 // System → light → dark. The choice is applied before first paint by an inline
@@ -1171,7 +1062,6 @@ async function scanNow() {
             return;
         }
         if (data.status === 'already_scanning') {
-            activeScanMode = currentMode;
             btn.disabled = true;
             setScanButtonLabel('Scanning…');
             showScanProgress();
@@ -1181,7 +1071,6 @@ async function scanNow() {
         }
         btn.disabled = true;
         setScanButtonLabel('Scanning…');
-        activeScanMode = currentMode;
         showScanProgress();
         setStatus('scanning', scanModeText(), scanModeText);
         startPolling();
@@ -1206,7 +1095,7 @@ function setScanButtonLabel(key) {
 }
 
 function scanModeText() {
-    return tr('Scanning {mode} matches…', { mode: tr((activeScanMode || currentMode) === 'live' ? 'live' : 'upcoming') });
+    return tr('Scanning {mode} matches…', { mode: tr('upcoming') });
 }
 
 let diagnosticsTimer = null;
@@ -1266,9 +1155,8 @@ let statusPollInFlight = false;
 async function pollStatus() {
     if (statusPollInFlight) return;
     statusPollInFlight = true;
-    const pollMode = activeScanMode || currentMode;
     try {
-        const res = await apiFetch(`/api/status?mode=${pollMode}`);
+        const res = await apiFetch(`/api/status?mode=${currentMode}`);
         if (!res.ok) throw new Error(tr('request failed ({status})', { status: res.status }));
         const status = await res.json();
         // Polling stopped while this read was out (the scan completed, the
@@ -1280,7 +1168,6 @@ async function pollStatus() {
         updateScanProgress(status);
         if (!status.is_scanning) {
             stopPolling();
-            activeScanMode = null;
             await onScanComplete(status);
         }
     } catch (e) {
@@ -1297,7 +1184,6 @@ async function pollStatus() {
         if (statusPollFailures >= STATUS_POLL_MAX_FAILURES) {
             statusPollFailures = 0;
             stopPolling();
-            activeScanMode = null;
             hideScanProgress();
             const btn = document.getElementById('scan-btn');
             if (btn) {
@@ -1413,25 +1299,21 @@ function clearStaleChecks(previous, current) {
 }
 
 async function loadResults(silent = false) {
-    const requestedMode = currentMode;
     const token = ++resultsRequestSeq;
     try {
-        const res = await apiFetch(`/api/results?mode=${requestedMode}`);
+        const res = await apiFetch(`/api/results?mode=${currentMode}`);
         if (!res.ok) throw new Error(tr('request failed ({status})', { status: res.status }));
         const data = await res.json();
-        // A late response for the feed the user has already left must never
-        // commit: the payload carries its own mode, and the token catches an
-        // older request for the same mode.
-        if (requestedMode !== currentMode || token !== resultsRequestSeq) return;
-        if (data.mode && data.mode !== requestedMode) return;
+        // An older request answering late must never commit over a newer one,
+        // and a payload for any other feed is not this list.
+        if (token !== resultsRequestSeq) return;
+        if (data.mode && data.mode !== currentMode) return;
         const previousSurebets = allSurebets;
         allSurebets = data.surebets || [];
         clearStaleChecks(previousSurebets, allSurebets);
-        // `match_groups` is the mode-correct count of groups the certainty gate
-        // accepted; the health payload's equivalent is prematch-only.
+        // `match_groups` is the count of groups the certainty gate accepted.
         resultsSnapshot = data;
         freshnessSnapshot = data.freshness || null;
-        hideResultsLoading();
         renderFreshnessBanner();
         renderFeedIntegrity();
 
@@ -1455,14 +1337,11 @@ async function loadResults(silent = false) {
         }
         knownSurebetSignatures = signatures;
     } catch (e) {
-        if (requestedMode !== currentMode || token !== resultsRequestSeq) return;
+        if (token !== resultsRequestSeq) return;
         console.error('Failed to load results:', e);
-        const message = tr('Failed to load results: {error}', { error: e.message });
         // Keep whatever list was already on screen, but make the failure visible
         // instead of letting a 401/500 look like a scan with no surebets.
-        const loading = document.getElementById('list-loading');
-        if (loading && !loading.hidden) loading.textContent = message;
-        showError(message);
+        showError(tr('Failed to load results: {error}', { error: e.message }));
     }
 }
 
@@ -1511,7 +1390,7 @@ function renderFreshnessBanner() {
     banner.hidden = !stale;
     if (!stale) { banner.innerHTML = ''; return; }
 
-    const mode = tr(fresh.mode === 'live' ? 'live' : 'prematch');
+    const mode = tr('prematch');
     const ttl = fresh.ttl_sec;
     const books = (fresh.stale_books || []).map(b => bookName(b));
     const booksText = books.length
@@ -1685,7 +1564,7 @@ function applyFilters() {
     const minProfit = profitInput !== '' ? parseFloat(profitInput) : 0;
     const searchTerm = document.getElementById('filter-search').value.trim().toLowerCase();
     const sortMode = document.getElementById('filter-sort').value;
-    const windowHours = currentMode === 'live' ? 0 : Number(document.getElementById('filter-window').value);
+    const windowHours = Number(document.getElementById('filter-window').value);
     const nowMs = Date.now();
 
     filteredSurebets = allSurebets.filter(sb => {
@@ -1959,7 +1838,6 @@ function renderScanTiming() {
 
 function renderSurebets(surebets) {
     const grid = document.getElementById('results-grid');
-    hideResultsLoading();
     setText('surebets-count', surebets.length);
     renderKpis(surebets);
     renderMarketChips();
@@ -2105,14 +1983,13 @@ function buildSurebetRow(sb) {
     row.setAttribute('aria-selected', 'false');
     row.dataset.tier = profitTier(sb.profit_percent);
     const kickoff = parseKickoff(sb.kickoff);
-    const when = currentMode === 'live' ? tr('In play') : (kickoff ? formatKickoff(kickoff) : '');
+    const when = kickoff ? formatKickoff(kickoff) : '';
     // UX1-6: the window to place all legs is closing, and a kickoff that has
     // already passed makes a prematch price closed or a live one.
     const minutesAway = kickoff ? (kickoff.getTime() - Date.now()) / 60000 : null;
-    const phase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now(), currentMode);
-    const whenClass = phase === 'live' ? ' live'
-        : phase === 'started' ? ' started'
-            : (phase === 'closing' || phase === 'soon') ? ' soon' : '';
+    const phase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now());
+    const whenClass = phase === 'started' ? ' started'
+        : (phase === 'closing' || phase === 'soon') ? ' soon' : '';
     const whenText = phase === 'started' ? tr('started')
         : whenClass === ' soon' ? tr('in {minutes} min', { minutes: Math.max(1, Math.round(minutesAway)) })
             : when;
@@ -2543,6 +2420,14 @@ function slipFor(sb) {
     return slipState[sb.id];
 }
 
+// The slip's plan: the legs at the latest re-checked prices, in the order to
+// place them, staked on this slip's own total and the legs already placed.
+// Rendering, marking, filling, logging and copying all read this one plan.
+function slipPlan(sb) {
+    const state = slipFor(sb);
+    return planStakes(placementOrder(currentStakes(sb, verifyState[sb.id])), state.investment, state.placed, sb.market_type);
+}
+
 function setSlipStatus(text) {
     const status = document.getElementById('slip-status');
     if (status) status.textContent = text;
@@ -2567,7 +2452,7 @@ function renderSlip() {
     const drafts = pane.dataset.slipId === String(sb.id) ? captureSlipDrafts(pane) : null;
     const state = slipFor(sb);
     const check = verifyState[sb.id];
-    const plan = planStakes(placementOrder(currentStakes(sb, check)), state.investment, state.placed, sb.market_type);
+    const plan = slipPlan(sb);
     const kickoff = parseKickoff(sb.kickoff);
     const seen = firstSeenInfo(sb.first_seen_at, sb.found_at);
     const exactProfit = sb.profit_percent;
@@ -2593,7 +2478,7 @@ function renderSlip() {
         warnings.push(`<div class="slip-alert slip-alert-bad">${escapeHtml(tr('These are historical scan prices, not a current opportunity. Copy is disabled; use Re-check odds to establish the current prices before placing.'))}</div>`);
     }
     // UX1-6: a kickoff that passed or is minutes away changes what placing means.
-    const slipPhase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now(), currentMode);
+    const slipPhase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now());
     if (slipPhase === 'started') {
         warnings.push(`<div class="slip-alert slip-alert-bad" data-kickoff-phase="started">${escapeHtml(tr('Kickoff has passed. A prematch price is closed or has changed — re-check before you place anything.'))}</div>`);
     } else if (slipPhase === 'closing') {
@@ -2735,11 +2620,10 @@ function renderSlip() {
             <div class="slip-eyebrow">
                 <span class="mkt">${escapeHtml(marketLabel(sb.market_type))}</span>
                 <span>${escapeHtml(leagueLabel(sb.league, sb.listings, placementOrder(sb.stakes).map(s => s.bookmaker)))}</span>
-                <span class="status-badge" hidden></span>
             </div>
             <div class="slip-title">
                 <h2>${escapeHtml(formatTeamName(sb.home_team))} – ${escapeHtml(formatTeamName(sb.away_team))}</h2>
-                <p>${escapeHtml(currentMode === 'live' ? tr('In play') : (kickoff ? formatKickoffLong(kickoff) : tr('Kickoff unknown')))}</p>
+                <p>${escapeHtml(kickoff ? formatKickoffLong(kickoff) : tr('Kickoff unknown'))}</p>
                 ${seen && !seen.isNew ? `<p>${escapeHtml(tr('First seen {when}', { when: parseKickoff(sb.first_seen_at).toLocaleString() }))}</p>` : ''}
             </div>
         </div>
@@ -2800,7 +2684,6 @@ function renderSlip() {
     applyDynamicStyles(pane);
     pane.dataset.slipId = String(sb.id);
     restoreSlipDrafts(pane, drafts);
-    applyStatusBadge(pane.querySelector('.status-badge'), sb.status || sb.match_status);
     // The slip pane is no longer one big live region; announce only the fixture
     // the operator just opened.
     setSlipStatus(`${formatTeamName(sb.home_team)} – ${formatTeamName(sb.away_team)}`);
@@ -2837,24 +2720,6 @@ function restoreSlipDrafts(pane, drafts) {
         if (saved && saved[kind] !== undefined) input.value = saved[kind];
         if (drafts.focus && drafts.focus.label === label && drafts.focus.kind === kind) input.focus();
     });
-}
-
-// Only show a status the backend explicitly sent; never infer safety from the
-// fact that a surebet is present in the results payload.
-function applyStatusBadge(statusEl, reportedStatus) {
-    if (!statusEl) return;
-    statusEl.hidden = true;
-    statusEl.className = 'status-badge';
-    statusEl.textContent = '';
-    const statusInfo = Object.prototype.hasOwnProperty.call(SUREBET_STATUS_LABELS, reportedStatus)
-        ? SUREBET_STATUS_LABELS[reportedStatus]
-        : null;
-    if (statusInfo) {
-        statusEl.hidden = false;
-        statusEl.classList.add(`status-${reportedStatus}`);
-        statusEl.textContent = tr(statusInfo.label);
-        statusEl.setAttribute('aria-label', tr(statusInfo.ariaLabel));
-    }
 }
 
 // Translate, escape the copy, then splice in trusted markup for the named
@@ -2945,7 +2810,7 @@ function verifyShortLabel(check) {
 
 function verifyIsFresh(check) {
     if (!check || check.state !== 'ok') return false;
-    return (Date.now() - check.at.getTime()) / 1000 <= VERIFY_FRESH_SECONDS[currentMode];
+    return (Date.now() - check.at.getTime()) / 1000 <= VERIFY_FRESH_SECONDS;
 }
 
 // SR9-3: the on-demand leg-link check, per leg and with its own timestamp. It
@@ -3015,8 +2880,7 @@ function markPlaced(id, label, button) {
     const sb = allSurebets.find(s => s.id === id);
     if (!sb) return;
     const state = slipFor(sb);
-    const plan = planStakes(placementOrder(currentStakes(sb, verifyState[sb.id])), state.investment, state.placed, sb.market_type);
-    const leg = plan.legs.find(l => l.outcome_label === label);
+    const leg = slipPlan(sb).legs.find(l => l.outcome_label === label);
     const row = button.closest('.leg');
     const input = row.querySelector('[data-placed-odds]');
     const stakeInput = row.querySelector('[data-placed-stake]');
@@ -3138,7 +3002,7 @@ function tickAges() {
     if (slipKickoffPhase !== null) {
         const slip = allSurebets.find(s => s.id === selectedSurebetId);
         const kickoff = slip ? parseKickoff(slip.kickoff) : null;
-        const phase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now(), currentMode);
+        const phase = kickoffPhase(kickoff ? kickoff.getTime() : NaN, Date.now());
         if (phase !== slipKickoffPhase) renderSlip();
     }
     // A check that just went stale changes the banner's colour and advice.
@@ -3205,9 +3069,7 @@ function fillButtonHtml(sb, leg) {
 function fillTicket(id, label) {
     const sb = allSurebets.find(s => s.id === id);
     if (!sb) return;
-    const state = slipFor(sb);
-    const plan = planStakes(placementOrder(currentStakes(sb, verifyState[sb.id])), state.investment, state.placed, sb.market_type);
-    const leg = plan.legs.find(l => l.outcome_label === label);
+    const leg = slipPlan(sb).legs.find(l => l.outcome_label === label);
     const payload = fillLegFor(sb, leg);
     const url = payload ? safeUrl(leg.destination.fill.url) : '';
     if (!payload || !url) {
@@ -3260,8 +3122,7 @@ async function logBet(id) {
     const sb = allSurebets.find(s => s.id === id);
     if (!sb) return;
     const state = slipFor(sb);
-    const check = verifyState[sb.id];
-    const plan = planStakes(placementOrder(currentStakes(sb, check)), state.investment, state.placed, sb.market_type);
+    const plan = slipPlan(sb);
     const body = {
         surebet_id: sb.id,
         mode: currentMode,
@@ -3309,8 +3170,7 @@ function copySurebetDetails(id) {
     }
     const sb = allSurebets.find(s => s.id === id);
     if (!sb) return;
-    const state = slipFor(sb);
-    const plan = planStakes(placementOrder(currentStakes(sb, verifyState[sb.id])), state.investment, state.placed, sb.market_type);
+    const plan = slipPlan(sb);
     const kickoff = parseKickoff(sb.kickoff);
     const lines = [
         `${formatTeamName(sb.home_team)} – ${formatTeamName(sb.away_team)}`,
@@ -3369,18 +3229,14 @@ async function loadNoSurebetReasons() {
     }
 }
 
-// The five facts every case is decided from. `match_groups` is read from the
-// results payload rather than `verified_groups` from the health payload because
-// the health counter is prematch-only, and this screen may be showing live.
+// The facts every case is decided from. `match_groups` is read from the
+// results payload, the same list the dashboard shows.
 function diagnosticFlags(health, results, counts) {
-    const live = counts.mode === 'live';
-    const feed = live ? health?.live : health?.prematch;
-    const matches = live ? health?.live_matches_cached : health?.matches_cached;
-    const links = live ? health?.live_unverified_links : health?.unverified_links;
+    const feed = health?.prematch;
     return {
         scan_completed: feed?.last_scan_age_sec != null,
-        scanned: Number(matches) > 0 && feed?.last_scan_age_sec != null,
-        unverified_links: Number(links) > 0,
+        scanned: Number(health?.matches_cached) > 0 && feed?.last_scan_age_sec != null,
+        unverified_links: Number(health?.unverified_links) > 0,
         verified_groups: Number(results?.match_groups) > 0,
         have_surebets: Number(counts.surebets) > 0,
         show_surebets: Number(counts.shownSurebets) > 0,
@@ -3399,10 +3255,9 @@ function selectNoSurebetReason(flags) {
 }
 
 function diagnosticValues(health, results, counts) {
-    const live = counts.mode === 'live';
     return {
-        matches: formatCount(live ? health?.live_matches_cached : health?.matches_cached),
-        unverified_links: formatCount(live ? health?.live_unverified_links : health?.unverified_links),
+        matches: formatCount(health?.matches_cached),
+        unverified_links: formatCount(health?.unverified_links),
         verified_groups: formatCount(results?.match_groups),
         surebets: formatCount(counts.surebets),
         profit_floor_percent: formatCount(noSurebetReasons?.profit_floor_percent),
@@ -3417,16 +3272,11 @@ function fillDiagnosticBody(template, values) {
     ));
 }
 
-function renderCaseCopy(reason, values, live) {
+function renderCaseCopy(reason, values) {
     if (!reason) return { title: '', body: '' };
     const bosnian = language === 'bs';
-    // Pick the field first (live or prematch), then its Bosnian variant. Asking
-    // for title_bs before title_live_bs made every live Bosnian sentence fall
-    // through to the prematch one.
-    const titleField = live && reason.title_live ? 'title_live' : 'title';
-    const bodyField = live && reason.body_live ? 'body_live' : 'body';
-    const title = (bosnian && reason[`${titleField}_bs`]) || reason[titleField];
-    const body = (bosnian && reason[`${bodyField}_bs`]) || reason[bodyField];
+    const title = (bosnian && reason.title_bs) || reason.title;
+    const body = (bosnian && reason.body_bs) || reason.body;
     return {
         title: fillDiagnosticBody(title, values),
         body: fillDiagnosticBody(body, values),
@@ -3478,7 +3328,6 @@ function renderNoSurebetState() {
         return;
     }
     const counts = {
-        mode: currentMode,
         surebets: allSurebets.length,
         shownSurebets: filteredSurebets.length,
     };
@@ -3505,7 +3354,6 @@ function renderNoSurebetState() {
     writeDiagnosticPanel(panel, reason, renderCaseCopy(
         reason,
         diagnosticValues(healthSnapshot, resultsSnapshot, counts),
-        currentMode === 'live',
     ));
 }
 
@@ -3583,7 +3431,6 @@ function fixtureSearchUrl(candidate) {
 // place a full evidence trail is downloaded.
 async function loadEvidence(reset = false) {
     if (reset) evidenceOffset = 0;
-    const requestedMode = currentMode;
     const list = document.getElementById('evidence-list');
     const detail = document.getElementById('evidence-detail');
     if (!list) return;
@@ -3592,7 +3439,7 @@ async function loadEvidence(reset = false) {
 
     const status = document.getElementById('evidence-status')?.value || '';
     const search = (document.getElementById('evidence-search')?.value || '').trim();
-    let query = `mode=${encodeURIComponent(requestedMode)}&limit=${EVIDENCE_PAGE_SIZE}&offset=${evidenceOffset}`;
+    let query = `mode=${encodeURIComponent(currentMode)}&limit=${EVIDENCE_PAGE_SIZE}&offset=${evidenceOffset}`;
     if (status) query += `&status=${encodeURIComponent(status)}`;
     if (search) query += `&search=${encodeURIComponent(search)}`;
     // Only the newest request may paint: an older search answering late must
@@ -3603,12 +3450,12 @@ async function loadEvidence(reset = false) {
         const response = await apiFetch(`/api/groups?${query}`);
         if (!response.ok) throw new Error(`groups responded ${response.status}`);
         const payload = await response.json();
-        if (requestedMode !== currentMode || token !== evidenceRequestSeq) return;
+        if (token !== evidenceRequestSeq) return;
         evidenceTotal = Number(payload.total) || 0;
         evidenceOffset = Number(payload.offset) || 0;
         renderEvidenceList(payload);
     } catch (error) {
-        if (requestedMode !== currentMode || token !== evidenceRequestSeq) return;
+        if (token !== evidenceRequestSeq) return;
         console.error('Group evidence load failed:', error);
         list.innerHTML = `<div class="empty-state"><h2 class="empty-state-title">${escapeHtml(tr('Could not load group evidence.'))}</h2><p class="empty-state-desc">${escapeHtml(tr('The API did not return a group page.'))}</p></div>`;
         setText('evidence-page', '—');
@@ -3635,7 +3482,7 @@ function renderEvidenceList(payload) {
         return `<button type="button" class="evidence-row" data-action="evidence-open" data-group-id="${escapeHtml(group.group_id)}">
             <span class="evidence-row-title">${escapeHtml(group.canonical_match || tr('unknown fixture'))}</span>
             <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(groupStatusLabel(group.status))}</span>
-            <span class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(sportLabel(group.sport || 'football'))} · ${escapeHtml(bookmakers || tr('no books'))}</span>
+            <span class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(bookmakers || tr('no books'))}</span>
             <span class="evidence-row-meta">${escapeHtml(reasons || tr('no gate reasons'))}</span>
         </button>`;
     }).join('');
@@ -3660,12 +3507,10 @@ async function loadEvidenceDetail(groupId) {
     const list = document.getElementById('evidence-list');
     const detail = document.getElementById('evidence-detail');
     if (!list || !detail || groupId == null) return;
-    const requestedMode = currentMode;
     try {
-        const response = await apiFetch(`/api/groups/${encodeURIComponent(groupId)}?mode=${encodeURIComponent(requestedMode)}`);
+        const response = await apiFetch(`/api/groups/${encodeURIComponent(groupId)}?mode=${encodeURIComponent(currentMode)}`);
         if (!response.ok) throw new Error(tr('group responded {status}', { status: response.status }));
         const payload = await response.json();
-        if (requestedMode !== currentMode) return;
         renderEvidenceDetail(payload.group);
         list.hidden = true;
         detail.hidden = false;
@@ -3674,7 +3519,6 @@ async function loadEvidenceDetail(groupId) {
             loadGroupOdds(groupId);
         }
     } catch (error) {
-        if (requestedMode !== currentMode) return;
         console.error('Group detail load failed:', error);
         list.hidden = true;
         detail.hidden = false;
@@ -3731,12 +3575,10 @@ async function loadGroupOdds(groupId) {
     const box = document.getElementById('evidence-odds');
     if (!box || groupId == null) return;
     box.innerHTML = '';
-    const requestedMode = currentMode;
     try {
-        const response = await apiFetch(`/api/groups/${encodeURIComponent(groupId)}/odds?mode=${encodeURIComponent(requestedMode)}`);
+        const response = await apiFetch(`/api/groups/${encodeURIComponent(groupId)}/odds?mode=${encodeURIComponent(currentMode)}`);
         if (!response.ok) return;
         const payload = await response.json();
-        if (requestedMode !== currentMode) return;
         box.innerHTML = oddsTableHtml(payload);
     } catch (e) { /* the odds table is advisory */ }
 }
@@ -3759,7 +3601,7 @@ function renderEvidenceDetail(group) {
             <h3>${escapeHtml(group.canonical_match || tr('unknown fixture'))}</h3>
             <span class="evidence-row-status" data-state="${escapeHtml(group.status || '')}">${escapeHtml(groupStatusLabel(group.status))}</span>
         </div>
-        <div class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(sportLabel(group.sport || 'football'))} · ${escapeHtml(group.kickoff || tr('kickoff unknown'))}</div>
+        <div class="evidence-row-meta">${escapeHtml(formatLeague(group.league))} · ${escapeHtml(group.kickoff || tr('kickoff unknown'))}</div>
         <h3>${escapeHtml(tr('Bookmakers'))}</h3>
         <ul>${books || `<li>${escapeHtml(tr('none'))}</li>`}</ul>
         <h3>${escapeHtml(tr('Gate evidence'))}</h3>
@@ -3824,10 +3666,9 @@ function sweepDelay(ms) {
 async function sweepLinks() {
     if (sweepState.running) return;
     const bookEl = document.getElementById('sweep-book');
-    const modeEl = document.getElementById('sweep-mode');
     const statusEl = document.getElementById('sweep-status');
     const bookmaker = bookEl ? bookEl.value : '';
-    const mode = modeEl ? modeEl.value : 'prematch';
+    const mode = currentMode;
     if (!bookmaker) {
         if (statusEl) statusEl.textContent = tr('Pick a book with a declared event route first.');
         return;
@@ -3921,7 +3762,6 @@ async function sweepLinks() {
 }
 
 async function loadCandidates() {
-    const requestedMode = currentMode;
     // The 30 s refresh, a scan's completion and a tab switch can overlap: only
     // the newest answer paints.
     const token = ++candidatesRequestSeq;
@@ -3938,13 +3778,13 @@ async function loadCandidates() {
         // session, or each refresh would re-ask (and count against the server's
         // API-key lockout).
         const response = await apiFetch(
-            `/api/candidates?closeable_only=true&limit=${CANDIDATE_PAGE_SIZE}&offset=0&mode=${requestedMode}`,
+            `/api/candidates?closeable_only=true&limit=${CANDIDATE_PAGE_SIZE}&offset=0&mode=${currentMode}`,
             {},
             'This SureBet deployment requires an API key to read the review queue.'
         );
         if (response.ok === false) throw new Error(tr('Candidate request failed ({status})', { status: response.status }));
         const data = await response.json();
-        if (requestedMode !== currentMode || token !== candidatesRequestSeq) return;
+        if (token !== candidatesRequestSeq) return;
         renderCandidates(
             Array.isArray(data.candidates) ? data.candidates : [],
             Number(data.total) || 0,
@@ -3959,7 +3799,7 @@ async function loadCandidates() {
         );
     } catch (error) {
         console.error('Candidates load failed:', error);
-        if (requestedMode !== currentMode || token !== candidatesRequestSeq) return;
+        if (token !== candidatesRequestSeq) return;
         renderCandidatesMessage(tr('Could not load candidates.'));
     }
 }
@@ -3970,7 +3810,6 @@ function renderCandidates(candidates, total, closeableTotal, blockerCounts = {},
     const queue = Array.isArray(candidates) ? candidates : [];
     if (!list) return;
     if (count) count.textContent = closeableTotal;
-    // Keep only selections that are still on the page.
 
     if (!queue.length) {
         // Two different nothings: an empty filtered page can still sit on top
@@ -4103,17 +3942,17 @@ async function loadHistory() {
         const res = await apiFetch('/api/history', { headers: candidateActionHeaders() });
         if (!res.ok) throw new Error(tr('request failed ({status})', { status: res.status }));
         const data = await res.json();
-        const entries = data.entries || [];
+        // Rows recorded by a live scan before live matches were removed
+        // (2026-12-06) are not this feed's history.
+        const entries = (data.entries || []).filter(e => (e.mode || currentMode) === currentMode);
         if (entries.length === 0) {
-            body.innerHTML = `<tr><td colspan="7" class="history-empty">${escapeHtml(tr('No scans yet'))}</td></tr>`;
+            body.innerHTML = `<tr><td colspan="6" class="history-empty">${escapeHtml(tr('No scans yet'))}</td></tr>`;
             return;
         }
         body.innerHTML = entries.map(e => {
             const time = e.scan_time ? escapeHtml(parseKickoff(e.scan_time).toLocaleString()) : '—';
             const errs = (e.errors || []).length;
-            const mode = e.mode === 'live' ? `<span class="tag tag-live">${escapeHtml(tr('Live'))}</span>` : `<span class="tag">${escapeHtml(tr('Upcoming'))}</span>`;
             return `<tr>
-                <td>${mode}</td>
                 <td>${time}</td>
                 <td class="mono">${formatCount(e.total_matches)}</td>
                 <td class="mono">${formatCount(e.match_groups)}</td>
@@ -4123,7 +3962,7 @@ async function loadHistory() {
             </tr>`;
         }).join('');
     } catch (e) {
-        body.innerHTML = `<tr><td colspan="7" class="history-empty">${escapeHtml(tr('Failed to load history'))}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6" class="history-empty">${escapeHtml(tr('Failed to load history'))}</td></tr>`;
     }
 }
 
@@ -4626,10 +4465,9 @@ function formatKickoffLong(dt) {
 }
 
 // UX1-6: where a kickoff sits relative to now. Pure, so the node test drives it
-// with a fixed clock. Live mode never warns (the price is already in play) and
-// a listing without a readable kickoff says "unknown" rather than guessing.
-function kickoffPhase(kickoffMs, nowMs, mode) {
-    if (mode === 'live') return 'live';
+// with a fixed clock. A listing without a readable kickoff says "unknown"
+// rather than guessing.
+function kickoffPhase(kickoffMs, nowMs) {
     if (!Number.isFinite(kickoffMs)) return 'unknown';
     const minutes = (kickoffMs - nowMs) / 60000;
     if (minutes < 0) return 'started';
@@ -4706,13 +4544,11 @@ async function refreshDiagnostics() {
  */
 async function syncWithServerScan() {
     if (pollingInterval) return;
-    const mode = currentMode;
     try {
-        const res = await apiFetch(`/api/status?mode=${mode}`);
-        if (!res.ok || mode !== currentMode || pollingInterval) return;
+        const res = await apiFetch(`/api/status?mode=${currentMode}`);
+        if (!res.ok || pollingInterval) return;
         const status = await res.json();
         if (status.is_scanning) {
-            activeScanMode = mode;
             const btn = document.getElementById('scan-btn');
             if (btn) btn.disabled = true;
             setScanButtonLabel('Scanning…');
@@ -4907,8 +4743,7 @@ function serverScheduleText(scheduler) {
 }
 
 // M12-6: set the server's own prematch schedule from here. The loop reads the
-// effective value each turn, so this needs no restart. Live stays .env-only
-// by design ("no faster live polling without a push feed").
+// effective value each turn, so this needs no restart.
 async function saveServerSchedule(value) {
     const minutes = Number(value);
     if (!Number.isFinite(minutes)) return;
@@ -5101,7 +4936,7 @@ async function loadHealth() {
         renderRemediation(data);
         const bar = document.getElementById('health-bar');
         if (!bar) return;
-        const fmtAge = (sec) => sec == null ? '—' : sec < 60 ? tr('{count}s ago', { count: Math.round(sec) }) : tr('{count}m ago', { count: Math.round(sec / 60) });
+        const fmtAge = (sec) => sec == null ? '—' : formatAgo(new Date(Date.now() - Number(sec) * 1000));
         const fmtPer = (obj) => obj && Object.keys(obj).length ? Object.entries(obj).map(([k,v]) => `${k}:${v}`).join(' ') : '—';
         bar.hidden = false;
         const missRate = Number(data.pairing?.strict_miss_rate);
@@ -5112,10 +4947,8 @@ async function loadHealth() {
         bar.innerHTML = escapeHtml(tr('Health — Prematch {prematch} | TTL {ttl}s | {pairing}', { prematch: `${fmtAge(data.prematch?.last_scan_age_sec)} [${fmtPer(data.prematch?.per_bookie)}]`, ttl: data.odds_ttl_sec, pairing }));
         const titles = [...(data.prematch?.errors||[])];
         if (coverageFlags) titles.push(tr('Coverage {count} flag(s)', { count: coverageFlags }));
-        for (const mode of ['prematch']) {
-            for (const flag of (data.coverage_budget?.[mode]?.flags || [])) {
-                titles.push(`${mode} ${flag.bookmaker}/${flag.sport}/${flag.market}: ${flag.kind} ${flag.observed}/${flag.baseline}`);
-            }
+        for (const flag of (data.coverage_budget?.prematch?.flags || [])) {
+            titles.push(`prematch ${flag.bookmaker}/${flag.sport}/${flag.market}: ${flag.kind} ${flag.observed}/${flag.baseline}`);
         }
         if (titles.length) bar.title = titles.join(' | ');
         try {

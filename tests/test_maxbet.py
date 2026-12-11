@@ -159,8 +159,8 @@ def test_a_payload_without_row_ids_still_parses_and_leaves_the_ticket_unset():
     assert {odd.label for odd in market.odds} == {"1", "X", "2"}
 
 
-@pytest.mark.parametrize("mode", ["prematch", "live"])
-def test_the_dated_capture_carries_each_row_id_the_ticket_needs(mode):
+def test_the_dated_capture_carries_each_row_id_the_ticket_needs():
+    mode = "prematch"
     capture = json.loads((FIXTURE / f"maxbet_{mode}.json").read_text(encoding="utf-8"))
     raw_ids: dict[str, set[str]] = {}
     for block in capture["bets"]:
@@ -221,4 +221,3 @@ def test_outrights_live_games_and_other_sports_are_not_prematch_listings():
         _event(id=6),
     ]
     assert [m.event_id for m in MaxBetScraper().parse_events(events)] == ["6"]
-    assert [m.event_id for m in MaxBetScraper().parse_events(events, live=True)] == ["2"]

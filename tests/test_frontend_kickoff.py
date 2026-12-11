@@ -31,13 +31,12 @@ NOW_MS = 1_000_000_000_000
 MINUTE_MS = 60 * 1000
 
 
-def _phase(kickoff_ms, mode: str = "prematch") -> str:
+def _phase(kickoff_ms) -> str:
     script = "\n".join([
         f"const kickoffMs = {json.dumps(kickoff_ms)};",
         f"const nowMs = {NOW_MS};",
-        f"const mode = {json.dumps(mode)};",
         _js_function(JS, "kickoffPhase"),
-        "process.stdout.write(JSON.stringify({ phase: kickoffPhase(kickoffMs, nowMs, mode) }));",
+        "process.stdout.write(JSON.stringify({ phase: kickoffPhase(kickoffMs, nowMs) }));",
     ])
     result = subprocess.run(
         [str(NODE), "-e", script],
@@ -53,8 +52,12 @@ def test_the_phase_table():
     assert _phase(NOW_MS + 59 * MINUTE_MS) == "soon"
     assert _phase(NOW_MS + 60 * MINUTE_MS) == "later"
     assert _phase(float("nan")) == "unknown"
-    assert _phase(NOW_MS + 60 * MINUTE_MS, mode="live") == "live"
-    assert _phase(NOW_MS - 600 * MINUTE_MS, mode="live") == "live"
+
+
+def test_there_is_no_live_phase_left():
+    """Live matches were removed: a passed kickoff is always "started"."""
+    assert "'live'" not in _js_function(JS, "kickoffPhase")
+    assert ".row-when.live" not in CSS
 
 
 def test_a_started_kickoff_is_flagged_in_the_list():

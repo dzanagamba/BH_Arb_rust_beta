@@ -21,7 +21,7 @@ from typing import Any, Literal, NamedTuple, get_args
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 
-from config.bookmakers import BROWSER_BOOKMAKERS, DECLARATIONS
+from config.bookmakers import BROWSER_BOOKMAKERS
 from config.settings import (
     API_KEY,
     APP_VERSION,
@@ -46,7 +46,6 @@ from config.settings import (
     EXPERIMENTAL_MARKETS,
     FEED_INTEGRITY_RECOVERY_SCANS,
     HEALTH_CACHE_SECONDS,
-    LIVE_ODDS_TTL_SECONDS,
     MAPPING_COVERAGE_FLOOR,
     MAPPING_COVERAGE_MIN_ROWS,
     MIN_LEARN_MATCHES,
@@ -235,24 +234,13 @@ def _alert_dedupe_path() -> str:
 
 alert_manager: AlertManager = configured_alert_manager(state_path=_alert_dedupe_path)
 
-# The two independent feeds. A query parameter typed with this is validated by
-# FastAPI (422 on anything else) instead of silently falling back to prematch.
-ScanMode = Literal["prematch", "live"]
-
-# Live (in-play) matches were removed from the app (2026-12): no endpoint,
-# scheduler or dashboard control starts a live scan, checks live links or
-# serves a live cache any more. Only prematch (upcoming) matches are scraped,
-# priced and shown. The engine still takes a `mode` so the prematch path is
-# unchanged; "live" is refused at every entry point with this message.
-LIVE_REMOVED_DETAIL = (
-    "Live (in-play) matches were removed; only prematch matches are scanned"
-)
-
-
-def _refuse_live(mode: str) -> None:
-    """Refuse a request that names the removed live feed (HTTP 400)."""
-    if mode == "live":
-        raise HTTPException(status_code=400, detail=LIVE_REMOVED_DETAIL)
+# The one feed. A query parameter typed with this is validated by FastAPI (422
+# on anything else). Live (in-play) matches were removed (2026-12): only
+# prematch (upcoming) matches are scraped, priced and shown.
+ScanMode = Literal["prematch"]
+# The keys of the per-feed stores below. A persisted file written before live
+# was removed can still carry a "live" key; every restore reads only these.
+_MODES: tuple[str, ...] = ("prematch",)
 
 
 def _require_api_key(
@@ -331,13 +319,12 @@ _schedule_override: int | None = None
 # The one allowed set, taken from the route's own request model so the
 # restore filter can never accept a value the route would refuse.
 _SCHEDULE_ALLOWED: frozenset[int] = frozenset(get_args(ScheduleMinutes))
-# Per-mode locks — prematch and live scans run independently (P0-7).
-# The lock guards *claiming* a feed: `start_scan_if_idle` and `/api/scan` take
-# it briefly to set `is_scanning`, and a verify call holds it for its scrape.
-# `run_scan` itself never holds it; what keeps a second scan out is the
+# The lock guards *claiming* the feed: `start_scan_if_idle` and `/api/scan`
+# take it briefly to set `is_scanning`, and a verify call holds it for its
+# scrape. `run_scan` itself never holds it; what keeps a second scan out is the
 # `is_scanning` flag (M9-10).
 _prematch_lock = asyncio.Lock()
-_live_lock = asyncio.Lock()
+# Bounds the on-demand browsers (deep-link check, verify on a browser book).
 _browser_sem = asyncio.Semaphore(BROWSER_CONCURRENCY)
 # SR2-5: after the scan deadline cancels the books still running, wait only this
 # long for their cleanup (a browser close). A wedged Playwright close must not
@@ -349,7 +336,8 @@ _DEADLINE_CLEANUP_SECONDS = 30.0
 PLAYWRIGHT_BOOKIES = BROWSER_BOOKMAKERS
 
 def _lock_for(mode: str) -> asyncio.Lock:
-    return _live_lock if mode == "live" else _prematch_lock
+    del mode  # one feed since live (in-play) matches were removed
+    return _prematch_lock
 
 # ─── Experimental market toggles ────────────────────────────────────────
 # The markets in EXPERIMENTAL_MARKETS are OFF by default and only detected
@@ -473,9 +461,7 @@ def _is_enabled(bookie_id: str) -> bool:
 # ---------------------------------------------------------------------------
 # Global state (in-memory for MVP)
 # ---------------------------------------------------------------------------
-# Two independent result sets: prematch (future matches) and live (in-play).
-scan_status = ScanStatus()               # prematch scans
-live_status = ScanStatus(mode="live")    # live scans
+scan_status = ScanStatus()
 cached_surebets: list[dict] = []
 cached_matches: list[dict] = []
 cached_match_groups_report: list[dict] = []
@@ -483,26 +469,16 @@ _pairing_summary: dict[str, dict[str, Any]] = {}
 # N2-3: bounded per-scan strict-miss trend, newest last. Each point carries the
 # numerator and denominator of the scan it describes, so a drop cannot be read
 # without its sample size.
-_pairing_trend: dict[str, list[dict[str, Any]]] = {"prematch": [], "live": []}
+_pairing_trend: dict[str, list[dict[str, Any]]] = {"prematch": []}
 _PAIRING_TREND_MAX = 100
 # N2-3: bounded per-scan candidate blocker groups, newest last. A group is a
 # review-work ranking, never a coverage-progress claim.
-_candidate_blocker_trend: dict[str, list[dict[str, Any]]] = {
-    "prematch": [],
-    "live": [],
-}
+_candidate_blocker_trend: dict[str, list[dict[str, Any]]] = {"prematch": []}
 _CANDIDATE_TREND_MAX = 100
 cached_per_bookie: dict[str, int] = {}  # bookmaker_id -> match count
-cached_live_surebets: list[dict] = []
-cached_live_matches: list[dict] = []
-cached_live_match_groups_report: list[dict] = []
-cached_live_per_bookie: dict[str, int] = {}
 scan_history: list[dict] = []           # recent scan entries (newest first)
 
-# One review queue per feed: a live scan rebuilds only the live queue, so it can
-# no longer wipe the prematch queue a reviewer is working through.
-pending_candidates: dict[str, CandidateReview] = {}        # prematch
-pending_live_candidates: dict[str, CandidateReview] = {}   # live
+pending_candidates: dict[str, CandidateReview] = {}
 # M2-4: the found/retained/dropped numbers of the last scan, per feed. The
 # retained queue alone cannot answer "how many were found", and the cap must not
 # be silent, so these are kept next to it.
@@ -510,7 +486,8 @@ candidate_totals: dict[str, dict[str, int]] = {}
 
 
 def _candidates_for(mode: str) -> dict[str, CandidateReview]:
-    return pending_live_candidates if mode == "live" else pending_candidates
+    del mode  # one feed since live (in-play) matches were removed
+    return pending_candidates
 
 
 last_learning_report: dict[str, Any] = {}
@@ -590,21 +567,20 @@ _HISTORY_MAX = 50
 _storage: Storage | None = None
 _bet_store: BetStore | None = None
 # N0-4: last scan's closing-line capture counts, per feed.
-_closing_capture: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
+_closing_capture: dict[str, dict[str, Any]] = {"prematch": {}}
 _LINK_SWEEP_FILE = os.path.join(CACHE_DIR, "link_sweeps.json")
 _LINK_SWEEP_MAX = 200
 _PREMATCH_CACHE_FILE = os.path.join(CACHE_DIR, "last_scan.json")
-_LIVE_CACHE_FILE = os.path.join(CACHE_DIR, "last_live_scan.json")
 # P0-6: compact per-scan aggregates plus the bounded crossing-key store. The
 # full board remains in the scan cache; this file never duplicates it.
 _OPPORTUNITY_METRICS_FILE = os.path.join(CACHE_DIR, "opportunity_metrics.json")
 _opportunity_by_mode: dict[str, dict] = {}
 # M10-12: display-only near-miss rows for the last scan per mode (not persisted).
 _near_misses_by_mode: dict[str, list[dict[str, Any]]] = {}
-_crossing_lifetimes: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
+_crossing_lifetimes: dict[str, dict[str, dict]] = {"prematch": {}}
 # M12-1: when each served surebet id was first seen, per mode, keyed by the
 # stable id (M10-1). Display only; persisted with the lifetimes.
-_first_seen: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
+_first_seen: dict[str, dict[str, dict]] = {"prematch": {}}
 # P0-7: per-book integrity state, one scorecard per feed, with bounded history.
 _FEED_INTEGRITY_FILE = os.path.join(CACHE_DIR, "feed_integrity.json")
 _COVERAGE_BUDGET_FILE = os.path.join(CACHE_DIR, "coverage_budget.json")
@@ -615,37 +591,31 @@ _SCAN_COST_FILE = os.path.join(CACHE_DIR, "scan_cost.json")
 _ALERT_DEDUPE_FILE: str = os.path.join(CACHE_DIR, "alert_dedupe.json")
 # N0-2: bounded per-book price observations and the rows refused this scan.
 _STALE_PRICE_FILE = os.path.join(CACHE_DIR, "stale_price_state.json")
-_stale_price_store: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
-_stale_price_evidence: dict[str, list[dict]] = {"prematch": [], "live": []}
-_stale_price_checked_at: dict[str, str] = {"prematch": "", "live": ""}
-_coverage_budget: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
-_coverage_history: dict[str, list[dict[str, int]]] = {
-    "prematch": [],
-    "live": [],
-}
+_stale_price_store: dict[str, dict[str, dict]] = {"prematch": {}}
+_stale_price_evidence: dict[str, list[dict]] = {"prematch": []}
+_stale_price_checked_at: dict[str, str] = {"prematch": ""}
+_coverage_budget: dict[str, dict[str, Any]] = {"prematch": {}}
+_coverage_history: dict[str, list[dict[str, int]]] = {"prematch": []}
 _COVERAGE_HISTORY_MAX = 20
 # SR4-5: event/market cardinality per book+sport, with the same bounded
 # rolling history. A flag quarantines through feed integrity; never a second
 # trust gate.
-_cardinality: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
-_cardinality_history: dict[str, list[dict[str, dict[str, int]]]] = {
-    "prematch": [],
-    "live": [],
-}
+_cardinality: dict[str, dict[str, Any]] = {"prematch": {}}
+_cardinality_history: dict[str, list[dict[str, dict[str, int]]]] = {"prematch": []}
 # N1-2: per-scan mapping coverage, the bounded trend and the consecutive
 # zero-result counters. These are diagnostics, never trust inputs.
-_mapping_coverage: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
-_coverage_trend: dict[str, list[dict[str, Any]]] = {"prematch": [], "live": []}
+_mapping_coverage: dict[str, dict[str, Any]] = {"prematch": {}}
+_coverage_trend: dict[str, list[dict[str, Any]]] = {"prematch": []}
 _COVERAGE_TREND_MAX = 30
-_zero_result_streaks: dict[str, dict[str, int]] = {"prematch": {}, "live": {}}
+_zero_result_streaks: dict[str, dict[str, int]] = {"prematch": {}}
 _ZERO_RESULT_ALERT_REASONS = frozenset({"stale_data", "no_priced_boards"})
 # N1-3: current scan cost per mode and a bounded newest-first history.
-_scan_cost: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
+_scan_cost: dict[str, dict[str, Any]] = {"prematch": {}}
 _scan_cost_history: list[dict[str, Any]] = []
 _SCAN_COST_HISTORY_MAX = 500
-_feed_integrity: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
+_feed_integrity: dict[str, dict[str, dict]] = {"prematch": {}}
 # P2-7: the measured price-agreement matrix and its config-mismatch warnings.
-_skin_detection: dict[str, dict[str, Any]] = {"prematch": {}, "live": {}}
+_skin_detection: dict[str, dict[str, Any]] = {"prematch": {}}
 # Aggregates only, one compact row per completed scan. The cap is a storage
 # bound, not a retention promise; the 7-day report filters by scan_time.
 _OPPORTUNITY_HISTORY_MAX = 2_000
@@ -691,15 +661,8 @@ def verified_kickoffs(mode: str) -> list[datetime]:
 
 
 def _state_for(mode: str) -> FeedState:
-    """Return the state of one feed: status, results and per-book counts."""
-    if mode == "live":
-        return FeedState(
-            live_status,
-            cached_live_surebets,
-            cached_live_matches,
-            cached_live_match_groups_report,
-            cached_live_per_bookie,
-        )
+    """Return the state of the feed: status, results and per-book counts."""
+    del mode  # one feed since live (in-play) matches were removed
     return FeedState(
         scan_status,
         cached_surebets,
@@ -729,8 +692,7 @@ def _bet_store_or_init() -> BetStore:
 # A scan rebuilds every match from the scrapers, which all hardcode
 # `deep_link_verified=False`, so a write into the cached matches alone would be
 # wiped by the next scan within minutes. The store is therefore the durable
-# record, keyed per mode (a live event id is not a prematch one) and bounded by
-# a TTL: a bookmaker can retire an event at any time, and a dead link must stop
+# record, keyed per mode and bounded by a TTL: a bookmaker can retire an event at any time, and a dead link must stop
 # unblocking `verified` on its own.
 #
 # TWO STORES, because the check answers two different questions and the sweep
@@ -848,7 +810,7 @@ def _load_deep_link_verifications() -> dict[str, dict[str, dict]]:
     if not isinstance(data, dict):
         return state
     for mode, entries in data.items():
-        if not isinstance(mode, str) or not isinstance(entries, dict):
+        if mode not in _MODES or not isinstance(entries, dict):
             continue
         fresh = {k: v for k, v in entries.items() if isinstance(k, str)
                  and _deep_link_record_is_fresh(v)}
@@ -917,7 +879,7 @@ def _load_deep_link_decisions() -> dict[str, dict[str, dict]]:
     if not isinstance(data, dict):
         return state
     for mode, entries in data.items():
-        if not isinstance(mode, str) or not isinstance(entries, dict):
+        if mode not in _MODES or not isinstance(entries, dict):
             continue
         fresh = {k: v for k, v in entries.items() if isinstance(k, str)
                  and _deep_link_decision_is_fresh(v)}
@@ -1033,7 +995,6 @@ async def _run_link_verification(
     bookmaker: str,
     matches: list,
     mode: str = "prematch",
-    live: bool = False,
     limit: int | None = None,
     offset: int = 0,
     settled: set[str] | frozenset[str] = frozenset(),
@@ -1042,7 +1003,7 @@ async def _run_link_verification(
     from server.deeplink_verifier import verify_bookmaker
 
     return await verify_bookmaker(
-        bookmaker, matches, mode=mode, live=live, limit=limit, offset=offset, settled=settled
+        bookmaker, matches, mode=mode, limit=limit, offset=offset, settled=settled
     )
 
 
@@ -1451,7 +1412,7 @@ def _book_backoff_interval(mode: str) -> int:
     A disabled schedule still needs a positive base cooldown: the breaker
     opens when a manual scan keeps failing too.
     """
-    del mode  # one schedule since live (in-play) matches were removed
+    del mode  # one schedule: prematch
     return prematch_schedule_minutes() or 5
 
 
@@ -1553,7 +1514,7 @@ def _init_metric_baseline() -> None:
     exposition, and an alert expression cannot distinguish "zero" from "this
     build never registered the metric".
     """
-    for metric_mode in ("prematch", "live"):
+    for metric_mode in _MODES:
         metrics.inc("bh_scans_started_total", 0, mode=metric_mode)
         metrics.inc("bh_scans_completed_total", 0, mode=metric_mode)
         metrics.inc("bh_scans_failed_total", 0, mode=metric_mode)
@@ -1573,7 +1534,7 @@ def _init_metric_baseline() -> None:
         metrics.set_gauge("bh_mapping_coverage_ratio", 0, mode=metric_mode)
         metrics.inc("bh_unmapped_market_rows_total", 0, mode=metric_mode)
     for book in BOOKMAKERS:
-        for metric_mode in ("prematch", "live"):
+        for metric_mode in _MODES:
             metrics.set_gauge(
                 "bh_book_last_success_timestamp_seconds",
                 0,
@@ -1691,7 +1652,6 @@ def _setup_only_failures(state: "_ScrapeState") -> set[str]:
 
 async def _integrity_stage(
     mode: str,
-    is_live: bool,
     groups: list[MatchGroup],
     all_matches: list[Match],
     status: ScanStatus,
@@ -1714,7 +1674,7 @@ async def _integrity_stage(
         _stale_price_store.get(mode) or {},
         mode=mode,
         now=now,
-        ttl_sec=LIVE_ODDS_TTL_SECONDS if is_live else ODDS_TTL_SECONDS,
+        ttl_sec=ODDS_TTL_SECONDS,
     )
     _stale_price_store[mode] = stale_result.store
     _stale_price_evidence[mode] = stale_result.evidence
@@ -1744,7 +1704,7 @@ async def _integrity_stage(
         errors=list(status.errors),
         previous=_feed_integrity.get(mode) or {},
         now=now,
-        ttl_sec=LIVE_ODDS_TTL_SECONDS if is_live else ODDS_TTL_SECONDS,
+        ttl_sec=ODDS_TTL_SECONDS,
         stale_price_rows=stale_result.by_book,
         cardinality_flags=cardinality_quarantine_reasons(
             _cardinality.get(mode) or {}
@@ -1758,7 +1718,7 @@ async def _publish_caches_stage(
     mode: str,
     groups: list[MatchGroup],
     scan_finished_at: datetime,
-    live_surebets: list[Surebet],
+    served_surebets: list[Surebet],
     all_matches: list[Match],
     surebets_cache: list[dict],
     matches_cache: list[dict],
@@ -1771,7 +1731,7 @@ async def _publish_caches_stage(
     reading the old list). The diagnostics are written beside the cache file.
     """
     surebets_payload, matches_payload = await asyncio.to_thread(
-        _serialise_scan_caches, live_surebets, all_matches
+        _serialise_scan_caches, served_surebets, all_matches
     )
     surebets_cache[:] = surebets_payload
     matches_cache[:] = matches_payload
@@ -1822,7 +1782,7 @@ def _publish_stage(
     duration_seconds: float,
     books_ok: list[str],
     groups: list[MatchGroup],
-    live_surebets: list[Any],
+    served_surebets: list[Any],
     dropped_count: int,
     surebets: list[Any],
     status: ScanStatus,
@@ -1845,7 +1805,7 @@ def _publish_stage(
             "books": len(books_ok),
             "books_total": sum(1 for book in BOOKMAKERS if _is_enabled(book)),
             "groups": len(groups),
-            "surebets": len(live_surebets),
+            "surebets": len(served_surebets),
             "drops": dropped_count,
             "cache_bytes": cache_bytes,
         },
@@ -1864,9 +1824,8 @@ def _scan_metrics_stage(
     scan_started_monotonic: float,
     stage_seconds: dict[str, float],
     status: ScanStatus,
-    is_live: bool,
     all_matches: list[Match],
-    live_surebets: list[Any],
+    served_surebets: list[Any],
     dropped_count: int,
 ) -> tuple[float, int, list[str]]:
     """Publish the completion metrics; return duration, cache bytes, books seen.
@@ -1886,14 +1845,13 @@ def _scan_metrics_stage(
     status.stage_seconds = dict(stage_seconds)
     for stage, seconds in status.stage_seconds.items():
         metrics.set_gauge("bh_scan_stage_seconds", seconds, mode=mode, stage=stage)
-    cache_file = _LIVE_CACHE_FILE if is_live else _PREMATCH_CACHE_FILE
-    cache_bytes = views.cache_size(cache_file)
+    cache_bytes = views.cache_size(_PREMATCH_CACHE_FILE)
     books_ok = sorted({match.bookmaker for match in all_matches})
     metrics.set_gauge("bh_scan_duration_seconds", duration_seconds, mode=mode)
     metrics.inc("bh_scan_seconds_total", duration_seconds, mode=mode)
     metrics.inc("bh_scans_completed_total", mode=mode)
-    metrics.inc("bh_surebets_found_total", len(live_surebets), mode=mode)
-    metrics.set_gauge("bh_surebets_found", len(live_surebets), mode=mode)
+    metrics.inc("bh_surebets_found_total", len(served_surebets), mode=mode)
+    metrics.set_gauge("bh_surebets_found", len(served_surebets), mode=mode)
     metrics.inc(
         "bh_surebets_dropped_total",
         dropped_count,
@@ -2097,7 +2055,6 @@ async def _pricing_stage(
     engine: ArbitrageEngine,
     mode: str,
     pricing_groups: list[MatchGroup],
-    is_live: bool,
     metrics: ScanMetrics,
 ) -> tuple[list[Surebet], list[Any]]:
     """Price the verified groups and apply the price guard (M10-9 stage).
@@ -2113,7 +2070,6 @@ async def _pricing_stage(
         pricing_groups,
         min_profit=DUST_PROFIT_PERCENT,
         investment=DEFAULT_INVESTMENT,
-        allow_past_kickoffs=is_live,
         enabled_markets=_enabled_markets(),
         mode=mode,
         metrics=metrics,
@@ -2242,7 +2198,7 @@ def _summarize_pricing(
 
 
 def _serialise_scan_caches(
-    live_surebets: list[Any], all_matches: list[Match]
+    served_surebets: list[Any], all_matches: list[Match]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Dump the served payloads once, off the loop (M2-1 worker).
 
@@ -2250,7 +2206,7 @@ def _serialise_scan_caches(
     the event loop was part of the block.
     """
     return (
-        [surebet.model_dump(mode="json") for surebet in live_surebets],
+        [surebet.model_dump(mode="json") for surebet in served_surebets],
         [match.model_dump(mode="json") for match in all_matches],
     )
 
@@ -2260,7 +2216,6 @@ class _ScrapeState:
     """What the scrape stage's helpers read (M10-9: one parameter)."""
 
     mode: str
-    is_live: bool
     scheduled: bool
     scan_started_at: datetime
     scan_costs: dict[str, dict[str, Any]]
@@ -2387,10 +2342,7 @@ def _scrape_succeeded(
             mode=state.mode,
             book=bookie_id,
         )
-    logger.info(
-        f"✅ {config['name']}: {len(matches)} "
-        f"{'live' if state.is_live else 'prematch'} matches scraped"
-    )
+    logger.info(f"✅ {config['name']}: {len(matches)} prematch matches scraped")
     return kind, outcome
 
 
@@ -2680,11 +2632,10 @@ async def _scrape_book(state: "_ScrapeState", bookie_id: str, config: dict) -> l
         try:
             async with asyncio.timeout(policy.adapter_deadline):
                 # One call with the uniform scan clock. Every adapter
-                # takes all three keywords (scrapers/protocol.BookAdapter,
+                # takes both keywords (scrapers/protocol.BookAdapter,
                 # pinned by tests/test_adapter_protocol.py); the old
                 # TypeError-message fallback could scrape a book twice (M9-3).
                 matches = await scraper.scrape(
-                    live=state.is_live,
                     scan_time=state.scan_started_at,
                     sports_wanted=ENABLED_SPORTS,
                 )
@@ -2717,21 +2668,12 @@ async def _scrape_book(state: "_ScrapeState", bookie_id: str, config: dict) -> l
 def _scrape_preflight(state: "_ScrapeState", bookie_id: str, config: dict) -> bool:
     """Decide whether this book is scraped at all (M10-9 stage: the skip checks).
 
-    Three skips, each recorded rather than silent: a runtime-disabled book, a
-    feed that does not serve this mode over our transport (SR8-1, accepted
-    limitation 2026-11-12 — probing it spent requests on a feed that cannot
-    answer and reported the empty result as a failure on every live scan), and
+    Two skips, each recorded rather than silent: a runtime-disabled book and
     an open circuit breaker. Returns True when the book should be scraped.
     """
     uses_browser = bookie_id in PLAYWRIGHT_BOOKIES
     if not _is_enabled(bookie_id):
         _skip_book(state.mode, state, bookie_id, uses_browser=uses_browser, note="disabled by runtime toggle")
-        return False
-    declaration = DECLARATIONS.get(bookie_id)
-    if state.is_live and declaration is not None and not declaration.live_coverage:
-        reason = "live not covered (accepted limitation)"
-        _skip_book(state.mode, state, bookie_id, uses_browser=uses_browser, note=reason)
-        state.status.notes.append(f"{config['name']}: {reason}")
         return False
     breaker = _breaker(state.mode, bookie_id)
     if state.scheduled and not breaker.allow():
@@ -2777,8 +2719,8 @@ async def run_scan(
 ) -> None:
     """Execute a full scan of all enabled bookmakers concurrently.
 
-    `mode` selects the feed: "prematch" (future matches) or "live" (in-play).
-    Each mode has its own status object and cache file.
+    `mode` names the feed; "prematch" is the only one since live (in-play)
+    matches were removed (2026-12), and anything else is refused.
     Every scan is advisory: it publishes what the gate verified and nothing
     else. (M11-7 retired the record-only and paper runs; their SQLite tables are
     left untouched in existing databases.)
@@ -2787,6 +2729,8 @@ async def run_scan(
     SR12-11: the review-candidate queue and the history row are built after
     the scan has published its surebets and cleared `is_scanning`.
     """
+    if mode != "prematch":
+        raise ValueError(f"unknown scan mode {mode!r}; only 'prematch' is scanned")
     lock = _scan_tail_locks.setdefault(mode, asyncio.Lock())
     async with lock:
         tail = await _scan_and_publish(mode, scheduled)
@@ -2862,10 +2806,9 @@ class _RustCoreFailure(RuntimeError):
 
 # The Rust core reads one snapshot of the shared runtime state (mapping
 # ledger, feed integrity, stale prices, diagnostics, open bets) and returns
-# the next version of it. Prematch and live scans run concurrently (one tail
-# lock per mode), so the snapshot -> run -> apply section is serialised across
-# modes: a second scan's snapshot is always taken after the first scan's
-# output was applied, and a stale snapshot can never overwrite newer state.
+# the next version of it. The snapshot -> run -> apply section is serialised:
+# a second scan's snapshot is always taken after the first scan's output was
+# applied, and a stale snapshot can never overwrite newer state.
 # Only the post-scrape section waits here; scraping still overlaps. One lock
 # per event loop, because an asyncio.Lock binds to the loop it first waits on.
 _rust_post_scrape_locks: dict[asyncio.AbstractEventLoop, asyncio.Lock] = {}
@@ -2948,7 +2891,6 @@ async def _rust_post_scrape(
         scan_started_monotonic,
         clock.seconds,
         status,
-        mode == "live",
         all_matches,
         state.surebets,
         product.price_dropped_count,
@@ -2979,7 +2921,6 @@ async def _rust_post_scrape(
 async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None:
     """Scrape, group, price and publish one scan; the tail's inputs on success.
     """
-    is_live = mode == "live"
     # SR8-2: each scan logs a drift signature once, not once per response.
     begin_structural_drift_scan()
     state = _state_for(mode)
@@ -3007,7 +2948,7 @@ async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None
         # take one parameter instead of six — and they mutate the same dicts the
         # scan reads afterwards, never a copy.
         scrape_state = _new_scrape_state(
-            mode, is_live, scheduled, scan_started_at, status, per_bookie
+            mode, scheduled, scan_started_at, status, per_bookie
         )
 
         # Run all scrapers concurrently. The transport pool owns one HTTP
@@ -3075,7 +3016,7 @@ async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None
         )
 
         # --- Match and find surebets ---
-        _analysis_preamble(mode, is_live, all_matches, status)
+        _analysis_preamble(mode, all_matches, status)
 
         # Learn from this scan before grouping, so the aliases and league
         # equivalences it proves are available to the matcher in the same pass.
@@ -3104,7 +3045,6 @@ async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None
         _mark("report")
         stale_result, quarantined = await _integrity_stage(
             mode,
-            is_live,
             groups,
             all_matches,
             status,
@@ -3127,7 +3067,7 @@ async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None
         # P1-6: include dust (0.2%) — frontend filters/highlights by tier
         _mark("integrity")
         surebets, price_dropped = await _pricing_stage(
-            engine, mode, pricing_groups, is_live, scan_metrics
+            engine, mode, pricing_groups, scan_metrics
         )
         _mark("pricing")
         _note_price_drops(status, price_dropped)
@@ -3159,9 +3099,7 @@ async def _scan_and_publish(mode: str, scheduled: bool) -> _CandidateTail | None
         _scan_cleanup(status, scan_token)
 
 
-def _analysis_preamble(
-    mode: str, is_live: bool, all_matches: list[Match], status: ScanStatus
-) -> None:
+def _analysis_preamble(mode: str, all_matches: list[Match], status: ScanStatus) -> None:
     """Start the analysis half and re-apply proven links (M10-9 stage).
 
     Links already proven by an on-demand check are re-applied here. That is a
@@ -3170,10 +3108,7 @@ def _analysis_preamble(
     `link_unverified` again on the very next scan.
     """
     status.current_bookmaker = "Analysing matches..."
-    logger.info(
-        f"Total {'live' if is_live else 'prematch'} matches collected: "
-        f"{len(all_matches)}. Running matcher..."
-    )
+    logger.info(f"Total prematch matches collected: {len(all_matches)}. Running matcher...")
     proven = _apply_deep_link_verifications(all_matches, mode)
     if proven:
         logger.info(f"Applied {proven} stored deep-link verification(s) to {mode} matches")
@@ -3243,7 +3178,6 @@ def _unmapped_snapshot() -> tuple[dict[str, int], dict[str, int]]:
 
 def _new_scrape_state(
     mode: str,
-    is_live: bool,
     scheduled: bool,
     scan_started_at: datetime,
     status: ScanStatus,
@@ -3252,7 +3186,6 @@ def _new_scrape_state(
     """The per-scan dicts the scrape helpers write into (M10-9; never copies)."""
     return _ScrapeState(
         mode=mode,
-        is_live=is_live,
         scheduled=scheduled,
         scan_started_at=scan_started_at,
         scan_costs={},
@@ -3341,7 +3274,7 @@ async def _finalize_stage(
     every open logged bet is stored before the scan's own results are published.
     P0-6: the opportunity aggregates come from the boards this scan priced, and
     the bounded lifetime store is keyed by event+market+line+period+settlement.
-    M11-7: every run is advisory, so the live list is always what the gate
+    M11-7: every run is advisory, so the served list is always what the gate
     priced — nothing can present a recorded opportunity as current.
     """
     status = state.status
@@ -3378,7 +3311,6 @@ async def _finalize_stage(
         scan_started_monotonic,
         clock.seconds,
         status,
-        mode == "live",
         product.all_matches,
         product.surebets,
         len(product.price_dropped),
@@ -3608,12 +3540,14 @@ def _load_opportunity_metrics() -> None:
     last = data.get("last")
     if isinstance(last, dict):
         _opportunity_by_mode = {
-            mode: value for mode, value in last.items() if isinstance(value, dict)
+            mode: value
+            for mode, value in last.items()
+            if mode in _MODES and isinstance(value, dict)
         }
     lifetimes = data.get("lifetimes")
     if isinstance(lifetimes, dict):
-        restored: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
-        for mode in ("prematch", "live"):
+        restored: dict[str, dict[str, dict]] = {mode: {} for mode in _MODES}
+        for mode in _MODES:
             records = lifetimes.get(mode)
             if isinstance(records, dict):
                 restored[mode] = {
@@ -3626,8 +3560,8 @@ def _load_opportunity_metrics() -> None:
     # string keys, dict values; anything else loads as empty.
     seen = data.get("first_seen")
     if isinstance(seen, dict):
-        restored_seen: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
-        for mode in ("prematch", "live"):
+        restored_seen: dict[str, dict[str, dict]] = {mode: {} for mode in _MODES}
+        for mode in _MODES:
             records = seen.get(mode)
             if isinstance(records, dict):
                 restored_seen[mode] = {
@@ -3665,8 +3599,8 @@ def _load_feed_integrity() -> None:
     data = read_json(_FEED_INTEGRITY_FILE)
     if not isinstance(data, dict):
         return
-    restored: dict[str, dict[str, dict]] = {"prematch": {}, "live": {}}
-    for mode in ("prematch", "live"):
+    restored: dict[str, dict[str, dict]] = {mode: {} for mode in _MODES}
+    for mode in _MODES:
         books = data.get(mode)
         if isinstance(books, dict):
             restored[mode] = {
@@ -3697,7 +3631,7 @@ def _load_stale_price_state() -> None:
     stores = data.get("stores")
     evidence = data.get("evidence")
     checked = data.get("checked_at")
-    for mode in ("prematch", "live"):
+    for mode in _MODES:
         rows = stores.get(mode) if isinstance(stores, dict) else None
         if isinstance(rows, dict):
             _stale_price_store[mode] = {
@@ -3768,7 +3702,7 @@ def _load_coverage_budget() -> None:
     if isinstance(last, dict):
         _coverage_budget = {
             mode: last[mode]
-            for mode in ("prematch", "live")
+            for mode in _MODES
             if isinstance(last.get(mode), dict)
         }
     history = data.get("history")
@@ -3783,13 +3717,13 @@ def _load_coverage_budget() -> None:
                 for sample in history.get(mode, [])
                 if isinstance(sample, dict)
             ][-_COVERAGE_HISTORY_MAX:]
-            for mode in ("prematch", "live")
+            for mode in _MODES
         }
     mapping = data.get("mapping")
     if isinstance(mapping, dict):
         _mapping_coverage = {
             mode: mapping[mode]
-            for mode in ("prematch", "live")
+            for mode in _MODES
             if isinstance(mapping.get(mode), dict)
         }
     trend = data.get("trend")
@@ -3800,7 +3734,7 @@ def _load_coverage_budget() -> None:
                 for point in trend.get(mode, [])
                 if isinstance(point, dict)
             ][-_COVERAGE_TREND_MAX:]
-            for mode in ("prematch", "live")
+            for mode in _MODES
         }
     streaks = data.get("streaks")
     if isinstance(streaks, dict):
@@ -3810,13 +3744,13 @@ def _load_coverage_budget() -> None:
                 for reason, count in (streaks.get(mode) or {}).items()
                 if isinstance(count, int)
             }
-            for mode in ("prematch", "live")
+            for mode in _MODES
         }
     cardinality = data.get("cardinality")
     if isinstance(cardinality, dict):
         _cardinality = {
             mode: cardinality[mode]
-            for mode in ("prematch", "live")
+            for mode in _MODES
             if isinstance(cardinality.get(mode), dict)
         }
     cardinality_history = data.get("cardinality_history")
@@ -3835,7 +3769,7 @@ def _load_coverage_budget() -> None:
                 for sample in cardinality_history.get(mode, [])
                 if isinstance(sample, dict)
             ][-_COVERAGE_HISTORY_MAX:]
-            for mode in ("prematch", "live")
+            for mode in _MODES
         }
 
 
@@ -3867,7 +3801,7 @@ def _load_scan_cost() -> None:
     if isinstance(last, dict):
         _scan_cost = {
             mode: last[mode]
-            for mode in ("prematch", "live")
+            for mode in _MODES
             if isinstance(last.get(mode), dict)
         }
     history = data.get("history")
@@ -3928,7 +3862,7 @@ def _save_cache(mode: str = "prematch") -> None:
     surebets_cache = state.surebets
     matches_cache = state.matches
     report_cache = state.report
-    cache_file = _LIVE_CACHE_FILE if mode == "live" else _PREMATCH_CACHE_FILE
+    cache_file = _PREMATCH_CACHE_FILE
     try:
         scan_time = status.last_scan_time.isoformat() if status.last_scan_time else None
         # `atomic_write_json` uses `default=str`, so the payload is written
@@ -3941,9 +3875,7 @@ def _save_cache(mode: str = "prematch") -> None:
             "matches_count": len(matches_cache),
             "match_groups": list(report_cache),
             "mode": mode,
-            "per_bookie": dict(
-                cached_live_per_bookie if mode == "live" else cached_per_bookie
-            ),
+            "per_bookie": dict(state.per_bookie),
             "scan_time": scan_time,
             "fetched_at": scan_time,
         }
@@ -4104,7 +4036,7 @@ def _load_cache() -> None:
     _load_coverage_budget()
     _load_scan_cost()
     # Only the prematch cache is restored: live matches were removed, so a
-    # leftover live cache file is never served again.
+    # leftover `last_live_scan.json` is never read.
     for mode, cache_file, state_fields in (
         ("prematch", _PREMATCH_CACHE_FILE,
          (scan_status, cached_surebets, cached_matches, cached_match_groups_report)),
@@ -4115,7 +4047,7 @@ def _load_cache() -> None:
             if not isinstance(data, dict):
                 continue
             # M9-10: validate the two row lists before anything is assigned or
-            # mutated. They used to be copied into the live caches first, so a
+            # mutated. They used to be copied into the serving caches first, so a
             # corrupt file (a dict, a None, a list of strings) poisoned the feed
             # and every later reader had to defend against it.
             stored_surebets = data.get("surebets")
@@ -4209,9 +4141,7 @@ def _load_cache() -> None:
             # Restore the per-book counts the scan wrote. Deriving them from the
             # cached rows alone would drop a book that was scraped successfully
             # but returned zero matches.
-            per_bookie_cache = (
-                cached_live_per_bookie if mode == "live" else cached_per_bookie
-            )
+            per_bookie_cache = cached_per_bookie
             stored_per_bookie = data.get("per_bookie")
             if isinstance(stored_per_bookie, dict):
                 per_bookie = {
@@ -4232,7 +4162,7 @@ def _load_cache() -> None:
             status.total_matches = len(matches_cache)
             status.surebets_found = len(surebets_cache)
             logger.info(
-                f"Loaded cached {'live' if mode == 'live' else 'prematch'} scan: "
+                "Loaded cached prematch scan: "
                 f"{len(surebets_cache)} surebets, {len(matches_cache)} matches, "
                 f"{len(report_cache)} match groups from {scan_time}"
             )
@@ -4339,9 +4269,8 @@ async def start_scan_if_idle(mode: str) -> bool:
     set under the per-mode lock, so a manual trigger and a scheduler tick cannot
     both claim the same feed.
     """
-    if mode == "live":
-        # Live matches were removed; a stale caller (old scheduler config,
-        # old dashboard) can never start an in-play scan.
+    if mode != "prematch":
+        # Live matches were removed; a stale caller can never start one.
         return False
     status = _state_for(mode).status
     mode_lock = _lock_for(mode)
@@ -4363,7 +4292,6 @@ async def trigger_scan(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any]:
     """Trigger a prematch scan. Every scan is advisory; live was removed."""
-    _refuse_live(mode)
     if mode != "prematch":
         raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     if run_mode != "advisory":
@@ -4413,17 +4341,15 @@ def _last_scan_age_samples() -> list[tuple[dict[str, object], float]]:
     """Age of each feed's last completed scan, computed at scrape time."""
     now = utcnow()
     samples: list[tuple[dict[str, object], float]] = []
-    for mode, status in (("prematch", scan_status), ("live", live_status)):
-        if status.last_scan_time:
-            age = (now - _naive_utc(status.last_scan_time)).total_seconds()
-            samples.append(({"mode": mode}, max(0.0, age)))
+    if scan_status.last_scan_time:
+        age = (now - _naive_utc(scan_status.last_scan_time)).total_seconds()
+        samples.append(({"mode": "prematch"}, max(0.0, age)))
     return samples
 
 
 def _cache_size_samples() -> list[tuple[dict[str, object], float]]:
     return [
         ({"mode": "prematch"}, float(views.cache_size(_PREMATCH_CACHE_FILE))),
-        ({"mode": "live"}, float(views.cache_size(_LIVE_CACHE_FILE))),
     ]
 
 
@@ -4451,7 +4377,7 @@ async def get_metrics(_auth: None = Depends(_require_api_key)) -> PlainTextRespo
 # M2-3: /api/health is polled every few seconds, and every call used to re-read
 # the parser contracts, the admissibility baseline and the retention store, then
 # walk every cached match, group and candidate. Those blocks are cached for
-# `HEALTH_CACHE_SECONDS`; the live fields (scanning state, counters, breakers,
+# `HEALTH_CACHE_SECONDS`; the per-request fields (scanning state, counters, breakers,
 # book health, memory, alerts and the deep-link declaration source) are built per
 # request, so a scan in progress and a finished scan are never hidden. The build
 # is synchronous, so inside the event loop it cannot interleave with itself; a
@@ -4481,21 +4407,17 @@ def _health_summary() -> tuple[dict[str, Any], dict[str, Any]]:
             }
     body = {
         "pairing": _pairing_summary.get("prematch") or {},
-        "live_pairing": _pairing_summary.get("live") or {},
         # P0-6: a zero-surebet scan must be distinguishable from a broken feed.
         "opportunity_metrics": {
             "prematch": _opportunity_by_mode.get("prematch") or {},
-            "live": _opportunity_by_mode.get("live") or {},
         },
         "feed_integrity": {
             "prematch": _feed_integrity_payload("prematch"),
-            "live": _feed_integrity_payload("live"),
         },
         # N0-2: rows refused because the book's feed shows a frozen price.
         # The full row list stays in /api/results; health keeps the counts.
         "stale_prices": {
             "prematch": _stale_price_payload("prematch", include_rows=False),
-            "live": _stale_price_payload("live", include_rows=False),
         },
         # N0-4: last scan's closing-line capture counts per feed.
         "closing_capture": _closing_capture,
@@ -4521,7 +4443,6 @@ def _health_summary() -> tuple[dict[str, Any], dict[str, Any]]:
         # durations, counts, sizes and outcomes are served.
         "scan_cost": {
             "prematch": _scan_cost.get("prematch") or {},
-            "live": _scan_cost.get("live") or {},
         },
         # N2-6: dated parser contracts. The payload is a freshness/coverage
         # diagnostic; a changed feed still needs a human re-capture and the
@@ -4542,23 +4463,19 @@ def _health_summary() -> tuple[dict[str, Any], dict[str, Any]]:
             if report.get("status") == "verified"
         ),
         "pending_candidates": len(pending_candidates),
-        "live_pending_candidates": len(pending_live_candidates),
         # M2-4: the review queue is capped, so the found denominator and the
         # dropped tail sit next to the retained count; nothing is trimmed
         # silently.
         "candidate_queue": {
             "prematch": candidate_totals.get("prematch") or {},
-            "live": candidate_totals.get("live") or {},
         },
         "candidate_blockers": {
             "prematch": blocker_counts(pending_candidates.values()),
-            "live": blocker_counts(pending_live_candidates.values()),
         },
         # N2-3: ranked, proposal-only remediation. The queue total is the
         # denominator; groups are review-work ranking, never coverage progress.
         "candidate_remediation": {
             "prematch": remediation_summary(list(pending_candidates.values()), limit=10),
-            "live": remediation_summary(list(pending_live_candidates.values()), limit=10),
         },
         "candidate_blocker_trend": _candidate_blocker_trend,
         # N2-3: strict-miss groups and their per-scan trend, each point with its
@@ -4566,15 +4483,12 @@ def _health_summary() -> tuple[dict[str, Any], dict[str, Any]]:
         "pairing_trend": _pairing_trend,
         "suppressed_candidates": len(_suppressed_candidates),
         # Matches whose per-event link is unproven AND can still block. See
-        # `views.unverified_link_count` for why the predicate is the gate's and why
-        # the live feed is counted separately rather than answered from this one.
+        # `views.unverified_link_count` for why the predicate is the gate's.
         "unverified_links": views.unverified_link_count(cached_matches),
-        "live_unverified_links": views.unverified_link_count(cached_live_matches),
         # The same freshness policy the results payload serves. Health is where
         # an operator checks whether a quiet scan is fresh data or a stale feed.
         "freshness": {
             "prematch": views.freshness_block("prematch", scan_status, cached_matches),
-            "live": views.freshness_block("live", live_status, cached_live_matches),
         },
         # P0-1 guard. A scan cache that outgrows the budget means the persisted
         # evidence payload regressed to carrying data it does not need; the size
@@ -4582,11 +4496,8 @@ def _health_summary() -> tuple[dict[str, Any], dict[str, Any]]:
         # filesystem check.
         "cache": {
             "prematch_bytes": views.cache_size(_PREMATCH_CACHE_FILE),
-            "live_bytes": views.cache_size(_LIVE_CACHE_FILE),
             "budget_bytes": CACHE_SIZE_BUDGET_BYTES,
-            "over_budget": max(
-                views.cache_size(_PREMATCH_CACHE_FILE), views.cache_size(_LIVE_CACHE_FILE)
-            ) > CACHE_SIZE_BUDGET_BYTES,
+            "over_budget": views.cache_size(_PREMATCH_CACHE_FILE) > CACHE_SIZE_BUDGET_BYTES,
         },
         # N1-1: every runtime store's size, its budget and the last bounded
         # maintenance run. A crossed budget is a warning, never a scan stop.
@@ -4624,18 +4535,16 @@ async def health() -> dict[str, Any]:
             scan_cost=_scan_cost.get(mode),
             failure_rates=book_failure_rates(_scan_cost_history, mode),
         )
-        for mode in ("prematch", "live")
+        for mode in _MODES
     }
     summary, cache_meta = _health_summary()
     return {
         **summary,
         "health_cache": cache_meta,
         "status": "ok",
-        "scanning": scan_status.is_scanning or live_status.is_scanning,
+        "scanning": scan_status.is_scanning,
         "surebets_cached": len(cached_surebets),
         "matches_cached": len(cached_matches),
-        "live_surebets_cached": len(cached_live_surebets),
-        "live_matches_cached": len(cached_live_matches),
         # SR5-2: one state per book and feed, reduced from the SR2-1 kind, the
         # SR2-6 breaker and the runtime toggle. It is a diagnostic: pricing
         # still reads feed integrity and the certainty gate, never this field.
@@ -4654,15 +4563,13 @@ async def health() -> dict[str, Any]:
         "scheduler": {
             "prematch_minutes": prematch_schedule_minutes(),
             "prematch_source": "dashboard" if _schedule_override is not None else "env",
-            # Live matches were removed: no live loop runs whatever .env says.
-            "live_minutes": 0,
             # SR2-6: one circuit breaker per (mode, book). `state` is closed,
             # open or half_open; an open breaker skips the book on scheduled
             # scans until `cooldown_remaining_seconds` reaches zero, then one
             # probe decides whether it closes. Manual scans always try.
             "breakers": {
                 f"{mode}/{book}": _breaker(mode, book).snapshot()
-                for mode in ("prematch", "live")
+                for mode in _MODES
                 for book in BOOKMAKERS
             },
         },
@@ -4672,12 +4579,6 @@ async def health() -> dict[str, Any]:
             "per_bookie": dict(cached_per_bookie),
             "errors": list(scan_status.errors),
             "notes": list(scan_status.notes),
-        },
-        "live": {
-            "last_scan_age_sec": age_sec(live_status.last_scan_time),
-            "per_bookie": dict(cached_live_per_bookie),
-            "errors": list(live_status.errors),
-            "notes": list(live_status.notes),
         },
         "odds_ttl_sec": ODDS_TTL_SECONDS,
         # P1-5/P1-6: delivery counters and the soft resource budget. The
@@ -4715,7 +4616,7 @@ async def shutdown_server(request: Request, _auth: None = Depends(_require_scope
 
 @router.get("/status")
 async def get_status(mode: ScanMode = "prematch") -> dict[str, Any]:
-    """Get the current scan status (mode=prematch|live)."""
+    """Get the current scan status."""
     return _state_for(mode).status.model_dump(mode="json")
 
 
@@ -4774,7 +4675,7 @@ def _group_page(
 
 @router.get("/results")
 async def get_results(mode: ScanMode = "prematch") -> dict[str, Any]:
-    """Get the cached results from the last scan (mode=prematch|live)."""
+    """Get the cached results from the last scan."""
     state = _state_for(mode)
     status = state.status
     surebets_cache = state.surebets
@@ -4922,9 +4823,8 @@ async def lift_feed_recovery(
     Only a recovering book (no current fault) can be lifted. It is priced from
     the next scan; the cached surebets were priced without it.
     """
-    if mode not in ("prematch", "live"):
+    if mode not in _MODES:
         raise HTTPException(status_code=404, detail=f"Unknown mode: {mode}")
-    _refuse_live(mode)
     entry = (_feed_integrity.get(mode) or {}).get(bookmaker_id)
     if bookmaker_id not in BOOKMAKERS or entry is None:
         raise HTTPException(status_code=404, detail=f"Unknown bookmaker: {bookmaker_id}")
@@ -4960,7 +4860,6 @@ async def set_scan_schedule(
 
     The loop reads the effective value each turn, so the change applies
     without a restart: 0 switches it off, one of 10/15/30/60 switches it on.
-    The live schedule stays `.env`-only; no route may set it.
     """
     global _schedule_override
     _schedule_override = int(req.prematch_minutes)
@@ -5178,7 +5077,6 @@ async def get_history(
 async def _refresh_book(
     scraper: BookAdapter,
     *,
-    is_live: bool,
     scan_time: datetime,
     event_id: str,
 ) -> list[Match]:
@@ -5190,10 +5088,8 @@ async def _refresh_book(
     decision is made per leg, so one book's coverage never changes another's.
     """
     if event_id and isinstance(scraper, EventRefresher):
-        return await scraper.refresh_events([event_id], live=is_live, scan_time=scan_time)
-    return await scraper.scrape(
-        live=is_live, scan_time=scan_time, sports_wanted=ENABLED_SPORTS
-    )
+        return await scraper.refresh_events([event_id], scan_time=scan_time)
+    return await scraper.scrape(scan_time=scan_time, sports_wanted=ENABLED_SPORTS)
 
 
 @router.post("/verify")
@@ -5203,7 +5099,7 @@ async def verify_surebet(
     _auth: None = Depends(_require_scope("scan")),
 ) -> dict[str, Any]:
     """
-    Live odds verification: re-scrape ONLY the bookmakers involved in a surebet,
+    Odds re-check: re-scrape ONLY the bookmakers involved in a surebet,
     re-group the match, and re-price the exact outcome set the surebet was built
     on. Returns whether that bet is still an arbitrage.
 
@@ -5212,10 +5108,8 @@ async def verify_surebet(
     on a proven link is verified here too, and only `verified` groups are ever
     priced.
     """
-    _refuse_live(req.mode)
     if req.mode != "prematch":
         raise HTTPException(status_code=400, detail="mode must be 'prematch'")
-    is_live = False
     surebets_cache = _state_for(req.mode).surebets
     target = next((s for s in surebets_cache if s.get("id") == req.surebet_id), None)
     if not target:
@@ -5268,7 +5162,6 @@ async def verify_surebet(
                 async with asyncio.timeout(deadline):
                     return await _refresh_book(
                         scraper,
-                        is_live=is_live,
                         scan_time=fetched_at,
                         event_id=leg_event_ids.get(bookie_id, ""),
                     ), None
@@ -5371,7 +5264,7 @@ async def verify_surebet(
         dict(_stale_price_store.get(req.mode) or {}),
         mode=req.mode,
         now=utcnow(),
-        ttl_sec=LIVE_ODDS_TTL_SECONDS if is_live else ODDS_TTL_SECONDS,
+        ttl_sec=ODDS_TTL_SECONDS,
     )
     stale_rows = stale_result.evidence
 
@@ -5470,7 +5363,6 @@ async def check_surebet_links(
     """
     from server.leg_link_check import build_targets, report_for, skip_reason
 
-    _refuse_live(mode)
     if mode != "prematch":
         raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     target = next(
@@ -5642,7 +5534,6 @@ async def verify_links(
     bookmaker = bookmaker.strip()
     if bookmaker not in BOOKMAKERS:
         raise HTTPException(status_code=404, detail=f"Unknown bookmaker: {bookmaker}")
-    _refuse_live(mode)
     if mode != "prematch":
         raise HTTPException(status_code=400, detail="mode must be 'prematch'")
     if limit < 1:
@@ -5686,8 +5577,7 @@ async def verify_links(
             "details": [],
         }
 
-    live = mode == "live"
-    published = len(build_targets(matches_cache, bookmaker, base_url, live=live))
+    published = len(build_targets(matches_cache, bookmaker, base_url))
     if published == 0:
         return {
             "bookmaker": bookmaker,
@@ -5717,7 +5607,7 @@ async def verify_links(
     settled: set[str] = set() if recheck else _decided_event_ids(mode, bookmaker)
     available = len(
         build_targets(
-            matches_cache, bookmaker, base_url, live=live, offset=offset, settled=settled
+            matches_cache, bookmaker, base_url, offset=offset, settled=settled
         )
     )
     if available == 0:
@@ -5767,7 +5657,6 @@ async def verify_links(
                     bookmaker,
                     matches_cache,
                     mode=mode,
-                    live=live,
                     limit=limit,
                     offset=offset,
                     settled=settled,
@@ -5919,9 +5808,7 @@ def _enrich_bet_payload(payload: dict[str, Any]) -> dict[str, Any]:
     surebet_id = str(payload.get("surebet_id") or "")
     if not surebet_id:
         return payload
-    mode = str(payload.get("mode") or "prematch")
-    cache = cached_live_surebets if mode == "live" else cached_surebets
-    target = next((item for item in cache if item.get("id") == surebet_id), None)
+    target = next((item for item in cached_surebets if item.get("id") == surebet_id), None)
     if target is None:
         return payload
     for key in ("event_key", "kickoff", "league", "sport"):
@@ -5975,7 +5862,6 @@ async def get_bet_summary(days: int = Query(30, ge=0, le=3650)) -> dict[str, Any
     summary = await asyncio.to_thread(_require_bet_store().summary, days=max(1, days))
     summary["last_capture"] = {
         "prematch": _closing_capture.get("prematch") or {},
-        "live": _closing_capture.get("live") or {},
     }
     return summary
 

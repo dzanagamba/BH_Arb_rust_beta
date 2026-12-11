@@ -28,8 +28,8 @@ The scan path also queues soft alerts when the cache exceeds
 Run on the host that will host the scanner, against the real scheduled feed:
 
 ```bash
-# Server: scheduled prematch scans every 10 minutes, live off.
-AUTO_SCAN_PREMATCH_MINUTES=10 AUTO_SCAN_LIVE_MINUTES=0 \
+# Server: scheduled prematch scans every 10 minutes.
+AUTO_SCAN_PREMATCH_MINUTES=10 \
   python main.py >/tmp/bh-arb-soak.log 2>&1 &
 SERVER_PID=$!
 

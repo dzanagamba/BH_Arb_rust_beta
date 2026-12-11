@@ -89,16 +89,14 @@ def _nsoft_event(external: str, betradar: object = None) -> dict:
 def test_both_nsoft_adapters_ignore_a_plain_number_external_event_id(monkeypatch):
     import scrapers.admiralbet as admiralbet
     import scrapers.mdshop as mdshop
+    import scrapers.nsoft as nsoft
 
     market = Market(
         market_type=MarketType.MATCH_RESULT,
         odds=[OddsValue(label="1", value=2.0), OddsValue(label="X", value=3.4), OddsValue(label="2", value=3.6)],
     )
-    monkeypatch.setattr(mdshop, "nsoft_offered", lambda ev: True)
-    monkeypatch.setattr(mdshop.MDShopScraper, "_parse_bets", lambda self, *a, **k: [market])
-    monkeypatch.setattr(admiralbet, "_parse_bets", lambda *a, **k: [market])
-    if hasattr(admiralbet, "nsoft_offered"):
-        monkeypatch.setattr(admiralbet, "nsoft_offered", lambda ev: True)
+    monkeypatch.setattr(nsoft, "nsoft_offered", lambda ev: True)
+    monkeypatch.setattr(nsoft, "parse_bets", lambda *a, **k: [market])
 
     for external, betradar, want in (
         ("1271943", None, ""),
@@ -106,10 +104,10 @@ def test_both_nsoft_adapters_ignore_a_plain_number_external_event_id(monkeypatch
         ("1271943", "72044406", "72044406"),
     ):
         event = _nsoft_event(external, betradar)
-        md = mdshop.MDShopScraper()._parse_event(dict(event), "football", set(), live=False)
-        assert md is not None and md.betradar_id == want, (external, betradar)
-        ab = admiralbet._parse_events([dict(event)], live=False)
-        assert len(ab) == 1 and ab[0].betradar_id == want, (external, betradar)
+        for feed in (mdshop.FEED, admiralbet.FEED):
+            matches = nsoft.parse_responses([("football", [dict(event)])], feed)
+            assert len(matches) == 1, (feed.book, external, betradar)
+            assert matches[0].betradar_id == want, (feed.book, external, betradar)
 
 
 def test_afc_competition_is_not_cleaned_into_uefa_one():

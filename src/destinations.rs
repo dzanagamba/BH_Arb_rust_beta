@@ -463,7 +463,6 @@ fn build_fill(
         "source_context".to_owned(),
         Value::Object(context.into_iter().collect()),
     );
-    leg.insert("live".to_owned(), json!(mode == "live"));
     Some(TicketFill {
         url,
         stake_supported: proof.get("stake_confirmed").and_then(Value::as_bool) == Some(true),
@@ -1488,24 +1487,6 @@ mod tests {
     }
 
     #[test]
-    fn failed_live_match_route_never_links_a_prematch_id() {
-        let config = config();
-        let match_item: Match = serde_json::from_value(json!({
-            "bookmaker":"mozzartbet","home_team":"Italy U19","away_team":"Romania U19","event_id":"10108850"
-        })).unwrap();
-        let destination = build_destination(
-            &match_item,
-            &stake("1", "mozzartbet"),
-            "1x2",
-            "live",
-            &config,
-        );
-        assert_eq!(destination.kind, "competition");
-        assert!(!destination.url.contains("10108850"));
-        assert!(destination.fallback_reason.contains("fixture proof"));
-    }
-
-    #[test]
     fn ticket_fixture_and_page_proofs_are_independently_required() {
         let config = config();
         let mut coverage = config.file(DESTINATIONS_CONFIG_PATH).unwrap().clone();
@@ -1625,7 +1606,7 @@ mod tests {
     }
 
     #[test]
-    fn sportplus_prefill_is_manual_prematch_only_and_uses_payload_ids() {
+    fn sportplus_prefill_is_manual_and_uses_payload_ids() {
         let config = config();
         let destination = build_destination(
             &sportplus_match(true),
@@ -1646,15 +1627,6 @@ mod tests {
             .ticket_script_label
             .contains("manual, not a link"));
 
-        let live = build_destination(
-            &sportplus_match(true),
-            &stake("1", "sportplus"),
-            "1x2",
-            "live",
-            &config,
-        );
-        assert_eq!(live.kind, "competition");
-        assert!(live.ticket_script.is_empty());
         let missing = build_destination(
             &sportplus_match(false),
             &stake("1", "sportplus"),

@@ -49,12 +49,16 @@ import pytest
 
 from engine.market_registry import MarketRegistry
 from models.schemas import Market, MarketType
-from scrapers.admiralbet import _parse_bets as admiralbet_parse_bets
 from scrapers.betole import _parse_betole_markets
 from scrapers.common import parse_nsoft_bets
 from scrapers.mbet import _resolve_mbet_market
 from scrapers.mozzartbet import _parse_markets as mozzart_parse_markets
+from scrapers.nsoft import parse_bets as nsoft_parse_bets
 from scrapers.sportplus import SportPlusScraper
+
+
+def admiralbet_parse_bets(bets: list) -> list:
+    return nsoft_parse_bets(bets, "admiralbet")
 
 # The parser module that owns each bookmaker's market parsing. Used by the static
 # registry-routing check below.
@@ -149,7 +153,7 @@ def _wwin():
                 {"t": label, "va": 2.0 + i * 0.1, "isv": 1}
                 for i, label in enumerate(_1X2_LABELS)
             ],
-        }], "prematch")
+        }])
 
     return parse
 

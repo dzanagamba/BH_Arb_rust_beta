@@ -46,39 +46,9 @@ plain headless Chromium, or both showed it.
 
 ## Live
 
-| Book | Best route | URL pattern | Identifier | Confirmed sample (2026-11-11) |
-|---|---|---|---|---|
-| Mozzartbet | **competition (demoted)** | `https://www.mozzartbet.ba/sr/uzivo` | book spelling for copying | The live page needs the live-feed id (`/sr/uzivo/mec/1/74723528` opened Czech Republic M19 – Netherland M19), but the adapter's live rows carry the prematch id, which opens nothing. SR9-2; closed as an accepted limitation (SR8-1, 2026-11-12) — no live Mozzartbet rows exist to link |
-| MDShop | ticket filled | `…/#/betting/live?sport=Fudbal&ticketItems={ticket_items}` | NSoft ids | `7070062`, Bangladesh – Sri Lanka; selection on the slip (headless) |
-| Admiralbet | ticket filled | `…/#/betting/live?sport=Fudbal&ticketItems={ticket_items}` | NSoft ids | `7070062`, Bangladesh – Sri Lanka; selection on the slip (headless) |
-| Betole | search fallback (copy-only) | — | book spelling for copying | not re-checked: no live leg from this book is priced, so there is nothing to link yet. (Live legs are priced since SR8-1, 2026-11-11; no live route has a confirmed proof, so they stay copy-only.) |
-| MBet | **match page (route changed)** | `https://mbet.ba/live?id={event_id}` | feed event id | `e:fb:cze-net:0001`, Czech Republic U19 – Netherlands U19 (panel and headless); the old `single-live?id=` is now a 404 |
-| SportPlus | competition (URL changed) | `https://www.sportplus.ba/live/betting` | book spelling for copying | `/live` is now a 404; `/live/betting` is the site's own live link |
-| Premier Kladionica | competition (URL changed) | `https://www.premier-kladionica.com/live` | book spelling for copying | `/live` lists the in-play rows; `/ponuda/` does not |
-| WWIN | **match page (new)** | `https://wwin.ba/kladjenje-uzivo/#/match/{event_id}` | feed live event id | `4732588`, Z.Podbrezova – Z.Moravce (operator's browser, 2026-11-11; the panel shows an empty shell, as for prematch) |
-| MaxBet | **ticket filled (new)** | `https://www.maxbet.ba/ba/sportsbook/match/{event_id}?outcome={outcome_id}` | feed event id + the row's own `odds[].outcomes[].id` | `1032215`, CD Ibiza Islas Pitiusas – UD Arenal at HT; 1 @ 1.21 on the slip (headless). Falls back to the confirmed match page when the row id is absent (SR9-2) |
-| Formula | none (live not covered) | — | — | not checked (2026-11-28): live is an accepted limitation, so no live leg exists to link |
-| EVLBet | none (live not covered) | — | — | not checked (2026-11-28): live is an accepted limitation, so no live leg exists to link |
-
-### Gate vs destination (MaxBet)
-
-Until 2026-11-11 `config/bookmaker_deeplinks.json` declared MaxBet's route as
-`https://sportsbook.maxbet.ba/match/{event_id}`, which renders blank in a
-browser. By operator decision (2026-11-11) the declaration now names the page
-that opens the fixture, `https://www.maxbet.ba/ba/sportsbook/match/{event_id}`,
-for both modes; the fallback is `https://www.maxbet.ba/ba`. Event identity and
-`route_pattern_verified` are unchanged.
-
-### Operator browser checks (2026-11-11)
-
-The operator opened the WWIN prematch route
-(`#/top-bets/match/4730200`) and the Betole match route
-(`/match-special/91420001`) in a normal browser and both showed the fixture. The
-OpenChamber panel renders both sites as an empty shell, so it is not the reference
-for these two books. WWIN prematch is a confirmed match page. Later the same day
-the operator opened the WWIN live route for a live fixture from that day's scan
-(`#/match/4732588`, Z.Podbrezova – Z.Moravce) and reported that it opens the
-fixture, so WWIN live is a confirmed match page too.
+Removed with live (in-play) matches (2026-12-11): the live routes and their
+2026-11-11 proofs left `config/bookmaker_destinations.json`. They are in git
+history (`git show 9502124:docs/DESTINATIONS.md`).
 
 ## SportPlus manual ticket prefill
 

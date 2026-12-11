@@ -82,7 +82,7 @@ def feed(monkeypatch):
     recovering = _recovering()["mbet"]
     faulty = {"state": "quarantined", "reasons": ["stale_prices"], "reason": "stale_prices"}
     monkeypatch.setattr(
-        api, "_feed_integrity", {"prematch": {"mbet": recovering, "wwin": faulty}, "live": {}}
+        api, "_feed_integrity", {"prematch": {"mbet": recovering, "wwin": faulty}}
     )
     saves: list[int] = []
     monkeypatch.setattr(api, "_save_feed_integrity", lambda: saves.append(1))
@@ -130,8 +130,8 @@ def test_the_route_refuses_while_a_scan_runs(feed, monkeypatch):
 def test_the_route_refuses_the_removed_live_feed(feed):
     client = TestClient(app)
     response = client.post("/api/feed-integrity/live/mbet/lift")
-    assert response.status_code == 400
-    assert response.json()["detail"] == api.LIVE_REMOVED_DETAIL
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Unknown mode: live"
 
 
 def test_the_route_needs_the_admin_scope(feed, tmp_path, monkeypatch):

@@ -220,18 +220,23 @@ fn rounded(value: f64, digits: i32) -> Value {
     json!(py_round(value, digits))
 }
 
+/// The keys of the per-feed stores (Python `server.api._MODES`). A persisted
+/// file written before live was removed can still carry a "live" key; every
+/// restore reads only these.
+const MODES: [&str; 1] = ["prematch"];
+
 fn mode_map<V: Default>() -> IndexMap<String, V> {
-    IndexMap::from([
-        ("prematch".to_owned(), V::default()),
-        ("live".to_owned(), V::default()),
-    ])
+    MODES
+        .iter()
+        .map(|mode| ((*mode).to_owned(), V::default()))
+        .collect()
 }
 
 fn mode_objects() -> IndexMap<String, Value> {
-    IndexMap::from([
-        ("prematch".to_owned(), Value::Object(Map::new())),
-        ("live".to_owned(), Value::Object(Map::new())),
-    ])
+    MODES
+        .iter()
+        .map(|mode| ((*mode).to_owned(), Value::Object(Map::new())))
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -2065,7 +2070,7 @@ impl DiagnosticsState {
         }
         if let Some(streaks) = root.get("streaks").and_then(Value::as_object) {
             self.zero_result_streaks = IndexMap::new();
-            for mode in ["prematch", "live"] {
+            for mode in MODES {
                 let counts = streaks
                     .get(mode)
                     .and_then(Value::as_object)
@@ -2181,7 +2186,7 @@ impl DiagnosticsState {
 }
 
 fn restore_feed_objects(source: &Map<String, Value>) -> IndexMap<String, Value> {
-    ["prematch", "live"]
+    MODES
         .into_iter()
         .filter_map(|mode| {
             source
@@ -2194,7 +2199,7 @@ fn restore_feed_objects(source: &Map<String, Value>) -> IndexMap<String, Value> 
 
 fn restore_value_series(source: &Map<String, Value>, cap: usize) -> IndexMap<String, Vec<Value>> {
     let mut restored = IndexMap::new();
-    for mode in ["prematch", "live"] {
+    for mode in MODES {
         let mut values: Vec<Value> = source
             .get(mode)
             .and_then(Value::as_array)
@@ -2220,7 +2225,7 @@ fn restore_feed_series<V>(
     parse: impl Fn(&Map<String, Value>) -> V,
 ) -> IndexMap<String, Vec<V>> {
     let mut restored = IndexMap::new();
-    for mode in ["prematch", "live"] {
+    for mode in MODES {
         let mut values: Vec<V> = source
             .get(mode)
             .and_then(Value::as_array)
@@ -2242,7 +2247,7 @@ fn restore_feed_series<V>(
 
 fn restore_record_modes(source: &Map<String, Value>) -> IndexMap<String, CrossingLifetimeStore> {
     let mut restored = IndexMap::new();
-    for mode in ["prematch", "live"] {
+    for mode in MODES {
         let records = source
             .get(mode)
             .and_then(Value::as_object)
@@ -2363,7 +2368,6 @@ mod tests {
             deep_link_verified: false,
             category_tags: Vec::new(),
             is_swapped: false,
-            is_live: false,
             fetched_at: None,
             source_updated_at: None,
         }
@@ -3034,7 +3038,6 @@ mod tests {
                 "expiry_buffer_minutes": 15,
                 "prematch_expiry_buffer_minutes": 2,
                 "odds_ttl_seconds": 600,
-                "live_odds_ttl_seconds": 60,
                 "stale_unchanged_scans": 3,
                 "auto_learn_mappings": false,
                 "min_learn_matches": 50,

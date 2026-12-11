@@ -177,15 +177,11 @@ def isolate_state(monkeypatch, tmp_path):
     """Keep the global scan/cache/verification state out of other test modules."""
     snapshot = {
         "prematch": list(api.cached_matches),
-        "live": list(api.cached_live_matches),
         "surebets": list(api.cached_surebets),
-        "live_surebets": list(api.cached_live_surebets),
         "report": list(api.cached_match_groups_report),
-        "live_report": list(api.cached_live_match_groups_report),
         "pending": dict(api.pending_candidates),
         "enabled": dict(api._bookmaker_enabled),
         "status": api.scan_status.model_dump(),
-        "live_status": api.live_status.model_dump(),
         "verifications": api._deep_link_verifications,
         "decisions": api._deep_link_decisions,
     }
@@ -199,24 +195,18 @@ def isolate_state(monkeypatch, tmp_path):
     api._deep_link_verifications = {}
     api._deep_link_decisions = {}
     api.cached_matches.clear()
-    api.cached_live_matches.clear()
     api._verify_link_request_times.clear()
     api._scan_request_times.clear()
     yield
     api.cached_matches[:] = snapshot["prematch"]
-    api.cached_live_matches[:] = snapshot["live"]
     api.cached_surebets[:] = snapshot["surebets"]
-    api.cached_live_surebets[:] = snapshot["live_surebets"]
     api.cached_match_groups_report[:] = snapshot["report"]
-    api.cached_live_match_groups_report[:] = snapshot["live_report"]
     api.pending_candidates.clear()
     api.pending_candidates.update(snapshot["pending"])
     api._bookmaker_enabled.clear()
     api._bookmaker_enabled.update(snapshot["enabled"])
     for key, value in snapshot["status"].items():
         setattr(api.scan_status, key, value)
-    for key, value in snapshot["live_status"].items():
-        setattr(api.live_status, key, value)
     api._deep_link_verifications = snapshot["verifications"]
     api._deep_link_decisions = snapshot["decisions"]
     api._verify_link_request_times.clear()
@@ -230,13 +220,12 @@ def _install_checker(monkeypatch, report: LinkReport | None = None, outcome=None
     if result is None:
         result = _report(outcomes=[outcome] if outcome is not None else [])
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         calls.append(
             {
                 "bookmaker": bookmaker,
                 "matches": len(matches),
                 "mode": mode,
-                "live": live,
                 "limit": limit,
                 "offset": offset,
                 "settled": set(settled),
@@ -671,14 +660,6 @@ def test_an_expired_verification_is_ignored_and_dropped(monkeypatch):
     assert f"mozzartbet|{EVENT_ID}" not in api._deep_link_verifications["prematch"]
 
 
-def test_live_and_prematch_verifications_are_separate(monkeypatch):
-    _record(EVENT_ID, verified=True, age_seconds=60, mode="live")
-    api.cached_live_matches.extend(_cached(_match(deep_link_verified=False)))
-
-    assert api._apply_deep_link_verifications(api.cached_live_matches, "live") == 1
-    assert api._apply_deep_link_verifications(api.cached_matches, "prematch") == 0
-
-
 def test_verification_survives_a_cache_reload(monkeypatch, tmp_path):
     """A restart must not silently demote every group back to link_unverified."""
     cache_file = tmp_path / "last_scan.json"
@@ -693,7 +674,6 @@ def test_verification_survives_a_cache_reload(monkeypatch, tmp_path):
         encoding="utf-8",
     )
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(cache_file))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     _record(EVENT_ID, verified=True, age_seconds=60)
     api.cached_matches.clear()
 
@@ -719,7 +699,6 @@ def test_a_restored_cache_keeps_the_verified_groups_the_scan_had(monkeypatch, tm
     """
     monkeypatch.setattr(api, "_save_cache", _REAL_SAVE_CACHE)
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(tmp_path / "last_scan.json"))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     _record(EVENT_ID, verified=True, age_seconds=60)
     _record("6828117", verified=True, age_seconds=60, bookmaker="mdshop")
     _stub_scan(
@@ -772,7 +751,6 @@ def test_a_cache_file_written_before_the_report_was_persisted_restores_no_groups
         encoding="utf-8",
     )
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(cache_file))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     api.cached_match_groups_report.clear()
     api.cached_matches.clear()
 
@@ -805,7 +783,6 @@ def test_a_restored_group_keeps_a_leg_the_book_declares_no_link_for(
     )
     monkeypatch.setattr(api, "_save_cache", _REAL_SAVE_CACHE)
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(tmp_path / "last_scan.json"))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     # No proof at all for the declaring book, and proofs for the other two.
     _record(EVENT_ID, verified=True, age_seconds=60)
     _record("6828117", verified=True, age_seconds=60, bookmaker="mdshop")
@@ -868,7 +845,6 @@ def test_a_restored_report_may_not_verify_a_link_the_store_no_longer_proves(
     """
     monkeypatch.setattr(api, "_save_cache", _REAL_SAVE_CACHE)
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(tmp_path / "last_scan.json"))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     _record(EVENT_ID, verified=True, age_seconds=60)
     _record("6828117", verified=True, age_seconds=60, bookmaker="mdshop")
     _stub_scan(
@@ -985,16 +961,6 @@ def test_targets_are_capped_by_the_limit():
     matches = _cached(*[_match(event_id=str(i)) for i in range(30)])
     targets = build_targets(matches, "mozzartbet", "https://www.mozzartbet.ba", limit=4)
     assert len(targets) == 4
-
-
-def test_the_live_template_is_used_for_a_live_check():
-    targets = build_targets(
-        _cached(_match("mdshop")),
-        "mdshop",
-        "https://www.mdshop.ba",
-        live=True,
-    )
-    assert targets[0].url == f"https://www.mdshop.ba/sport-live?event={EVENT_ID}"
 
 
 # ─── 8. The load-bearing assumption: SUBFRAMES are examined ─────────────────────
@@ -1354,7 +1320,7 @@ def test_the_check_runs_inside_the_browser_semaphore(monkeypatch):
     recorder = RecordingSemaphore(real_sem)
     monkeypatch.setattr(api, "_browser_sem", recorder)
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         return _report(outcomes=[_verified_outcome()])
 
     monkeypatch.setattr(api, "_run_link_verification", fake)
@@ -1373,7 +1339,7 @@ def test_the_check_runs_inside_the_browser_semaphore(monkeypatch):
 def test_a_scan_that_starts_during_the_check_skips_the_cache_write(monkeypatch):
     saves: list[str] = []
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         api.scan_status.is_scanning = True  # a scan starts while we navigate
         return _report(outcomes=[_verified_outcome()])
 
@@ -1395,7 +1361,7 @@ def test_the_proof_is_still_recorded_when_the_cache_write_is_skipped(monkeypatch
     """Skipping the cache write must not throw the proof away: the store is
     per-event, TTL'd and written atomically, and the next scan will apply it."""
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         api.scan_status.is_scanning = True
         return _report(outcomes=[_verified_outcome()])
 
@@ -1417,7 +1383,7 @@ def test_a_completed_check_does_not_rewrite_the_scan_cache(monkeypatch):
     """
     saves: list[str] = []
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         return _report(outcomes=[_verified_outcome()])
 
     monkeypatch.setattr(api, "_run_link_verification", fake)
@@ -1439,7 +1405,7 @@ def test_a_failed_check_is_persisted_without_the_cache_write(monkeypatch):
     _record(EVENT_ID, verified=True, age_seconds=60)
     api.cached_matches.extend(_cached(_match(deep_link_verified=True)))
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         return _report(outcomes=[_failed_outcome()])
 
     monkeypatch.setattr(api, "_run_link_verification", fake)
@@ -1474,7 +1440,6 @@ def test_a_restart_does_not_resurrect_a_link_a_check_found_dead(monkeypatch, tmp
         encoding="utf-8",
     )
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(cache_file))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     # The store is empty: the completed check removed the proof.
     api._deep_link_verifications.clear()
     api.cached_matches.clear()
@@ -1531,7 +1496,7 @@ def test_a_suppressed_write_says_what_it_defers(monkeypatch):
     scan rebuilds the list from the scrapers. The note must say both.
     """
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         api.scan_status.is_scanning = True
         return _report(outcomes=[_verified_outcome()])
 
@@ -1942,10 +1907,10 @@ def _install_sweeping_checker(monkeypatch, decide=None):
     """
     calls: list[dict] = []
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         book = base_url or str(api.BOOKMAKERS[bookmaker]["base_url"])
         undecided = build_targets(
-            matches, bookmaker, book, live=live, offset=offset, settled=settled
+            matches, bookmaker, book, offset=offset, settled=settled
         )
         window = undecided[:limit] if limit else undecided
         calls.append(
@@ -2126,7 +2091,7 @@ def test_recheck_offers_an_event_that_has_already_been_decided(monkeypatch):
 def test_a_decision_is_scoped_to_its_book_and_its_mode(monkeypatch):
     calls = _install_sweeping_checker(monkeypatch)
     _record_decision(EVENT_ID, age_seconds=60, bookmaker="mdshop")
-    _record_decision(EVENT_ID, age_seconds=60, mode="live")
+    _record_decision(EVENT_ID, age_seconds=60, mode="other")
     api.cached_matches.extend(_cached(_match()))
 
     body = client.post("/api/verify-links?bookmaker=mozzartbet&limit=5").json()
@@ -2165,7 +2130,7 @@ def test_a_decision_is_recorded_even_when_the_cache_write_is_skipped(monkeypatch
     """Same reasoning as the proof: a concurrent scan must not cost the sweep its
     place, or the next call re-checks what was just decided."""
 
-    async def fake(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def fake(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         api.scan_status.is_scanning = True
         return _report(outcomes=[_verified_outcome()])
 
@@ -2410,9 +2375,9 @@ def test_a_sweep_reaches_the_end_of_the_book_and_then_stops(monkeypatch):
     api.cached_matches.extend(_feed(SWEEP_EVENTS, "mozzartbet"))
     checked: list[str] = []
 
-    async def sweep_checker(bookmaker, matches, *, mode, live, limit, base_url=None, offset=0, settled=()):
+    async def sweep_checker(bookmaker, matches, *, mode, limit, base_url=None, offset=0, settled=()):
         available = build_targets(
-            matches, bookmaker, base_url or "", live=live, offset=offset, settled=settled
+            matches, bookmaker, base_url or "", offset=offset, settled=settled
         )
         window = available[:limit]
         checked.extend(t.event_id for t in window)
@@ -2488,7 +2453,7 @@ def _stub_scan(monkeypatch, per_book: dict[str, list[Match]]):
         def __init__(self, matches=None):
             self._matches = matches or []
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             kickoff = datetime.now(UTC).replace(tzinfo=None)
             return [m.model_copy(update={"kickoff": kickoff}) for m in self._matches]
 

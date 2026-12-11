@@ -1089,60 +1089,6 @@ def test_link_lifetime_check_fails_when_a_lifetime_is_dropped_from_the_document(
 
 
 # ===========================================================================
-# 9. The two fixed defects, and the regression guards that keep them fixed
-# ===========================================================================
-
-_DEFECT_TOKENS = ("premier", "NAME_BTTS_LIVE", "dateFrom=now", "nsoft_event_window")
-# The measurement the README quotes, and the code comment that carries it.
-_README_FIGURES = ("35 live football events", "12 hours")
-_CODE_FIGURES = ("35 live football events", "now-12h")
-
-
-def _defect_problems(text: str) -> list[str]:
-    """The fixed-defects section, against the fixes and guards in the code."""
-    problems: list[str] = []
-    section = _section(text, "## Match & mapping certainty")
-    for token in _DEFECT_TOKENS:
-        if token not in section:
-            problems.append(f"the fixed-defects section no longer mentions {token!r}")
-
-    premier = (REPO_ROOT / "scrapers" / "premier_kladionica.py").read_text(encoding="utf-8")
-    if "NAME_BTTS_LIVE" not in premier:
-        problems.append("the premier parser no longer reads the live BTTS spelling")
-    fixtures = (REPO_ROOT / "tests" / "test_market_fixtures.py").read_text(encoding="utf-8")
-    if "test_premier_live_btts_is_emitted_from_the_live_block" not in fixtures:
-        problems.append("the premier live BTTS regression test is gone")
-
-    common = (REPO_ROOT / "scrapers" / "common.py").read_text(encoding="utf-8")
-    for figure in _CODE_FIGURES:
-        if figure not in common:
-            problems.append(f"scrapers/common.py no longer carries the figure {figure!r}")
-    for book in ("mdshop", "admiralbet"):
-        scraper = (REPO_ROOT / "scrapers" / f"{book}.py").read_text(encoding="utf-8")
-        if "nsoft_event_window(" not in scraper:
-            problems.append(f"scrapers/{book}.py no longer builds its window from the helper")
-    for figure in _README_FIGURES:
-        if figure not in text:
-            problems.append(f"the README no longer quotes the measurement {figure!r}")
-    return problems
-
-
-def test_defect_pointer_matches_the_fixes_in_repo():
-    """The two defects the README lists as fixed are fixed, and guarded, in code."""
-    problems = _defect_problems(README)
-    assert problems == [], "; ".join(problems)
-
-
-def test_defect_check_fails_when_the_readme_drops_a_fix():
-    """Proves the previous test reads the fixes out of the document."""
-    broken = README.replace("nsoft_event_window", "a helper")
-    assert broken != README, "the mutation did not apply; the check is untested"
-    problems = _defect_problems(broken)
-    assert problems, "a README dropping the fix passed"
-    assert any("nsoft_event_window" in problem for problem in problems)
-
-
-# ===========================================================================
 # 10. The pointers that make the headline reproducible
 # ===========================================================================
 

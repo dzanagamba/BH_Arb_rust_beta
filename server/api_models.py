@@ -203,7 +203,7 @@ class BalanceUpdateRequest(BaseModel):
 
 # M12-6: the dashboard may set the server's prematch interval to exactly one
 # of these — nothing shorter (one prematch scan was ~940 requests on
-# 2026-11-17). The live schedule stays `.env`-only, so it has no field here.
+# 2026-11-17).
 ScheduleMinutes = Literal[0, 10, 15, 30, 60]
 
 

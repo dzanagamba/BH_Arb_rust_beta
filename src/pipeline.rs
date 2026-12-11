@@ -132,7 +132,6 @@ struct EffectiveSettings {
     investment: f64,
     dust_profit_percent: f64,
     odds_ttl_seconds: i64,
-    live_odds_ttl_seconds: i64,
     stale_unchanged_scans: usize,
     closing_capture_cutoff_minutes: i64,
     candidate_queue_max: Option<usize>,
@@ -209,10 +208,6 @@ impl EffectiveSettings {
                 .get("odds_ttl_seconds")
                 .and_then(Value::as_i64)
                 .unwrap_or(capabilities.thresholds.odds_ttl_seconds),
-            live_odds_ttl_seconds: value
-                .get("live_odds_ttl_seconds")
-                .and_then(Value::as_i64)
-                .unwrap_or(capabilities.thresholds.live_odds_ttl_seconds),
             stale_unchanged_scans: value
                 .get("stale_unchanged_scans")
                 .and_then(Value::as_u64)
@@ -236,10 +231,7 @@ impl EffectiveSettings {
 }
 
 fn empty_modes() -> Map<String, Value> {
-    Map::from_iter([
-        ("prematch".to_owned(), Value::Object(Map::new())),
-        ("live".to_owned(), Value::Object(Map::new())),
-    ])
+    Map::from_iter([("prematch".to_owned(), Value::Object(Map::new()))])
 }
 
 fn empty_stale_modes(key: &str) -> Map<String, Value> {
@@ -248,10 +240,7 @@ fn empty_stale_modes(key: &str) -> Map<String, Value> {
         "checked_at" => Value::String(String::new()),
         _ => Value::Object(Map::new()),
     };
-    Map::from_iter([
-        ("prematch".to_owned(), empty.clone()),
-        ("live".to_owned(), empty),
-    ])
+    Map::from_iter([("prematch".to_owned(), empty)])
 }
 
 fn set_mode(root: &mut Map<String, Value>, key: &str, mode: &str, value: Value) {
@@ -504,8 +493,8 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
     if schema != 1 {
         return Err("unsupported pipeline input schema".to_owned());
     }
-    if mode != "prematch" && mode != "live" {
-        return Err("mode must be prematch or live".to_owned());
+    if mode != "prematch" {
+        return Err("mode must be prematch".to_owned());
     }
     // File handoff: reading the ledger is input parsing, like `stdin.parse`,
     // so it is timed as `ledger.read` outside `total`.
@@ -703,8 +692,6 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
         "new_twins": new_twins.iter().map(|(left, right)| json!([left, right])).collect::<Vec<_>>(),
     });
     let mut skin = Map::new();
-    skin.insert("prematch".to_owned(), json!({}));
-    skin.insert("live".to_owned(), json!({}));
     skin.insert(mode.clone(), skin_entry);
     mark_phase(&mut timings, &mut mark, "skin");
 
@@ -725,11 +712,7 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
         .map(std::mem::take)
         .unwrap_or_default();
     mark_phase(&mut timings, &mut stale_mark, "stale.previous");
-    let ttl = if mode == "live" {
-        settings.live_odds_ttl_seconds
-    } else {
-        settings.odds_ttl_seconds
-    };
+    let ttl = settings.odds_ttl_seconds;
     // The integrity phase judges odds age with the clock it runs at, not the
     // scan's start: a long scrape must not make old rows look fresh.
     let integrity_now = phase_clock(integrity_text.as_deref(), "integrity_now")?;
@@ -919,7 +902,7 @@ pub fn run(input: PipelineInput, root: &std::path::Path) -> Result<PipelineOutpu
     let pricing_settings = PricingSettings {
         min_profit_percent: settings.dust_profit_percent,
         investment: settings.investment,
-        allow_past_kickoffs: mode == "live",
+        odds_ttl_seconds: settings.odds_ttl_seconds,
         enabled_markets: Some(settings.enabled_markets.clone()),
         mode: mode.clone(),
     };
@@ -1138,7 +1121,7 @@ mod tests {
                 "home_team": "Late Clock Home",
                 "away_team": "Late Clock Away",
                 "league": "Test League",
-                "kickoff": "2030-01-01T16:30:00",
+                "kickoff": "2030-01-01T18:30:00",
                 "markets": [{
                     "market_type": "1x2",
                     "odds": [
@@ -1150,14 +1133,13 @@ mod tests {
                 "event_id": format!("late-clock-{book}"),
                 "betradar_id": "br:late-clock",
                 "deep_link_verified": true,
-                "is_live": true,
                 "fetched_at": "2030-01-01T17:00:00"
             })
         })
         .collect();
         serde_json::from_value(json!({
             "schema": 1,
-            "mode": "live",
+            "mode": "prematch",
             "now": "2030-01-01T17:00:00",
             "integrity_now": integrity_now,
             "pricing_now": pricing_now,
@@ -1165,7 +1147,6 @@ mod tests {
             "settings": {
                 "auto_learn": false,
                 "price_guard": false,
-                "live_odds_ttl_seconds": 60,
                 "odds_ttl_seconds": 60
             },
             "state": {},
@@ -1185,7 +1166,7 @@ mod tests {
         assert_eq!(fresh.surebets.as_array().map(Vec::len), Some(1));
 
         // The same rows, judged when the phases actually ran: the groups still
-        // verify, but the fetched age now exceeds the 60 s live TTL and no leg
+        // verify, but the fetched age now exceeds the 60 s TTL and no leg
         // reaches pricing. Either phase clock on its own is enough.
         let late = run(
             late_clock_input("2030-01-01T17:02:00", "2030-01-01T17:03:00"),

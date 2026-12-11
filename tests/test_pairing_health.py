@@ -26,7 +26,7 @@ def test_health_exposes_the_pairing_summary(monkeypatch):
 
     assert body["pairing"]["strict_misses"] == 18
     assert body["pairing"]["strict_miss_rate"] == 0.0027
-    assert body["live_pairing"] == {}
+    assert "live_pairing" not in body
 
 
 def test_results_expose_the_pairing_summary(monkeypatch):

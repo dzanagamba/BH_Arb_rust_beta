@@ -44,7 +44,7 @@ def _match(bookmaker: str, markets: list[Market]) -> Match:
 
 def _scraper(matches: list[Match] | Exception):
     class FakeScraper:
-        async def scrape(self, live: bool = False) -> list[Match]:
+        async def scrape(self) -> list[Match]:
             if isinstance(matches, Exception):
                 raise matches
             return matches
@@ -196,7 +196,6 @@ def test_strict_exits_nonzero_only_when_a_reason_fires(
 ) -> None:
     report: dict[str, Any] = {
         "generated_at": "2026-11-08T00:00:00",
-        "live": False,
         "alarms": 1,
         "previous": None,
         "books": [],

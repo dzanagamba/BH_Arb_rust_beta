@@ -149,7 +149,7 @@ def test_the_scan_output_identity_is_unchanged(monkeypatch):
         def __init__(self, book):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             prices = {
                 "mdshop": (2.10, 3.30, 3.40),
                 "mbet": (2.05, 3.40, 3.60),
@@ -176,7 +176,7 @@ def test_the_replay_corpus_identity_is_unchanged(monkeypatch):
         def __init__(self, book):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return [m.model_copy(deep=True) for m in corpus if m.bookmaker == self.book]
 
     books = sorted({m.bookmaker for m in corpus})

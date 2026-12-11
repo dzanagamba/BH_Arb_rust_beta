@@ -55,7 +55,6 @@ _API_RUNTIME_FILES = {
     "_HISTORY_FILE": "scan_history.json",
     "_LINK_SWEEP_FILE": "link_sweeps.json",
     "_PREMATCH_CACHE_FILE": "last_scan.json",
-    "_LIVE_CACHE_FILE": "last_live_scan.json",
     "_OPPORTUNITY_METRICS_FILE": "opportunity_metrics.json",
     "_FEED_INTEGRITY_FILE": "feed_integrity.json",
     "_COVERAGE_BUDGET_FILE": "coverage_budget.json",
@@ -166,8 +165,8 @@ def _run(scenario: dict[str, Any], cache: Path, generated: Path) -> dict[str, An
     from server import api
 
     mode = str(scenario.get("mode") or "prematch")
-    if mode not in {"prematch", "live"}:
-        raise SystemExit("mode must be prematch or live")
+    if mode != "prematch":
+        raise SystemExit("mode must be prematch")
     now = _parse_now(str(scenario.get("now") or "2026-11-05T17:00:00"))
     clocks = scenario.get("clocks")
     clocks = clocks if isinstance(clocks, dict) else {}
@@ -266,9 +265,6 @@ def _run(scenario: dict[str, Any], cache: Path, generated: Path) -> dict[str, An
     if "odds_ttl_seconds" in settings:
         api.ODDS_TTL_SECONDS = int(settings["odds_ttl_seconds"])
         arbitrage.ODDS_TTL_SECONDS = int(settings["odds_ttl_seconds"])
-    if "live_odds_ttl_seconds" in settings:
-        api.LIVE_ODDS_TTL_SECONDS = int(settings["live_odds_ttl_seconds"])
-        arbitrage.LIVE_ODDS_TTL_SECONDS = int(settings["live_odds_ttl_seconds"])
     if "closing_capture_cutoff_minutes" in settings:
         api.CLOSING_CAPTURE_CUTOFF_MINUTES = int(settings["closing_capture_cutoff_minutes"])
     if "candidate_queue_max" in settings:
@@ -298,7 +294,7 @@ def _run(scenario: dict[str, Any], cache: Path, generated: Path) -> dict[str, An
         def __init__(self, book: str):
             self.book = book
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             return [
                 match.model_copy(deep=True)
                 for match in matches
@@ -357,7 +353,7 @@ def _run(scenario: dict[str, Any], cache: Path, generated: Path) -> dict[str, An
         "skin": _jsonable(api._skin_detection),
         "near_misses": _jsonable(api._near_misses_by_mode.get(mode) or []),
         "per_bookie": _jsonable(feed_state.per_bookie),
-        "cache": saved("last_live_scan.json" if mode == "live" else "last_scan.json"),
+        "cache": saved("last_scan.json"),
         "deep_link_verifications": saved("deep_link_verifications.json"),
         "bets": bets,
         "closing_capture": _jsonable(api._closing_capture.get(mode) or {}),

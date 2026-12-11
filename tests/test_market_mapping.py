@@ -9,12 +9,16 @@ These encode the structures verified against the live catalogs (2026-08):
 """
 
 from models.schemas import MarketType
-from scrapers.admiralbet import _parse_bets as admiralbet_parse_bets
 from scrapers.betole import _parse_betole_markets
 from scrapers.common import parse_nsoft_bets
 from scrapers.mbet import MBetScraper, _resolve_mbet_market
 from scrapers.mozzartbet import _parse_markets as mozzart_parse_markets
+from scrapers.nsoft import parse_bets as nsoft_parse_bets
 from scrapers.sportplus import SportPlusScraper
+
+
+def admiralbet_parse_bets(bets: list) -> list:
+    return nsoft_parse_bets(bets, "admiralbet")
 
 
 def _bet(btid, outcomes, sbv=None):

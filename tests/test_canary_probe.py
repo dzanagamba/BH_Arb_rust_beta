@@ -9,7 +9,7 @@ from scripts.live_canary import probe_one
 
 
 class _GoodScraper:
-    async def scrape(self, live: bool = False):
+    async def scrape(self):
         return [
             Match(
                 bookmaker="testbook",
@@ -26,18 +26,18 @@ class _GoodScraper:
 
 
 class _BrokenScraper:
-    async def scrape(self, live: bool = False):
+    async def scrape(self):
         raise RuntimeError("feed gone")
 
 
 def test_a_good_feed_reports_matches_and_markets():
-    result = asyncio.run(probe_one("testbook", _GoodScraper, live=False, timeout=5))
+    result = asyncio.run(probe_one("testbook", _GoodScraper, timeout=5))
     assert result["matches"] == 1
     assert result["markets"] == {"1x2": 1}
     assert result["error"] == ""
 
 
 def test_a_broken_feed_is_reported_not_raised():
-    result = asyncio.run(probe_one("testbook", _BrokenScraper, live=False, timeout=5))
+    result = asyncio.run(probe_one("testbook", _BrokenScraper, timeout=5))
     assert result["matches"] == 0
     assert "feed gone" in result["error"]

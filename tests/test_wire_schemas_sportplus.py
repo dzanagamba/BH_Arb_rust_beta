@@ -5,11 +5,9 @@ WHAT THESE TESTS PROVE
 SportPlus is plain HTTP.  The dated fixtures freeze one match's ``markets[]``
 array, where each block is ``{"id", "name", "odds": [{"alias", "value"}, ...]}``.
 The prematch envelope is ``{"matches": [...]}`` (sometimes double-serialised as
-a JSON string) and the live one is ``{"sports": [{"name", "matches": [...]}]}``.
-The raw JSON is validated before the parser sees it.
+a JSON string). The raw JSON is validated before the parser sees it.
 
-* Both dated fixtures (prematch and live) satisfy the market schema with no
-  unknown keys.
+* The dated prematch fixture satisfies the market schema with no unknown keys.
 * A renamed price field and a string price are ``schema_drift``: the real
   ``scrape()`` raises ``ScrapeError`` and contributes no legs.
 * An unknown key is kept (``extra="allow"``) and counted in
@@ -36,16 +34,11 @@ import pytest
 import respx
 
 from scrapers.errors import ScrapeError, ScrapeKind
-from scrapers.wire_schemas import (
-    validate_sportplus_live,
-    validate_sportplus_prematch,
-)
+from scrapers.wire_schemas import validate_sportplus_prematch
 from server.observability import metrics
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "markets"
 PREMATCH_URL = "https://www.sportplus.ba/api/v1/prematch/offer"
-LIVE_URL = "https://www.sportplus.ba/api/v1/live/offer"
-MODES = ("prematch", "live")
 
 
 @pytest.fixture(autouse=True)
@@ -55,8 +48,8 @@ def _fresh_metrics():
     metrics.reset_values()
 
 
-def _capture(mode: str = "prematch") -> dict[str, Any]:
-    path = FIXTURE_DIR / f"sportplus_{mode}.json"
+def _capture() -> dict[str, Any]:
+    path = FIXTURE_DIR / "sportplus_prematch.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -78,34 +71,10 @@ def _prematch_page(markets: Any) -> dict[str, Any]:
     }
 
 
-def _live_page(markets: Any) -> dict[str, Any]:
-    return {
-        "date": "2026-11-08",
-        "sports": [
-            {
-                "id": 1,
-                "name": "NOGOMET",
-                "matches": [
-                    {
-                        "id": "73577166",
-                        "home": "Home FC",
-                        "away": "Away FC",
-                        "leagueName": "Test League",
-                        "betting": True,
-                        "betRadarId": None,
-                        "markets": markets,
-                    }
-                ],
-            }
-        ],
-    }
-
-
-def _scrape(payload: Any, *, live: bool = False, double_serialised: bool = False):
+def _scrape(payload: Any, *, double_serialised: bool = False):
     """Run the real ``scrape()`` against a mocked SportPlus endpoint."""
     from scrapers.sportplus import SportPlusScraper
 
-    url = LIVE_URL if live else PREMATCH_URL
     if double_serialised:
         content = json.dumps(json.dumps(payload)).encode()
         response = httpx.Response(200, content=content)
@@ -114,8 +83,8 @@ def _scrape(payload: Any, *, live: bool = False, double_serialised: bool = False
 
     async def scenario():
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
-            mock.get(url).mock(return_value=response)
-            return await SportPlusScraper().scrape(live=live)
+            mock.get(PREMATCH_URL).mock(return_value=response)
+            return await SportPlusScraper().scrape()
 
     return asyncio.run(scenario())
 
@@ -126,15 +95,6 @@ def test_the_prematch_envelope_accepts_the_captured_markets():
     page = validate_sportplus_prematch(_prematch_page(capture["bets"]))
 
     assert page.matches[0]["id"] == 3308085
-    assert "bh_wire_unknown_keys_total" not in metrics.render()
-
-
-def test_the_live_envelope_accepts_the_captured_markets():
-    capture = _capture("live")
-
-    page = validate_sportplus_live(_live_page(capture["bets"]))
-
-    assert len(page.sports) == 1
     assert "bh_wire_unknown_keys_total" not in metrics.render()
 
 
@@ -184,16 +144,6 @@ def test_the_real_prematch_scrape_accepts_a_double_serialised_body():
     assert emitted == set(capture["expected_markets"])
 
 
-def test_the_real_live_scrape_emits_the_families_the_capture_declares():
-    capture = _capture("live")
-
-    matches = _scrape(_live_page(capture["bets"]), live=True)
-
-    assert [match.bookmaker for match in matches] == ["sportplus"]
-    emitted = {market.market_type.value for market in matches[0].markets}
-    assert emitted == set(capture["expected_markets"])
-
-
 def test_unknown_keys_do_not_drop_the_book_from_a_scrape():
     capture = _capture()
     capture["bets"][0]["brandNewMarketField"] = 1
@@ -207,16 +157,12 @@ def test_unknown_keys_do_not_drop_the_book_from_a_scrape():
     )
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_schema_drift_drops_the_book_and_contributes_zero_legs(mode):
-    capture = _capture(mode)
+def test_schema_drift_drops_the_book_and_contributes_zero_legs():
+    capture = _capture()
     capture["bets"][0]["odds"][0]["value"] = "1.6"
-    payload = _live_page(capture["bets"]) if mode == "live" else _prematch_page(
-        capture["bets"]
-    )
 
     with pytest.raises(ScrapeError) as caught:
-        _scrape(payload, live=(mode == "live"))
+        _scrape(_prematch_page(capture["bets"]))
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
 
@@ -227,14 +173,6 @@ def test_a_renamed_matches_key_is_schema_drift():
 
     assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
     assert "matches" in str(caught.value)
-
-
-def test_a_renamed_sports_key_is_schema_drift():
-    with pytest.raises(ScrapeError) as caught:
-        validate_sportplus_live({"matches": []})
-
-    assert caught.value.kind is ScrapeKind.SCHEMA_DRIFT
-    assert "sports" in str(caught.value)
 
 
 def test_a_non_json_body_is_schema_drift():

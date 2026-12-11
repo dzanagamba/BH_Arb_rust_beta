@@ -229,7 +229,7 @@ def test_results_and_health_expose_the_same_metrics(monkeypatch):
         assert results["opportunity_metrics"]["boards"] == 10
         assert results["opportunity_metrics"]["crossed"] == 2
         assert health["opportunity_metrics"]["prematch"]["actionable"] == 1
-        assert health["opportunity_metrics"]["live"] == {}
+        assert set(health["opportunity_metrics"]) == {"prematch"}
     finally:
         api._opportunity_by_mode.clear()
         api._opportunity_by_mode.update(saved)
@@ -245,7 +245,6 @@ def test_metrics_store_persists_only_aggregates_and_crossing_keys(tmp_path, monk
     api._opportunity_by_mode = {"prematch": {"boards": 3, "crossed": 1}}
     api._crossing_lifetimes = {
         "prematch": {"event|btts||full_time|full_time": {"first_crossed_at": "x"}},
-        "live": {},
     }
 
     try:
@@ -256,7 +255,7 @@ def test_metrics_store_persists_only_aggregates_and_crossing_keys(tmp_path, monk
         assert "matches" not in payload
 
         api._opportunity_by_mode = {}
-        api._crossing_lifetimes = {"prematch": {}, "live": {}}
+        api._crossing_lifetimes = {"prematch": {}}
         api._load_opportunity_metrics()
 
         assert api._opportunity_by_mode["prematch"]["boards"] == 3

@@ -10,7 +10,6 @@ implied probabilities to the true total), and compares each book with the
 median of the others. A gap above ``--threshold`` is an outlier.
 
     python scripts/price_check.py                       # cache/last_scan.json
-    python scripts/price_check.py --live                # cache/last_live_scan.json
     python scripts/price_check.py --threshold 0.08 --status verified,suggested
 
 It reads a scan file, so it works on any stored scan and needs no network.
@@ -232,8 +231,7 @@ def explain_outliers(groups, threshold: float = 0.10) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Flag odds that disagree with the other books")
-    ap.add_argument("--live", action="store_true", help="read the live scan cache")
-    ap.add_argument("--file", help="scan file to read (overrides --live)")
+    ap.add_argument("--file", help="scan file to read (default: cache/last_scan.json)")
     ap.add_argument("--threshold", type=float, default=0.10, help="absolute probability gap")
     ap.add_argument("--status", default="verified", help="comma-separated group statuses")
     ap.add_argument(
@@ -247,9 +245,7 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    path = args.file or os.path.join(
-        CACHE_DIR, "last_live_scan.json" if args.live else "last_scan.json"
-    )
+    path = args.file or os.path.join(CACHE_DIR, "last_scan.json")
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     matches = [Match(**m) for m in data.get("matches", [])]

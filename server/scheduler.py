@@ -2,7 +2,7 @@
 
 Off by default. The FastAPI lifespan always starts the prematch loop, which
 scans only while `AUTO_SCAN_PREMATCH_MINUTES` or the dashboard schedule is
-positive (M12-6). Live matches were removed (2026-12), so no live loop starts.
+positive (M12-6). Live (in-play) matches were removed (2026-12).
 A loop never overlaps a manual scan: it asks `start_scan_if_idle` first; a
 tick that finds the feed busy retries briefly and is dropped once another scan
 has finished. Exceptions are logged and the
@@ -25,7 +25,6 @@ from config.settings import (
     MAINTENANCE_STARTUP_DELAY_SECONDS,
 )
 from server.api import (
-    live_status,
     run_scan,
     scan_status,
     start_scan_if_idle,
@@ -48,8 +47,7 @@ def next_delay_seconds(
     """Base delay, or base × multiplier when no known kickoff is near.
 
     M10-11: opt-in and one-directional. An unknown or empty slate, a multiplier
-    of 1 and every live feed keep the configured interval; only a prematch loop
-    with a known far slate waits a whole multiple of it, so the schedule can
+    of 1 keep the configured interval; only a known far slate waits a whole multiple of it, so the schedule can
     never scan more often than the operator configured.
     """
     base = base_minutes * 60.0
@@ -94,7 +92,7 @@ async def scan_loop(mode: str, minutes_source: Callable[[], int]) -> None:
     ``minutes_source`` each turn, so the dashboard can switch it on and off
     without a restart. ``<= 0`` is a one-minute wait, not an exit; after the
     delay sleep the source is read again, and a value switched off during the
-    sleep skips that scan. The live feed keeps its `.env`-only constant.
+    sleep skips that scan.
     """
     while True:
         # The whole turn is guarded: reading the schedule or the slate used to
@@ -110,7 +108,7 @@ async def scan_loop(mode: str, minutes_source: Callable[[], int]) -> None:
                     verified_kickoffs(mode),
                     utcnow(),
                     base_minutes=minutes,
-                    far_multiplier=AUTO_SCAN_FAR_MULTIPLIER if mode == "prematch" else 1,
+                    far_multiplier=AUTO_SCAN_FAR_MULTIPLIER,
                     near_window_hours=AUTO_SCAN_NEAR_WINDOW_HOURS,
                 )
             )
@@ -134,7 +132,7 @@ async def maintenance_loop(
 ) -> None:
     """Run bounded retention once a day, off the scan path.
 
-    The loop skips a tick while either feed is scanning, and the runner itself
+    The loop skips a tick while a scan runs, and the runner itself
     refuses to overlap a scan write through the process-wide guard. A failure
     is logged and retried on the next tick: maintenance must never stop the
     scheduler or a scan.
@@ -154,14 +152,11 @@ async def maintenance_loop(
     await asyncio.sleep(max(0.0, delay))
     while True:
         try:
-            busy = scan_status.is_scanning or live_status.is_scanning
-            if not busy:
+            if not scan_status.is_scanning:
                 report = await asyncio.to_thread(
                     run_maintenance,
                     vacuum=True,
-                    scan_active=lambda: (
-                        scan_status.is_scanning or live_status.is_scanning
-                    ),
+                    scan_active=lambda: scan_status.is_scanning,
                 )
                 if report.get("ok"):
                     logger.info(

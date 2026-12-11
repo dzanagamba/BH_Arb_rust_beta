@@ -29,7 +29,7 @@ Every enabled sport and market entry carries `evidence.path`,
 * per-book `families` counts and `settlements`;
 * `qualifying_books` and the `admissible`/`admitted` status;
 * `missing_families` (a canonical family absent from all measured books);
-* per-market `declared_books` (prematch/live) and measured `price_sources`.
+* per-market `declared_books` (prematch) and measured `price_sources`.
 
 `first_half_ou` and `second_half_ou` are parsed outside the registry, so their
 `declared_books` lists are empty. Their evidence row is the dated prematch

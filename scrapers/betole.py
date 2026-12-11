@@ -149,22 +149,21 @@ def _parse_betole_markets(raw_odds: dict, mode: str = "prematch") -> list[Market
     return markets
 
 
-def _event_to_match(event: dict, live: bool) -> Match | None:
-    """Build one Match from a Betole desk event, including its Betradar id."""
+def _event_to_match(event: dict) -> Match | None:
+    """Build one Match from a Betole desk event, including its Betradar id.
+
+    An in-play (``live``) or blocked event is never a match.
+    """
     event_id = str(event.get("id") or event.get("matchCode") or "")
     if not event_id:
         return None
-    if bool(event.get("live")) != live:
-        return None
-    if event.get("blocked"):
+    if event.get("live") or event.get("blocked"):
         return None
     home = str(event.get("home") or "").strip()
     away = str(event.get("away") or "").strip()
     if not home or not away:
         return None
-    if live and "srl" in f"{home} {away}".lower():
-        return None  # Simulated reality — not a real match
-    markets = _parse_betole_markets(event.get("odds", {}), mode="live" if live else "prematch")
+    markets = _parse_betole_markets(event.get("odds", {}), mode="prematch")
     if not markets:
         return None
     return Match(
@@ -179,20 +178,19 @@ def _event_to_match(event: dict, live: bool) -> Match | None:
         event_id=event_id,
         betradar_id=str(event.get("brMatchId") or ""),
         deep_link_verified=False,
-        is_live=live,
         fetched_at=utcnow(),
     )
 
 
-def _desk_candidate(event: dict, live: bool) -> bool:
-    """Whether this desk event can become a match in the requested mode.
+def _desk_candidate(event: dict) -> bool:
+    """Whether this desk event can become a prematch match.
 
     Used before the full-offer fetch so a live or blocked event does not cost a
     batch slot (the desk feed mixes prematch and in-play events).
     """
     if not isinstance(event, dict):
         return False
-    if bool(event.get("live")) != live or event.get("blocked"):
+    if event.get("live") or event.get("blocked"):
         return False
     return bool(
         str(event.get("home") or "").strip()
@@ -233,7 +231,7 @@ def _desk_event_id(event: dict) -> str:
 _ROW_FLAGS = ("live", "blocked")
 
 
-def _matches_from(events: list[dict], offers: dict[str, dict], live: bool) -> list[Match]:
+def _matches_from(events: list[dict], offers: dict[str, dict]) -> list[Match]:
     """Join each desk event with its full offer and parse it (SR11-2 thread).
 
     Prices come only from the event's ``by-ids`` row. An event the full-offer
@@ -251,7 +249,7 @@ def _matches_from(events: list[dict], offers: dict[str, dict], live: bool) -> li
         for flag in _ROW_FLAGS:
             if flag in row:
                 joined[flag] = row[flag]
-        match = _event_to_match(joined, live)
+        match = _event_to_match(joined)
         if match is not None:
             matches.append(match)
     return matches
@@ -287,7 +285,7 @@ def _chunks(ids: list[str]) -> list[list[str]]:
     return [ids[start:start + BULK_BATCH] for start in range(0, len(ids), BULK_BATCH)]
 
 
-async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
+async def _fetch_offer_pages(client, ids: list[str]) -> list[dict]:
     """Every ``by-ids`` row for these ids, validated for shape and kept whole.
 
     SR11-1: the row carries the event shell — ``home``, ``away``,
@@ -302,7 +300,6 @@ async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
     pages: list[dict] = []
     if not ids:
         return pages
-    mode = "live" if live else "prematch"
     semaphore = asyncio.Semaphore(BULK_CONCURRENCY)
 
     async def one(chunk: list[str]) -> list[dict]:
@@ -315,7 +312,7 @@ async def _fetch_offer_pages(client, ids: list[str], live: bool) -> list[dict]:
     results = await gather_or_cancel(one(chunk) for chunk in _chunks(ids))
     for result in results:
         pages.extend(result)
-    logger.debug("[Betole] %s: %d full-offer rows", mode, len(pages))
+    logger.debug("[Betole] %d full-offer rows", len(pages))
     return pages
 
 
@@ -331,7 +328,7 @@ class OfferWalk:
     halted: bool = False
 
 
-async def _fetch_offer_walk(client, ids: list[str], live: bool) -> OfferWalk:
+async def _fetch_offer_walk(client, ids: list[str]) -> OfferWalk:
     """The scan's full-offer batches, failure-tolerant (C2, revisits SR10-4).
 
     A transport-exhausted batch leaves only its own events unpriced (they are
@@ -345,7 +342,6 @@ async def _fetch_offer_walk(client, ids: list[str], live: bool) -> OfferWalk:
     walk = OfferWalk()
     if not ids:
         return walk
-    mode = "live" if live else "prematch"
     chunks = _chunks(ids)
     semaphore = asyncio.Semaphore(BULK_CONCURRENCY)
     consecutive_failures = 0
@@ -392,21 +388,8 @@ async def _fetch_offer_walk(client, ids: list[str], live: bool) -> OfferWalk:
     for rows in by_batch:
         for row in rows:
             walk.rows[str(row.get("id"))] = row
-    logger.debug("[Betole] %s: %d full-offer rows", mode, len(walk.rows))
+    logger.debug("[Betole] %d full-offer rows", len(walk.rows))
     return walk
-
-
-async def _fetch_full_offers(client, events: list[dict], live: bool) -> dict[str, dict]:
-    """Fetch complete offers for these events, in batches: event id -> row.
-
-    The desk listing carries four complete supported families per event; this
-    endpoint carries the whole offer (double chance, the 1.5/3.5/4.5/5.5 totals
-    and the first-half 1X2 already served by the desk). A failed batch leaves
-    its events unpriced (C2); serving the desk odds instead would publish a
-    partial offer as a full one. The rows are returned whole (``odds`` plus the
-    event flags) so the join can read the newer ``live``/``blocked`` state.
-    """
-    return (await _fetch_offer_walk(client, _desk_ids(events), live)).rows
 
 
 def _desk_ids(events: list[dict]) -> list[str]:
@@ -422,26 +405,23 @@ class BetoleScraper:
         # (a visible gap, SR10-4 / C2).
         self.last_scrape_note: str | None = None
 
-    async def fetch_and_parse(self, live: bool = False, scan_time: datetime | None = None) -> list[Match]:
+    async def fetch_and_parse(self) -> list[Match]:
         """Fetch Betole's desk listing, then each event's full offer.
 
         The desk feed mixes prematch and in-play events (`live` flag per
-        event); in live mode only the in-play ones are kept. The desk listing
+        event); only the prematch ones are kept. The desk listing
         itself carries only four complete supported families, so each event's
         full offer is fetched in batches before parsing (SR7-1); an event the
         full offer does not return, or whose batch failed (C2), is left
         unpriced and counted in ``last_scrape_note``, never priced from the
         desk's odds; a scan in which every batch fails fails the book.
-        `scan_time` is accepted for uniform window API compatibility (not used — desk feed is unwindowed).
         """
         self.last_scrape_note = None
         matches: list[Match] = []
         seen_ids: set[str] = set()
         events: list[dict] = []
 
-        async with transport_client(
-            BOOKMAKER_ID, "live" if live else "prematch"
-        ) as client:
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
             for offset in range(0, 30000, PAGE_SIZE):
                 response = await fetch_with_retry(
                     client,
@@ -468,13 +448,13 @@ class BetoleScraper:
                         continue
                     seen_ids.add(event_id)
                     new_events += 1
-                    if _desk_candidate(event, live):
+                    if _desk_candidate(event):
                         events.append(event)
 
                 if len(page_events) < PAGE_SIZE or new_events == 0:
                     break
 
-            walk = await _fetch_offer_walk(client, _desk_ids(events), live)
+            walk = await _fetch_offer_walk(client, _desk_ids(events))
         offers = walk.rows
 
         # C2: the events of a failed or never-sent batch are unpriced and
@@ -503,23 +483,24 @@ class BetoleScraper:
             logger.warning("[Betole] %s", self.last_scrape_note)
 
         # SR11-2: parsing every listing's markets runs in a worker thread.
-        matches.extend(await offload(_matches_from, events, offers, live))
+        matches.extend(await offload(_matches_from, events, offers))
 
-        logger.info(f"[Betole] {len(matches)} {'live' if live else 'prematch'} matches parsed")
+        logger.info(f"[Betole] {len(matches)} prematch matches parsed")
         return matches
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         # SR6-2: part of the shared adapter contract; this desk serves one sport
-        # per request, so the filter is accepted and unused.
-        return await self.fetch_and_parse(live=live, scan_time=scan_time)
+        # per request, so the filter is accepted and unused; the desk feed is
+        # unwindowed, so ``scan_time`` is unused too.
+        return await self.fetch_and_parse()
 
     async def refresh_events(
-        self, event_ids: list[str], *, live: bool, scan_time: datetime
+        self, event_ids: list[str], *, scan_time: datetime
     ) -> list[Match]:
         """Re-read just these events from the endpoint `scrape()` already calls.
 
@@ -532,14 +513,13 @@ class BetoleScraper:
         ids = [str(event_id) for event_id in event_ids if str(event_id)]
         if not ids:
             return []
-        mode = "live" if live else "prematch"
-        async with transport_client(BOOKMAKER_ID, mode) as client:
-            rows = await _fetch_offer_pages(client, ids, live)
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
+            rows = await _fetch_offer_pages(client, ids)
         by_id = {str(row.get("id")): row for row in rows}
         matches: list[Match] = []
         for event_id in ids:
             row = by_id.get(event_id)
-            match = _event_to_match(row, live) if row is not None else None
+            match = _event_to_match(row) if row is not None else None
             if match is not None:
                 matches.append(match)
         logger.info("[Betole] %d of %d events refreshed", len(matches), len(ids))

@@ -88,7 +88,7 @@ def wire(monkeypatch):
 
 def test_one_by_ids_request_and_no_desk_page(wire):
     matches = asyncio.run(
-        BetoleScraper().refresh_events([str(EVENT_ID)], live=False, scan_time=None)
+        BetoleScraper().refresh_events([str(EVENT_ID)], scan_time=None)
     )
 
     assert [url for url, _params in wire["calls"]] == [BULK_URL]
@@ -100,7 +100,6 @@ def test_one_by_ids_request_and_no_desk_page(wire):
     assert match.league == "Costa Rica - Primera"
     assert match.kickoff == datetime(2030, 1, 1)
     assert match.betradar_id == "777"
-    assert match.is_live is False
     assert {market.market_type.value for market in match.markets} == {
         "1x2",
         "btts",
@@ -127,10 +126,10 @@ def test_it_parses_the_same_match_a_full_scrape_would(wire, monkeypatch):
     monkeypatch.setattr(betole_module, "fetch_with_retry", fake_fetch)
     scraper = BetoleScraper()
 
-    scrolled = asyncio.run(scraper.scrape(live=False, scan_time=None))
+    scrolled = asyncio.run(scraper.scrape(scan_time=None))
     scan_calls = list(wire["calls"])
     refreshed = asyncio.run(
-        scraper.refresh_events([str(EVENT_ID)], live=False, scan_time=None)
+        scraper.refresh_events([str(EVENT_ID)], scan_time=None)
     )
     refresh_calls = wire["calls"][len(scan_calls):]
 
@@ -150,28 +149,28 @@ def test_a_failed_request_raises(wire):
     wire["error"] = ScrapeError(ScrapeKind.UPSTREAM_5XX, "by-ids: HTTP 503")
 
     with pytest.raises(ScrapeError):
-        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], live=False, scan_time=None))
+        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], scan_time=None))
 
 
 def test_a_blank_or_non_json_body_raises(wire):
     wire["json_error"] = ValueError("Expecting value: line 1 column 1 (char 0)")
 
     with pytest.raises(ScrapeError):
-        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], live=False, scan_time=None))
+        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], scan_time=None))
 
 
 def test_a_payload_that_is_not_a_row_list_raises(wire):
     wire["payload"] = {"rows": []}
 
     with pytest.raises(ScrapeError):
-        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], live=False, scan_time=None))
+        asyncio.run(BetoleScraper().refresh_events([str(EVENT_ID)], scan_time=None))
 
 
 def test_an_event_the_book_no_longer_lists_is_not_an_error(wire):
     wire["payload"] = [_row(id=1)]
 
     matches = asyncio.run(
-        BetoleScraper().refresh_events([str(EVENT_ID)], live=False, scan_time=None)
+        BetoleScraper().refresh_events([str(EVENT_ID)], scan_time=None)
     )
 
     assert matches == []
@@ -229,7 +228,7 @@ def test_premier_refresh_makes_one_full_sync_and_one_delta(monkeypatch):
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             route, sent = _serve_premier(mock, full, delta)
             matches = await PremierKladionicaScraper().refresh_events(
-                [str(dog_id)], live=False, scan_time=PREMIER_SCAN_TIME
+                [str(dog_id)], scan_time=PREMIER_SCAN_TIME
             )
             return route.call_count, sent, matches
 
@@ -251,10 +250,10 @@ def test_premier_refresh_returns_the_match_a_scrape_returns(monkeypatch):
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             _serve_premier(mock, full, delta)
             scanned = await scraper.scrape(
-                live=False, scan_time=PREMIER_SCAN_TIME, sports_wanted=None
+                scan_time=PREMIER_SCAN_TIME, sports_wanted=None
             )
             refreshed = await scraper.refresh_events(
-                [str(dog_id)], live=False, scan_time=PREMIER_SCAN_TIME
+                [str(dog_id)], scan_time=PREMIER_SCAN_TIME
             )
             return scanned, refreshed
 
@@ -277,7 +276,7 @@ def test_premier_refresh_of_an_unknown_id_is_empty_and_asks_no_delta(monkeypatch
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             route, sent = _serve_premier(mock, full, delta)
             matches = await PremierKladionicaScraper().refresh_events(
-                ["999999999"], live=False, scan_time=PREMIER_SCAN_TIME
+                ["999999999"], scan_time=PREMIER_SCAN_TIME
             )
             return route.call_count, sent, matches
 
@@ -299,7 +298,7 @@ def test_premier_refresh_fails_closed(monkeypatch):
             mock.post(SYNC_URL).mock(return_value=httpx.Response(500))
             with pytest.raises(ScrapeError) as caught:
                 await scraper.refresh_events(
-                    [str(dog_id)], live=False, scan_time=PREMIER_SCAN_TIME
+                    [str(dog_id)], scan_time=PREMIER_SCAN_TIME
                 )
             return caught.value.kind
 
@@ -316,7 +315,7 @@ def test_premier_refresh_fails_closed(monkeypatch):
             mock.post(SYNC_URL).mock(side_effect=side_effect)
             with pytest.raises(ScrapeError):
                 await scraper.refresh_events(
-                    [str(dog_id)], live=False, scan_time=PREMIER_SCAN_TIME
+                    [str(dog_id)], scan_time=PREMIER_SCAN_TIME
                 )
 
     asyncio.run(non_json_delta())
@@ -335,7 +334,7 @@ def test_premier_scrape_request_count_is_unchanged(monkeypatch):
         with respx.mock(assert_all_mocked=True, assert_all_called=False) as mock:
             route, sent = _serve_premier(mock, full, delta)
             matches = await PremierKladionicaScraper().scrape(
-                live=False, scan_time=PREMIER_SCAN_TIME, sports_wanted=None
+                scan_time=PREMIER_SCAN_TIME, sports_wanted=None
             )
             return route.call_count, sent, matches
 

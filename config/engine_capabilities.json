@@ -14,7 +14,6 @@
     "expiry_buffer_minutes": 15,
     "prematch_expiry_buffer_minutes": 2,
     "odds_ttl_seconds": 600,
-    "live_odds_ttl_seconds": 60,
     "stale_unchanged_scans": 3,
     "auto_learn_mappings": true,
     "min_learn_matches": 50,
@@ -28,68 +27,57 @@
     "mozzartbet": {
       "rank": 0,
       "price_source": "mozzartbet",
-      "name": "Mozzartbet",
-      "live_coverage": false
+      "name": "Mozzartbet"
     },
     "mdshop": {
       "rank": 1,
       "price_source": "nsoft",
-      "name": "MDShop",
-      "live_coverage": true
+      "name": "MDShop"
     },
     "admiralbet": {
       "rank": 2,
       "price_source": "nsoft",
-      "name": "Admiralbet",
-      "live_coverage": true
+      "name": "Admiralbet"
     },
     "betole": {
       "rank": 3,
       "price_source": "betole",
-      "name": "Betole",
-      "live_coverage": true
+      "name": "Betole"
     },
     "mbet": {
       "rank": 4,
       "price_source": "mbet",
-      "name": "MBet",
-      "live_coverage": true
+      "name": "MBet"
     },
     "sportplus": {
       "rank": 5,
       "price_source": "sportplus",
-      "name": "SportPlus",
-      "live_coverage": true
+      "name": "SportPlus"
     },
     "premier_kladionica": {
       "rank": 6,
       "price_source": "premier_kladionica",
-      "name": "Premier Kladionica",
-      "live_coverage": true
+      "name": "Premier Kladionica"
     },
     "wwin": {
       "rank": 7,
       "price_source": "wwin",
-      "name": "WWIN",
-      "live_coverage": true
+      "name": "WWIN"
     },
     "maxbet": {
       "rank": 8,
       "price_source": "maxbet",
-      "name": "MaxBet",
-      "live_coverage": true
+      "name": "MaxBet"
     },
     "formula": {
       "rank": 9,
       "price_source": "formula",
-      "name": "Formula",
-      "live_coverage": false
+      "name": "Formula"
     },
     "evlbet": {
       "rank": 10,
       "price_source": "evlbet",
-      "name": "EVLBet",
-      "live_coverage": false
+      "name": "EVLBet"
     }
   },
   "sports": {

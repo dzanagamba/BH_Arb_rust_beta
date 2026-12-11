@@ -29,10 +29,11 @@ def test_no_hand_written_pill_tooltip():
 
 
 def test_the_age_reuses_the_existing_keys():
-    # `formatAgo` already ships both keys; the health line must not invent a
-    # second wording of the same sentence.
-    assert JS.count("tr('{count}s ago'") >= 2
-    assert JS.count("tr('{count}m ago'") >= 2
+    # `formatAgo` owns the "… ago" wording; the health line reuses it instead
+    # of a second copy of the same sentence.
+    assert JS.count("tr('{count}s ago'") == 1
+    assert JS.count("tr('{count}m ago'") == 1
+    assert "formatAgo(" in JS[JS.index("const fmtAge"):JS.index("const fmtPer")]
 
 
 def test_the_new_fragments_are_translated():

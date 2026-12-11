@@ -6,8 +6,7 @@ Angular app backed by a public REST API. One request per mode returns every
 football match with the odd types asked for in ``ot`` — no browser needed.
 
 Endpoint: GET https://sportsbook.maxbet.ba/sportsbook/rest/v2/matches
-Parameters: sportId=1, ot=<odd type id> (repeatable), ln=cnr,
-            status=Live (live only; prematch omits it)
+Parameters: sportId=1, ot=<odd type id> (repeatable), ln=cnr
 
 Odd types (measured 2026-10-27 against /rest/v2/odd_types and the matches feed):
   1  = "Konačan ishod" (1X2, regular time)   outcomeId 1001/1002/1003
@@ -104,9 +103,8 @@ _LABEL_TEXT: dict[str, tuple[str, ...]] = {
     "Under": ("manje", "under", "-"),
 }
 
-# Event status values seen on the feed: 1 = not started, 3 = in play.
+# Event status values seen on the feed: 1 = not started, 3 = in play (never read).
 PREMATCH_STATUS = 1
-LIVE_STATUS = 3
 
 
 def _spec_for(mode: str, odd_type_id: int, line: float | None) -> MarketSpec | None:
@@ -185,12 +183,18 @@ def parse_maxbet_half_totals(odds: list) -> list[Market]:
         if known is None:
             continue
         market_type, over_id, under_id, prefix = known
-        line = half_line((market.get("specifiers") or {}).get("total"))
+        specifiers = market.get("specifiers")
+        if not isinstance(specifiers, dict):
+            continue
+        line = half_line(specifiers.get("total"))
         if line is None:
             continue
+        outcomes = market.get("outcomes")
+        if not isinstance(outcomes, list):
+            continue  # a malformed outcome list prices nothing
         sides: dict[str, tuple[float, str]] = {}
         broken = False
-        for outcome in market.get("outcomes") or []:
+        for outcome in outcomes:
             if not isinstance(outcome, dict):
                 continue
             if outcome.get("status") != 0 or outcome.get("marketAvailableForBetting") is False:
@@ -250,7 +254,12 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
         # one. A payload that omits it leaves the map empty and the destination
         # falls back to the match page rather than guessing.
         outcome_ids: dict[str, str] = {}
-        for outcome in market.get("outcomes") or []:
+        outcomes = market.get("outcomes")
+        if not isinstance(outcomes, list):
+            # A missing or malformed outcome list prices nothing from this
+            # market; it is never coerced into one.
+            continue
+        for outcome in outcomes:
             if not isinstance(outcome, dict):
                 continue
             if outcome.get("status") != 0 or outcome.get("marketAvailableForBetting") is False:
@@ -320,8 +329,6 @@ class MaxBetScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
-        scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         wanted = (
@@ -337,16 +344,11 @@ class MaxBetScraper:
             return []
 
         all_matches: list[Match] = []
-        async with transport_client(
-            BOOKMAKER_ID, "live" if live else "prematch"
-        ) as client:
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
             for sport in wanted:
                 params: list[tuple[str, str | int]] = [("sportId", SPORT_IDS[sport])]
                 params += [("ot", odd_type) for odd_type in ODD_TYPE_IDS]
-                if not live:
-                    params += [("ot", odd_type) for odd_type in HALF_TOTAL_ODD_TYPES]
-                if live:
-                    params.append(("status", "Live"))
+                params += [("ot", odd_type) for odd_type in HALF_TOTAL_ODD_TYPES]
                 params.append(("ln", "cnr"))
 
                 # A list of pairs keeps the repeated `ot` keys.
@@ -362,14 +364,12 @@ class MaxBetScraper:
                 # drops the book instead of reading as an empty list.
                 observe(BOOKMAKER_ID, f"matches:{sport}", events)
                 events = validate_maxbet_events(events, book=BOOKMAKER_ID)
-                all_matches.extend(self.parse_events(events, live=live))
+                all_matches.extend(self.parse_events(events))
 
-        logger.info(f"[MaxBet] {'live' if live else 'prematch'}: {len(all_matches)} matches")
+        logger.info(f"[MaxBet] prematch: {len(all_matches)} matches")
         return all_matches
 
-    def parse_events(self, events: list, live: bool = False) -> list[Match]:
-        mode = "live" if live else "prematch"
-        wanted_status = LIVE_STATUS if live else PREMATCH_STATUS
+    def parse_events(self, events: list) -> list[Match]:
         requested_sport_id = FOOTBALL_SPORT_ID
         fetched_at = utcnow()
         seen: set[str] = set()
@@ -379,7 +379,7 @@ class MaxBetScraper:
                 continue
             if event.get("eventType") != "Match" or event.get("antepost"):
                 continue
-            if event.get("sportId") != requested_sport_id or event.get("status") != wanted_status:
+            if event.get("sportId") != requested_sport_id or event.get("status") != PREMATCH_STATUS:
                 continue
             event_id = str(event.get("id") or "")
             if not event_id or event_id in seen:
@@ -387,9 +387,8 @@ class MaxBetScraper:
             home, away = _teams(event)
             if not home or not away:
                 continue
-            markets = parse_maxbet_odds(event.get("odds") or [], mode=mode)
-            if mode == "prematch":
-                markets += parse_maxbet_half_totals(event.get("odds") or [])
+            markets = parse_maxbet_odds(event.get("odds") or [], mode="prematch")
+            markets += parse_maxbet_half_totals(event.get("odds") or [])
             if not markets:
                 continue
             seen.add(event_id)
@@ -408,22 +407,19 @@ class MaxBetScraper:
                 ),
                 kickoff=parse_dt(event.get("startDate")),
                 markets=markets,
-                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL, live=live),
+                url=build_event_url(BOOKMAKER_ID, event_id, BASE_URL),
                 match_code=str(external.get("shortCode") or ""),
                 event_id=event_id,
                 betradar_id=betradar_id(external.get("betradarUnified")),
                 deep_link_verified=False,
-                is_live=live,
                 fetched_at=fetched_at,
             ))
         return matches
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
-        return await self.fetch_and_parse(
-            live=live, scan_time=scan_time, sports_wanted=sports_wanted
-        )
+        return await self.fetch_and_parse(sports_wanted=sports_wanted)

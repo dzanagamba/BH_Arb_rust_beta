@@ -15,7 +15,6 @@ from typing import Any
 from pydantic import ValidationError
 
 from config.settings import (
-    LIVE_ODDS_TTL_SECONDS,
     ODDS_TTL_SECONDS,
     VERIFIED_KICKOFF_WINDOW_MINUTES,
 )
@@ -71,7 +70,7 @@ def freshness_block(mode: str, status: ScanStatus, matches: list[dict]) -> dict[
     payload: the dashboard must still be able to diagnose a stale feed. What
     changes is that they are labelled historical instead of current.
     """
-    ttl = LIVE_ODDS_TTL_SECONDS if mode == "live" else ODDS_TTL_SECONDS
+    ttl = ODDS_TTL_SECONDS
     now = utcnow()
     scan_age = age_seconds(status.last_scan_time, now)
     per_book: dict[str, dict[str, Any]] = {}
@@ -158,11 +157,6 @@ def unverified_link_count(matches: list[dict]) -> int:
     `supports_event_id: false` is excluded by the shared predicate either way:
     the gate settles its link from that declaration, so counting it would report
     thousands of blockers that block nothing.
-
-    One function for both feeds, because the live counter exists only so the
-    dashboard can answer for the feed it is showing: a live empty state that
-    quoted the prematch count would be quoting a different scan than the one on
-    screen.
     """
     return sum(
         1

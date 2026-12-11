@@ -181,7 +181,7 @@ def parse_formula_markets(markets: list[dict[str, Any]], mode: str = "prematch")
     """Registry-validated markets out of one decoded event's ``markets``."""
     grouped: dict[tuple[str, MarketType], dict[str, tuple[float, str]]] = {}
     for market in markets:
-        if market.get("active") not in (1, True):
+        if not isinstance(market, dict) or market.get("active") not in (1, True):
             continue
         source_id = str(market.get("marketId") or "")
         if not source_id:
@@ -190,8 +190,13 @@ def parse_formula_markets(markets: list[dict[str, Any]], mode: str = "prematch")
             # A family the registry does not price is counted, never guessed.
             record_unmapped(BOOKMAKER_ID, source_id, mode=mode)
             continue
-        for outcome in market.get("outcomes") or []:
-            if outcome.get("active") not in (1, True):
+        outcomes = market.get("outcomes")
+        if not isinstance(outcomes, list):
+            # A missing or malformed outcome list prices nothing from this
+            # market; it is never coerced into one.
+            continue
+        for outcome in outcomes:
+            if not isinstance(outcome, dict) or outcome.get("active") not in (1, True):
                 continue
             known = OUTCOMES.get(outcome.get("outcomeId"))  # type: ignore[arg-type]
             if known is None:
@@ -275,15 +280,10 @@ class FormulaScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         self.last_scrape_note = None
-        if live:
-            # Prematch only (operator scope 2026-11-28); the declaration says
-            # live_coverage=False, so run_scan never asks.
-            return []
         if sports_wanted is not None and sports.FOOTBALL not in {
             sports.normalize_sport(value) or value for value in sports_wanted
         }:
@@ -365,7 +365,6 @@ class FormulaScraper:
                 event_id=event_id,
                 betradar_id=betradar_id(event.get("rootEventId")),
                 deep_link_verified=False,
-                is_live=False,
                 fetched_at=fetched_at,
             ))
         if skipped:
@@ -380,10 +379,8 @@ class FormulaScraper:
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
-        return await self.fetch_and_parse(
-            live=live, scan_time=scan_time, sports_wanted=sports_wanted
-        )
+        return await self.fetch_and_parse(scan_time=scan_time, sports_wanted=sports_wanted)

@@ -31,8 +31,7 @@ NOW = 1_800_000_000_000  # a fixed clock, ms
 _STUBS = f"""
 const NOW = {NOW};
 Date.now = () => NOW;
-let currentMode = 'prematch';
-const VERIFY_FRESH_SECONDS = {{ prematch: 120, live: 30 }};
+const VERIFY_FRESH_SECONDS = 120;
 function tr(text, vars) {{
     return String(text).replace(/\\{{(\\w+)\\}}/g, (whole, name) => (vars && name in vars ? String(vars[name]) : whole));
 }}

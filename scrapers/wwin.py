@@ -18,13 +18,6 @@ Prematch:
                Quarter/whole lines are a different bet and are not mapped.
   Football sport id is 2. Events expose `hname`/`aname`, `tname` (league),
   `cname` (country), `startTime` (epoch seconds), `brid` (Betradar id).
-
-Live:
-  GET /content/sport-livecontent/api/LiveEvents/events?key=bs&bets=&bet=&pbet=
-      -> { events: [...] } (ids=2 is football)
-  GET /content/sport-livecontent/api/LiveEvents/headerBets?bets=95,6,3,11
-      -> { bets: [ { "<eventId>": { odds: [{va,t}], idBt, spec } } ] }
-  Same market ids as prematch.
 """
 
 import asyncio
@@ -50,10 +43,7 @@ from scrapers.common import (
 from scrapers.errors import ScrapeError, ScrapeKind
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import policy_for, transport_client
-from scrapers.wire_schemas import (
-    validate_wwin_events,
-    validate_wwin_header_bets,
-)
+from scrapers.wire_schemas import validate_wwin_events
 
 logger = logging.getLogger(__name__)
 
@@ -105,14 +95,12 @@ def _json_body(resp: Any, label: str) -> Any | None:
         raise not_json_error(BOOKMAKER_ID, str(label), exc) from exc
 
 
-def _request_market_ids(mode: str) -> list[int | str]:
-    """Return the IDs requested from WWIN for a registry mode."""
-    ids: set[int | str] = set()
-    if mode == "prematch":
-        ids.add(2)  # first-half 1X2 remains an experimental prematch feed
-        # First-half goal totals share id 2's request (two ids per call);
-        # second-half totals take one more request per day window.
-        ids.update(HALF_TOTALS_IDS)
+def _request_market_ids() -> list[int | str]:
+    """Return the bet IDs requested from WWIN's prematch feed."""
+    ids: set[int | str] = {2}  # first-half 1X2 remains an experimental feed
+    # First-half goal totals share id 2's request (two ids per call);
+    # second-half totals take one more request per day window.
+    ids.update(HALF_TOTALS_IDS)
     for market_type in (
         MarketType.MATCH_RESULT,
         MarketType.DOUBLE_CHANCE,
@@ -124,7 +112,7 @@ def _request_market_ids(mode: str) -> list[int | str]:
         MarketType.OVER_UNDER_4_5,
         MarketType.OVER_UNDER_5_5,
     ):
-        ids.update(ids_for("wwin", mode, market_type))
+        ids.update(ids_for("wwin", "prematch", market_type))
     ordered: list[int | str] = [
         sid for sid in (95, 6, 3, 11, 2, *HALF_TOTALS_IDS) if sid in ids
     ]
@@ -189,7 +177,10 @@ def _half_totals(bets: list, bet_type: int) -> list[Market]:
         seen.add(line)
         sides: dict[str, float] = {}
         valid = True
-        for odd in bet.get("odds") or []:
+        odds = bet.get("odds")
+        if not isinstance(odds, list):
+            continue  # a malformed odds list prices nothing
+        for odd in odds:
             if not isinstance(odd, dict) or odd.get("isv", 1) == 0:
                 continue
             label = str(odd.get("t") or "")
@@ -206,12 +197,11 @@ def _half_totals(bets: list, bet_type: int) -> list[Market]:
     return half_ou_markets(HALF_TOTALS_IDS[bet_type], prices, source_id=str(bet_type))
 
 
-def _build_markets_from_bets(bets: list, mode: str = "prematch") -> list[Market]:
-    """Map registered WWIN bet IDs into internal markets."""
+def _build_markets_from_bets(bets: list) -> list[Market]:
+    """Map registered WWIN prematch bet IDs into internal markets."""
     markets: list[Market] = []
-    if mode == "prematch":
-        for bet_type in HALF_TOTALS_IDS:
-            markets.extend(_half_totals(bets, bet_type))
+    for bet_type in HALF_TOTALS_IDS:
+        markets.extend(_half_totals(bets, bet_type))
 
     def read_odds(bet: dict) -> list[OddsValue]:
         odds: list[OddsValue] = []
@@ -229,7 +219,7 @@ def _build_markets_from_bets(bets: list, mode: str = "prematch") -> list[Market]
         return odds
 
     def registered_spec(bet_id, market_type: MarketType, line: float | None = None) -> Any:
-        return _wwin_registered_spec(mode, bet_id, market_type, line=line)
+        return _wwin_registered_spec("prematch", bet_id, market_type, line=line)
 
     for bet in bets:
         if not isinstance(bet, dict):
@@ -282,7 +272,7 @@ def _build_markets_from_bets(bets: list, mode: str = "prematch") -> list[Market]
                 markets.append(
                     Market(market_type=MarketType.BTTS, odds=btts_odds, source_id=str(bet_id))
                 )
-        elif bet_id == 2 and mode == "prematch":
+        elif bet_id == 2:
             # First-half 1X2 is an experimental market retained outside the
             # core registry; keep the historical payload support.
             by_label = {o.label: o for o in odds if o.label in ("1", "X", "2")}
@@ -336,7 +326,7 @@ def _build_markets_from_bets(bets: list, mode: str = "prematch") -> list[Market]
                 markets.append(
                     Market(market_type=market_type, odds=ou_odds, source_id=str(bet_id))
                 )
-        elif bet_id in HALF_TOTALS_IDS and mode == "prematch":
+        elif bet_id in HALF_TOTALS_IDS:
             continue  # read by _half_totals above
         else:
             if bet_id is not None:
@@ -358,24 +348,18 @@ def _country(event: dict, countries: dict[object, str]) -> str:
 
 
 class WWINScraper:
-    """Scraper for wwin.ba — Playwright session + REST API."""
+    """Scraper for wwin.ba — direct HTTP against the REST API (SR12-6)."""
 
-    async def fetch_and_parse(self, live: bool = False, scan_time: datetime | None = None) -> list[Match]:
-        if live:
-            return await self._fetch_live(scan_time=scan_time)
-        return await self._fetch_prematch(scan_time=scan_time)
-
-    async def _fetch_prematch(self, scan_time: datetime | None = None) -> list[Match]:
+    async def fetch_and_parse(self, scan_time: datetime | None = None) -> list[Match]:
         all_matches: list[Match] = []
         seen_ids: set[str] = set()
         now = aware_utc(scan_time)
 
         countries: dict[object, str] = {}
-        mode = "prematch"
-        async with transport_client(BOOKMAKER_ID, mode) as client:
+        async with transport_client(BOOKMAKER_ID, "prematch") as client:
             # The events endpoint accepts at most two bet ids per call, so fetch
             # the markets in groups and merge by event id. P2: parallel fetch with retry.
-            request_ids = _request_market_ids("prematch")
+            request_ids = _request_market_ids()
             bet_groups = tuple(
                 ",".join(str(sid) for sid in request_ids[start:start + 2])
                 for start in range(0, len(request_ids), 2)
@@ -473,97 +457,12 @@ class WWINScraper:
         logger.info(f"[WWIN] Prematch total: {len(all_matches)} matches")
         return all_matches
 
-    async def _fetch_live(self, scan_time: datetime | None = None) -> list[Match]:
-        all_matches: list[Match] = []
-        mode = "live"
-        async with transport_client(BOOKMAKER_ID, mode) as client:
-            resp = await fetch_with_retry(
-                client,
-                f"{API_ROOT}/LiveEvents/events",
-                params={"key": "bs", "bets": "", "bet": "", "pbet": ""},
-                headers={"Accept": "application/json, text/plain, */*", "Referer": f"{BASE_URL}/kladjenje-uzivo/"},
-                policy=policy_for(BOOKMAKER_ID, mode),
-            )
-            data = _json_body(resp, "live")
-            if data is None:
-                return []
-            countries: dict[object, str] = {}
-            _remember_countries(data, countries)
-            observe(BOOKMAKER_ID, "live-events", data)
-            events = validate_wwin_events(
-                data, live=True, book=BOOKMAKER_ID
-            )
-            football = [e for e in events if e.get("ids") == FOOTBALL_SPORT_ID]
-            if not football:
-                return []
-
-            ids = [str(e.get("idEvent")) for e in football if e.get("idEvent")]
-            bet_map: dict[str, list] = {}
-            for chunk_start in range(0, len(ids), 100):
-                chunk = ids[chunk_start:chunk_start + 100]
-                r2 = await fetch_with_retry(
-                    client,
-                    f"{API_ROOT}/LiveEvents/headerBets",
-                    params={
-                        "bets": ",".join(str(sid) for sid in _request_market_ids("live")),
-                        "ids": ",".join(chunk),
-                    },
-                    headers={"Accept": "application/json, text/plain, */*", "Referer": f"{BASE_URL}/kladjenje-uzivo/"},
-                    policy=policy_for(BOOKMAKER_ID, mode),
-                )
-                d2 = _json_body(r2, "headerBets")
-                if d2 is None:
-                    continue
-                # headerBets returns one entry per (event, market) pair.
-                observe(BOOKMAKER_ID, "live-header-bets", d2)
-                for item in validate_wwin_header_bets(d2, book=BOOKMAKER_ID):
-                    for event_id, bet in item.items():
-                        if isinstance(bet, dict):
-                            bet_map.setdefault(str(event_id), []).append(bet)
-
-            for event in football:
-                event_id = str(event.get("idEvent") or "")
-                if not event_id:
-                    continue
-                home = str(event.get("hname") or "").strip()
-                away = str(event.get("aname") or "").strip()
-                if not home or not away:
-                    continue
-                markets = _build_markets_from_bets(
-                    bet_map.get(event_id, []), mode="live"
-                )
-                if not markets:
-                    continue
-                kickoff = None
-                start = event.get("startTime")
-                if isinstance(start, int | float) and start > 0:
-                    kickoff = datetime.fromtimestamp(start, tz=UTC).replace(tzinfo=None)
-                all_matches.append(Match(
-                    bookmaker=BOOKMAKER_ID,
-                    home_team=home,
-                    away_team=away,
-                    league=qualify_league(str(event.get("tname") or ""), _country(event, countries)) or "Fudbal",
-                    country=_country(event, countries),
-                    kickoff=kickoff,
-                    markets=markets,
-                    url=f"{BASE_URL}/kladjenje-uzivo/",
-                    match_code=event_id,
-                    event_id=event_id,
-                    betradar_id=betradar_id(event.get("brid")),
-                    deep_link_verified=False,
-                    is_live=True,
-                    fetched_at=utcnow(),
-                ))
-
-        logger.info(f"[WWIN] Live total: {len(all_matches)} matches")
-        return all_matches
-
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         # SR6-2: part of the shared adapter contract; the page walk covers every
         # listed sport, so the filter is accepted and unused.
-        return await self.fetch_and_parse(live=live, scan_time=scan_time)
+        return await self.fetch_and_parse(scan_time=scan_time)

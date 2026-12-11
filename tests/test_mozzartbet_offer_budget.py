@@ -153,7 +153,7 @@ def _run(
     monkeypatch.setattr(mozzart_module, "transport_client", fake_transport)
 
     scraper = MozzartbetScraper()
-    matches = asyncio.run(scraper.fetch_and_parse(live=False))
+    matches = asyncio.run(scraper.fetch_and_parse())
     return scraper, counts, matches
 
 
@@ -251,7 +251,7 @@ def test_a_degraded_scrape_reaches_the_status_notes(monkeypatch):
     class NoteScraper:
         last_scrape_note = None
 
-        async def scrape(self, live=False, scan_time=None, sports_wanted=None):
+        async def scrape(self, *, scan_time=None, sports_wanted=None):
             self.last_scrape_note = note
             return []
 

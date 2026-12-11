@@ -113,7 +113,7 @@ def test_premier_reads_both_halves_one_market_per_line():
     set_tip_tip = {(f, *map(int, k.split("/"))): v for k, v in data["set_tip_tip"].items()}
     event = _event(data["events"], "Betis")
     markets = PremierKladionicaScraper()._build_markets(
-        event["rows"], set_tip, set_tip_var, set_tip_tip, live=False
+        event["rows"], set_tip, set_tip_var, set_tip_tip
     )
     parsed = _by_line([m for m in markets if m.market_type in (FH, SH)])
     assert parsed[(FH, "0.5")] == {"Over 0.5": 1.27, "Under 0.5": 3.55}
@@ -286,8 +286,6 @@ def test_wwin_reads_446_at_the_supported_lines_only():
         (FH, "2.5"): {"Over 2.5": 4.6, "Under 2.5": 1.16},
         (SH, "1.5"): {"Over 1.5": 1.75, "Under 1.5": 1.97},
     }
-    live = _build_markets_from_bets(event["bets"], mode="live")
-    assert not [m for m in live if m.market_type in (FH, SH)]
 
 
 def test_wwin_cards_and_odd_outcomes_never_become_goal_totals():
@@ -306,7 +304,6 @@ def test_wwin_cards_and_odd_outcomes_never_become_goal_totals():
 def test_wwin_half_totals_cost_one_more_request_group():
     from scrapers.wwin import _request_market_ids
 
-    ids = _request_market_ids("prematch")
+    ids = _request_market_ids()
     pairs = [ids[i:i + 2] for i in range(0, len(ids), 2)]
     assert pairs == [[95, 6], [3, 11], [2, 446], [710]]
-    assert not {446, 710} & set(_request_market_ids("live"))

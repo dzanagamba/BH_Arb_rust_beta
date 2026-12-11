@@ -9,7 +9,6 @@ Returns: { "matches": [...] } with competitor names and market arrays.
 
 import json
 import logging
-import re
 from datetime import datetime
 from typing import Any
 
@@ -33,10 +32,7 @@ from scrapers.cost import note_parse_skip
 from scrapers.errors import ScrapeError, ScrapeKind, classify_exception
 from scrapers.retry import fetch_with_retry
 from scrapers.transport import transport_client
-from scrapers.wire_schemas import (
-    validate_sportplus_live,
-    validate_sportplus_prematch,
-)
+from scrapers.wire_schemas import validate_sportplus_prematch
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +55,6 @@ API_HEADERS = {
 }
 
 BASE_API = "https://www.sportplus.ba/api/v1/prematch/offer"
-LIVE_API = "https://www.sportplus.ba/api/v1/live/offer"
-
-_PREFIX_LABEL = re.compile(r"^[A-Z]{1,3}/")
 
 
 def _envelope(resp: object) -> str:
@@ -110,13 +103,9 @@ class SportPlusScraper:
 
     async def fetch_and_parse(
         self,
-        live: bool = False,
-        scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
         wanted = _wanted_sports(sports_wanted)
-        if live:
-            return await self._fetch_live(scan_time=scan_time, sports_wanted=wanted)
         all_matches: list[Match] = []
         seen_codes: set[tuple] = set()
 
@@ -188,251 +177,6 @@ class SportPlusScraper:
                 note_parse_skip()
                 continue
         return matches
-
-    async def _fetch_live(
-        self,
-        scan_time: datetime | None = None,
-        sports_wanted: set[str] | None = None,
-    ) -> list[Match]:
-        """Fetch and parse the in-play offer (`/api/v1/live/offer`)."""
-        wanted = sports_wanted or {sports.FOOTBALL}
-        all_matches: list[Match] = []
-        seen_ids: set[str] = set()
-
-        async with transport_client(BOOKMAKER_ID, "live") as client:
-            try:
-                resp = await fetch_with_retry(
-                    client, LIVE_API, headers=self.headers, require_body=True
-                )
-
-                try:
-                    data = response_json(resp)
-                except ValueError as exc:
-                    raise ScrapeError(
-                        ScrapeKind.SCHEMA_DRIFT,
-                        f"{BOOKMAKER_ID} live response is not JSON "
-                        f"({_envelope(resp)}): {exc}",
-                    ) from exc
-                if isinstance(data, str):
-                    try:
-                        data = loads_json(data)
-                    except ValueError as exc:
-                        raise ScrapeError(
-                            ScrapeKind.SCHEMA_DRIFT,
-                            f"{BOOKMAKER_ID} live body is not JSON "
-                            f"({_envelope(resp)}): {exc}",
-                        ) from exc
-
-                # Live payload: { "date": ..., "sports": [{ id, name, matches: [...] }] }
-                observe(BOOKMAKER_ID, "live", data)
-                sports_raw = validate_sportplus_live(data, book=BOOKMAKER_ID).sports
-                for sport in sports_raw:
-                    if not isinstance(sport, dict):
-                        continue
-                    sport_name = sports.normalize_sport(sport.get("name"))
-                    if sport_name not in wanted:
-                        continue
-                    for m in sport.get("matches", []):
-                        try:
-                            match = self._parse_live_match(m, seen_ids, sport_name)
-                            if match:
-                                all_matches.append(match)
-                        except Exception as e:
-                            logger.debug(f"[SportPlus] Live parse error: {e}")
-                            note_parse_skip()
-                            continue
-            except ScrapeError:
-                raise
-            except Exception as e:
-                # SR10-4: same fail-closed rule as the prematch feed.
-                raise ScrapeError(
-                    classify_exception(e), f"sportplus live fetch failed: {e}"
-                ) from e
-
-        logger.info(f"[SportPlus] Live total: {len(all_matches)} matches")
-        return all_matches
-
-    def _parse_live_match(self, m: dict, seen_ids: set, sport: str = "football") -> Match | None:
-        """Parse a live match object (nested under sports[].matches)."""
-        if not isinstance(m, dict):
-            return None
-        if m.get("betting") is False:
-            return None  # No betting available on this live match
-
-        match_id = str(m.get("id", ""))
-        if not match_id or match_id in seen_ids:
-            return None
-        seen_ids.add(match_id)
-
-        home = str(m.get("home", "") or "").strip().rstrip("/").strip()
-        away = str(m.get("away", "") or "").strip().rstrip("/").strip()
-        # Live feeds prefix names with short labels like "ML/" or "SR/"
-        home = _PREFIX_LABEL.sub("", home).strip()
-        away = _PREFIX_LABEL.sub("", away).strip()
-        if not home or not away or home.lower() == away.lower():
-            return None
-
-        markets = self._parse_live_markets(m.get("markets", []))
-        if not markets:
-            return None
-
-        league = str(m.get("leagueName") or sports.display_name(sport))
-        return Match(
-            bookmaker=BOOKMAKER_ID,
-            sport=sport,
-            home_team=home,
-            away_team=away,
-            league=league,
-            kickoff=None,
-            markets=markets,
-            url="https://www.sportplus.ba/live",
-            match_code=match_id,
-            event_id=match_id,
-            betradar_id=betradar_id(m.get("betRadarId")),
-            deep_link_verified=False,
-            is_live=True,
-            fetched_at=utcnow(),
-        )
-
-    def _parse_live_markets(self, raw_markets: list) -> list[Market]:
-        """Parse live football markets by market name."""
-        return self._parse_live_markets_football(raw_markets)
-
-    def _parse_live_markets_football(self, raw_markets: list) -> list[Market]:
-        """
-        Parse live SportPlus markets by NAME (the live ID space is shared
-        across sports, so IDs alone are ambiguous):
-        - "Pobjednik"                    → 1X2
-        - "Dvostruka Prilika (1X - 12 - X2)" → double chance
-        - "Oba daju gol"                 → BTTS (aliases 1(D)/2(N))
-        - "Zbroj golova X.5"             → O/U X.5 (aliases 1(M)/2(V))
-        """
-        result: list[Market] = []
-        for market in raw_markets:
-            if not isinstance(market, dict):
-                continue
-            name = str(market.get("name", "")).strip()
-            odds_raw = market.get("odds", [])
-            if not odds_raw:
-                continue
-
-            def read_odds() -> list[tuple[str, float]]:
-                out = []
-                for o in odds_raw:  # noqa: B023
-                    if not isinstance(o, dict):
-                        continue
-                    alias = o.get("alias")
-                    try:
-                        value = float(o.get("value", 0.0))
-                    except (ValueError, TypeError):
-                        continue
-                    if value >= 1.01:
-                        out.append((str(alias), value))
-                return out
-
-            raw_id = market.get("id")
-
-            def append_market(
-                market_type: MarketType,
-                odds: list[OddsValue],
-                _source_id: object = raw_id,
-            ) -> None:
-                if any(m.market_type == market_type for m in result):
-                    return
-                result.append(
-                    Market(
-                        market_type=market_type,
-                        odds=odds,
-                        source_id=(
-                            str(_source_id)
-                            if isinstance(_source_id, int | str)
-                            else ""
-                        ),
-                    )
-                )
-
-            if name == "Pobjednik":
-                spec = _registered_spec("live", "POBJEDNIK", MarketType.MATCH_RESULT)
-                if spec is None:
-                    continue
-                by_label: dict[str, float] = {}
-                for alias, value in read_odds():
-                    if alias in spec.labels:
-                        by_label[alias] = max(by_label.get(alias, 0.0), value)
-                if len(by_label) >= spec.min_legs and set(by_label).issubset(spec.labels):
-                    append_market(MarketType.MATCH_RESULT, [
-                        OddsValue(label=label, value=by_label[label])
-                        for label in ("1", "X", "2") if label in by_label
-                    ])
-            elif name.startswith("Dvostruka Prilika"):
-                spec = _registered_spec("live", "DVOSTRUKA_PRILIKA", MarketType.DOUBLE_CHANCE)
-                if spec is None:
-                    continue
-                by_label = {}
-                for alias, value in read_odds():
-                    if alias in spec.labels:
-                        by_label[alias] = max(by_label.get(alias, 0.0), value)
-                if len(by_label) >= spec.min_legs and set(by_label).issubset(spec.labels):
-                    append_market(MarketType.DOUBLE_CHANCE, [
-                        OddsValue(label=label, value=by_label[label])
-                        for label in ("1X", "12", "X2") if label in by_label
-                    ])
-            elif name == "Oba daju gol":
-                spec = _registered_spec("live", "OBA_DAJU_GOL", MarketType.BTTS)
-                if spec is None:
-                    continue
-                gg = ng = None
-                for alias, value in read_odds():
-                    if alias in ("1(D)", "1D", "Da", "GG"):
-                        gg = max(gg or 0.0, value)
-                    elif alias in ("2(N)", "2N", "Ne", "NG"):
-                        ng = max(ng or 0.0, value)
-                btts_odds = [
-                    OddsValue(label=label, value=value)
-                    for label, value in (("GG", gg), ("NG", ng))
-                    if value is not None
-                ]
-                actual = {odd.label for odd in btts_odds}
-                if len(actual) >= spec.min_legs and actual.issubset(spec.labels):
-                    append_market(MarketType.BTTS, btts_odds)
-            elif name.startswith("Zbroj golova "):
-                # Only the match total. "Zbroj golova domaćin 2.5" and
-                # "Zbroj golova gost 2.5" are one team's goals; on 2026-10-27
-                # the home total was read as match O/U 1.5 while the real
-                # 1.5 line was suspended.
-                import re as _re
-                match_line = _re.fullmatch(r"Zbroj golova (\d+[.,]\d+)", name)
-                if not match_line:
-                    continue
-                line = match_line.group(1).replace(",", ".")
-                market_type = {
-                    "1.5": MarketType.OVER_UNDER_1_5,
-                    "2.5": MarketType.OVER_UNDER_2_5,
-                    "3.5": MarketType.OVER_UNDER_3_5,
-                }.get(line)
-                if market_type is None:
-                    continue
-                spec = _registered_spec("live", "ZBROJ_GOLOVA", market_type, line=float(line))
-                if spec is None:
-                    continue
-                over = under = None
-                for alias, value in read_odds():
-                    if "V" in alias:
-                        over = max(over or 0.0, value)
-                    elif "M" in alias:
-                        under = max(under or 0.0, value)
-                ou_odds = [
-                    OddsValue(label=label, value=value)
-                    for label, value in (
-                        (f"Over {line}", over),
-                        (f"Under {line}", under),
-                    )
-                    if value is not None
-                ]
-                actual = {odd.label for odd in ou_odds}
-                if len(actual) >= spec.min_legs and actual.issubset(spec.labels):
-                    append_market(market_type, ou_odds)
-        return result
 
     def _parse_match(self, m: dict, seen_codes: set, wanted: set[str] | None = None) -> Match | None:
         wanted = wanted or {sports.FOOTBALL}
@@ -840,9 +584,9 @@ class SportPlusScraper:
 
     async def scrape(
         self,
-        live: bool = False,
+        *,
         scan_time: datetime | None = None,
         sports_wanted: tuple[str, ...] | list[str] | None = None,
     ) -> list[Match]:
-        """Compatibility wrapper."""
-        return await self.fetch_and_parse(live=live, scan_time=scan_time, sports_wanted=sports_wanted)
+        """The adapter contract."""
+        return await self.fetch_and_parse(sports_wanted=sports_wanted)

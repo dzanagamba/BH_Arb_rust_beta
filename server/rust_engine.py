@@ -221,7 +221,6 @@ def build_payload(
             "investment": api.DEFAULT_INVESTMENT,
             "dust_profit_percent": api.DUST_PROFIT_PERCENT,
             "odds_ttl_seconds": api.ODDS_TTL_SECONDS,
-            "live_odds_ttl_seconds": api.LIVE_ODDS_TTL_SECONDS,
             "stale_unchanged_scans": api.STALE_PRICE_UNCHANGED_SCANS,
             "closing_capture_cutoff_minutes": api.CLOSING_CAPTURE_CUTOFF_MINUTES,
             "candidate_queue_max": api.CANDIDATE_QUEUE_MAX,
@@ -486,7 +485,7 @@ def capture_output(mode: str) -> dict[str, Any]:
             "SELECT payload FROM bets ORDER BY created_at ASC"
         ).fetchall()
         bets = [json.loads(row["payload"]) for row in rows]
-    cache_file = api._LIVE_CACHE_FILE if mode == "live" else api._PREMATCH_CACHE_FILE
+    cache_file = api._PREMATCH_CACHE_FILE
     return {
         "schema": 1,
         "scenario": "server",
@@ -649,7 +648,7 @@ def _apply_payload(
         )
 
     # Python owns the deep-link store: prune this mode's expired proofs from
-    # the live store under its lock (a proof recorded during the run stays),
+    # the in-memory store under its lock (a proof recorded during the run stays),
     # rather than writing the snapshot Rust was given back over it.
     api._apply_deep_link_verifications([], mode, now=finished)
 

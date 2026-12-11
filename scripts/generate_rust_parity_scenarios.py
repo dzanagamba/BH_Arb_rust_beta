@@ -72,7 +72,6 @@ def listing(
         "betradar_id": betradar,
         "leg": leg,
         "deep_link_verified": proof,
-        "is_live": False,
         "fetched_at": fetched_at,
         "source_updated_at": source_updated_at,
     }
@@ -599,7 +598,6 @@ def pairing_trend_continuity() -> dict[str, Any]:
     payload["state"] = {
         "pairing_trend": {
             "prematch": [point],
-            "live": [{**point, "scan_time": "2030-01-01T16:55:00"}],
         }
     }
     return payload
@@ -648,9 +646,9 @@ def stale_peer_movement() -> dict[str, Any]:
     }
     state = {
         "stale_price_state": {
-            "stores": {"prematch": rows, "live": {}},
-            "evidence": {"prematch": [], "live": []},
-            "checked_at": {"prematch": "2030-01-01T16:59:00", "live": ""},
+            "stores": {"prematch": rows},
+            "evidence": {"prematch": []},
+            "checked_at": {"prematch": "2030-01-01T16:59:00"},
         }
     }
     return scenario("stale-peer-movement", "prematch", matches, state=state)
@@ -795,7 +793,6 @@ def integrity_recovery() -> dict[str, Any]:
                 "consecutive_unhealthy_scans": 0,
             },
         },
-        "live": {},
     }
     return scenario(
         "feed-integrity-recovery",
@@ -868,7 +865,6 @@ def guard_precision() -> dict[str, Any]:
                 "consecutive_unhealthy_scans": 0,
             },
         },
-        "live": {},
     }
     return scenario(
         "guard-precision-c1-f6",
@@ -903,29 +899,6 @@ def price_changed_at() -> dict[str, Any]:
     return scenario("price-changed-at-b1", "prematch", matches)
 
 
-def live() -> dict[str, Any]:
-    matches: list[dict[str, Any]] = []
-    for book_index, book in enumerate(("mbet", "wwin", "sportplus")):
-        matches.append(
-            listing(
-                book,
-                "Live Home",
-                "Live Away",
-                "Test League",
-                [market("1x2", ["1", "X", "2"], adjusted([2.10, 3.30, 3.40], book_index))],
-                event=f"live-{book_index}",
-                betradar="br:live",
-                kickoff="2030-01-01T16:30:00",
-            )
-        )
-    payload = scenario("live-end-to-end", "live", matches)
-    payload["now"] = "2030-01-01T17:00:00"
-    for match in payload["matches"]:
-        match["is_live"] = True
-        match["fetched_at"] = "2030-01-01T17:00:00"
-    return payload
-
-
 def late_phase_clocks() -> dict[str, Any]:
     """Rows the scan start would price are refused by the later phase clocks."""
     matches: list[dict[str, Any]] = []
@@ -943,26 +916,22 @@ def late_phase_clocks() -> dict[str, Any]:
                 [market("1x2", ["1", "X", "2"], values)],
                 event=f"late-clock-{book}",
                 betradar="br:late-clock",
-                kickoff="2030-01-01T16:30:00",
+                kickoff="2030-01-01T18:30:00",
             )
         )
-    payload = scenario(
+    return scenario(
         "late-phase-clocks-stale",
-        "live",
+        "prematch",
         matches,
         clocks={
             "integrity_now": "2030-01-01T17:02:00",
             "pricing_now": "2030-01-01T17:03:00",
         },
         settings={
-            "live_odds_ttl_seconds": 60,
             "odds_ttl_seconds": 60,
             "price_guard": False,
         },
     )
-    for match in payload["matches"]:
-        match["is_live"] = True
-    return payload
 
 
 def main() -> None:
@@ -986,7 +955,6 @@ def main() -> None:
         integrity_recovery(),
         guard_precision(),
         price_changed_at(),
-        live(),
         late_phase_clocks(),
     ]
     for payload in payloads:

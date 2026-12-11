@@ -181,7 +181,7 @@ kbd {
 }
 .input:hover { border-color: var(--line-strong); }
 .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.btn:focus-visible, .sb-row:focus-visible, .chip:focus-visible, .mchip:focus-visible, .segment:focus-visible, .tab-btn:focus-visible {
+.btn:focus-visible, .sb-row:focus-visible, .chip:focus-visible, .mchip:focus-visible, .tab-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -219,24 +219,6 @@ kbd {
 .brand-name { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
 .brand-name span { color: var(--muted); font-weight: 600; }
 
-.segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-.segment {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 30px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 7px;
-    background: none;
-    color: var(--muted);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    transition: color .15s, background .15s;
-}
-.segment:hover { color: var(--text); }
-.segment.active { background: var(--panel-3); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .2), 0 0 0 1px var(--line); }
 
 .topbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 
@@ -604,7 +586,6 @@ body.feed-stale .row-profit b { color: var(--warn); }
 .row-meta { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 .row-meta .row-league { overflow: hidden; text-overflow: ellipsis; }
 .row-when.soon { color: var(--warn); font-weight: 600; }
-.row-when.live { color: var(--bad); font-weight: 600; }
 .row-when.started { color: var(--bad); font-weight: 600; }
 .near-misses { color: var(--muted); border: 1px solid var(--line); border-radius: 6px; margin-top: 12px; padding: 8px 12px; }
 .near-misses summary { cursor: pointer; }
@@ -742,19 +723,6 @@ body.feed-stale .row-profit b { color: var(--warn); }
 .slip-title h2 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.01em; }
 .slip-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 8px;
-    border-radius: 99px;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 18px;
-    border: 1px solid var(--line);
-    color: var(--muted);
-}
-.status-verified { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
 
 .slip-hero {
     display: grid;
@@ -1193,8 +1161,6 @@ body.feed-stale .row-profit b { color: var(--warn); }
 .history-table tbody tr:hover td { background: var(--panel-2); }
 .history-table th { color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--panel-2); }
 .history-empty { color: var(--muted); text-align: center; }
-.tag { padding: 1px 8px; border-radius: 99px; background: var(--panel-3); font-size: 11px; font-weight: 700; }
-.tag-live { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 
 /* ─── Settings drawer ──────────────────────────────────────────────────── */
 .drawer-backdrop { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .5); backdrop-filter: blur(2px); animation: fade .15s; }
@@ -1287,8 +1253,6 @@ body.feed-stale .row-profit b { color: var(--warn); }
     body.slip-open .list-pane, body.slip-open .kpis { display: none; }
     .slip-back { display: inline-block; }
     .list-hint { display: none; }
-    /* The loading line is the only feedback while the list is cleared. */
-    .list-hint#list-loading { display: block; }
     /* A filter never hides silently (SR9-4), on a phone too. */
     .list-hint#filter-hidden-note { display: block; }
     /* The kickoff, league and link count do not fit one line on a phone; the
@@ -1306,7 +1270,6 @@ body.feed-stale .row-profit b { color: var(--warn); }
 
 @media (max-width: 479px) {
     .brand-name span { display: none; }
-    .segment { padding: 0 12px; }
     .sb-row { grid-template-columns: 68px minmax(0, 1fr); gap: 10px; padding: 10px; }
     .row-profit b { font-size: 15px; }
     .slip-totals b { font-size: 14px; }

@@ -145,7 +145,6 @@ pub struct MarketSpec {
     pub min_legs: usize,
     pub line: Option<f64>,
     pub settlement: String,
-    pub requires_sbv: Option<String>,
     pub provenance: Map<String, Value>,
     pub generated: bool,
 }
@@ -225,10 +224,6 @@ impl MarketSpec {
                 settlement
             }
         };
-        let requires_sbv = match raw.get("requires_sbv") {
-            None | Some(Value::Null) => None,
-            Some(value) => Some(scalar_string(value)?),
-        };
         let provenance = if generated {
             let provenance = raw
                 .get("_provenance")
@@ -251,7 +246,6 @@ impl MarketSpec {
             min_legs,
             line,
             settlement,
-            requires_sbv,
             provenance,
             generated,
         })
@@ -896,7 +890,7 @@ mod tests {
                 "over_under_1_5": {"ids": [137], "line": 1.5},
                 "over_under_2_5": {"ids": [137], "line": 2.5}
             },
-            "live": {"1x2": {"ids": ["ofb:fs"]}}
+            "other": {"1x2": {"ids": ["ofb:fs"]}}
         }});
         let registry = MarketRegistry::from_values(&hand, None, &config().capabilities).unwrap();
         assert_eq!(registry.specs_for("book", "prematch", 137).len(), 2);
@@ -911,9 +905,9 @@ mod tests {
             registry.lookup_type("book", "prematch", 137, "over_under_1_5", Some(2.5)),
             None
         );
-        assert!(registry.prices_namespace("book", "live", "ofb:"));
+        assert!(registry.prices_namespace("book", "other", "ofb:"));
         assert!(!registry.prices_namespace("book", "prematch", "ofb:"));
-        assert!(!registry.has_source_id("book", "live", 137));
+        assert!(!registry.has_source_id("book", "other", 137));
     }
 
     #[test]
@@ -1024,13 +1018,8 @@ mod tests {
     fn real_registry_is_loaded_from_declarations() {
         let config = Config::load(env!("CARGO_MANIFEST_DIR")).unwrap();
         let registry = MarketRegistry::new(&config).unwrap();
-        for (bookmaker, capability) in &config.capabilities.books {
+        for bookmaker in config.capabilities.books.keys() {
             assert!(registry.has_mode(bookmaker, "prematch"), "{bookmaker}");
-            // Formula and EVLBet are prematch-only by declaration; every
-            // other book has a live registry section.
-            if capability.live_coverage {
-                assert!(registry.has_mode(bookmaker, "live"), "{bookmaker}");
-            }
         }
     }
 }

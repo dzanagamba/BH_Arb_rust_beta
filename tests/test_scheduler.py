@@ -285,29 +285,6 @@ def test_the_delay_is_never_shorter_than_the_base():
             assert delay >= base, (multiplier, offset)
 
 
-def test_the_live_loop_is_never_stretched(monkeypatch):
-    slept: list[float] = []
-
-    async def fake_sleep(seconds: float) -> None:
-        slept.append(seconds)
-
-    async def fake_start(mode: str) -> bool:
-        return True
-
-    async def fake_run(mode: str, *args) -> None:
-        raise asyncio.CancelledError
-
-    monkeypatch.setattr(scheduler.asyncio, "sleep", fake_sleep)
-    monkeypatch.setattr(scheduler, "start_scan_if_idle", fake_start)
-    monkeypatch.setattr(scheduler, "run_scan", fake_run)
-    monkeypatch.setattr(scheduler, "verified_kickoffs", lambda mode: [_kickoff(30)])
-    monkeypatch.setattr(scheduler, "AUTO_SCAN_FAR_MULTIPLIER", 3)
-    with pytest.raises(asyncio.CancelledError):
-        asyncio.run(scheduler.scan_loop("live", lambda: 5))
-
-    assert slept == [300.0]
-
-
 # --- M12-6: the dashboard can switch the prematch loop on and off ---
 
 def test_the_loop_waits_a_minute_while_off_and_never_scans(monkeypatch):
@@ -486,8 +463,7 @@ def test_without_an_override_health_reports_the_env_value(monkeypatch):
     assert scheduler_block["prematch_source"] == "env"
 
 
-def test_no_route_sets_the_live_schedule():
-    """Live polling stays `.env`-only: no request field, no assignment."""
+def test_the_schedule_route_sets_only_the_prematch_interval():
     from typing import get_args
 
     from server import api_models
@@ -495,8 +471,3 @@ def test_no_route_sets_the_live_schedule():
     fields = api_models.ScheduleUpdateRequest.model_fields
     assert set(fields) == {"prematch_minutes"}
     assert set(get_args(fields["prematch_minutes"].annotation)) == set(ALLOWED_SCHEDULE_MINUTES)
-
-    server_dir = Path(__file__).resolve().parents[1] / "server"
-    for path in server_dir.glob("*.py"):
-        source = path.read_text(encoding="utf-8")
-        assert "AUTO_SCAN_LIVE_MINUTES =" not in source, path

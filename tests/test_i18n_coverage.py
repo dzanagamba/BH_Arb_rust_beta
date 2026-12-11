@@ -92,7 +92,7 @@ def test_placeholders_survive_translation():
 def test_the_reason_copy_table_has_bosnian_fields_for_every_case():
     missing = []
     for case in REASONS["cases"]:
-        for field in ("title", "body", "title_live", "body_live"):
+        for field in ("title", "body"):
             if case.get(field):
                 if not case.get(f"{field}_bs"):
                     missing.append(f"{case['id']}.{field}_bs")
@@ -200,12 +200,9 @@ def test_core_labels_have_a_real_bosnian_word(key):
 
 
 @needs_node
-def test_bosnian_live_copy_reaches_the_live_variant():
-    """`title_bs` used to win before `title_live_bs`, so the live sentence never appeared.
-
-    The static check above only proves the `*_bs` fields exist. This runs the
-    shipped selector for both languages and both feed modes.
-    """
+def test_the_reason_copy_follows_the_interface_language():
+    """The static check above only proves the `*_bs` fields exist; this runs the
+    shipped renderer in both languages."""
     functions = "\n".join(
         _js_function(JS, name) for name in ("fillDiagnosticBody", "renderCaseCopy")
     )
@@ -216,11 +213,10 @@ const never = reasons.cases.find(reason => reason.id === 'never_scanned');
 function escapeHtml(value) {{ return String(value == null ? '' : value); }}
 let language = 'bs';
 {functions}
-const live = renderCaseCopy(never, {{}}, true);
-const prematch = renderCaseCopy(never, {{}}, false);
+const bosnian = renderCaseCopy(never, {{}});
 language = 'en';
-const liveEn = renderCaseCopy(never, {{}}, true);
-console.log(JSON.stringify({{live, prematch, liveEn}}));
+const english = renderCaseCopy(never, {{}});
+console.log(JSON.stringify({{bosnian, english}}));
 """
     completed = subprocess.run(
         [NODE, "-e", script],
@@ -234,9 +230,7 @@ console.log(JSON.stringify({{live, prematch, liveEn}}));
     result = json.loads(completed.stdout)
     never = next(case for case in REASONS["cases"] if case["id"] == "never_scanned")
 
-    assert result["live"]["title"] == never["title_live_bs"]
-    assert result["live"]["body"] == never["body_live_bs"]
-    assert result["prematch"]["title"] == never["title_bs"]
-    assert result["live"]["title"] != result["prematch"]["title"]
-    assert "in-play" in result["live"]["body"]
-    assert result["liveEn"]["title"] == never["title_live"]
+    assert result["bosnian"]["title"] == never["title_bs"]
+    assert result["bosnian"]["body"] == never["body_bs"]
+    assert result["english"]["title"] == never["title"]
+    assert result["english"]["body"] == never["body"]

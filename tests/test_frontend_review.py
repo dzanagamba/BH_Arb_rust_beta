@@ -128,23 +128,12 @@ def test_api_fetch_keeps_the_callers_content_type():
     assert "X-API-Key" in body
 
 
-def test_switching_feed_refreshes_the_health_diagnostics_immediately():
-    """Results/candidates are reloaded on a mode switch; health must be too.
-
-    Without this, the Live tab showed the previous prematch queue and scan cost
-    until the 30-second health poll.
-    """
-    body = _js_function_body("switchMode")
-    assert "currentMode = mode" in body
-    assert "loadResults(true)" in body
-    assert "loadHealth()" in body
-
-
-def test_status_badge_never_claims_verified_without_backend_status():
-    assert 'class="status-badge status-verified"' not in HTML
+def test_the_slip_claims_no_pairing_status():
+    """Surebets carry no pairing status (only verified groups are priced), so
+    the slip shows no status badge and never infers "verified" on its own."""
+    assert "status-badge" not in HTML
+    assert "status-badge" not in JS
     assert "|| 'verified'" not in JS
-    assert "statusEl.hidden = true" in JS
-    assert "statusEl.hidden = false" in JS
 
 
 def test_candidate_reads_use_the_existing_api_key_header():
@@ -263,26 +252,21 @@ def test_recurring_blocker_panel_and_proposals_are_read_only():
     assert "coverage-progress claim" in HTML
 
 
-def test_a_late_feed_response_cannot_commit_under_another_mode():
-    """Switching the feed must not leave the old feed's rows on screen.
+def test_a_late_response_cannot_commit_over_a_newer_one():
+    """An older request answering late must not replace the newer answer.
 
-    The response is discarded when its own `mode` or the request token no
-    longer matches, and the list is cleared with a loading state on the switch.
+    Prematch is the only feed (live was removed 2026-12-06), so the dashboard
+    asks for it on every call; a payload that names another feed is dropped.
     """
-    switch = _js_function_body("switchMode")
-    assert "allSurebets = []" in switch
-    assert "filteredSurebets = []" in switch
-    assert "showResultsLoading()" in switch
+    assert "const currentMode = 'prematch';" in JS
+    assert "switchMode" not in JS
 
     results = _js_function_body("loadResults")
-    assert "const requestedMode = currentMode" in results
-    assert "requestedMode !== currentMode || token !== resultsRequestSeq" in results
-    assert "data.mode && data.mode !== requestedMode" in results
+    assert "token !== resultsRequestSeq" in results
+    assert "data.mode && data.mode !== currentMode" in results
 
-    for name in ("loadCandidates", "loadEvidence"):
-        body = _js_function_body(name)
-        assert "const requestedMode = currentMode" in body, name
-        assert "requestedMode !== currentMode" in body, name
+    assert "token !== candidatesRequestSeq" in _js_function_body("loadCandidates")
+    assert "token !== evidenceRequestSeq" in _js_function_body("loadEvidence")
 
 
 def test_language_refresh_repaints_the_filtered_list_without_verifying():
@@ -301,7 +285,7 @@ def test_scan_and_feed_failures_are_surfaced_instead_of_faking_a_scan():
     assert "if (!res.ok)" in scan
     assert "data.status === 'maintenance'" in scan
     already = scan[scan.index("data.status === 'already_scanning'"):]
-    assert "activeScanMode = currentMode" in already
+    assert "startPolling()" in already
 
     poll = _js_function_body("pollStatus")
     assert "if (!res.ok)" in poll
@@ -365,8 +349,6 @@ def test_a_filtered_out_selection_closes_the_mobile_slip():
     assert "closeSlip()" in render
     assert "setAttribute('aria-selected', 'false')" in _js_function_body("buildSurebetRow")
     assert 'data-action="close-slip"' in _js_function_body("renderSlip")
-    switch = _js_function_body("switchMode")
-    assert "closeSlip()" in switch
 
 
 def test_a_capped_queue_says_so_on_the_review_tab():

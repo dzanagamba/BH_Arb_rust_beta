@@ -65,7 +65,7 @@ async def capture_one(
     if adapter is None:
         raise SystemExit(f"{book}: no adapter registered")
     async with browser_pool(record_har_path=str(raw_path)):
-        live_matches = await adapter().scrape(live=False, scan_time=scan_time)
+        live_matches = await adapter().scrape(scan_time=scan_time)
     capture_seconds = round(time.monotonic() - started, 1)
 
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
@@ -78,7 +78,7 @@ async def capture_one(
     plain.write_bytes(har_fixtures.to_json_bytes(trimmed))
     started = time.monotonic()
     async with browser_pool(har_path=str(plain)):
-        replay_matches = await adapter().scrape(live=False, scan_time=scan_time)
+        replay_matches = await adapter().scrape(scan_time=scan_time)
     replay_seconds = round(time.monotonic() - started, 1)
     plain.unlink(missing_ok=True)
     if not replay_matches:

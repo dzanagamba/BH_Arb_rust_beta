@@ -20,10 +20,7 @@ type every stake. Nothing is placed for you.
   eleven took 98.1 seconds on the Python pipeline, and the same scan shape
   took about 65 seconds with the Rust core built (measured 2026-12-04).
   Without the built binary the scan quietly uses the Python pipeline.
-  **Live** (the switch beside **Upcoming** at the
-  top) is a separate feed and faster (about 10–15 seconds on 2026-11-21).
-- Live reads 8 of the 11 books: Mozzartbet, Formula and EVLBet are not read
-  live and are skipped (accepted limitations, `docs/ACCEPTED_LIMITATIONS.md`).
+  Only upcoming (prematch) matches are read; live (in-play) was removed.
 - The dashboard only prices match groups the certainty gate could prove are the
   same match (`README_FULL.md` → "Match & mapping certainty").
 - Prices age. When the last scan is older than the odds TTL, the freshness
@@ -74,8 +71,8 @@ copies a leg code. There, click the **BH_Arb fill** bookmark (drag it to the
 bookmarks bar once from Settings → **Ticket filler**): it puts the pick on the
 slip, types the stake and says whether it filled, the odds changed, or you must
 place by hand. **Fill pick** means the book takes only the pick (Formula):
-type the stake yourself. It never presses the book's place button, and live
-legs get no filler (`docs/DESTINATIONS.md` → "Ticket filler").
+type the stake yourself. It never presses the book's place button
+(`docs/DESTINATIONS.md` → "Ticket filler").
 
 On the bookmaker site, check the odds still match before you confirm. If they
 dropped, or the book accepted only part of the stake, type what you actually
@@ -111,8 +108,7 @@ leg at the best price you can find or accept the single bet — do not chase.
 - **No surebets.** The empty panel says why (no scan yet, no verified groups,
   no market above the floor, …); the counts behind it are in Diagnostics.
 - **A book is missing.** Diagnostics → **Book health** shows each book's state
-  and the reason the server recorded. In Live, Mozzartbet, Formula and EVLBet
-  are always skipped (see "Scan").
+  and the reason the server recorded.
 - **Check links or a link sweep cannot start a browser** (Playwright reports
   "Executable doesn't exist"). Run `.venv/bin/python -m playwright install
   chromium` as the user that starts the server, or set

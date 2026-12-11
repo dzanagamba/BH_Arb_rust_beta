@@ -65,7 +65,7 @@ stores (`bookmaker_state.json`, `market_state.json`, `book_balances.json`,
 
 | Representation | Form | Consumers |
 |---|---|---|
-| `cache/last_scan.json`, `cache/last_live_scan.json` | compact JSON | `_load_cache` → `/api/status`, `/api/surebets`, `/api/matches`, health; diagnostics read the same payload |
+| `cache/last_scan.json` | compact JSON | `_load_cache` → `/api/status`, `/api/surebets`, `/api/matches`, health; diagnostics read the same payload |
 | `cache/opportunity_metrics.json` | compact JSON (aggregates and bounded crossing keys, never the full board) | `/api/health`, `scripts/opportunity_baseline.py` |
 | `cache/coverage_budget.json`, `cache/feed_integrity.json`, `cache/scan_cost.json`, `cache/stale_price_state.json` | compact JSON | health diagnostics and alerting; `feed_integrity.json` and `stale_price_state.json` also restore the feed-integrity and stale-price guards' state after a restart, and `coverage_budget.json` the cardinality history that feeds feed integrity. None is a certainty-gate input |
 | `cache/scan_history.json` | indented JSON, newest 50 scans | compatibility export and the one-shot migration source for `scans`; read at startup only when that table is empty |

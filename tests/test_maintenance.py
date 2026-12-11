@@ -405,10 +405,8 @@ def test_a_cache_reload_restores_the_per_bookie_counts(monkeypatch, tmp_path):
         encoding="utf-8",
     )
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(cache_file))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     monkeypatch.setattr(api, "cached_matches", [])
     monkeypatch.setattr(api, "cached_per_bookie", {})
-    monkeypatch.setattr(api, "cached_live_per_bookie", {})
 
     api._load_cache()
 
@@ -437,10 +435,8 @@ def test_a_cache_reload_keeps_a_book_that_returned_zero_matches(monkeypatch, tmp
         encoding="utf-8",
     )
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(cache_file))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(tmp_path / "last_live_scan.json"))
     monkeypatch.setattr(api, "cached_matches", [])
     monkeypatch.setattr(api, "cached_per_bookie", {})
-    monkeypatch.setattr(api, "cached_live_per_bookie", {})
 
     api._load_cache()
 

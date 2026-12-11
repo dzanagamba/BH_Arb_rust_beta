@@ -42,7 +42,7 @@ def _event(**overrides):
 
 
 def test_the_event_adapter_keeps_kickoff_and_betradar_id():
-    match = _event_to_match(_event(), live=False)
+    match = _event_to_match(_event())
     assert match is not None
     assert match.bookmaker == "betole"
     assert match.home_team == "Toyama"
@@ -57,11 +57,11 @@ def test_the_event_adapter_keeps_kickoff_and_betradar_id():
 
 
 def test_a_live_event_is_not_returned_as_prematch():
-    assert _event_to_match(_event(live=True), live=False) is None
+    assert _event_to_match(_event(live=True)) is None
 
 
 def test_a_blocked_event_is_not_returned():
-    assert _event_to_match(_event(blocked=True), live=False) is None
+    assert _event_to_match(_event(blocked=True)) is None
 
 
 def test_a_failed_batch_cancels_the_remaining_batches(monkeypatch):
@@ -84,7 +84,7 @@ def test_a_failed_batch_cancels_the_remaining_batches(monkeypatch):
     monkeypatch.setattr(betole, "fetch_with_retry", fake_fetch)
 
     with pytest.raises(ScrapeError):
-        asyncio.run(betole._fetch_offer_pages(None, ids, False))
+        asyncio.run(betole._fetch_offer_pages(None, ids))
 
     # Only the first concurrency wave went out (plus at most one refill: the
     # failed task releases its semaphore permit while unwinding). The ~21
@@ -297,7 +297,7 @@ def test_a_refresh_still_fails_on_one_failed_batch(monkeypatch):
 
     with pytest.raises(ScrapeError):
         asyncio.run(betole.BetoleScraper().refresh_events(
-            ["1001"], live=False, scan_time=datetime(2030, 1, 1)
+            ["1001"], scan_time=datetime(2030, 1, 1)
         ))
 
 

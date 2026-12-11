@@ -244,9 +244,9 @@ def capture_closing(
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Capture closing lines for every open bet of one mode.
 
-    Returns (payload updates keyed by bet id, aggregate stats). Bets of the
-    other mode and settled bets are skipped, so a live scan cannot rewrite a
-    prematch bet's closing line.
+    Returns (payload updates keyed by bet id, aggregate stats). Bets of another
+    mode (an old in-play bet logged before live was removed) and settled bets
+    are skipped, so a scan never rewrites a closing line it did not observe.
     """
     updates: dict[str, dict[str, Any]] = {}
     reasons: Counter[str] = Counter()

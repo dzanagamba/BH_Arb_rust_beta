@@ -15,35 +15,35 @@ from scrapers.transport import (
     transport_pool,
 )
 
-# The frozen timeout each direct-API adapter used before the policy existed.
+# The frozen prematch timeout each direct-API adapter used before the policy
+# existed. Live (in-play) was removed (2026-12), so no book has a live policy.
 HTTP_BOOKS = {
-    "betole": (30.0, 30.0),
-    "maxbet": (60.0, 60.0),
-    "mbet": (30.0, 30.0),
-    "mdshop": (30.0, 30.0),
-    "premier_kladionica": (60.0, 60.0),
-    "sportplus": (120.0, 60.0),
+    "betole": 30.0,
+    "maxbet": 60.0,
+    "mbet": 30.0,
+    "mdshop": 30.0,
+    "premier_kladionica": 60.0,
+    "sportplus": 120.0,
 }
 
 
-@pytest.mark.parametrize(("book", "timeouts"), sorted(HTTP_BOOKS.items()))
-def test_every_http_book_keeps_its_old_timeout(book, timeouts):
-    for mode, expected in zip(("prematch", "live"), timeouts, strict=True):
-        policy = policy_for(book, mode)
-        timeout = policy.timeout()
-        assert policy.total_timeout == expected
-        assert (timeout.connect, timeout.read, timeout.write, timeout.pool) == (
-            expected,
-            expected,
-            expected,
-            expected,
-        )
+@pytest.mark.parametrize(("book", "expected"), sorted(HTTP_BOOKS.items()))
+def test_every_http_book_keeps_its_old_timeout(book, expected):
+    policy = policy_for(book, "prematch")
+    timeout = policy.timeout()
+    assert policy.total_timeout == expected
+    assert (timeout.connect, timeout.read, timeout.write, timeout.pool) == (
+        expected,
+        expected,
+        expected,
+        expected,
+    )
 
 
 @pytest.mark.parametrize("book", sorted(HTTP_BOOKS))
-def test_every_http_book_has_both_policies(book):
+def test_every_http_book_has_only_the_prematch_policy(book):
     assert (book, "prematch") in POLICIES
-    assert (book, "live") in POLICIES
+    assert (book, "live") not in POLICIES
 
 
 def test_the_policy_has_explicit_limits_and_a_rate():

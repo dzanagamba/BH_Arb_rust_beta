@@ -316,7 +316,7 @@ def _copy_problems(table: dict) -> list[str]:
                 problems.append(f"{case_id} must name the profit threshold, the one it can change")
         elif "resetFilters" in (reason.get("actions") or []):
             problems.append(f"{case_id} offers Reset Filters; the filters are not what blocks it")
-        for key in ("title", "body", "title_live", "body_live"):
+        for key in ("title", "body"):
             text = reason.get(key, "")
             for tag in re.findall(r"</?([a-zA-Z0-9]+)", text):
                 if tag.lower() not in ALLOWED_TAGS:
@@ -342,10 +342,6 @@ def _copy_problems(table: dict) -> list[str]:
                 f"{case_id} does not say outright that the filters are not the cause, which is "
                 "the sentence that replaces the old advice"
             )
-    # Only the cases decided by the feed itself may speak about the mode. Every
-    # other case is a statement about the gate or the filters, which are the same
-    # in both feeds, so a live variant there would be a claim nothing backs.
-    feed_cases = {"never_scanned", "zero_matches"}
     never = next((r for r in cases if r["id"] == "never_scanned"), None)
     if never is not None:
         prose = never["body"].lower()
@@ -354,30 +350,15 @@ def _copy_problems(table: dict) -> list[str]:
                 "the never-scanned copy raises the filter question before there is anything to "
                 "filter"
             )
-    zero = next((r for r in cases if r["id"] == "zero_matches"), None)
-    if zero is not None and zero.get("body_live"):
-        if "in-play" not in zero["body_live"]:
-            problems.append("the zero-matches live sentence must say in-play")
-    for case_id in feed_cases:
-        reason = next((r for r in cases if r["id"] == case_id), None)
-        if reason is None:
-            continue
-        if "body_live" in reason:
-            if "in-play" not in reason["body_live"]:
-                problems.append(f"the {case_id} live sentence must say in-play")
-            if "in-play" in reason["body"]:
-                problems.append(f"the {case_id} prematch sentence must not claim in-play")
-            if reason.get("title_live") == reason["title"] or reason["body_live"] == reason["body"]:
-                problems.append(f"the {case_id} live sentence is a copy of the prematch one")
-        else:
-            problems.append(f"the {case_id} case has no live sentence, so live mode has none")
+    # Live (in-play) matches were removed (2026-12-06): the dashboard only ever
+    # shows the prematch feed, so no case may carry a live variant or talk
+    # about in-play matches.
     for reason in cases:
-        if reason["id"] in feed_cases:
-            continue
-        if "body_live" in reason or "title_live" in reason:
+        live_fields = sorted(key for key in reason if "_live" in key)
+        if live_fields:
             problems.append(
-                f"{reason['id']} carries a live variant; nothing behind that sentence is about "
-                "the feed, so the variant would be wrong"
+                f"{reason['id']} carries a live variant ({', '.join(live_fields)}); live "
+                "matches were removed, so nothing can show it"
             )
         if "in-play" in reason["body"]:
             problems.append(
@@ -387,7 +368,7 @@ def _copy_problems(table: dict) -> list[str]:
     used = {
         token
         for reason in cases
-        for key in ("title", "body", "title_live", "body_live")
+        for key in ("title", "body")
         for token in re.findall(r"\{([a-z_]+)\}", reason.get(key, ""))
     }
     declared = set(table.get("placeholders", []))
@@ -582,8 +563,8 @@ def _field_problems(js: str, table: dict) -> list[str]:
         )
     expected_sources = {
         "scan_completed": ("last_scan_age_sec",),
-        "scanned": ("matches_cached", "live_matches_cached", "last_scan_age_sec"),
-        "unverified_links": ("unverified_links", "live_unverified_links"),
+        "scanned": ("matches_cached", "last_scan_age_sec"),
+        "unverified_links": ("unverified_links",),
         "verified_groups": ("match_groups",),
         "have_surebets": ("surebets",),
         "show_surebets": ("shownSurebets",),
@@ -639,10 +620,11 @@ def test_copy_check_fails_on_a_dead_case_and_a_live_variant_nobody_asked_for():
         "with a scan in hand nothing may claim the never-scanned state"
     )
 
-    live = json.loads(json.dumps(REASONS))
-    next(r for r in live["cases"] if r["id"] == "no_edge")["body_live"] = "in-play only"
-    problems = _copy_problems(live)
-    assert any("carries a live variant" in problem for problem in problems), problems
+    for case_id in ("no_edge", "never_scanned"):
+        live = json.loads(json.dumps(REASONS))
+        next(r for r in live["cases"] if r["id"] == case_id)["body_live"] = "in-play only"
+        problems = _copy_problems(live)
+        assert any("carries a live variant" in problem for problem in problems), problems
 
 
 def test_the_copy_lives_only_in_the_table():
@@ -786,8 +768,7 @@ _NODE_DRIVER = textwrap.dedent(
         .filter(Boolean)
         .map(selected => ({
             id: selected.id,
-            copy: renderCaseCopy(selected, hostile, false),
-            copyLive: renderCaseCopy(selected, hostile, true),
+            copy: renderCaseCopy(selected, hostile),
         }));
     console.log(JSON.stringify({out, escaped, flagsType: typeof diagnosticFlags}));
     """
@@ -896,7 +877,7 @@ def _escape_problems(stdout: str) -> list[str]:
     interpolating = {
         reason["id"]
         for reason in REASONS["cases"]
-        if any("{" in reason.get(key, "") for key in ("title", "body", "title_live", "body_live"))
+        if any("{" in reason.get(key, "") for key in ("title", "body"))
     }
     if not interpolating:
         return ["no case interpolates a count, so nothing was substituted at all"]
@@ -904,26 +885,23 @@ def _escape_problems(stdout: str) -> list[str]:
     rendered_ids = set()
     for entry in result["escaped"]:
         rendered_ids.add(entry["id"])
-        for rendered in (
-            f"{entry['copy']['title']} {entry['copy']['body']}",
-            f"{entry['copyLive']['title']} {entry['copyLive']['body']}",
-        ):
-            # The markers are the *unescaped* attack forms. `onerror=&quot;` is
-            # inert, so matching the bare attribute name would fail on output
-            # that is in fact safe.
-            for marker in HOSTILE_MARKERS:
-                if marker in rendered:
-                    problems.append(
-                        f"{entry['id']} rendered an unescaped server value ({marker!r}): "
-                        f"{rendered!r}"
-                    )
-            if entry["id"] in interpolating and not any(
-                escaped in rendered for escaped in ESCAPED_MARKERS
-            ):
+        rendered = f"{entry['copy']['title']} {entry['copy']['body']}"
+        # The markers are the *unescaped* attack forms. `onerror=&quot;` is
+        # inert, so matching the bare attribute name would fail on output
+        # that is in fact safe.
+        for marker in HOSTILE_MARKERS:
+            if marker in rendered:
                 problems.append(
-                    f"{entry['id']} dropped the hostile value instead of escaping it, so the "
-                    "substitution path was not the one that ran"
+                    f"{entry['id']} rendered an unescaped server value ({marker!r}): "
+                    f"{rendered!r}"
                 )
+        if entry["id"] in interpolating and not any(
+            escaped in rendered for escaped in ESCAPED_MARKERS
+        ):
+            problems.append(
+                f"{entry['id']} dropped the hostile value instead of escaping it, so the "
+                "substitution path was not the one that ran"
+            )
     if rendered_ids != set(CASES):
         problems.append(f"only {sorted(rendered_ids)} rendered; a selectable case was not driven")
     return problems
@@ -1025,9 +1003,8 @@ def test_cadence_check_fails_on_a_new_interval_and_on_a_refetching_renderer():
     assert any("four intervals" in p for p in _cadence_problems(extra))
 
     fetching = JS.replace(
-        "function diagnosticValues(health, results, counts) {\n    const live = counts.mode === 'live';",
-        "function diagnosticValues(health, results, counts) {\n    fetch('/api/health');\n"
-        "    const live = counts.mode === 'live';",
+        "function diagnosticValues(health, results, counts) {\n",
+        "function diagnosticValues(health, results, counts) {\n    fetch('/api/health');\n",
     )
     assert fetching != JS, "the second mutation did not apply; the companion is untested"
     assert any("fetches" in p for p in _cadence_problems(fetching))
@@ -1173,7 +1150,7 @@ def _priced_surebets(groups: list) -> int:
 
 
 @contextmanager
-def _backend_state(matches: list[Match], mode: str = "prematch"):
+def _backend_state(matches: list[Match]):
     """Real matcher output into the server the endpoints read, then restore.
 
     This is the shape of a real scan: the report, the match cache and the surebet
@@ -1181,11 +1158,10 @@ def _backend_state(matches: list[Match], mode: str = "prematch"):
     ``last_scan_time`` is set as a completed scan sets it. The counters the
     diagnostic reads are then whatever the real endpoints report.
     """
-    live = mode == "live"
-    matches_cache = api.cached_live_matches if live else api.cached_matches
-    report_cache = api.cached_live_match_groups_report if live else api.cached_match_groups_report
-    surebets_cache = api.cached_live_surebets if live else api.cached_surebets
-    status = api.live_status if live else api.scan_status
+    matches_cache = api.cached_matches
+    report_cache = api.cached_match_groups_report
+    surebets_cache = api.cached_surebets
+    status = api.scan_status
     saved = (list(matches_cache), list(report_cache), list(surebets_cache), status.last_scan_time)
     groups, report = _group_and_report(matches)
     matches_cache[:] = [match.model_dump(mode="json") for match in matches]
@@ -1199,19 +1175,18 @@ def _backend_state(matches: list[Match], mode: str = "prematch"):
     # cached /api/health summary; do the same so the read sees this state.
     api._reset_health_cache()
     try:
-        yield client.get("/api/health").json(), client.get(f"/api/results?mode={mode}").json()
+        yield client.get("/api/health").json(), client.get("/api/results").json()
     finally:
         matches_cache[:], report_cache[:], surebets_cache[:], status.last_scan_time = saved
 
 
 @contextmanager
-def _cleared_backend_state(mode: str = "prematch"):
+def _cleared_backend_state():
     """The state a server is in before anything has been scanned."""
-    live = mode == "live"
-    matches_cache = api.cached_live_matches if live else api.cached_matches
-    report_cache = api.cached_live_match_groups_report if live else api.cached_match_groups_report
-    surebets_cache = api.cached_live_surebets if live else api.cached_surebets
-    status = api.live_status if live else api.scan_status
+    matches_cache = api.cached_matches
+    report_cache = api.cached_match_groups_report
+    surebets_cache = api.cached_surebets
+    status = api.scan_status
     saved = (list(matches_cache), list(report_cache), list(surebets_cache), status.last_scan_time)
     matches_cache.clear()
     report_cache.clear()
@@ -1220,7 +1195,7 @@ def _cleared_backend_state(mode: str = "prematch"):
     # M2-3: the "before any scan" state; drop the cached summary first.
     api._reset_health_cache()
     try:
-        yield client.get("/api/health").json(), client.get(f"/api/results?mode={mode}").json()
+        yield client.get("/api/health").json(), client.get("/api/results").json()
     finally:
         matches_cache[:], report_cache[:], surebets_cache[:], status.last_scan_time = saved
 
@@ -1231,10 +1206,9 @@ def _flags_from_real_endpoints(health: dict, results: dict, shown: int) -> dict[
     A transcription of the JavaScript, cross-checked against the real function by
     ``test_every_case_is_selected_by_the_shipped_selector_from_real_payloads``.
     """
-    mode = results["mode"]
-    feed = health["live"] if mode == "live" else health["prematch"]
-    matches = health["live_matches_cached"] if mode == "live" else health["matches_cached"]
-    links = health["live_unverified_links"] if mode == "live" else health["unverified_links"]
+    feed = health["prematch"]
+    matches = health["matches_cached"]
+    links = health["unverified_links"]
     return {
         "scan_completed": feed["last_scan_age_sec"] is not None,
         "scanned": int(matches) > 0 and feed["last_scan_age_sec"] is not None,
@@ -1435,30 +1409,6 @@ def test_every_case_is_selected_by_the_shipped_selector_from_real_payloads():
 # ===========================================================================
 # 6. The backend fields the diagnostic leans on
 # ===========================================================================
-
-
-def test_live_mode_reads_live_counters_rather_than_the_prematch_ones():
-    """``/api/health``'s gate counters were prematch-only, so live quoted the wrong feed.
-
-    ``unverified_links`` is counted from the prematch match cache. A live empty
-    state quoting it would be quoting a different scan than the one on screen — the
-    same class of defect as the copy it replaced. So live has its own counter,
-    counted by the same predicate, and this drives the live feed end to end.
-    """
-    with _backend_state(LINK_BLOCKED, mode="live") as (health, results):
-        assert health["live_unverified_links"] == 2
-        assert health["unverified_links"] == 0, (
-            "the prematch counter must not answer for the live feed; if this ever moves, the "
-            "live empty state is quoting the wrong scan again"
-        )
-        assert results["mode"] == "live"
-        flags = _flags_from_real_endpoints(health, results, shown=0)
-        assert _select(REASONS, flags)["id"] == "links_unverified"
-
-    with _backend_state(IDENTICAL_ODDS, mode="live") as (health, results):
-        assert health["live_unverified_links"] == 0
-        flags = _flags_from_real_endpoints(health, results, shown=0)
-        assert _select(REASONS, flags)["id"] == "no_edge"
 
 
 def test_match_groups_is_the_mode_correct_verified_group_count():

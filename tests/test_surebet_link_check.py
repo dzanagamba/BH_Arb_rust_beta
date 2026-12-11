@@ -290,16 +290,13 @@ def test_a_surebet_without_a_per_fixture_rung_says_what_it_has():
 def isolate_state(monkeypatch):
     """Keep the cached surebets, the rate window and the browser seam local."""
     surebets = list(api.cached_surebets)
-    live_surebets = list(api.cached_live_surebets)
     matches = list(api.cached_matches)
     times = dict(api._surebet_link_check_times)
     api.cached_surebets.clear()
-    api.cached_live_surebets.clear()
     api._surebet_link_check_times.clear()
     monkeypatch.setattr(api, "_save_cache", lambda *a, **k: None)
     yield
     api.cached_surebets[:] = surebets
-    api.cached_live_surebets[:] = live_surebets
     api.cached_matches[:] = matches
     api._surebet_link_check_times.clear()
     api._surebet_link_check_times.update(times)
@@ -457,7 +454,7 @@ def test_the_real_seam_delegates_to_check_surebet(monkeypatch):
 
     monkeypatch.setattr(leg_link_check, "check_surebet", fake)
 
-    result = asyncio.run(api._run_leg_link_check({"id": "abc12345"}, "live"))
+    result = asyncio.run(api._run_leg_link_check({"id": "abc12345"}, "prematch"))
 
     assert result == {"status": "checked"}
-    assert seen == [("abc12345", "live")]
+    assert seen == [("abc12345", "prematch")]

@@ -1,7 +1,7 @@
 # Metrics
 
 `/api/metrics` renders the in-process registry in Prometheus text format. Every
-series carries `book` (the adapter id) and/or `mode` (`prematch`/`live`) where
+series carries `book` (the adapter id) and/or `mode` (always `prematch`) where
 it is per-book. A series is absent until its first sample, except the baseline
 series published at startup; an absent value is "not measured", never zero.
 

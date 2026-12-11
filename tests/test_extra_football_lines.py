@@ -88,11 +88,11 @@ def test_wwin_parses_the_three_extra_lines_and_rejects_quarter_lines():
 def test_every_new_line_is_registered_where_the_feed_offers_it():
     registry = MarketRegistry()
     expected = {
-        "mdshop": ("prematch", "live"),
-        "admiralbet": ("prematch", "live"),
-        "wwin": ("prematch", "live"),
-        "maxbet": ("prematch", "live"),
-        "premier_kladionica": ("prematch", "live"),
+        "mdshop": ("prematch",),
+        "admiralbet": ("prematch",),
+        "wwin": ("prematch",),
+        "maxbet": ("prematch",),
+        "premier_kladionica": ("prematch",),
     }
     for book, modes in expected.items():
         for mode in modes:

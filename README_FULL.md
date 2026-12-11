@@ -105,7 +105,7 @@ These rules are never relaxed to show more results. The exact rules are in
 |---|---|
 | **Bookmakers** | Eleven, all read over plain HTTP: Admiralbet, Betole, EVLBet, Formula, MaxBet, MBet, MDShop, Mozzartbet, Premier Kladionica, SportPlus and WWIN |
 | **Sports** | Football only. Basketball and tennis are not scanned (removed 2026-12-11). |
-| **Feeds** | Upcoming (prematch) only. Live (in-play) matches were removed on 2026-12-06. |
+| **Feeds** | Upcoming (prematch) only. Live (in-play) matches were refused from 2026-12-06 and their code removed 2026-12-11. |
 | **Football markets** | 1X2, double chance, both teams to score, over/under 0.5 to 5.5, first-half 1X2, first- and second-half over/under (0.5, 1.5 and 2.5), Asian handicap |
 | **Bet slip** | Stakes for your total, rounded to whole KM, a link to each leg, and a [ticket filler](#the-ticket-filler) that puts the pick (and, where the book allows it, the stake) on the book's slip |
 | **Interface** | Installable web dashboard in English and Bosnian, plus a JSON API with its OpenAPI schema at `/openapi.json` |
@@ -337,7 +337,6 @@ settings with their defaults and comments, and the engine selection is read by
 | `BH_ARB_RUST_BINARY` | `target/release/bh-arb-rust` | Path to the core when it is not built into this checkout's `target/release`. |
 | `BH_ARB_RUST_FALLBACK` | `true` | Fall back to Python when the core fails before applying output; `false` makes that failure fail the scan. |
 | `AUTO_SCAN_PREMATCH_MINUTES` | `0` | Scheduled prematch scans; `0` is off. The dashboard can override it. |
-| `AUTO_SCAN_LIVE_MINUTES` | `0` | No effect since live (in-play) matches were removed (2026-12); still read, so an old `.env` loads. |
 | `SCAN_RATE_LIMIT` | `3` | Scans one client may start per minute. |
 | `SCRAPER_REQUESTS_PER_SECOND` | `5` | Request ceiling per bookmaker, retries included (`SCRAPER_BOOK_RATES` overrides it per book). |
 | `SCRAPER_BOOK_TIMEOUT_SECONDS` | `240` | Time budget for one book; a book that overruns is left out of that scan. |
@@ -596,17 +595,6 @@ decided the response reports `remaining: 0`.
 `DEEP_LINK_DECISION_TTL_SECONDS` (6h) only needs to outlive it, because a
 decision says "a check completed" and carries no verdict.
 
-### Regression guards
-
-Two parsing defects from the former live feed stay pinned by tests
-(`tests/test_market_fixtures.py`, `tests/test_live_mode.py`) while the parser
-code that carries the fixes remains.
-`premier_kladionica` reads live BTTS under its own market name,
-`NAME_BTTS_LIVE`. The NSoft live window (`mdshop`, `admiralbet`) comes from
-`nsoft_event_window` instead of `dateFrom=now`: measured on 2026-09-25, the
-old request returned no events while 35 live football events
-were available with a 12 hours lookback.
-
 ## Project layout
 
 | Path | What it holds |
@@ -670,5 +658,6 @@ were available with a 12 hours lookback.
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Accessibility checks and reviewed exceptions. |
 | [`docs/NEXT_LLM_HANDOFF.md`](docs/NEXT_LLM_HANDOFF.md) | Background for a new contributor (parts are dated; the code wins). |
 
-Dated measurements are in `docs/evidence/`, and research briefs are indexed in
-[`research/00_README.md`](research/00_README.md).
+Dated measurements are in `docs/evidence/`. Retired historical docs and the
+2026-11-07 research briefs are in git history
+(`git show 9502124:<path>`, e.g. `research/00_README.md`).

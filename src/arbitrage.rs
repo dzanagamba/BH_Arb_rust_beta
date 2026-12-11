@@ -34,7 +34,10 @@ pub struct BestCombination {
 pub struct PricingSettings {
     pub min_profit_percent: f64,
     pub investment: f64,
-    pub allow_past_kickoffs: bool,
+    /// Odds older than this are not priced. Python reads its module constant
+    /// (`engine.arbitrage.ODDS_TTL_SECONDS`, which the server also sends), so
+    /// the pipeline passes the effective setting rather than the registry copy.
+    pub odds_ttl_seconds: i64,
     pub enabled_markets: Option<BTreeSet<String>>,
     pub mode: String,
 }
@@ -45,7 +48,7 @@ impl PricingSettings {
         Self {
             min_profit_percent: capabilities.thresholds.min_profit_percent,
             investment: capabilities.thresholds.default_investment,
-            allow_past_kickoffs: false,
+            odds_ttl_seconds: capabilities.thresholds.odds_ttl_seconds,
             enabled_markets: None,
             mode: "prematch".to_owned(),
         }
@@ -210,11 +213,7 @@ impl ArbitrageEngine {
         settings: &PricingSettings,
         context: &PricingContext<'_>,
     ) -> PricingResult {
-        let ttl = if settings.allow_past_kickoffs {
-            context.capabilities.thresholds.live_odds_ttl_seconds
-        } else {
-            context.capabilities.thresholds.odds_ttl_seconds
-        };
+        let ttl = settings.odds_ttl_seconds;
         let threads = std::thread::available_parallelism().map_or(1, |value| value.get());
         let mut result = if threads > 1 && groups.len() >= PARALLEL_PRICING_GROUPS {
             let chunk_size = groups.len().div_ceil(threads);
@@ -273,16 +272,14 @@ impl ArbitrageEngine {
             result.metrics.groups_verified += 1;
 
             let latest_kickoff = latest_kickoff(group);
-            if !settings.allow_past_kickoffs
-                && is_expired(
-                    latest_kickoff,
-                    context
-                        .capabilities
-                        .thresholds
-                        .prematch_expiry_buffer_minutes,
-                    context.now,
-                )
-            {
+            if is_expired(
+                latest_kickoff,
+                context
+                    .capabilities
+                    .thresholds
+                    .prematch_expiry_buffer_minutes,
+                context.now,
+            ) {
                 result.metrics.groups_expired += 1;
                 continue;
             }
@@ -439,7 +436,7 @@ impl ArbitrageEngine {
                 let settings = PricingSettings {
                     min_profit_percent: -100.0,
                     investment: capabilities.thresholds.default_investment,
-                    allow_past_kickoffs: false,
+                    odds_ttl_seconds: capabilities.thresholds.odds_ttl_seconds,
                     enabled_markets: None,
                     mode: "prematch".to_owned(),
                 };
@@ -2455,7 +2452,7 @@ mod tests {
     }
 
     #[test]
-    fn expiry_uses_latest_member_and_live_ttl_is_separate() {
+    fn expiry_uses_latest_member() {
         let mut matches = vec![
             listing("alpha", "btts", &[("GG", 2.40), ("NG", 1.90)]),
             listing("beta", "btts", &[("GG", 2.20), ("NG", 1.85)]),
@@ -2466,24 +2463,7 @@ mod tests {
         for item in &mut matches {
             item.kickoff = Some(format_naive_iso(NOW - 600.0));
         }
-        assert_eq!(
-            run(group(matches.clone()), "btts").metrics.groups_expired,
-            1
-        );
-
-        let capabilities = capabilities();
-        let measured = BTreeMap::new();
-        let context = PricingContext::new(&capabilities, &measured, NOW);
-        let mut live = settings("btts");
-        live.allow_past_kickoffs = true;
-        live.mode = "live".to_owned();
-        assert_eq!(
-            ArbitrageEngine
-                .find_surebets(&[group(matches)], &live, &context)
-                .surebets
-                .len(),
-            1
-        );
+        assert_eq!(run(group(matches), "btts").metrics.groups_expired, 1);
     }
 
     #[test]

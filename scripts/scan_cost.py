@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Print the per-book cost of recent scans."
     )
     parser.add_argument("--days", type=int, default=7)
-    parser.add_argument("--mode", choices=("prematch", "live"), default="")
+    parser.add_argument("--mode", choices=("prematch",), default="")
     parser.add_argument(
         "--file",
         default=str(Path(settings.CACHE_DIR) / "scan_cost.json"),

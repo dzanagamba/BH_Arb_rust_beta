@@ -74,7 +74,7 @@ def test_the_feed_can_be_claimed_again_after_a_failed_scan(monkeypatch):
 
 @pytest.fixture
 def cache_files(monkeypatch, tmp_path):
-    """Point both cache files at tmp_path and silence the other loaders."""
+    """Point the cache file at tmp_path and silence the other loaders."""
     for loader in (
         "_load_opportunity_metrics",
         "_load_feed_integrity",
@@ -83,16 +83,14 @@ def cache_files(monkeypatch, tmp_path):
     ):
         monkeypatch.setattr(api, loader, lambda *a, **k: None)
     prematch = tmp_path / "prematch.json"
-    live = tmp_path / "live.json"
     monkeypatch.setattr(api, "_PREMATCH_CACHE_FILE", str(prematch))
-    monkeypatch.setattr(api, "_LIVE_CACHE_FILE", str(live))
     snapshot = {
         "surebets": list(api.cached_surebets),
         "matches": list(api.cached_matches),
         "report": list(api.cached_match_groups_report),
         "status": api.scan_status.model_dump(),
     }
-    yield {"prematch": prematch, "live": live, "snapshot": snapshot}
+    yield {"prematch": prematch, "snapshot": snapshot}
     api.cached_surebets[:] = snapshot["surebets"]
     api.cached_matches[:] = snapshot["matches"]
     api.cached_match_groups_report[:] = snapshot["report"]

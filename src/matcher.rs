@@ -1809,7 +1809,6 @@ mod tests {
             deep_link_verified: true,
             category_tags: Vec::new(),
             is_swapped: false,
-            is_live: false,
             fetched_at: None,
             source_updated_at: None,
         }

@@ -191,7 +191,7 @@ def test_health_exposes_contract_coverage_and_staleness():
     body = client.get("/api/health").json()
     contracts = body["parser_contracts"]
 
-    assert contracts["contracts"] >= 17
+    assert contracts["contracts"] >= 11  # one prematch capture per book
     assert contracts["missing_books"] == []
     assert contracts["max_age_days"] > 0
     assert "stale" in contracts and "oldest_capture" in contracts

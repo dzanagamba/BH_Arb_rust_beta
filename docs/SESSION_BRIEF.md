@@ -1,18 +1,29 @@
 # Session brief
 
-**Updated:** 2026-12-11. **Branch:** `rust_beta` at `4deaa5d` (both fix
-batches and the rule removal pushed).
-**Uncommitted:** the third batch from
-`docs/IMPROVEMENT_IDEAS_2026-12-11.md`: E1 (Mozzartbet odds as pages
-arrive), A5 (a re-listed Mozzartbet fixture keeps its newest id) and B1
-(MaxBet `updateDate` shown per leg as "price last changed", read by no
-guard; operator choice).
+**Updated:** 2026-12-11. **Branch:** `cleanup` (from `rust_beta` at
+`9502124`). **Uncommitted:** the cleanup pass below (about 235 files,
+-18k lines).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
 
 ## Status
 
+- **Cleanup pass (2026-12-11, operator request):** F1 done in full — live
+  (in-play) code removed from the dashboard, the adapters (the `live=` kwarg is
+  gone from `BookAdapter`/`EventRefresher`), the server (`ScanMode` is
+  `"prematch"`), config, both engines and the parity corpus (22/22). F4
+  (`scrapers/nsoft.py` for MDShop + Admiralbet), part of F3 (`slipPlan`,
+  one age formatter), `MarketSpec.requires_sbv` removed in both engines,
+  malformed-market crashes fixed in five parsers (found by Hypothesis).
+  Deleted: `config/team_alias_reviewed.json`, the nine `*_live.json`
+  captures, `research/`, and the superseded dated docs (HANDOFF, ACCEPTANCE,
+  FEED_STATUS, MULTISPORT_EVIDENCE, PRODUCTION_READINESS,
+  RESEARCH_ARBITRAGE_2026-11-04, REACHABILITY_REPORT, PWA_ACCESSIBILITY,
+  DEPENDENCY_UPGRADES, PUSH_FEEDS); all readable with
+  `git show 9502124:<path>`. The three live-coverage accepted limitations are
+  retired. Still open: the hand-written live notes in `MARKET_MAPPING.md`
+  (edit-denied file; the generator keeps that part verbatim).
 - **Football only (2026-12-11, operator decision):** basketball and tennis
   are purged from both engines — scrapers (sport maps, non-football market
   parsers), `engine/sports.py` (football aliases only), the certainty
@@ -79,7 +90,15 @@ rather than guesses (`AGENTS.md`, trust invariants).
   scheduler robustness, live-removal leftovers in scripts and docs, the
   four scan-timing tests `b313c81` deleted, and nine dashboard defects.
 
-## Last measured (2026-12-11, WSL Ubuntu, Python 3.11.18, Node 22)
+## Last measured (2026-12-11, WSL, after the cleanup pass)
+
+- Full suite `pytest -n auto` exit 0 (3,062 passed, 9 skipped), ruff and mypy
+  clean; fixture, market-mapping, admissibility and bookmarklet `--check` green.
+- Rust: cargo fmt/clippy clean, `cargo test` 284 + 8, release build.
+- Differential 22/22; both false-merge replays exit 0, `false_merges: 0`.
+- Not run: CI, Chromium tests, a real scan.
+
+## Earlier (2026-12-11, football-only purge)
 
 - Football-only purge: full suite green (`pytest -n auto`, exit 0, run
   twice), ruff and mypy clean, market-mapping / admissibility / fixture

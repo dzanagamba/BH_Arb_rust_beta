@@ -59,7 +59,6 @@ def test_generated_runtime_paths_live_outside_the_checkout():
         "server.api.SUPPRESSED_CANDIDATES_FILE": api.SUPPRESSED_CANDIDATES_FILE,
         "server.api._HISTORY_FILE": api._HISTORY_FILE,
         "server.api._PREMATCH_CACHE_FILE": api._PREMATCH_CACHE_FILE,
-        "server.api._LIVE_CACHE_FILE": api._LIVE_CACHE_FILE,
         "server.api._FEED_INTEGRITY_FILE": api._FEED_INTEGRITY_FILE,
         "server.api._COVERAGE_BUDGET_FILE": api._COVERAGE_BUDGET_FILE,
         "server.api.DEEP_LINK_VERIFICATIONS_FILE": api.DEEP_LINK_VERIFICATIONS_FILE,

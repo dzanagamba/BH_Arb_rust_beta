@@ -12,7 +12,7 @@ import json
 import logging
 import re
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
@@ -294,28 +294,6 @@ def parse_teams_from_name(event_name: str) -> tuple[str, str]:
     return event_name.strip(), ""
 
 
-# How far back the NSoft live window reaches. NSoft filters `getwebevents` by
-# KICKOFF against dateFrom, so an in-play game is only returned when the window
-# starts before it kicked off. Measured 2026-09-25 17:00 UTC: dateFrom=now
-# returned {"events": []} while 35 live football events were available, and all
-# 35 came back with dateFrom=now-12h — the window the committed fixtures
-# tests/fixtures/markets/{mdshop,admiralbet}_live.json were captured with.
-NSOFT_LIVE_LOOKBACK = timedelta(hours=12)
-NSOFT_PREMATCH_HORIZON = timedelta(days=14)
-
-
-def nsoft_event_window(now: datetime, live: bool) -> tuple[datetime, datetime]:
-    """Return the (dateFrom, dateTo) window for an NSoft getwebevents request.
-
-    Prematch looks forward from `now`; live looks BACK, because a game that is
-    in play has already kicked off. MDShop and Admiralbet share this, so the two
-    books cannot drift apart again.
-    """
-    if live:
-        return now - NSOFT_LIVE_LOOKBACK, now
-    return now, now + NSOFT_PREMATCH_HORIZON
-
-
 def normalize_outcome(label: str, market_type: MarketType) -> str:
     """
     Normalize a raw outcome label to the standard format used across markets:
@@ -415,27 +393,6 @@ NSOFT_BET_TYPE_MAP: dict[int, MarketType] = {
 }
 NSOFT_OU_BET_IDS = {137, 138}       # O/U goals, threshold in sbv
 
-# Live in-play NSoft bet types — VERIFIED against the live catalog (2026-08).
-# Live events use a DIFFERENT bet type ID space than prematch:
-#   6   = "Pobednik ostatka meča" — REST-of-match winner; sbv = current score
-#   18/42 = live double chance (1X/12/X2)
-#   995 = "Ostatak meča - Oba daju gol" — REST-of-match BTTS; sbv = current score
-#   22  = live total goals O/U (threshold in sbv: "2.5" etc.)
-# 6 and 995 settle like the full-time market only from 0-0, so they are read
-# only while sbv is "0-0" (registry `requires_sbv`). 28 is "Domaćin ukupno",
-# the HOME team's goals, not the match total — excluded. Everything else
-# (handicap 1/14/17, correct score 24, HT/FT 261, next-goal 10/30, team-goal
-# counts 39/43, cards/corners 303/304, combos 11/437/1064-…) is excluded too.
-NSOFT_LIVE_BET_TYPE_MAP: dict[int, MarketType] = {
-    6: MarketType.MATCH_RESULT,     # rest-of-match 1X2, only at sbv 0-0
-    18: MarketType.DOUBLE_CHANCE,   # live DC
-    42: MarketType.DOUBLE_CHANCE,   # live DC (variant ID)
-    995: MarketType.BTTS,           # rest-of-match BTTS, only at sbv 0-0
-}
-NSOFT_LIVE_OU_BET_IDS = {22}        # live O/U goals, threshold in sbv
-# Fallback-path twin of the registry's `requires_sbv`.
-NSOFT_LIVE_REQUIRED_SBV: dict[int, str] = {6: "0-0", 995: "0-0"}
-
 # Registry loading is lazy so importing shared scraper helpers remains cheap
 # for callers that do not parse an NSoft payload.
 def _nsoft_registry() -> MarketRegistry:
@@ -488,17 +445,12 @@ _MARKET_LABEL_SETS: dict[MarketType, set[str]] = {
 }
 
 
-def _score_key(raw) -> str:
-    """Canonical form of a score specifier: '0:0', '0 - 0' and '0-0' agree."""
-    return "".join(str(raw or "").split()).replace(":", "-")
-
-
 def nsoft_offered(obj: dict) -> bool:
     """Whether an NSoft event, bet or outcome can be bet on right now.
 
     NSoft keeps a suspended line in the feed with its last price and marks it
     ``isPlayable: false`` (on the event, the bet or the single outcome). On
-    2026-10-27 8 of 42 live match totals were suspended that way, and a suspended
+    2026-10-27 8 of 42 in-play match totals were suspended that way, and a suspended
     price cannot be a surebet leg. Only an explicit ``False`` counts, so a
     payload that omits the flags is read as before.
     """
@@ -507,13 +459,8 @@ def nsoft_offered(obj: dict) -> bool:
 
 def parse_nsoft_bets(
     bets: list,
-    extra_bet_types: dict[int, MarketType] | None = None,
-    extra_ou_bet_ids: set[int] | None = None,
-    base_bet_type_map: dict[int, MarketType] | None = None,
-    base_ou_bet_ids: set[int] | None = None,
     bookmaker: str = "mdshop",
     mode: str = "prematch",
-    base_required_sbv: dict[int, str] | None = None,
     source_context: dict[str, str] | None = None,
 ) -> list[Market]:
     """
@@ -529,10 +476,6 @@ def parse_nsoft_bets(
     registry's ``min_legs`` rule and no label falls outside the registered set.
     This is the defense that keeps an NSoft 2-way "Ide dalje" market out of the
     1X2 pool.
-
-    A spec with ``requires_sbv`` (or, on the fallback path, an entry in
-    ``base_required_sbv``) is read only while the bet's specifier equals it:
-    NSoft's live rest-of-match markets match the full-time ones only at 0-0.
     """
     registry = _nsoft_registry()
     has_mode = getattr(registry, "has_mode", None)
@@ -541,15 +484,6 @@ def parse_nsoft_bets(
         if has_mode is not None
         else bool(registry.ids_for(bookmaker, mode, MarketType.MATCH_RESULT))
     )
-    bet_type_map = {
-        **(base_bet_type_map or NSOFT_BET_TYPE_MAP),
-        **(extra_bet_types or {}),
-    }
-    ou_bet_ids = (
-        (base_ou_bet_ids if base_ou_bet_ids is not None else NSOFT_OU_BET_IDS)
-        | (extra_ou_bet_ids or set())
-    )
-    required_sbv_map = base_required_sbv or {}
     markets: list[Market] = []
     for bet in bets:
         if not isinstance(bet, dict):
@@ -578,17 +512,13 @@ def parse_nsoft_bets(
             expected_labels = set(spec.labels)
             required_line = spec.line
             required_legs = spec.min_legs
-            if spec.requires_sbv is not None and (
-                _score_key(raw_sbv) != _score_key(spec.requires_sbv)
-            ):
-                continue
             if required_line is not None and (
                 sbv_val is None or abs(required_line - sbv_val) > 1e-9
             ):
                 continue
         else:
-            market_type = bet_type_map.get(btid)
-            if market_type is None and btid in ou_bet_ids and sbv_val is not None:
+            market_type = NSOFT_BET_TYPE_MAP.get(btid)
+            if market_type is None and btid in NSOFT_OU_BET_IDS and sbv_val is not None:
                 market_type = {
                     0.5: MarketType.OVER_UNDER_0_5,
                     1.5: MarketType.OVER_UNDER_1_5,
@@ -598,9 +528,6 @@ def parse_nsoft_bets(
                     5.5: MarketType.OVER_UNDER_5_5,
                 }.get(sbv_val)
             if market_type is None:
-                continue
-            required_sbv = required_sbv_map.get(btid)
-            if required_sbv is not None and _score_key(raw_sbv) != _score_key(required_sbv):
                 continue
             expected_labels = _MARKET_LABEL_SETS.get(market_type, set())
             required_legs = 2 if market_type == MarketType.DOUBLE_CHANCE else len(expected_labels)
@@ -652,29 +579,6 @@ def parse_nsoft_bets(
                 )
             )
     return markets
-
-
-def parse_nsoft_live_bets(
-    bets: list,
-    bookmaker: str = "mdshop",
-    source_context: dict[str, str] | None = None,
-) -> list[Market]:
-    """
-    Parse an in-play NSoft ``bets[]`` array (live ID space).
-
-    Live matches use the registry's live IDs.  The legacy live maps are passed
-    as a fallback for synthetic/unregistered callers, and the same strict
-    label-set validation is applied in either path.
-    """
-    return parse_nsoft_bets(
-        bets,
-        base_bet_type_map=NSOFT_LIVE_BET_TYPE_MAP,
-        base_ou_bet_ids=NSOFT_LIVE_OU_BET_IDS,
-        base_required_sbv=NSOFT_LIVE_REQUIRED_SBV,
-        bookmaker=bookmaker,
-        mode="live",
-        source_context=source_context,
-    )
 
 
 # ── Half-time goal totals (2026-11-28) ─────────────────────────────────────────
@@ -779,7 +683,10 @@ def parse_nsoft_half_totals(
             continue
         prices: dict[int, tuple[float, str]] = {}
         unknown = False
-        for outcome in bet.get("betOutcomes") or []:
+        outcomes = bet.get("betOutcomes")
+        if not isinstance(outcomes, list):
+            continue  # a malformed outcome list prices nothing
+        for outcome in outcomes:
             if not isinstance(outcome, dict) or not nsoft_offered(outcome):
                 continue
             kind = outcome.get("betTypeOutcomeId")

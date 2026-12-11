@@ -7,6 +7,18 @@ Settings → Server.
 
 ## [Unreleased]
 
+- **Cleanup (2026-12-11):**
+  - Live (in-play) mode is removed everywhere, not just refused: the
+    dashboard's Upcoming/Live toggle, the History "Feed" column, the live
+    settings (`AUTO_SCAN_LIVE_MINUTES`, `LIVE_ODDS_TTL_SECONDS`; an old `.env`
+    still loads, the values are ignored), the live parsers, routes, links and
+    the live parts of `/api/health`. `mode=live` on the API answers 400/422.
+  - Admiralbet skips one malformed event instead of failing its whole read,
+    as MDShop already did (the two books now share one NSoft reader).
+  - A malformed market in Formula, MaxBet, EVLBet, WWIN or the NSoft half
+    totals is skipped instead of crashing the book's parse.
+  - The health bar's age reads like the rest of the page ("2h ago").
+
 - **Alerts and the slip (2026-12-11, second batch):**
   - Telegram/webhook alerts now arrive as one message per scan with each
     surebet's kickoff, stake split, oldest price age and leg links; they go

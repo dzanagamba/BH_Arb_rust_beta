@@ -84,17 +84,11 @@ def test_health_reports_candidate_blockers_per_feed(monkeypatch):
         "pending_candidates",
         {"league": _candidate("league", reasons=["league_mismatch"])},
     )
-    monkeypatch.setattr(api, "pending_live_candidates", {})
 
     body = TestClient(app).get("/api/health").json()
 
     assert body["candidate_blockers"]["prematch"]["league"] == 1
-    assert body["candidate_blockers"]["live"] == {
-        "alias": 0,
-        "league": 0,
-        "link": 0,
-        "other": 0,
-    }
+    assert set(body["candidate_blockers"]) == {"prematch"}
 
 
 def test_history_records_the_queue_and_actionable_counts(monkeypatch):

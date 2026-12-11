@@ -12,7 +12,6 @@ file it writes is the report under `cache/live_canary/` (or `--report-dir`).
 
 ```bash
 .venv/bin/python scripts/live_canary.py                 # every book, prematch
-.venv/bin/python scripts/live_canary.py --live          # every book, live
 .venv/bin/python scripts/live_canary.py --books mbet,mdshop
 .venv/bin/python scripts/live_canary.py --strict        # exit 1 when a reason fires
 .venv/bin/python scripts/live_canary.py --timeout 120   # per-book seconds (180)
@@ -28,15 +27,9 @@ another, never in parallel.
 except one turned off in the dashboard (Settings → Bookmakers, saved in
 `cache/bookmaker_state.json`, 2026-11-28). The report lists those under
 `skipped_disabled`. A book named in `--books` is probed even when it is turned
-off: naming it is the operator's explicit choice. With `--live`, the three books
-the scanner does not read live still run but send no request. Mozzartbet
-reports `error: ScrapeError: mozzartbet live is not covered (SR8-1)` on every
-run; Formula and EVLBet report 0 matches (`docs/ACCEPTED_LIMITATIONS.md`).
+off: naming it is the operator's explicit choice.
 
-A report is named by its UTC day, and prematch and `--live` runs share the
-directory. Give a live run its own `--report-dir` (for example
-`cache/live_canary/live`); otherwise it replaces that day's prematch report
-and is compared with the previous prematch one.
+A report is named by its UTC day; a second run the same day replaces it.
 
 The default exit code is 0 even when a reason fires, so an installed timer does
 not page on an ordinary feed gap. `--strict` returns 1 for a one-off shell run.

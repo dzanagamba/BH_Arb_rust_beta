@@ -9,7 +9,7 @@ or `config/team_alias_allowlist.json`; its **market** rows are added to
 
 1. A `Match` skeleton: `bookmaker`, `sport` (a hard identity gate; the default
    is `football`), the book's own `home_team` / `away_team` spelling,
-   `league`, `kickoff` (naive UTC), `event_id`, `url`, `mode` (`is_live`), and
+   `league`, `kickoff` (naive UTC), `event_id`, `url`, and
    any `betradar_id` the feed carries.
 2. One `Market` per market the book publishes, with the book's own prices and
    the source ids its registry row names. A total's line is part of its
@@ -64,7 +64,7 @@ also implement `scrapers.protocol.EventRefresher`:
 
 ```python
 async def refresh_events(
-    self, event_ids: list[str], *, live: bool, scan_time: datetime
+    self, event_ids: list[str], *, scan_time: datetime
 ) -> list[Match]: ...
 ```
 
@@ -81,8 +81,7 @@ Kladionica's delta rows carry odds only, so its `refresh_events` still reads
 the full sync for identity and then asks a single delta chunk for the one id —
 two requests instead of one per 150 events. Mozzartbet (SR11-3) walks the
 `betOffer2` list only until every requested event is found, then reads the
-catalog, the discovery probe and one `getBettingOdds` batch for those events;
-its live refresh raises, because live is not covered.
+catalog, the discovery probe and one `getBettingOdds` batch for those events.
 
 ## Tests an adapter must add
 

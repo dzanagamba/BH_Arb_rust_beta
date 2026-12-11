@@ -38,9 +38,8 @@ BH_Arb looks for **surebets** (arbitrage) between Bosnian bookmakers.
   EVLBet (`config/bookmakers.py` → `DECLARATIONS`). EVLBet was dropped on
   2026-11-13, when its old feed served no football payload, and re-added on
   2026-11-28 on its newer offer API (SportsOfferApi v3); Formula.ba was added
-  the same day. Both read football prematch only. Live scans cover 8 of the
-  11 books: Mozzartbet, Formula and EVLBet declare `live_coverage=False`
-  (`docs/ACCEPTED_LIMITATIONS.md`).
+  the same day. Every book is read for football prematch only; live
+  (in-play) code was removed 2026-12-11.
 - Football is the only sport (`models.schemas.Sport`); basketball and tennis
   were removed 2026-12-11.
 - The **post-scrape pipeline runs in Rust by default**: mapping learning,
@@ -124,11 +123,11 @@ If any of these fail before you touched anything, stop and write that down in
 ### 4.1 One scan, step by step
 
 1. The operator presses **Scan now** (or the scheduler fires):
-   `POST /api/scan` → `server/api.py::run_scan(mode)` (`mode` is `prematch` or
-   `live`). `server/api.py` is about 6,000 lines (2026-12-04): **use grep**,
+   `POST /api/scan` → `server/api.py::run_scan(mode)` (`mode` is always
+   `prematch`; live was removed 2026-12-11). `server/api.py` is about 6,000 lines (2026-12-04): **use grep**,
    do not read it top to bottom. `grep -n "^async def run_scan" server/api.py`.
 2. `run_scan` starts one task per enabled book, all in parallel, each with a
-   deadline. Each task calls the book's adapter: `scraper.scrape(live=...,
+   deadline. Each task calls the book's adapter: `scraper.scrape(
    scan_time=..., sports_wanted=...)`. Adapters are listed once in
    `config/bookmakers.py` (`DECLARATIONS`).
 3. An adapter (`scrapers/<book>.py`) downloads the odds, validates the JSON
@@ -223,7 +222,7 @@ Later changes are in the `ROADMAP.md` execution log and `git log`.
 | M9-10 … M9-13 | `server/api.py` and helpers | `is_scanning` set inside the `try`; cache rows validated; capped client windows; accessibility fixes; dead code deleted; `server/api.py` split into `api_models`, `candidate_review`, `feed_views`; grouping 23.3 s → 5.3 s. |
 | SR10-1 … SR10-4 | `scrapers/` | One Chromium per scan (dormant since SR12-6: no book uses a browser); no retry of a permanent 4xx; `fetch_pages` asks page 1 alone; a failed page fails the book instead of truncating it. |
 | SR10-5 … SR10-7 | `scrapers/mbet.py`, `scrapers/common.py`, `scrapers/mozzartbet.py` | MBet's three-way handicap is not read as two-way; an unreadable kickoff is `None` (gate drops it); Mozzartbet stops per-event offers after 10 consecutive failures (since SR12-6 it reads odds in batches and stops after `ODDS_FAILURE_LIMIT`, 3, consecutive failed batches). |
-| SR8-1, SR10-8 | `config/bookmakers.py`, `docs/ACCEPTED_LIMITATIONS.md` | Accepted limitations: live Mozzartbet skipped by declaration; MBet's three-way handicap unpriced. |
+| SR8-1, SR10-8 | `config/bookmakers.py`, `docs/ACCEPTED_LIMITATIONS.md` | Accepted limitations: MBet's three-way handicap unpriced. |
 | SR8-3 | `engine/market_registry.py`, `server/mapping_coverage.py` | The mapping-coverage alert counts only families the registry prices (100 % / 98.0 % measured). |
 | SR4-3g, D1-1 | `scrapers/`, `MARKET_MAPPING.md` notes | EVLBet removed (re-added 2026-11-28 on SportsOfferApi v3); per-book mapping notes re-checked against the parsers. |
 
@@ -399,9 +398,7 @@ Read both before you write an adapter test; the full row is in
   moved away from the oracle. The core reads its thresholds and book/market
   facts from `config/engine_capabilities.json`, which
   `tests/test_engine_capabilities.py` pins to the Python constants.
-- Formula and EVLBet read football prematch only, and a live scan skips them
-  and Mozzartbet by declaration (`live_coverage=False`, accepted
-  limitations). Do not widen either without a captured payload and an
+- Formula and EVLBet read football prematch only. Do not widen either without a captured payload and an
   operator decision. EVLBet is its own price source, not a skin, and its
   leg link opens the book's home page, the only route proved in a browser
   (`docs/DESTINATIONS.md`).
@@ -431,7 +428,7 @@ Read both before you write an adapter test; the full row is in
 | `No such file: .venv/bin/python` | Fresh clone | Section 3 setup. |
 | Install fails on Python 3.13/3.14 | Locks are for 3.11 | `uv venv -p 3.11 .venv`. |
 | Frontend tests "skipped" | `node` not on `PATH` | Install Node 22. |
-| A test fake's `scrape()` gets an unexpected keyword | The scan passes `live`, `scan_time`, `sports_wanted` | Give the fake all three. |
+| A test fake's `scrape()` gets an unexpected keyword | The scan passes `scan_time`, `sports_wanted` | Give the fake both. |
 | A test touches `config/generated/` | Isolation guard | Use the fixtures in `tests/conftest.py`; never delete the real file. |
 | `ruff`/`mypy` complain about a test helper | Missing types | Add simple annotations; `str(NODE)` for `shutil.which` results. |
 | `git` fails with a snap error; `tests/test_find_unused.py` fails | The `git` on `PATH` is a broken snap wrapper | Use `/usr/bin/git` (or put `/usr/bin` first on `PATH`). |

@@ -12,7 +12,7 @@ WHAT THESE TESTS PROVE
   competition all raise ``ScrapeError`` and never return cached odds.
 * An event the portal no longer lists, or whose picks are all suspended, is
   dropped, not an error.
-* The adapter is an ``EventRefresher``; a live refresh raises (SR8-1).
+* The adapter is an ``EventRefresher``; a live refresh is refused.
 
 WHAT THESE TESTS DO NOT PROVE
 -----------------------------
@@ -110,10 +110,8 @@ def _portal(url: str, body: Any) -> Any:
     raise AssertionError(url)
 
 
-def _refresh(ids: list[str], *, live: bool = False):
-    return asyncio.run(
-        MozzartbetScraper().refresh_events(ids, live=live, scan_time=SCAN_TIME)
-    )
+def _refresh(ids: list[str]):
+    return asyncio.run(MozzartbetScraper().refresh_events(ids, scan_time=SCAN_TIME))
 
 
 def _signature(match) -> str:
@@ -137,7 +135,7 @@ def _scrape_one(shells: dict[str, dict], event_id: str):
     """The scrape path for one event, driven like ``fetch_and_parse`` does."""
     meta = mozzart_module.learn_family_table([copy.deepcopy(DISCOVERY_ROW)])
     rows = [row for row in copy.deepcopy(BATCH_ROWS) if str(row["id"]) == event_id]
-    return mozzart_module._build_matches(shells, rows, meta, False, set())
+    return mozzart_module._build_matches(shells, rows, meta, set())
 
 
 def test_it_parses_the_same_match_a_scrape_would(monkeypatch):
@@ -281,14 +279,6 @@ def test_an_event_whose_picks_are_all_suspended_is_dropped(monkeypatch):
 def test_no_ids_means_no_requests(monkeypatch):
     log = _install(monkeypatch, _portal)
     assert _refresh([]) == []
-    assert log["calls"] == []
-
-
-def test_live_refresh_is_not_covered(monkeypatch):
-    log = _install(monkeypatch, _portal)
-    with pytest.raises(ScrapeError) as caught:
-        _refresh([EVENT_ID], live=True)
-    assert caught.value.kind is ScrapeKind.SKIPPED
     assert log["calls"] == []
 
 

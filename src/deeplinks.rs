@@ -188,7 +188,6 @@ impl Deeplinks {
         bookmaker: &str,
         event_id: Option<&str>,
         base_url: &str,
-        live: bool,
     ) -> Result<String, String> {
         let state = self.load_state();
         let cfg = declared_config(&state.declarations, bookmaker);
@@ -198,14 +197,8 @@ impl Deeplinks {
         // boolean predicate.  It is how engine/deeplinks.py treats malformed
         // supports_event_id values while constructing a URL.
         if !python_truthy(cfg.get("supports_event_id")) {
-            let selected = if live {
-                cfg.get("template_live")
-                    .filter(|value| python_truthy(Some(value)))
-                    .or_else(|| cfg.get("template"))
-            } else {
-                cfg.get("template")
-            };
-            return Ok(selected
+            return Ok(cfg
+                .get("template")
                 .and_then(Value::as_str)
                 .filter(|template| !template.is_empty())
                 .map(str::to_owned)
@@ -216,15 +209,11 @@ impl Deeplinks {
             return Ok(fallback_url(cfg, base_url));
         }
 
-        let key = if live { "template_live" } else { "template" };
-        let template = cfg.get(key);
-        if live && template.is_none_or(Value::is_null) {
-            return Ok(fallback_url(cfg, base_url));
-        }
-        let template = template
+        let template = cfg
+            .get("template")
             .and_then(Value::as_str)
             .filter(|template| !template.is_empty())
-            .ok_or_else(|| format!("Deep-link config for {bookmaker} is missing {key}"))?;
+            .ok_or_else(|| format!("Deep-link config for {bookmaker} is missing template"))?;
         if !template.contains("{event_id}") {
             return Err(format!(
                 "Deep-link config for {bookmaker} must contain an event_id placeholder"
@@ -676,7 +665,6 @@ mod tests {
                 "expiry_buffer_minutes": 5,
                 "prematch_expiry_buffer_minutes": 10,
                 "odds_ttl_seconds": 60,
-                "live_odds_ttl_seconds": 30,
                 "stale_unchanged_scans": 3,
                 "auto_learn_mappings": false,
                 "min_learn_matches": 2,
@@ -841,33 +829,19 @@ mod tests {
         let config = config_at(root, Some(value));
         let links = Deeplinks::new(&config);
         assert_eq!(
-            links.build_event_url(
-                "mozzartbet",
-                Some("73601748"),
-                "https://www.mozzartbet.ba/",
-                false
-            ),
+            links.build_event_url("mozzartbet", Some("73601748"), "https://www.mozzartbet.ba/",),
             Ok("https://www.mozzartbet.ba/sr/kladjenje/sport/1/match/73601748".to_owned())
         );
         assert_eq!(
-            links.build_event_url(
-                "mozzartbet",
-                Some("73601748"),
-                "https://www.mozzartbet.ba",
-                true
-            ),
-            Ok("https://www.mozzartbet.ba/sr/uzivo/mec/1/73601748".to_owned())
-        );
-        assert_eq!(
-            links.build_event_url("maxbet", Some("42"), "https://unused.test", false),
+            links.build_event_url("maxbet", Some("42"), "https://unused.test"),
             Ok("https://www.maxbet.ba/ba/sportsbook/match/42".to_owned())
         );
         assert_eq!(
-            links.build_event_url("wwin", Some("42"), "https://unused.test", true),
+            links.build_event_url("wwin", Some("42"), "https://unused.test"),
             Ok("https://wwin.ba/kladjenje/".to_owned())
         );
         assert_eq!(
-            links.build_event_url("unknown", Some("42"), "https://example.test///", false),
+            links.build_event_url("unknown", Some("42"), "https://example.test///"),
             Ok("https://example.test/".to_owned())
         );
     }
@@ -882,18 +856,13 @@ mod tests {
             }
         }));
         assert_eq!(
-            links.build_event_url(
-                "demo",
-                Some("AZaz09_.-~ /&?=#%é"),
-                "https://unused.test",
-                false
-            ),
+            links.build_event_url("demo", Some("AZaz09_.-~ /&?=#%é"), "https://unused.test",),
             Ok("https://demo.test/event/AZaz09_.-~%20%2F%26%3F%3D%23%25%C3%A9".to_owned())
         );
     }
 
     #[test]
-    fn supported_routes_use_fallbacks_for_missing_ids_and_missing_live_templates() {
+    fn supported_routes_use_fallbacks_for_missing_ids() {
         for fallback in [json!(null), json!(""), json!(42), json!(false)] {
             let links = synthetic(json!({
                 "demo": {
@@ -904,28 +873,11 @@ mod tests {
             }));
             for event_id in [None, Some("")] {
                 assert_eq!(
-                    links.build_event_url("demo", event_id, "https://demo.test///", false),
-                    Ok("https://demo.test/".to_owned())
-                );
-                assert_eq!(
-                    links.build_event_url("demo", event_id, "https://demo.test///", true),
+                    links.build_event_url("demo", event_id, "https://demo.test///"),
                     Ok("https://demo.test/".to_owned())
                 );
             }
         }
-
-        let links = synthetic(json!({
-            "demo": {
-                "supports_event_id": true,
-                "template": "https://demo.test/{event_id}",
-                "template_live": null,
-                "fallback": "https://demo.test/fallback"
-            }
-        }));
-        assert_eq!(
-            links.build_event_url("demo", Some("42"), "https://unused.test", true),
-            Ok("https://demo.test/fallback".to_owned())
-        );
     }
 
     #[test]
@@ -934,36 +886,17 @@ mod tests {
             "demo": {
                 "supports_event_id": false,
                 "template": "https://demo.test/prematch",
-                "template_live": "https://demo.test/live/{event_id}",
                 "fallback": "https://demo.test/fallback"
             }
         }));
         assert_eq!(
-            links.build_event_url("demo", Some("a/b"), "https://unused.test", false),
+            links.build_event_url("demo", Some("a/b"), "https://unused.test"),
             Ok("https://demo.test/prematch".to_owned())
         );
         assert_eq!(
-            links.build_event_url("demo", Some("a/b"), "https://unused.test", true),
-            Ok("https://demo.test/live/{event_id}".to_owned())
-        );
-        assert_eq!(
-            links.build_event_url("demo", None, "https://unused.test", false),
+            links.build_event_url("demo", None, "https://unused.test"),
             Ok("https://demo.test/prematch".to_owned())
         );
-
-        for live_template in [json!(null), json!(""), json!(false), json!(0)] {
-            let links = synthetic(json!({
-                "demo": {
-                    "supports_event_id": false,
-                    "template": "https://demo.test/prematch",
-                    "template_live": live_template
-                }
-            }));
-            assert_eq!(
-                links.build_event_url("demo", Some("42"), "https://unused.test", true),
-                Ok("https://demo.test/prematch".to_owned())
-            );
-        }
     }
 
     #[test]
@@ -994,7 +927,7 @@ mod tests {
                 "https://demo.test/{event_id}"
             };
             assert_eq!(
-                links.build_event_url("demo", Some("42"), "https://unused.test", false),
+                links.build_event_url("demo", Some("42"), "https://unused.test"),
                 Ok(expected.to_owned())
             );
         }
@@ -1023,16 +956,11 @@ mod tests {
                 json!({"supports_event_id": true, "template": "https://demo.test/{event_id}/{other}"}),
                 "Invalid deep-link template for demo: 'https://demo.test/{event_id}/{other}'",
             ),
-            (
-                json!({"supports_event_id": true, "template": "https://demo.test/{event_id}", "template_live": ""}),
-                "Deep-link config for demo is missing template_live",
-            ),
         ];
         for (declaration, expected) in cases {
             let links = synthetic(json!({"demo": declaration}));
-            let live = expected.ends_with("template_live");
             assert_eq!(
-                links.build_event_url("demo", Some("42"), "https://unused.test", live),
+                links.build_event_url("demo", Some("42"), "https://unused.test"),
                 Err(expected.to_owned())
             );
         }
@@ -1047,7 +975,7 @@ mod tests {
             }
         }));
         assert_eq!(
-            links.build_event_url("demo", Some("a/b"), "https://unused.test", false),
+            links.build_event_url("demo", Some("a/b"), "https://unused.test"),
             Ok("https://demo.test/a%2Fb/{a%2Fb}/'a%2Fb'/a/   a%2Fb/a%/a%2Fb".to_owned())
         );
 
@@ -1064,7 +992,7 @@ mod tests {
             }));
             assert!(
                 links
-                    .build_event_url("demo", Some("42"), "https://unused.test", false)
+                    .build_event_url("demo", Some("42"), "https://unused.test")
                     .is_err(),
                 "{template}"
             );

@@ -3,7 +3,7 @@
 The first match in a group is its anchor, and the certainty gate judges every
 later listing against that anchor. When the processing order was the input
 order, the same cached scan yielded 16 / 34 / 106 verified groups depending only
-on how the list happened to be arranged (docs/HANDOFF.md §4). These tests pin
+on how the list happened to be arranged. These tests pin
 the two halves of the fix: a total processing order, and a refusal of the best
 candidate falling through to the next one instead of orphaning the listing.
 """

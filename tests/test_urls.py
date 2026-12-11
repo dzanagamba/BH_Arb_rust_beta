@@ -2,9 +2,8 @@
 
 
 def test_mdshop_parse_event_builds_event_deep_link():
-    from scrapers.mdshop import MDShopScraper
+    from scrapers import mdshop, nsoft
 
-    scraper = MDShopScraper()
     bets = [
         {
             "betTypeId": 135,
@@ -15,10 +14,10 @@ def test_mdshop_parse_event_builds_event_deep_link():
             ],
         }
     ]
-    match = scraper._parse_event(
+    match = nsoft.event_to_match(
         {"name": "Sarajevo - Zeljeznicar", "id": 111,
          "dateTime": "2026-08-15T18:00:00", "bets": bets},
-        "football", set(),
+        mdshop.FEED, "football", set(),
     )
     assert match is not None
     assert match.url == "https://www.mdshop.ba/sport-prematch?sport=Fudbal&event=111"
