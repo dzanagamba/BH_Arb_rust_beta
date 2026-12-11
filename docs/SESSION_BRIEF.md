@@ -1,8 +1,8 @@
 # Session brief
 
 **Updated:** 2026-12-11. **Branch:** `cleanup` (from `rust_beta` at
-`9502124`; cleanup + B4/D5/E3/F8 batches committed and pushed, latest
-`2ef5421`). **Uncommitted:** the B5/D6/D7/E7 batch below.
+`9502124`; cleanup through B5/D6/D7/E7 batches committed and pushed, latest
+`e824474`).
 
 **Goal:** an advisory surebet scanner for the Bosnian market that refuses
 rather than guesses (`AGENTS.md`, trust invariants).
@@ -106,7 +106,7 @@ rather than guesses (`AGENTS.md`, trust invariants).
   exceed a 1-request scrape; operator decision flagged).
 - Still open: hand narrative in `MARKET_MAPPING.md` still calls DNB excluded
   (edit-denied file; exact replacements in the B5 evidence README).
-- Not run: CI, Chromium tests, a real scan. Uncommitted.
+- Not run: CI, Chromium tests, a real scan. Committed and pushed at `e824474`.
 
 ## Earlier (2026-12-11, football-only purge)
 
@@ -166,7 +166,7 @@ approval items included (C1, C2, F6, full F1 live removal, B5 draw no bet,
 D7/E7 URL probes). Its "Progress" table is the live status. Done 2026-12-11:
 D1, C3, C4, D2, A1–A4, D3, D4, D8, D9, C1, C2, E2, F6, E4/E6 (committed),
 then E1, A5 and B1 (uncommitted). Done since: B4, D5, E3, F8/E5 (committed
-`87290d2`), then B5, D6, E7 done and D7 closed-no-route (uncommitted;
+`87290d2`), then B5, D6, E7 done and D7 closed-no-route (committed `e824474`;
 differential 24/24, full suite green). Next batch: B2/B3 evidence reads, B6
 partition table, AH fill proofs (browser), D10–D12, F-series remainder.
 Run CI (`gh workflow run ci.yml`) after committing.
