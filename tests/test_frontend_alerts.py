@@ -104,7 +104,9 @@ def test_notifications_never_ask_for_permission() -> None:
 
 def test_load_results_notifies_only_when_not_silent() -> None:
     body = _js_function(JS, "loadResults")
-    assert "silent ? [] : newAlertableSurebets(allSurebets, knownSurebetSignatures, alertThreshold)" in body
+    # D3: the threshold resolves through effectiveAlertThreshold ('min' = the list's Min filter).
+    assert "effectiveAlertThreshold(alertThreshold, document.getElementById('filter-profit')?.value)" in body
+    assert "silent ? [] : newAlertableSurebets(allSurebets, knownSurebetSignatures, threshold)" in body
     assert "notifyNewSurebets(fresh);" in body
 
 

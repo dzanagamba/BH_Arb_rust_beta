@@ -298,9 +298,11 @@ means:
   price did, is not used.
 - **Unhealthy books are kept out of pricing.** The feed-integrity strip above
   the tabs names every degraded or quarantined book with the reason. A
-  quarantined book needs three healthy scans in a row before it is priced
-  again; an admin can lift a recovering book by hand, which takes effect from
-  the next scan.
+  quarantined book needs three clean scans in a row before it is priced
+  again (no fault; a "missing markets" warning alone still counts, since a
+  book that always lists fewer markets than its peers would otherwise never
+  return); an admin can lift a recovering book by hand, which takes effect
+  from the next scan.
 - **A missing book is reported, not hidden.** A book that fails, times out or
   is blocked is simply absent from that scan, and Diagnostics → **Book health**
   says why.

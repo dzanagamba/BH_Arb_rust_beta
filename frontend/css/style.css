@@ -354,6 +354,21 @@ kbd {
 .freshness-banner-quiet::before { background: var(--faint); box-shadow: none; }
 .freshness-banner-quiet strong { color: var(--text); font-weight: 600; }
 .freshness-banner .btn { margin-left: auto; }
+/* D3: the one-time offer to turn on the chime and browser alerts. */
+.alert-prompt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 13px;
+}
+.alert-prompt .btn { margin-left: auto; }
 body.feed-stale .sb-row { border-style: dashed; }
 body.feed-stale .row-profit b { color: var(--warn); }
 
@@ -467,7 +482,7 @@ body.feed-stale .row-profit b { color: var(--warn); }
 /* ─── KPI strip ────────────────────────────────────────────────────────── */
 .kpis {
     display: grid;
-    grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+    grid-template-columns: 1.3fr repeat(5, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 16px;
 }
@@ -629,6 +644,9 @@ body.feed-stale .row-profit b { color: var(--warn); }
 /* M12-1: how long the scanner has seen this surebet. */
 .row-meta .row-seen { color: var(--muted); font-variant-numeric: tabular-nums; }
 .row-meta .row-seen-new { color: var(--accent); }
+/* D8: the oldest leg price's age on a card. */
+.row-meta .row-odds-age { color: var(--muted); font-variant-numeric: tabular-nums; }
+.row-meta .row-odds-age-unknown { color: var(--warn); }
 /* UX2-7: an open logged bet on this match and market. A mark, not a filter. */
 .row-meta .row-logged { color: var(--accent); font-variant-numeric: tabular-nums; }
 
@@ -819,6 +837,9 @@ body.feed-stale .row-profit b { color: var(--warn); }
 .verify-stale::before, .verify-unknown::before { background: var(--warn); }
 .verify-bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: color-mix(in srgb, var(--bad) 9%, var(--panel)); }
 .verify-bad::before { background: var(--bad); }
+/* D8: what a re-check could not vouch for. */
+.verify-issues { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+.verify-issues .verify-issue-minor { color: var(--muted); }
 
 /* SR9-3: the on-demand leg-link check sits under the legs because its rows are
    per leg. It reuses the verify banner's tones so "failed" reads the same way. */
@@ -921,6 +942,9 @@ body.feed-stale .row-profit b { color: var(--warn); }
 .leg-sub { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .leg-drift { color: var(--warn); font-size: 11.5px; }
 .leg-drift-bad { color: var(--bad); }
+/* D8: when this leg's price was read. */
+.leg-age { display: block; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.leg-age-old { color: var(--warn); }
 .stake-copy {
     align-self: flex-start;
     margin-top: 1px;

@@ -56,6 +56,11 @@ let loggedBets = {};
 function formatTeamName(name) { return name; }
 function applyDynamicStyles() {}
 @legReachesMatch@
+@legPriceReadAt@
+@oldestLegReadMs@
+@formatAgo@
+@trWithMarkup@
+@verifyIsPartial@
 @reachSummary@
 @surebetRowId@
 @buildSurebetRow@
@@ -68,6 +73,12 @@ def _driver(tail: str) -> str:
         "tr",
         "escapeHtml",
         "legReachesMatch",
+        # D8: the row shows the oldest leg price's age.
+        "legPriceReadAt",
+        "oldestLegReadMs",
+        "formatAgo",
+        "trWithMarkup",
+        "verifyIsPartial",
         "reachSummary",
         "surebetRowId",
         "kickoffPhase",

@@ -20,10 +20,25 @@ self.addEventListener('activate', event => {
     self.clients.claim();
 });
 
-// UX2-5: a click on a surebet notification focuses the open dashboard.
+// D3: only a same-origin `/#sb=<id>` target is followed; anything else opens
+// the dashboard itself. The id shape matches the app's `surebetIdFromHash`.
+function notificationTarget(data) {
+    const url = data && typeof data.url === 'string' ? data.url : '';
+    return /^\/#sb=[A-Za-z0-9_-]{1,80}$/.test(url) ? url : '/';
+}
+
+// UX2-5 / D3: a click on a surebet notification focuses the open dashboard and
+// asks it to open that surebet; with no dashboard open, it opens one at the
+// surebet's hash.
 self.addEventListener('notificationclick', event => {
     event.notification.close();
-    event.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => (list[0] ? list[0].focus() : self.clients.openWindow('/'))));
+    const url = notificationTarget(event.notification.data);
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+        const client = list[0];
+        if (!client) return self.clients.openWindow(url);
+        if (url !== '/') client.postMessage({ type: 'open-surebet', url });
+        return client.focus();
+    }));
 });
 
 self.addEventListener('fetch', event => {

@@ -118,6 +118,7 @@ function refreshLocalizedViews() {
     }
     if (typeof renderSlip === 'function') renderSlip();
     if (typeof renderFreshnessBanner === 'function') renderFreshnessBanner();
+    if (typeof renderAlertPrompt === 'function') renderAlertPrompt();
     if (typeof renderFeedIntegrity === 'function') renderFeedIntegrity();
     if (typeof refreshNoSurebetState === 'function') refreshNoSurebetState();
     if (typeof loadCandidates === 'function' && typeof currentMode !== 'undefined') loadCandidates();
@@ -165,9 +166,99 @@ async function enableNotifications() {
     }
 }
 
+// D3: the alert threshold in percent. 'min' follows the list's Min profit
+// filter, so an alert fires for exactly the surebets the list keeps by profit.
+// An empty or unreadable filter counts as 0, as it does in applyFilters.
+function effectiveAlertThreshold(setting, minProfitInput) {
+    if (setting === 'min') {
+        const value = parseFloat(minProfitInput);
+        return Number.isFinite(value) && value >= 0 ? value : 0;
+    }
+    const value = Number(setting);
+    return Number.isFinite(value) ? value : 3;
+}
+
+// D3: ask once, in the page, whether to turn the chime and browser alerts on.
+// The browser needs a click to start audio and (on some) to ask for the
+// notification permission, so the prompt is a button, never an automatic ask.
+const ALERT_PROMPT_KEY = 'alertPromptSeen.v1';
+
+function shouldPromptAlerts(seen, muted, permission) {
+    if (seen) return false;
+    return Boolean(muted) || permission === 'default';
+}
+
+function notificationPermission() {
+    return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+}
+
+function renderAlertPrompt() {
+    const box = document.getElementById('alert-prompt');
+    if (!box) return;
+    let seen = true; // no storage: never nag on every load
+    try { seen = localStorage.getItem(ALERT_PROMPT_KEY) === '1'; } catch (e) { /* storage is optional */ }
+    const show = shouldPromptAlerts(seen, soundMuted, notificationPermission());
+    box.hidden = !show;
+    if (!show) { box.innerHTML = ''; return; }
+    box.innerHTML = `<span>${escapeHtml(tr('Get a chime and a browser notification when a new surebet appears? The threshold is "Alert me from" in Settings.'))}</span>
+        <button type="button" class="btn btn-primary btn-small" data-action="alert-prompt-accept">${escapeHtml(tr('Turn on alerts'))}</button>
+        <button type="button" class="link-btn" data-action="alert-prompt-dismiss">${escapeHtml(tr('Not now'))}</button>`;
+}
+
+function closeAlertPrompt() {
+    try { localStorage.setItem(ALERT_PROMPT_KEY, '1'); } catch (e) { /* storage is optional */ }
+    renderAlertPrompt();
+}
+
+async function acceptAlertPrompt() {
+    if (soundMuted) toggleSound();
+    // An AudioContext made inside the click may play later without one.
+    try {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { /* the chime is optional */ }
+    closeAlertPrompt();
+    if (notificationPermission() === 'default') await enableNotifications();
+}
+
+// D3: a notification opens its surebet through `#sb=<id>` (sw.js builds the
+// same shape). Only the id characters the server uses are accepted.
+function surebetHash(id) {
+    return `/#sb=${encodeURIComponent(String(id))}`;
+}
+
+function surebetIdFromHash(value) {
+    const match = /^\/?#sb=([A-Za-z0-9_-]{1,80})$/.exec(String(value || ''));
+    return match ? match[1] : null;
+}
+
+function openSurebetFromHash(value) {
+    const id = surebetIdFromHash(value);
+    if (!id) return false;
+    // Consume the hash so a reload or a later scan does not re-open it.
+    if (surebetIdFromHash(window.location.hash)) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    if (activeTab !== 'surebets') switchTab('surebets');
+    if (!allSurebets.some(sb => sb.id === id)) {
+        showToast(tr('That surebet is no longer listed.'));
+        return false;
+    }
+    if (!filteredSurebets.some(sb => sb.id === id)) {
+        showToast(tr('That surebet is hidden by your filters.'));
+        return false;
+    }
+    selectSurebet(id);
+    return true;
+}
+
 // P3-4: installable shell only. Odds and /api responses are never cached.
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => { /* installability is optional */ });
+    // D3: the worker asks an open dashboard to show a clicked notification's surebet.
+    navigator.serviceWorker.addEventListener('message', event => {
+        const data = event.data || {};
+        if (data.type === 'open-surebet') openSurebetFromHash(data.url);
+    });
 }
 let resultsSnapshot = null;         // last /api/results payload, same reason
 let freshnessSnapshot = null;       // P0-4: scan age, TTL and per-book freshness
@@ -238,7 +329,8 @@ function parseSlipState(text, nowMs) {
 const PREFS_KEY = 'prefs';
 const PREF_SORTS = ['profit', 'kickoff', 'league', 'newest'];
 const PREF_WINDOWS = [0, 24, 48, 168];
-const PREF_ALERT_THRESHOLDS = [1, 2, 3, 5];
+// D3: 'min' follows the list's Min profit filter (effectiveAlertThreshold).
+const PREF_ALERT_THRESHOLDS = [0.5, 1, 2, 3, 5, 'min'];
 
 function serializePrefs(prefs) {
     const out = {};
@@ -266,7 +358,8 @@ function parsePrefs(text) {
             .filter(book => typeof book === 'string' && /^[a-z0-9_]{1,40}$/.test(book))
             .slice(0, 20);
     }
-    if (raw.alertThreshold !== null && raw.alertThreshold !== ''
+    if (raw.alertThreshold === 'min') out.alertThreshold = 'min';
+    else if (raw.alertThreshold !== null && raw.alertThreshold !== ''
         && PREF_ALERT_THRESHOLDS.includes(Number(raw.alertThreshold))) out.alertThreshold = Number(raw.alertThreshold);
     if (raw.hidden && typeof raw.hidden === 'object' && !Array.isArray(raw.hidden)) {
         const hidden = {};
@@ -501,6 +594,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // arrived, and must never fall back to a sentence that names the wrong cause.
     await loadNoSurebetReasons();
     await loadResults(true);
+    // D3: a notification opened in a new window lands on `/#sb=<id>`.
+    openSurebetFromHash(window.location.hash);
+    window.addEventListener('hashchange', () => openSurebetFromHash(window.location.hash));
+    renderAlertPrompt();
     refreshLoggedBets();
     // M12-5: the typed-in balances, for the exposure table and the slip.
     await loadBalances();
@@ -555,6 +652,8 @@ function handleDataAction(event) {
         case 'cancel-bet': changeBetState(element.dataset.betId, 'cancel'); break;
         case 'reopen-bet': changeBetState(element.dataset.betId, 'reopen'); break;
         case 'enable-notifications': enableNotifications(); break;
+        case 'alert-prompt-accept': acceptAlertPrompt(); break;
+        case 'alert-prompt-dismiss': closeAlertPrompt(); break;
         case 'bets-export': event.preventDefault(); exportBetsCsv(); break;
         case 'open-report': event.preventDefault(); openProtectedReport(element.dataset.reportUrl || '/api/debug/report'); break;
         case 'set-market-filter': setMarketFilter(element.dataset.market); break;
@@ -620,7 +719,7 @@ function handleDataChange(event) {
     } else if (element.id === 'filter-autorescan') {
         setAutoRescan(parseInt(element.value, 10));
     } else if (element.id === 'alert-threshold') {
-        const value = Number(element.value);
+        const value = element.value === 'min' ? 'min' : Number(element.value);
         if (PREF_ALERT_THRESHOLDS.includes(value)) alertThreshold = value;
         savePrefs();
     } else if (element.id === 'sound-toggle') {
@@ -1348,7 +1447,8 @@ async function loadResults(silent = false) {
         // Chime and notify for NEW surebets at the operator's threshold only —
         // never on page load, never twice for the same surebet across rescans.
         const signatures = new Set(allSurebets.map(surebetSignature));
-        const fresh = silent ? [] : newAlertableSurebets(allSurebets, knownSurebetSignatures, alertThreshold);
+        const threshold = effectiveAlertThreshold(alertThreshold, document.getElementById('filter-profit')?.value);
+        const fresh = silent ? [] : newAlertableSurebets(allSurebets, knownSurebetSignatures, threshold);
         if (fresh.length) {
             playAlertSound();
             notifyNewSurebets(fresh);
@@ -1542,15 +1642,23 @@ async function notifyNewSurebets(list) {
         const registration = navigator.serviceWorker ? await navigator.serviceWorker.ready : null;
         for (const sb of list.slice(0, 3)) {
             const { title, body, tag } = surebetAlertText(sb);
+            // D3: the click opens this surebet (sw.js reads `data.url`).
+            const url = surebetHash(sb.id);
             if (registration) {
                 await registration.showNotification(title, {
                     body,
                     tag,
+                    data: { url },
                     icon: '/icons/icon-192.png',
                     badge: '/icons/icon-192.png',
                 });
             } else {
-                new Notification(title, { body, tag, icon: '/icons/icon-192.png' });
+                const notice = new Notification(title, { body, tag, icon: '/icons/icon-192.png' });
+                notice.addEventListener('click', () => {
+                    window.focus();
+                    notice.close();
+                    openSurebetFromHash(url);
+                });
             }
         }
     } catch (error) {
@@ -1775,7 +1883,78 @@ function renderKpis(surebets) {
     setText('kpi-crossing-sub', boards > 0
         ? tr('{crossed} of {boards} boards · {actionable} actionable', { crossed: Number(metrics.crossed) || 0, boards, actionable: Number(metrics.actionable) || 0 })
         : tr(ZERO_RESULT_LABELS[metrics.zero_result_reason] || 'no boards priced'));
-    setText('kpi-mode-sub', tr(currentMode === 'live' ? 'live matches' : 'upcoming matches'));
+    const lifetime = lifetimeSummary(metrics.lifetime);
+    setText('kpi-lifetime', lifetime ? lifetime.value : '—');
+    setText('kpi-lifetime-sub', lifetime ? lifetime.sub : tr('no lifetime yet'));
+    renderScanTiming();
+}
+
+// D9: how long price crossings stay open (P0-6's bounded lifetime store,
+// served as `opportunity_metrics.lifetime`). Measured between scans, so a
+// crossing seen by one scan only counts 0s; never shown without its sample count.
+function lifetimeSummary(lifetime) {
+    const samples = Number(lifetime && lifetime.samples) || 0;
+    if (!samples || lifetime.p50_sec == null || !Number.isFinite(Number(lifetime.p50_sec))) return null;
+    const p90 = lifetime.p90_sec == null ? NaN : Number(lifetime.p90_sec);
+    return {
+        value: freshnessAgeText(Number(lifetime.p50_sec)),
+        sub: tr('median · p90 {p90} · {samples} tracked', {
+            p90: Number.isFinite(p90) ? freshnessAgeText(p90) : '—',
+            samples,
+        }),
+    };
+}
+
+// D9: seconds until the oldest price behind this list crosses the freshness
+// budget (the TTL that turns the list historical). The oldest of the scan time
+// and every book's oldest fetch counts, so the countdown never outlives a book.
+// null = no current price to count down.
+function pricesValidSeconds(freshness, nowMs) {
+    if (!freshness || freshness.stale) return null;
+    const ttl = Number(freshness.ttl_sec) || 0;
+    if (ttl <= 0) return null;
+    const stamps = [freshness.scan_time, ...Object.values(freshness.per_book || {}).map(book => book && book.oldest_fetched_at)]
+        .filter(Boolean)
+        .map(parseKickoff)
+        .filter(Boolean)
+        .map(dt => dt.getTime());
+    if (!stamps.length) return null;
+    return Math.max(0, Math.floor(ttl - (nowMs - Math.min(...stamps)) / 1000));
+}
+
+function countdownText(seconds) {
+    const whole = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+// D9: an estimate of the server schedule's next scan: the last scan plus the
+// interval. A manual scan does not move the server's timer and a far slate can
+// stretch the wait, so the page says "~" and the KPI title says why.
+function nextScheduledScanMs(lastScanIso, minutes) {
+    const every = Number(minutes) || 0;
+    const last = lastScanIso ? parseKickoff(lastScanIso) : null;
+    if (every <= 0 || !last) return null;
+    return last.getTime() + every * 60000;
+}
+
+function scanTimingText(validSeconds, stale, nextScanMs, nowMs) {
+    const parts = [];
+    if (validSeconds != null && validSeconds > 0) parts.push(tr('prices valid for {time}', { time: countdownText(validSeconds) }));
+    else if (stale || validSeconds === 0) parts.push(tr('prices historical'));
+    if (nextScanMs != null) {
+        parts.push(nextScanMs > nowMs
+            ? tr('next server scan ~{time}', { time: new Date(nextScanMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })
+            : tr('next server scan due'));
+    }
+    return parts.length ? parts.join(' · ') : tr('upcoming matches');
+}
+
+// Ticks once a second (tickAges), so the countdown moves on its own.
+function renderScanTiming() {
+    const nowMs = Date.now();
+    const fresh = resultsSnapshot ? currentFreshness() : null;
+    const next = nextScheduledScanMs(resultsSnapshot?.last_scan_time, healthSnapshot?.scheduler?.prematch_minutes);
+    setText('kpi-mode-sub', scanTimingText(pricesValidSeconds(fresh, nowMs), Boolean(fresh?.stale), next, nowMs));
 }
 
 function renderSurebets(surebets) {
@@ -1864,6 +2043,40 @@ function legReachesMatch(leg) {
     return destination.kind === 'ticket_filled' || destination.kind === 'match_page';
 }
 
+// D8: when this leg's price was read, as { ms, source }. A re-check that read
+// the same book's price for this pick dates it from when the re-check was
+// sent (the earliest it can be from); otherwise it is the scan's
+// `fetched_at`. No timestamp → null: the age is unknown, never assumed fresh.
+function legPriceReadAt(leg, check) {
+    const drift = check && (check.state === 'ok' || check.state === 'gone') && check.data && check.data.drift
+        ? check.data.drift[leg.outcome_label]
+        : null;
+    const sentAt = check && check.sentAt instanceof Date ? check.sentAt.getTime() : NaN;
+    if (drift && drift.new_odds != null && drift.new_bookmaker === leg.bookmaker && Number.isFinite(sentAt)) {
+        return { ms: sentAt, source: 'recheck' };
+    }
+    const parsed = leg && leg.fetched_at ? parseKickoff(leg.fetched_at) : null;
+    return parsed ? { ms: parsed.getTime(), source: 'scan' } : null;
+}
+
+// D8: the oldest scan read time among the legs; any leg without one makes the
+// card's age unknown rather than younger than it is.
+function oldestLegReadMs(stakes) {
+    const times = (stakes || []).map(stake => legPriceReadAt(stake, null));
+    if (!times.length || times.some(read => !read)) return null;
+    return Math.min(...times.map(read => read.ms));
+}
+
+// D8: the leg's price age in the slip; older than the freshness budget is marked.
+function legAgeHtml(read, ttlSec, nowMs) {
+    if (!read) return `<span class="leg-age leg-age-old">${escapeHtml(tr('read time unknown'))}</span>`;
+    const ttl = Number(ttlSec) || 0;
+    const old = ttl > 0 && (nowMs - read.ms) / 1000 > ttl;
+    const ago = `<span data-ago="${read.ms}">${formatAgo(new Date(read.ms))}</span>`;
+    const text = read.source === 'recheck' ? 'read {ago} (re-check)' : 'read {ago} (scan)';
+    return `<span class="leg-age${old ? ' leg-age-old' : ''}" title="${escapeHtml(new Date(read.ms).toLocaleString())}">${trWithMarkup(text, { ago })}</span>`;
+}
+
 function reachSummary(sb) {
     const stakes = sb && Array.isArray(sb.stakes) ? sb.stakes : [];
     const opened = stakes.filter(legReachesMatch).length;
@@ -1895,7 +2108,9 @@ function buildSurebetRow(sb) {
     const seen = firstSeenInfo(sb.first_seen_at, sb.found_at);
     const legs = placementOrder(sb.stakes).map(s => {
         const reaches = legReachesMatch(s);
-        const pillTitle = `${tr('{book}: {pick} at {odds}', { book: bookName(s.bookmaker), pick: outcomeDescription(s.outcome_label, sb.market_type), odds: s.odds.toFixed(2) })}${reaches ? '' : ` — ${tr('no per-match link')}`}`;
+        const read = legPriceReadAt(s, null);
+        const readText = read ? tr('read {ago} (scan)', { ago: formatAgo(new Date(read.ms)) }) : tr('read time unknown');
+        const pillTitle = `${tr('{book}: {pick} at {odds}', { book: bookName(s.bookmaker), pick: outcomeDescription(s.outcome_label, sb.market_type), odds: s.odds.toFixed(2) })} · ${readText}${reaches ? '' : ` — ${tr('no per-match link')}`}`;
         return `
         <span class="leg-pill${reaches ? '' : ' leg-pill-generic'}" data-reach="${reaches ? 'yes' : 'no'}" title="${escapeHtml(pillTitle)}">
             <span class="book-dot" data-book-color="${escapeHtml(s.bookmaker)}">${escapeHtml(bookShort(s.bookmaker))}</span>
@@ -1905,14 +2120,21 @@ function buildSurebetRow(sb) {
     }).join('');
     const reach = reachSummary(sb);
     const check = verifyState[sb.id];
-    const badge = check ? `<span class="row-check row-check-${escapeHtml(check.state)}">${escapeHtml(verifyShortLabel(check))}</span>` : '';
+    // D8: a partial re-check wears the "unconfirmed" colour, never the clean one.
+    const badgeState = check && check.state === 'ok' && verifyIsPartial(check) ? 'unknown' : check?.state;
+    const badge = check ? `<span class="row-check row-check-${escapeHtml(badgeState)}">${escapeHtml(verifyShortLabel(check))}</span>` : '';
+    // D8: the oldest leg price on the card, ticking like every other age.
+    const oldestRead = oldestLegReadMs(sb.stakes);
+    const oddsAge = oldestRead == null
+        ? `<span class="row-odds-age row-odds-age-unknown">${escapeHtml(tr('odds age unknown'))}</span>`
+        : `<span class="row-odds-age" title="${escapeHtml(tr('When the oldest leg price was read by the scan'))}">${trWithMarkup('odds {ago}', { ago: `<span data-ago="${oldestRead}">${formatAgo(new Date(oldestRead))}</span>` })}</span>`;
     // What the default stake would earn at the scanned, unrounded prices.
     const earns = globalInvestment * sb.profit_percent / 100;
     row.innerHTML = `
         <span class="row-profit"><b>${sb.profit_percent.toFixed(2)}%</b><small>+${money(earns)} KM</small></span>
         <span class="row-main">
             <span class="row-teams">${escapeHtml(formatTeamName(sb.home_team))} – ${escapeHtml(formatTeamName(sb.away_team))}</span>
-            <span class="row-meta"><span class="mkt">${escapeHtml(marketLabel(sb.market_type))}</span>${loggedBets[betMarketKey(sb)] ? `<span class="row-logged">${escapeHtml(tr('logged'))}</span>` : ''}<span class="row-when${whenClass}">${escapeHtml(whenText)}</span>${seen ? `<span class="row-seen${seen.isNew ? ' row-seen-new' : ''}">${escapeHtml(seen.isNew ? tr('new') : tr('seen for {age}', { age: freshnessAgeText(seen.seconds) }))}</span>` : ''}<span class="row-league">${escapeHtml(leagueLabel(sb.league, sb.listings, placementOrder(sb.stakes).map(s => s.bookmaker)))}</span><span class="row-reach${reach.all ? ' row-reach-all' : ''}">${escapeHtml(tr('Match links: {opened}/{legs}', { opened: reach.opened, legs: reach.legs }))}</span></span>
+            <span class="row-meta"><span class="mkt">${escapeHtml(marketLabel(sb.market_type))}</span>${loggedBets[betMarketKey(sb)] ? `<span class="row-logged">${escapeHtml(tr('logged'))}</span>` : ''}<span class="row-when${whenClass}">${escapeHtml(whenText)}</span>${oddsAge}${seen ? `<span class="row-seen${seen.isNew ? ' row-seen-new' : ''}">${escapeHtml(seen.isNew ? tr('new') : tr('seen for {age}', { age: freshnessAgeText(seen.seconds) }))}</span>` : ''}<span class="row-league">${escapeHtml(leagueLabel(sb.league, sb.listings, placementOrder(sb.stakes).map(s => s.bookmaker)))}</span><span class="row-reach${reach.all ? ' row-reach-all' : ''}">${escapeHtml(tr('Match links: {opened}/{legs}', { opened: reach.opened, legs: reach.legs }))}</span></span>
         </span>
         <span class="row-legs">${legs}</span>${badge}
     `;
@@ -2470,7 +2692,7 @@ function renderSlip() {
                 </div>
                 <div class="leg-bet">
                     <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type))}</span>${stakeNote}</div>
-                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}</div>
+                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now())}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Stake'))}</span>
                         <button type="button" class="leg-v mono stake-copy" title="${escapeHtml(tr('Copy stake'))}" ${copyAttributes(stakeText, tr('Stake copied'))}>${stakeText} KM</button>
                     </div>
@@ -2641,23 +2863,70 @@ function renderVerifyBanner(sb, check) {
         return `<div class="verify-banner verify-checking"><span class="spinner"></span> ${escapeHtml(tr('Re-checking the odds at each bookmaker…'))}</div>`;
     }
     const ago = `<span data-ago="${check.at.getTime()}">${formatAgo(check.at)}</span>`;
+    const issues = verifyIssuesHtml(check.issues);
     if (check.state === 'ok') {
         const fresh = verifyIsFresh(check);
+        // D8: a re-check that could not vouch for every leg is never shown as clean.
+        const partial = verifyIsPartial(check);
         const floor = check.data.meets_min_profit === false ? tr(' — below your usual minimum') : '';
-        return `<div class="verify-banner ${fresh ? 'verify-ok' : 'verify-stale'}">
-            ${escapeHtml(fresh ? tr('Still a surebet') : tr('Was a surebet'))}: <b class="mono">${Number(check.data.current.profit_percent).toFixed(2)}%</b>${escapeHtml(floor)}, ${trWithMarkup('re-checked {ago}.', { ago })}
-            ${fresh ? '' : escapeHtml(tr(' Re-check before placing.'))}</div>`;
+        return `<div class="verify-banner ${fresh && !partial ? 'verify-ok' : 'verify-stale'}">
+            ${partial ? `<b>${escapeHtml(tr('Partial re-check — not every price was confirmed.'))}</b> ` : ''}${escapeHtml(fresh ? tr('Still a surebet') : tr('Was a surebet'))}: <b class="mono">${Number(check.data.current.profit_percent).toFixed(2)}%</b>${escapeHtml(floor)}, ${trWithMarkup('re-checked {ago}.', { ago })}
+            ${fresh ? '' : escapeHtml(tr(' Re-check before placing.'))}${issues}</div>`;
     }
     if (check.state === 'gone') {
         const now = check.data?.current ? tr(' (now {profit}%)', { profit: Number(check.data.current.profit_percent).toFixed(2) }) : '';
-        return `<div class="verify-banner verify-bad">${escapeHtml(tr('Gone{now}.', { now }))} ${escapeHtml(check.data?.message || tr('The prices moved.'))} ${trWithMarkup('Checked {ago}. Do not place.', { ago })}</div>`;
+        return `<div class="verify-banner verify-bad">${escapeHtml(tr('Gone{now}.', { now }))} ${escapeHtml(check.data?.message || tr('The prices moved.'))} ${trWithMarkup('Checked {ago}. Do not place.', { ago })}${issues}</div>`;
     }
-    return `<div class="verify-banner verify-unknown">${escapeHtml(tr('Could not confirm: {reason}.', { reason: check.message || tr('unknown') }))} ${trWithMarkup('Checked {ago}. Check each price on the site before placing.', { ago })}</div>`;
+    return `<div class="verify-banner verify-unknown">${escapeHtml(tr('Could not confirm: {reason}.', { reason: check.message || tr('unknown') }))} ${trWithMarkup('Checked {ago}. Check each price on the site before placing.', { ago })}${issues}</div>`;
+}
+
+// D8: what a re-check could not vouch for. `errors` are books that did not
+// answer it; `stale_prices` are rows the frozen-price rule refused. A refused
+// row on this bet's own book, market and pick makes the re-check partial; the
+// match's other refused rows are only counted. Pure: the node test lifts it.
+function verifyIssues(data, sb) {
+    const errors = Array.isArray(data && data.errors) ? data.errors.map(String).filter(Boolean) : [];
+    const rows = Array.isArray(data && data.stale_prices) ? data.stale_prices : [];
+    const stakes = (sb && Array.isArray(sb.stakes)) ? sb.stakes : [];
+    const stale = [];
+    let otherStale = 0;
+    for (const row of rows) {
+        const leg = row && stakes.find(s => s.bookmaker === row.bookmaker && s.outcome_label === row.label);
+        if (leg && row.market === sb.market_type) {
+            stale.push({ bookmaker: row.bookmaker, label: row.label, price: row.price });
+        } else {
+            otherStale += 1;
+        }
+    }
+    return { errors, stale, otherStale, partial: errors.length > 0 || stale.length > 0 };
+}
+
+function verifyIsPartial(check) {
+    return Boolean(check && check.issues && check.issues.partial);
+}
+
+function verifyIssuesHtml(issues) {
+    if (!issues) return '';
+    const lines = [];
+    issues.errors.forEach(error => {
+        lines.push(`<li>${escapeHtml(tr('Not re-read: {error}', { error }))}</li>`);
+    });
+    issues.stale.forEach(row => {
+        const price = Number(row.price);
+        lines.push(`<li>${escapeHtml(tr('{book} {pick} at {price}: price frozen, refused', { book: bookName(row.bookmaker), pick: row.label, price: Number.isFinite(price) ? price.toFixed(2) : '—' }))}</li>`);
+    });
+    if (issues.otherStale) {
+        lines.push(`<li class="verify-issue-minor">${escapeHtml(tr('{count} frozen price(s) elsewhere in this match refused (not this bet).', { count: issues.otherStale }))}</li>`);
+    }
+    return lines.length ? `<ul class="verify-issues">${lines.join('')}</ul>` : '';
 }
 
 function verifyShortLabel(check) {
     if (check.state === 'checking') return tr('checking');
-    if (check.state === 'ok') return verifyIsFresh(check) ? tr('live ✓') : tr('stale');
+    if (check.state === 'ok') {
+        if (!verifyIsFresh(check)) return tr('stale');
+        return verifyIsPartial(check) ? tr('partial') : tr('re-checked ✓');
+    }
     if (check.state === 'gone') return tr('gone');
     return tr('unconfirmed');
 }
@@ -2774,6 +3043,8 @@ async function verifySurebet(id) {
     refreshRowBadge(id);
     if (id === selectedSurebetId) renderSlip();
     let result;
+    // D8: a re-read price is no newer than the moment the re-check was asked for.
+    const sentAt = new Date();
     try {
         const res = await apiFetch('/api/verify', {
             method: 'POST',
@@ -2793,6 +3064,8 @@ async function verifySurebet(id) {
     } catch (e) {
         result = { state: 'unknown', at: new Date(), message: tr('network error') };
     }
+    result.sentAt = sentAt;
+    if (result.data) result.issues = verifyIssues(result.data, sb);
     verifyState[id] = result;
     refreshRowBadge(id);
     if (id === selectedSurebetId) renderSlip();
@@ -2843,6 +3116,7 @@ function tickAges() {
     // allows, not just a number in a corner. Re-render once on the transition.
     const wasStale = document.body.classList.contains('feed-stale');
     renderFreshnessBanner();
+    renderScanTiming();
     if (wasStale !== document.body.classList.contains('feed-stale')) {
         applyFilters();
         if (selectedSurebetId) renderSlip();
@@ -2859,7 +3133,7 @@ function tickAges() {
     const check = verifyState[selectedSurebetId];
     if (check && check.state === 'ok') {
         const banner = document.querySelector('.verify-banner');
-        if (banner && banner.classList.contains('verify-ok') !== verifyIsFresh(check)) renderSlip();
+        if (banner && banner.classList.contains('verify-ok') !== (verifyIsFresh(check) && !verifyIsPartial(check))) renderSlip();
     }
 }
 

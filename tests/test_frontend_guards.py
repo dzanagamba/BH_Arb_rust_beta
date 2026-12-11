@@ -241,6 +241,8 @@ def test_a_running_re_check_is_not_started_twice():
         "function refreshRowBadge() {}",
         "function renderSlip() {}",
         "function tr(text) { return text; }",
+        # D8: the re-check keeps what it could not vouch for.
+        _js_function(JS, "verifyIssues"),
         "async " + _js_function(JS, "verifySurebet"),
         "(async () => {",
         "  await verifySurebet('s1');",

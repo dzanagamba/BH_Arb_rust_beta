@@ -1,6 +1,6 @@
 """UX2-10: plain-language hints on the summary tiles and the jargon tabs.
 
-The five summary tiles and the Diagnostics / Evidence tabs carry a `title`
+The six summary tiles and the Diagnostics / Evidence tabs carry a `title`
 equal to their `data-i18n-title`, so `applyLanguage` translates the hover text,
 and the operator guide explains the strip in the same words.
 """
@@ -61,7 +61,7 @@ def _collect() -> _Collect:
 
 def test_every_summary_tile_has_a_translated_hint() -> None:
     tiles = _collect().tiles
-    assert len(tiles) == 5
+    assert len(tiles) == 6  # D9 added "Surebets last"
     for tile in tiles:
         assert tile.get("title"), tile
         assert tile.get("title") == tile.get("data-i18n-title"), tile
@@ -79,7 +79,7 @@ def test_each_hint_has_a_bosnian_string() -> None:
     parsed = _collect()
     catalog = _catalog()
     hints = [str(el.get("data-i18n-title")) for el in [*parsed.tiles, *parsed.tabs.values()]]
-    assert len(hints) == 7
+    assert len(hints) == 8
     for hint in hints:
         assert catalog.get(hint), hint
 

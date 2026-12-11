@@ -70,6 +70,7 @@
     <!-- P0-4: cached rows stay visible, but a feed past its TTL must never look
          like a current opportunity. The text is written by renderFreshnessBanner. -->
     <div class="freshness-banner" id="freshness-banner" role="status" hidden></div>
+    <div class="alert-prompt" id="alert-prompt" role="region" aria-label="Alerts" data-i18n-aria-label="Alerts" hidden></div>
     <div class="feed-integrity" id="feed-integrity" role="status" aria-live="polite" hidden></div>
 
     <nav class="results-tabs" role="tablist" aria-label="Dashboard views" data-i18n-aria-label="Dashboard views">
@@ -114,7 +115,12 @@
                 <span class="kpi-v mono" id="stat-matches">—</span>
                 <span class="kpi-sub"><b class="mono" id="stat-groups">—</b> <span data-i18n="verified across books">verified across books</span></span>
             </div>
-            <div class="kpi" title="When these odds were read. Odds older than the freshness limit are shown as historical." data-i18n-title="When these odds were read. Odds older than the freshness limit are shown as historical.">
+            <div class="kpi" title="Surebet prices that cross often close again within minutes. Median and 90th percentile of how long a crossing stayed open, measured between scans; one seen by a single scan counts 0s." data-i18n-title="Surebet prices that cross often close again within minutes. Median and 90th percentile of how long a crossing stayed open, measured between scans; one seen by a single scan counts 0s.">
+                <span class="kpi-k" data-i18n="Surebets last">Surebets last</span>
+                <span class="kpi-v mono" id="kpi-lifetime">—</span>
+                <span class="kpi-sub" id="kpi-lifetime-sub" data-i18n="no lifetime yet">no lifetime yet</span>
+            </div>
+            <div class="kpi" title="When these odds were read and how long the oldest price stays inside the freshness limit; after that the list is historical. The next server scan is an estimate: the last scan plus the server interval (a manual scan does not move it, and with no kickoff near the server may wait longer)." data-i18n-title="When these odds were read and how long the oldest price stays inside the freshness limit; after that the list is historical. The next server scan is an estimate: the last scan plus the server interval (a manual scan does not move it, and with no kickoff near the server may wait longer).">
                 <span class="kpi-k" data-i18n="Last scan">Last scan</span>
                 <span class="kpi-v" id="stat-time" data-i18n="never">never</span>
                 <span class="kpi-sub" id="kpi-mode-sub" data-i18n="upcoming matches">upcoming matches</span>
@@ -463,10 +469,12 @@
         <label class="field field-check"><input type="checkbox" id="sound-toggle"> <span data-i18n="Chime on a new surebet">Chime on a new surebet</span></label>
         <label class="field"><span data-i18n="Alert me from">Alert me from</span>
             <select class="input" id="alert-threshold">
+                <option value="0.5" data-i18n="0.5 %">0.5 %</option>
                 <option value="1" data-i18n="1 %">1 %</option>
                 <option value="2" data-i18n="2 %">2 %</option>
                 <option value="3" selected data-i18n="3 %">3 %</option>
                 <option value="5" data-i18n="5 %">5 %</option>
+                <option value="min" data-i18n="My Min filter">My Min filter</option>
             </select></label>
         <button class="btn btn-secondary btn-small" id="notify-btn" data-action="enable-notifications" data-i18n="Enable browser alerts">Enable browser alerts</button>
     </section>

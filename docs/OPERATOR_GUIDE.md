@@ -48,7 +48,8 @@ The summary strip (hover a tile for the same text):
 - **Surebets** — Surebets at or above your minimum profit. Only matches proven to be the same event at every book are priced.
 - **Crossing rate** — Share of the priced markets where the best odds across books add up to a profit. Well under 1 % is normal.
 - **Matches scanned** — Listings read from all books in the last scan, and how many matches were proven to be the same event at two or more books.
-- **Last scan** — When these odds were read. Odds older than the freshness limit are shown as historical.
+- **Surebets last** — Surebet prices that cross often close again within minutes. Median and 90th percentile of how long a crossing stayed open, measured between scans; one seen by a single scan counts 0s.
+- **Last scan** — When these odds were read and how long the oldest price stays inside the freshness limit; after that the list is historical. The next server scan is an estimate: the last scan plus the server interval (a manual scan does not move it, and with no kickoff near the server may wait longer).
 
 ## Before you place
 
@@ -119,8 +120,10 @@ leg at the best price you can find or accept the single bet — do not chase.
   prints a note when Chromium cannot start. Scans do not use a browser, so
   this never takes a book out of a scan.
 - **A book is quarantined.** The feed-integrity strip above the tabs says why.
-  After an unhealthy scan a book needs three healthy scans before it is priced
-  again; **Lift recovery** ends that wait by hand (from the next scan).
+  After an unhealthy scan a book needs three clean scans before it is priced
+  again (a "missing markets" warning alone still counts; an outlier warning
+  restarts the count); **Lift recovery** ends that wait by hand (from the
+  next scan).
 - **The scanner stopped.** The terminal that runs the launcher prints the
   server's log; the dashboard's stop screen says how to start it again.
 - **A known gap.** `docs/ACCEPTED_LIMITATIONS.md` lists what the operator

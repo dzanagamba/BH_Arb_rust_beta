@@ -719,6 +719,17 @@ def _review_tab_problems(text: str) -> list[str]:
         problems.append(f"the app serves a review path ({path}); the README is stale")
 
     frontend = (REPO_ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    # D3: a notification opens one surebet through `#sb=<id>`. These exact
+    # reads (and the replaceState that consumes the hash) are the only ones
+    # allowed; any other hash or history use still counts as a URL route.
+    for allowed in (
+        "openSurebetFromHash(window.location.hash)",
+        "surebetIdFromHash(window.location.hash)",
+        "history.replaceState(null, '', window.location.pathname + window.location.search)",
+    ):
+        frontend = frontend.replace(allowed, "")
+    if "#review" in frontend:
+        problems.append("frontend/js/app.js reads a #review hash, so the tab has a URL")
     for pattern in ("location.hash", "URLSearchParams", "pushState", "replaceState"):
         if pattern in frontend:
             problems.append(

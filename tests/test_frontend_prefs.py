@@ -125,6 +125,14 @@ def test_alert_threshold_round_trips_and_bad_values_are_dropped() -> None:
     assert _parse({"alertThreshold": "x"}) == {}
 
 
+def test_alert_threshold_offers_half_a_percent_and_the_min_filter() -> None:
+    # D3: 0.5 % and "my Min filter" ('min') are kept; other strings are not.
+    assert _run("parsePrefs(serializePrefs({alertThreshold: 0.5}))") == {"alertThreshold": 0.5}
+    assert _run("parsePrefs(serializePrefs({alertThreshold: 'min'}))") == {"alertThreshold": "min"}
+    assert _parse({"alertThreshold": "0.5"}) == {"alertThreshold": 0.5}
+    assert _parse({"alertThreshold": "MIN"}) == {}
+
+
 def test_hidden_surebets_round_trip_and_are_validated() -> None:
     hidden = {"fd4b6efa37f2": 1800000000000, "fd4b6efa37f2-2": 1800000000000}
     assert _run(f"parsePrefs(serializePrefs({{hidden: {json.dumps(hidden)}}}))") == {"hidden": hidden}
