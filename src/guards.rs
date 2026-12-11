@@ -1942,6 +1942,7 @@ mod tests {
                 label: (*label).to_owned(),
                 value: *value,
                 source_updated_at: None,
+                price_changed_at: None,
                 stale_price: false,
                 stale_reason: String::new(),
             })
@@ -2177,6 +2178,7 @@ mod tests {
                 label: index.to_string(),
                 value: 2.0,
                 source_updated_at: None,
+                price_changed_at: None,
                 stale_price: false,
                 stale_reason: String::new(),
             })
@@ -2186,6 +2188,7 @@ mod tests {
                 label: index.to_string(),
                 value: if index == 19 { 2.002 } else { 2.0 },
                 source_updated_at: None,
+                price_changed_at: None,
                 stale_price: false,
                 stale_reason: String::new(),
             })

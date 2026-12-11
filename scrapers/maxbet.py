@@ -29,7 +29,7 @@ game already scored in carries status 1), and is dropped like any inactive odd.
 """
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 from urllib.parse import urlencode
 
 from engine import sports
@@ -41,7 +41,7 @@ from engine.market_registry import (
     specs_for,
 )
 from engine.structural_drift import observe
-from engine.timeutil import utcnow
+from engine.timeutil import naive_utc, utcnow
 from models.schemas import Market, MarketType, Match, OddsValue
 from scrapers.common import (
     betradar_id,
@@ -147,17 +147,32 @@ def _outcome_source_updated_at(outcome: dict) -> datetime | None:
     not lose them (N0-2). Unparseable or absent values stay ``None``.
 
     The live feed sends ``updateDate`` as a millisecond epoch string
-    (``"1796972749000"``, docs/evidence/2026-12-11-maxbet-ft-totals/). It was
-    always ``None`` here, but it went through ``parse_dt``, which logged it as
-    "Dropping a listing: unreadable kickoff" although no listing or kickoff was
-    involved. It stays ``None`` without that call: reading it would arm the
-    stale-price ``source_timestamp_stale`` rule for MaxBet, a guard change that
-    is the operator's to make.
+    (``"1796972749000"``, docs/evidence/2026-12-11-maxbet-ft-totals/). It is
+    never this field: it is when MaxBet last *changed* the price, and 96.5 %
+    of MaxBet's prices are unchanged for more than the 10-minute TTL (median
+    66 min, 2026-12-11), so as a source timestamp the stale-price guard would
+    refuse nearly the whole book. The operator chose to show it instead
+    (``_outcome_price_changed_at``).
     """
     raw = outcome.get("updateDate") or outcome.get("providerTimestamp")
     if isinstance(raw, str) and raw.strip().isdigit():
         return None
     return parse_dt(raw)
+
+
+def _outcome_price_changed_at(outcome: dict) -> datetime | None:
+    """When MaxBet last changed this price: ``updateDate``, a millisecond epoch.
+
+    Display only (``OddsValue.price_changed_at``); no guard reads it. Anything
+    but a plain digit string stays ``None``.
+    """
+    raw = outcome.get("updateDate")
+    if not isinstance(raw, str) or not raw.strip().isdigit():
+        return None
+    try:
+        return naive_utc(datetime.fromtimestamp(int(raw.strip()) / 1000, UTC))
+    except (OverflowError, OSError, ValueError):
+        return None
 
 
 def parse_maxbet_half_totals(odds: list) -> list[Market]:
@@ -229,6 +244,7 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
 
         values: dict[str, float] = {}
         source_times: dict[str, datetime | None] = {}
+        changed_times: dict[str, datetime | None] = {}
         # SR9-2: each outcome's own ``id`` prefills the slip through
         # ``?outcome=<id>``; ``outcomeId`` is the type id (1001 = "1"), not this
         # one. A payload that omits it leaves the map empty and the destination
@@ -252,6 +268,7 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
                 continue
             values[label] = value
             source_times[label] = _outcome_source_updated_at(outcome)
+            changed_times[label] = _outcome_price_changed_at(outcome)
             raw_outcome_id = outcome.get("id")
             if raw_outcome_id is not None and str(raw_outcome_id):
                 outcome_ids[label] = str(raw_outcome_id)
@@ -264,6 +281,7 @@ def parse_maxbet_odds(odds: list, mode: str = "prematch") -> list[Market]:
                         label=label,
                         value=value,
                         source_updated_at=source_times.get(label),
+                        price_changed_at=changed_times.get(label),
                     )
                     for label, value in values.items()
                 ],

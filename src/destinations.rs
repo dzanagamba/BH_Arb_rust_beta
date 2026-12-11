@@ -539,6 +539,12 @@ pub fn attach_destinations_with_coverage(
                 &market.period
             }
             .to_owned();
+            // B1: when the book last changed this exact price (display only).
+            stake.price_changed_at = market
+                .odds
+                .iter()
+                .find(|odd| odd.label == stake.outcome_label)
+                .and_then(|odd| odd.price_changed_at.clone());
         }
         stake.destination = Some(build_destination_with_coverage(
             match_item,

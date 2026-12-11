@@ -1765,6 +1765,7 @@ mod tests {
                     label: (*label).to_owned(),
                     value: *value,
                     source_updated_at: None,
+                    price_changed_at: None,
                     stale_price: false,
                     stale_reason: String::new(),
                 })

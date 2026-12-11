@@ -878,6 +878,31 @@ def guard_precision() -> dict[str, Any]:
     )
 
 
+def price_changed_at() -> dict[str, Any]:
+    """B1 (2026-12-11): a leg carries its own price's change time, display only.
+
+    MaxBet's 1X2 legs carry ``price_changed_at`` per outcome (millisecond
+    precision, as ``updateDate`` arrives); "X" carries none. Each stake must
+    get its exact outcome's value; no guard reads it, so the surebet is priced
+    although every stamp is hours older than the TTL.
+    """
+    maxbet_1x2 = market("1x2", ["1", "X", "2"], [2.25, 3.30, 3.40])
+    maxbet_1x2["odds"][0]["price_changed_at"] = "2029-12-31T21:14:12.123000"
+    maxbet_1x2["odds"][2]["price_changed_at"] = "2029-12-31T08:00:00"
+    matches = [
+        listing(
+            book, "Changed Home", "Changed Away", "Test League", markets,
+            event=f"b1-changed-{book}", betradar="br:b1-changed", kickoff="2030-01-01T21:45:00",
+        )
+        for book, markets in (
+            ("maxbet", [maxbet_1x2]),
+            ("wwin", [market("1x2", ["1", "X", "2"], [2.10, 3.60, 3.50])]),
+            ("sportplus", [market("1x2", ["1", "X", "2"], [2.10, 3.40, 4.00])]),
+        )
+    ]
+    return scenario("price-changed-at-b1", "prematch", matches)
+
+
 def live() -> dict[str, Any]:
     matches: list[dict[str, Any]] = []
     for book_index, book in enumerate(("mbet", "wwin", "sportplus")):
@@ -960,6 +985,7 @@ def main() -> None:
         duplicate_outcome_markets(),
         integrity_recovery(),
         guard_precision(),
+        price_changed_at(),
         live(),
         late_phase_clocks(),
     ]

@@ -121,6 +121,37 @@ def test_an_epoch_update_date_is_not_logged_as_a_dropped_kickoff(monkeypatch, ca
     assert "unreadable kickoff" not in caplog.text
 
 
+def test_update_date_is_each_prices_change_time_and_never_a_source_time():
+    """B1 (operator, 2026-12-11): show when MaxBet last changed the price.
+
+    ``updateDate`` reaches ``price_changed_at`` per outcome; the stale-price
+    guard reads ``source_updated_at`` only, which stays empty, so a price
+    unchanged for hours is never refused because of it.
+    """
+    total = _total("2.5", 1.8, 2.0)
+    total["outcomes"][0]["updateDate"] = "1796972749000"  # the under
+    total["outcomes"][1]["updateDate"] = "1796908452123"  # the over
+    total["outcomes"][1]["providerTimestamp"] = "2026-12-10T13:14:12.000+0000"
+
+    [market] = parse_maxbet_odds([total])
+
+    changed = {odd.label: odd.price_changed_at for odd in market.odds}
+    assert changed == {
+        "Under 2.5": datetime(2026, 12, 11, 7, 5, 49),
+        "Over 2.5": datetime(2026, 12, 10, 13, 14, 12, 123000),
+    }
+    assert all(odd.source_updated_at is None for odd in market.odds)
+
+
+@pytest.mark.parametrize("raw", [None, "", "2026-12-11T07:05:41.000+0000", "12ab", 17969727490])
+def test_an_update_date_that_is_not_an_epoch_string_is_left_empty(raw):
+    total = _total("2.5", 1.8, 2.0)
+    for row in total["outcomes"]:
+        row["updateDate"] = raw
+    [market] = parse_maxbet_odds([total])
+    assert all(odd.price_changed_at is None for odd in market.odds)
+
+
 def test_a_payload_without_row_ids_still_parses_and_leaves_the_ticket_unset():
     """A feed without ``id`` still prices; only the slip route is lost, never guessed."""
     [market] = parse_maxbet_odds([_1x2()])

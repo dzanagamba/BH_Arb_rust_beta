@@ -469,6 +469,7 @@ window.I18N = {
         "read {ago} (scan)": "očitano {ago} (skeniranje)",
         "read {ago} (re-check)": "očitano {ago} (ponovna provjera)",
         "read time unknown": "vrijeme očitanja nepoznato",
+        "price last changed {ago}": "kvota posljednji put promijenjena {ago}",
         "odds age unknown": "starost kvota nepoznata",
         "odds {ago}": "kvote {ago}",
         "When the oldest leg price was read by the scan": "Kada je skeniranje očitalo najstariju cijenu među nogama",

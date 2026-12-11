@@ -2077,6 +2077,17 @@ function legAgeHtml(read, ttlSec, nowMs) {
     return `<span class="leg-age${old ? ' leg-age-old' : ''}" title="${escapeHtml(new Date(read.ms).toLocaleString())}">${trWithMarkup(text, { ago })}</span>`;
 }
 
+// B1: when the book itself last changed this leg's price (MaxBet's
+// `updateDate`). Information only: a prematch price can stand unchanged for
+// hours and still be on offer, so it is never marked old or refused.
+function legChangedHtml(leg) {
+    const parsed = leg && leg.price_changed_at ? parseKickoff(leg.price_changed_at) : null;
+    if (!parsed) return '';
+    const ms = parsed.getTime();
+    const ago = `<span data-ago="${ms}">${formatAgo(parsed)}</span>`;
+    return `<span class="leg-age leg-changed" title="${escapeHtml(parsed.toLocaleString())}">${trWithMarkup('price last changed {ago}', { ago })}</span>`;
+}
+
 function reachSummary(sb) {
     const stakes = sb && Array.isArray(sb.stakes) ? sb.stakes : [];
     const opened = stakes.filter(legReachesMatch).length;
@@ -2520,7 +2531,8 @@ function currentStakes(sb, check) {
     return sb.stakes.map(stake => {
         const moved = drift[stake.outcome_label];
         if (moved && moved.changed && moved.new_odds != null && moved.new_bookmaker === stake.bookmaker) {
-            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds };
+            // The scan's "price last changed" belongs to the old price (B1).
+            return { ...stake, odds: Number(moved.new_odds), scannedOdds: stake.odds, price_changed_at: null };
         }
         return stake;
     });
@@ -2692,7 +2704,7 @@ function renderSlip() {
                 </div>
                 <div class="leg-bet">
                     <div><span class="leg-k">${escapeHtml(tr('Pick'))}</span><span class="leg-v">${escapeHtml(pickText)}${escapeHtml(lineText)}</span><span class="leg-sub">${escapeHtml(outcomeDescription(leg.outcome_label, sb.market_type))}</span>${stakeNote}</div>
-                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now())}</div>
+                    <div><span class="leg-k">${escapeHtml(tr('Odds'))}</span><span class="leg-v mono">${leg.takenOdds.toFixed(2)}</span>${driftNote}${leg.placed ? '' : legAgeHtml(legPriceReadAt(leg, check), freshnessSnapshot?.ttl_sec, Date.now()) + legChangedHtml(leg)}</div>
                     <div><span class="leg-k">${escapeHtml(tr('Stake'))}</span>
                         <button type="button" class="leg-v mono stake-copy" title="${escapeHtml(tr('Copy stake'))}" ${copyAttributes(stakeText, tr('Stake copied'))}>${stakeText} KM</button>
                     </div>

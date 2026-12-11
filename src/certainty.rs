@@ -3421,6 +3421,7 @@ mod tests {
                 label: "1".into(),
                 value: 2.0,
                 source_updated_at: None,
+                price_changed_at: None,
                 stale_price: false,
                 stale_reason: String::new(),
             }],

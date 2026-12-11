@@ -12,6 +12,10 @@ pub struct OddsValue {
     pub value: f64,
     #[serde(default)]
     pub source_updated_at: Option<String>,
+    /// When the book says it last changed this price; display only, no guard
+    /// reads it (B1). Copied verbatim to the leg that priced it.
+    #[serde(default)]
+    pub price_changed_at: Option<String>,
     #[serde(default)]
     pub stale_price: bool,
     #[serde(default)]
@@ -254,6 +258,8 @@ pub struct SurebetStake {
     pub fetched_at: Option<String>,
     #[serde(default)]
     pub source_updated_at: Option<String>,
+    #[serde(default)]
+    pub price_changed_at: Option<String>,
     #[serde(default)]
     pub destination: Option<LegDestination>,
     #[serde(default)]

@@ -1529,6 +1529,7 @@ pub fn calculate_stakes(
                 period: String::new(),
                 fetched_at: None,
                 source_updated_at: None,
+                price_changed_at: None,
                 destination: None,
                 event_id: String::new(),
             }
@@ -2558,6 +2559,7 @@ mod tests {
                     label: "Over 2.5".to_owned(),
                     value: 1.83,
                     source_updated_at: None,
+                    price_changed_at: None,
                     stale_price: false,
                     stale_reason: String::new(),
                 },
@@ -2565,6 +2567,7 @@ mod tests {
                     label: "Under 2.5".to_owned(),
                     value: 1.91,
                     source_updated_at: None,
+                    price_changed_at: None,
                     stale_price: false,
                     stale_reason: String::new(),
                 },

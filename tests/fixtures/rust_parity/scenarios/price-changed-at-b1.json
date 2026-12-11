@@ -1,0 +1,119 @@
+{
+  "matches": [
+    {
+      "away_team": "Changed Away",
+      "betradar_id": "br:b1-changed",
+      "bookmaker": "maxbet",
+      "deep_link_verified": true,
+      "event_id": "b1-changed-maxbet",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Changed Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "price_changed_at": "2029-12-31T21:14:12.123000",
+              "value": 2.25
+            },
+            {
+              "label": "X",
+              "value": 3.3
+            },
+            {
+              "label": "2",
+              "price_changed_at": "2029-12-31T08:00:00",
+              "value": 3.4
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/maxbet/b1-changed-maxbet"
+    },
+    {
+      "away_team": "Changed Away",
+      "betradar_id": "br:b1-changed",
+      "bookmaker": "wwin",
+      "deep_link_verified": true,
+      "event_id": "b1-changed-wwin",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Changed Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.6
+            },
+            {
+              "label": "2",
+              "value": 3.5
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/wwin/b1-changed-wwin"
+    },
+    {
+      "away_team": "Changed Away",
+      "betradar_id": "br:b1-changed",
+      "bookmaker": "sportplus",
+      "deep_link_verified": true,
+      "event_id": "b1-changed-sportplus",
+      "fetched_at": "2030-01-01T17:00:00",
+      "home_team": "Changed Home",
+      "is_live": false,
+      "kickoff": "2030-01-01T21:45:00",
+      "league": "Test League",
+      "leg": "",
+      "markets": [
+        {
+          "market_type": "1x2",
+          "odds": [
+            {
+              "label": "1",
+              "value": 2.1
+            },
+            {
+              "label": "X",
+              "value": 3.4
+            },
+            {
+              "label": "2",
+              "value": 4.0
+            }
+          ]
+        }
+      ],
+      "source_updated_at": null,
+      "sport": "football",
+      "url": "https://example.invalid/sportplus/b1-changed-sportplus"
+    }
+  ],
+  "mode": "prematch",
+  "name": "price-changed-at-b1",
+  "now": "2030-01-01T17:00:00",
+  "schema": 1,
+  "settings": {
+    "auto_learn": false,
+    "price_guard": true
+  }
+}

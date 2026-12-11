@@ -43,6 +43,11 @@ class OddsValue(BaseModel):
     # ``Match.fetched_at`` (when we collected it); empty when the feed publishes
     # no timestamp. Never filled from the scan clock (N0-2).
     source_updated_at: datetime | None = None
+    # When the book says it last changed this price (naive UTC), shown to the
+    # operator as "price last changed …" only. No guard reads it: a prematch
+    # price can stand unchanged for hours and still be on offer (MaxBet's
+    # ``updateDate``, B1, operator decision 2026-12-11).
+    price_changed_at: datetime | None = None
     # Set by the frozen-price quarantine when this row may not be priced.
     stale_price: bool = False
     stale_reason: str = ""
@@ -325,6 +330,8 @@ class SurebetStake(BaseModel):
     # Kept separate from ``fetched_at`` so a fresh collection of a frozen price
     # is visible as such (N0-2).
     source_updated_at: datetime | None = None
+    # The exact leg price's own ``OddsValue.price_changed_at`` (display only).
+    price_changed_at: datetime | None = None
     destination: LegDestination | None = None
     # SR11-1: the winning listing's own event id, so `/api/verify` can ask that
     # book for this one event instead of re-scraping its whole feed. Empty when

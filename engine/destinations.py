@@ -670,6 +670,15 @@ def attach_destinations(surebet: Surebet, group, mode: str = "prematch") -> int:
             # nominal type: a cross-market DC leg can come from 1X2 (N0-4).
             stake.settlement = source_market.settlement or "full_time"
             stake.period = source_market.period or "full_time"
+            # B1: when the book last changed this exact price (display only).
+            stake.price_changed_at = next(
+                (
+                    odd.price_changed_at
+                    for odd in source_market.odds
+                    if odd.label == stake.outcome_label
+                ),
+                None,
+            )
         stake.destination = build_destination(
             match, stake, surebet.market_type, mode=mode
         )

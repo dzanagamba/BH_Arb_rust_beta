@@ -49,6 +49,8 @@ _FUNCTIONS = (
     "legPriceReadAt",
     "oldestLegReadMs",
     "legAgeHtml",
+    "legChangedHtml",
+    "currentStakes",
     "verifyIssues",
     "verifyIsPartial",
     "verifyIssuesHtml",
@@ -134,6 +136,36 @@ def test_the_slip_age_ticks_and_flags_a_price_past_the_budget():
     assert 'class="leg-age"' in out["fresh"]
     assert 'class="leg-age leg-age-old"' in out["old"]
     assert "read time unknown" in out["unknown"]
+
+
+@needs_node
+def test_the_slip_shows_when_the_book_last_changed_the_price():
+    """B1: MaxBet's own change time is shown, never marked old or refused."""
+    leg = {**_LEGS[0], "price_changed_at": _iso(66 * 60)}
+    sb = {"id": "s", "stakes": [leg]}
+    out = _run(f"""
+        const leg = {json.dumps(leg)};
+        const sb = {json.dumps(sb)};
+        const moved = {{ state: 'ok', data: {{ drift: {{ '1': {{ changed: true, new_odds: 2.2, new_bookmaker: 'mozzartbet' }} }} }} }};
+        process.stdout.write(JSON.stringify({{
+            shown: legChangedHtml(leg),
+            none: legChangedHtml({json.dumps(_LEGS[1])}),
+            afterMove: currentStakes(sb, moved)[0].price_changed_at,
+            unmoved: currentStakes(sb, null)[0].price_changed_at,
+        }}));
+    """)
+    assert f'data-ago="{NOW - 66 * 60_000}">' in out["shown"]
+    assert "price last changed" in out["shown"]
+    assert "leg-age-old" not in out["shown"]
+    assert out["none"] == ""
+    # A re-check that moved the price makes the scan's change time wrong.
+    assert out["afterMove"] is None
+    assert out["unmoved"] == leg["price_changed_at"]
+
+
+def test_the_change_time_is_translated_and_in_the_slip():
+    assert '"price last changed {ago}": "kvota posljednji put promijenjena {ago}"' in CATALOG
+    assert "+ legChangedHtml(leg)" in _js_function(JS, "renderSlip")
 
 
 _SB = {
